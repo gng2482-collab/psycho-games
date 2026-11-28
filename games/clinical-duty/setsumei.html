@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261127231939">
+<meta name="app-version" content="20261129084708">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -341,7 +341,13 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 .foot{margin-top:28px; font-size:var(--fs-xs); color:var(--muted); max-width:52em}
 
 
-/* 説明の練習（setsumei_vis.css）：上部3つの型ガイド・8場面の挿絵カード（2コマ動き対応）・全24問の回答後SVG図解・全画面最適化 */
+/* 説明の練習（setsumei_vis.css）：
+ * 1. 最初の画面で遊びたくなる入口カード（2行以内の説明・大きな「▶ はじめる」ボタン・所要時間「⏱ 1場面 約1分」・場面1挿絵・長い前置きは「遊び方」折りたたみへ）
+ * 2. 上部「見て分かる 心理教育と面接の3つの型」図解ガイド（初期折りたたみ・1枠2行以内・要点バッジ強調・細目は「くわしく」へ）
+ * 3. 全8場面の面接場面カード（IMG["sm-case1-1"〜"sm-case8-2"]＋場面1・場面8の2コマ切り替え＋1枠2行以内の面接設定SVG）
+ * 4. 全24問（8場面×3問）の回答後SVG解説図（要点バッジ＋1枠2行以内SVG＋2行要約＋「くわしく」補足）＋3問完了時のまとめカード
+ * 5. 答えたときの手応え演出（0.24秒スタンプ＆ポップ・prefers-reduced-motion対応）と明暗切替（setsumei-theme-v1）・全画面（cq-max）最適化
+ */
 :root{
   --sm-card:color-mix(in srgb, var(--panel) 94%, var(--paper));
   --sm-stage:color-mix(in srgb, var(--accent) 6%, var(--panel));
@@ -357,6 +363,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
+    --sm-stage:#181a20;
     --sm-good:#66cf9c;
     --sm-warn:#f0b85a;
     --sm-crit:#f27d74;
@@ -364,22 +371,292 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   }
 }
 :root[data-theme="dark"]{
+  --sm-stage:#181a20;
   --sm-good:#66cf9c;
   --sm-warn:#f0b85a;
   --sm-crit:#f27d74;
   --sm-info:#8bd0d2;
 }
 
-.rule a{
+.rule a, .foot a{
   display:inline-flex;
   align-items:center;
   min-height:44px;
   padding:0 4px;
+  vertical-align:baseline;
 }
 
-/* 上部：見て分かる 心理教育と面接の3つの型ガイド（初期折りたたみでネタバレ防止） */
+/* ================= 最初の画面で遊びたくなる入口カード（2026-11-28 短く・楽しく） ================= */
+.sm-welcome{
+  background:var(--panel);
+  border:2px solid var(--accent);
+  border-radius:12px;
+  padding:14px 16px;
+  display:grid;
+  grid-template-columns:1.28fr 1fr;
+  gap:14px;
+  align-items:center;
+  box-shadow:0 4px 16px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+@media (max-width:680px){
+  .sm-welcome{
+    grid-template-columns:1fr;
+    padding:12px;
+  }
+}
+.sm-welcome-main{
+  display:grid;
+  gap:10px;
+  min-width:0;
+}
+.sm-welcome-badges{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  align-items:center;
+}
+.sm-welcome-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:3px 10px;
+  border-radius:999px;
+  font-size:.76rem;
+  font-weight:700;
+  background:var(--accent-soft);
+  color:var(--accent);
+  border:1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+.sm-welcome-pill.time{
+  background:var(--sm-warn-bg);
+  color:var(--sm-warn);
+  border-color:var(--sm-warn);
+}
+.sm-welcome-pill.law{
+  background:var(--sm-info-bg);
+  color:var(--sm-info);
+  border-color:var(--sm-info);
+}
+.sm-welcome-copy{
+  margin:0;
+  font-size:.94rem;
+  font-weight:700;
+  line-height:1.48;
+  color:var(--ink);
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+@media (max-width:480px){
+  .sm-welcome-copy{font-size:.86rem}
+}
+.sm-welcome-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+.sm-start-btn{
+  min-height:48px;
+  padding:8px 18px;
+  border-radius:999px;
+  border:0;
+  background:var(--accent);
+  color:var(--accent-ink);
+  font:inherit;
+  font-size:.95rem;
+  font-weight:700;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  touch-action:manipulation;
+  box-shadow:0 3px 10px color-mix(in srgb, var(--accent) 30%, transparent);
+  transition:transform .12s, filter .15s;
+}
+.sm-start-btn:hover{filter:brightness(1.08)}
+.sm-start-btn:active{transform:scale(.97)}
+.sm-sub-start-btn{
+  min-height:46px;
+  padding:6px 14px;
+  border-radius:999px;
+  border:1.5px solid var(--accent);
+  background:var(--panel);
+  color:var(--ink);
+  font:inherit;
+  font-size:var(--fs-xs);
+  font-weight:700;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  touch-action:manipulation;
+  transition:background .15s, transform .12s;
+}
+.sm-sub-start-btn:hover{background:var(--accent-soft)}
+.sm-sub-start-btn:active{transform:scale(.97)}
+.sm-welcome-art{
+  position:relative;
+  border-radius:10px;
+  overflow:hidden;
+  border:1.5px solid var(--line);
+  background:var(--sm-stage);
+  aspect-ratio:16 / 9;
+  max-height:168px;
+}
+.sm-welcome-art img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.sm-welcome-art-ph{
+  width:100%;
+  height:100%;
+  min-height:130px;
+  display:grid;
+  place-items:center;
+  padding:10px;
+  text-align:center;
+  font-size:var(--fs-xs);
+  color:var(--muted);
+}
+.sm-welcome-art-tag{
+  position:absolute;
+  left:8px;
+  bottom:8px;
+  padding:2px 9px;
+  border-radius:999px;
+  background:color-mix(in srgb, var(--panel) 92%, transparent);
+  color:var(--ink);
+  border:1px solid var(--line);
+  font-size:.72rem;
+  font-weight:700;
+}
+
+/* 遊び方・前置きの折りたたみ */
+details.sm-howto{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:0 12px;
+  font-size:var(--fs-xs);
+  color:var(--muted);
+}
+details.sm-howto > summary{
+  min-height:44px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-weight:700;
+  color:var(--accent);
+  list-style:none;
+}
+details.sm-howto > summary::-webkit-details-marker{display:none}
+details.sm-howto > summary::before{
+  content:'＋';
+  display:inline-grid;
+  place-items:center;
+  width:20px;
+  height:20px;
+  border:1.5px solid var(--accent);
+  border-radius:50%;
+  font-size:.75rem;
+  flex:none;
+}
+details.sm-howto[open] > summary::before{content:'－'}
+.sm-howto-body{
+  padding:6px 0 12px;
+  border-top:1px dashed var(--line);
+  display:grid;
+  gap:6px;
+  line-height:1.55;
+  color:var(--ink);
+}
+
+/* ================= 数字・要点バッジ・2行制限・「くわしく」折りたたみ ================= */
+.sm-kpi-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  align-items:center;
+}
+.sm-big-num{
+  display:inline-flex;
+  align-items:baseline;
+  gap:3px;
+  padding:2px 9px;
+  border-radius:6px;
+  font-family:var(--f-display);
+  font-size:.94rem;
+  font-weight:700;
+  line-height:1.3;
+  background:var(--accent-soft);
+  color:var(--accent);
+  border:1.5px solid var(--accent);
+  font-variant-numeric:tabular-nums;
+}
+.sm-big-num.ok{background:var(--sm-good-bg); color:var(--sm-good); border-color:var(--sm-good)}
+.sm-big-num.warn{background:var(--sm-warn-bg); color:var(--sm-warn); border-color:var(--sm-warn)}
+.sm-big-num.crit{background:var(--sm-crit-bg); color:var(--sm-crit); border-color:var(--sm-crit)}
+.sm-big-num.info{background:var(--sm-info-bg); color:var(--sm-info); border-color:var(--sm-info)}
+
+.sm-2line{
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  line-height:1.45;
+}
+details.sm-more{
+  font-size:.76rem;
+  color:var(--muted);
+  margin-top:2px;
+}
+details.sm-more > summary{
+  min-height:44px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  color:var(--accent);
+  font-weight:700;
+  list-style:none;
+  padding:2px 6px;
+  border-radius:6px;
+}
+details.sm-more > summary::-webkit-details-marker{display:none}
+details.sm-more > summary::before{
+  content:'＋';
+  display:inline-grid;
+  place-items:center;
+  width:18px;
+  height:18px;
+  border:1.5px solid var(--accent);
+  border-radius:50%;
+  font-size:.7rem;
+  flex:none;
+}
+details.sm-more[open] > summary::before{content:'－'}
+.sm-more-body{
+  padding:6px 9px;
+  margin-top:2px;
+  border-radius:6px;
+  background:var(--paper);
+  border:1px dashed var(--line);
+  line-height:1.5;
+  color:var(--ink);
+  display:grid;
+  gap:4px;
+}
+
+/* ================= 上部：見て分かる 心理教育と面接の3つの型ガイド ================= */
 .sm-guide{
-  margin-top:20px;
+  margin-top:18px;
   border:1.5px solid var(--sm-border);
   border-radius:var(--r);
   background:var(--panel);
@@ -396,6 +673,8 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   border-bottom:1px solid var(--line);
 }
 .sm-guide-title{
+  flex:1;
+  min-width:0;
   margin:0;
   font-size:var(--fs-m);
   font-weight:700;
@@ -403,6 +682,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   align-items:center;
   gap:8px;
   flex-wrap:wrap;
+  line-height:1.35;
 }
 .sm-badge{
   display:inline-flex;
@@ -414,12 +694,27 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   background:var(--accent);
   color:var(--accent-ink);
   letter-spacing:.04em;
+  white-space:nowrap;
 }
+.sm-gate-note{
+  padding:8px 14px;
+  font-size:var(--fs-xs);
+  color:var(--muted);
+  background:var(--sm-stage);
+  border-bottom:1px dashed var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.sm-gate-note b{color:var(--ink)}
 .sm-guide-body{
   padding:12px 14px 14px;
   display:grid;
-  gap:12px;
+  gap:10px;
 }
+.sm-guide-body[hidden]{display:none!important}
 .sm-nav-tabs{
   display:flex;
   flex-wrap:wrap;
@@ -437,20 +732,23 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   color:var(--ink);
   cursor:pointer;
   text-align:left;
+  transition:border-color .15s, background .15s, transform .1s;
 }
 .sm-nav-tab:hover{
   border-color:var(--accent);
 }
+.sm-nav-tab:active{transform:scale(.97)}
 .sm-nav-tab[aria-selected="true"]{
   border-color:var(--accent);
   background:var(--accent-soft);
   box-shadow:inset 0 0 0 1px var(--accent);
+  animation:smChipPop .22s cubic-bezier(.2,1.35,.4,1);
 }
 .sm-guide-pane{
   border:1px solid var(--line);
   border-radius:var(--r);
   background:var(--sm-stage);
-  padding:12px;
+  padding:10px 12px;
   display:grid;
   gap:8px;
 }
@@ -468,19 +766,20 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   font-family:var(--f-body);
 }
 .sm-guide-note{
+  margin:0;
   font-size:var(--fs-s);
   color:var(--ink);
-  line-height:1.55;
+  line-height:1.48;
 }
 
-/* 各場面の受診・面接場面カード（回答前に出す観察所見・場面挿絵） */
+/* ================= 各場面の面接場面カード（回答前に出す観察所見・場面挿絵） ================= */
 .sm-scene-card{
   border:1.5px solid var(--sm-border);
   border-radius:var(--r);
   background:var(--sm-stage);
   padding:10px 12px;
   display:grid;
-  gap:10px;
+  gap:8px;
 }
 .sm-scene-top{
   display:flex;
@@ -497,7 +796,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 .sm-pill{
   display:inline-flex;
   align-items:center;
-  padding:2px 8px;
+  padding:2px 9px;
   border-radius:999px;
   font-size:var(--fs-xs);
   font-weight:700;
@@ -513,13 +812,13 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 /* 生成挿絵枠＆2コマ切り替え（クロスフェード） */
 .sm-illust-wrap{
   display:grid;
-  gap:8px;
+  gap:6px;
 }
 .sm-illust-stage{
   position:relative;
   width:100%;
   aspect-ratio:16 / 9;
-  max-height:280px;
+  max-height:260px;
   border-radius:var(--r);
   overflow:hidden;
   border:1px solid var(--line);
@@ -532,7 +831,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   height:100%;
   object-fit:cover;
   display:block;
-  transition:opacity .24s cubic-bezier(.4,0,.2,1);
+  transition:opacity .7s cubic-bezier(.4,0,.2,1);
 }
 .sm-illust-img.is-frame2{
   opacity:0;
@@ -568,11 +867,11 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   display:inline-flex;
   align-items:center;
   gap:6px;
-  padding:4px 10px;
+  padding:3px 10px;
   border-radius:4px;
   font-size:var(--fs-xs);
   font-weight:700;
-  background:color-mix(in srgb, var(--panel) 90%, transparent);
+  background:color-mix(in srgb, var(--panel) 92%, transparent);
   color:var(--ink);
   border:1px solid var(--line);
   box-shadow:0 2px 8px var(--shadow);
@@ -600,20 +899,25 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   background:var(--accent-soft);
 }
 .sm-scene-cap{
+  margin:0;
   font-size:var(--fs-xs);
   color:var(--muted);
-  line-height:1.5;
+  line-height:1.42;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
 }
 
-/* 回答後の解説図（全24問） */
-.sm-qvis{
+/* ================= 回答後の解説図（全24問＋3問完了時のまとめカード） ================= */
+.sm-qvis, .sm-done-map{
   margin-top:8px;
   border:1.5px solid var(--sm-border);
   border-radius:var(--r);
   background:var(--sm-stage);
-  padding:10px 12px;
+  padding:9px 11px;
   display:grid;
-  gap:8px;
+  gap:6px;
 }
 .sm-qvis-head{
   display:flex;
@@ -627,42 +931,154 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 }
 .sm-qvis-tag{
   display:inline-block;
-  padding:1px 7px;
-  border-radius:4px;
+  padding:1px 8px;
+  border-radius:999px;
   background:var(--accent-soft);
   border:1px solid var(--sm-border);
-  font-size:.72rem;
+  font-size:.7rem;
 }
 .sm-qvis-cap{
+  margin:0;
   font-size:var(--fs-xs);
   color:var(--ink);
-  line-height:1.5;
+  font-weight:700;
+  line-height:1.42;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
 }
 
-/* 全画面（cq-max）での収まり調整 */
+/* 早見表の3つの型区分バッジ */
+.sm-ref-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:.74rem;
+  font-weight:700;
+  margin-bottom:4px;
+  border:1px solid var(--line);
+}
+.sm-ref-badge.sdm{background:var(--sm-good-bg); color:var(--sm-good); border-color:var(--sm-good)}
+.sm-ref-badge.fam{background:var(--sm-info-bg); color:var(--sm-info); border-color:var(--sm-info)}
+.sm-ref-badge.risk{background:var(--sm-warn-bg); color:var(--sm-warn); border-color:var(--sm-warn)}
+
+/* ================= 答えたときの手応え演出（0.3秒以内・reduced-motion対応） ================= */
+.opt.right{
+  animation:smAnsRight .24s cubic-bezier(.2,1.35,.4,1);
+}
+.opt.wrong{
+  animation:smShake .24s ease-in-out;
+}
+.verdict{
+  position:relative;
+  overflow:hidden;
+  animation:smVerdictStamp .24s cubic-bezier(.2,1.4,.4,1) both!important;
+}
+.verdict::after{
+  content:'面接・確認済';
+  margin-left:auto;
+  padding:1px 8px;
+  border-radius:999px;
+  font-family:var(--f-display);
+  font-size:.74rem;
+  border:1.5px solid currentColor;
+  transform:rotate(-4deg);
+}
+.verdict.ng::after{
+  content:'伝え方を再確認';
+}
+.point{
+  animation:smPointSlide .22s ease-out both;
+}
+@keyframes smAnsRight{
+  0%{transform:scale(1)}
+  60%{transform:scale(1.015)}
+  100%{transform:scale(1)}
+}
+@keyframes smShake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-3px)}
+  75%{transform:translateX(3px)}
+}
+@keyframes smChipPop{
+  0%{transform:scale(1)}
+  60%{transform:scale(1.03)}
+  100%{transform:scale(1)}
+}
+@keyframes smVerdictStamp{
+  from{transform:scale(.94) translateY(-3px);opacity:0}
+  to{transform:none;opacity:1}
+}
+@keyframes smPointSlide{
+  from{opacity:0;transform:translateX(-5px)}
+  to{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion: reduce){
+  .sm-illust-img{transition:none!important}
+  .sm-nav-tab[aria-selected="true"],
+  .opt.right, .opt.wrong, .verdict, .point{
+    animation:none!important;
+  }
+}
+
+/* ================= 全画面（cq-max）での収まり調整 ================= */
 .cq-max .sm-guide{
   display:none!important;
 }
 .cq-max .sm-scene-card{
   padding:8px 10px;
-  gap:6px;
+  gap:5px;
 }
 .cq-max .sm-illust-stage{
   max-height:165px;
 }
-.cq-max .q .sm-qvis{
-  grid-row:3;
-  margin-top:0;
-  padding:6px 10px;
+.cq-max .sm-qvis, .cq-max .sm-done-map{
+  padding:7px 9px;
   gap:4px;
 }
-@media (max-width:850px) and (orientation:portrait), (max-width:620px){
-  .cq-max .sm-illust-stage{
-    max-height:115px;
-  }
+.cq-max .sm-qvis-svg{
+  max-height:124px;
 }
-@media (prefers-reduced-motion:reduce){
-  .sm-illust-img{transition:none!important}
+@media (max-width:850px) and (orientation:portrait), (max-width:620px){
+  .cq-max .cq-tools{
+    gap:4px;
+    flex-wrap:nowrap;
+  }
+  .cq-max .cq-tools .ghost{
+    padding:4px 8px;
+    font-size:.74rem;
+    white-space:nowrap;
+  }
+  .cq-max .case{
+    grid-template-rows:auto minmax(0,2.3fr) minmax(0,7.7fr);
+  }
+  .cq-max .sm-illust-stage{
+    max-height:104px;
+  }
+  .cq-max .sm-qvis-svg{
+    max-height:88px;
+  }
+  .cq-max .q{
+    gap:5px;
+    padding:2px;
+  }
+  .cq-max .opts{
+    gap:4px;
+  }
+  .cq-max .opt{
+    padding:4px 8px;
+    line-height:1.35;
+  }
+  .cq-max .verdict{
+    padding:5px 10px;
+  }
+  .cq-max .point{
+    font-size:.82rem;
+    line-height:1.4;
+  }
 }
 </style>
 
@@ -1284,11 +1700,12 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
 </script>
 <script>
 /* 説明の練習（setsumei_vis.js）：
- * 1. 上部「見て分かる 心理教育と面接の3つの型」図解ガイド（初期折りたたみで回答前のネタバレを防止、チャッピー査読の絵の案を反映）
- * 2. 全8場面の面接場面カード（IMG["sm-case1-1"〜"sm-case8-2"]＋場面1・場面8の2コマ切り替え＋面接前の前提状況SVG）
+ * 1. 最初の画面で遊びたくなる入口カード（2行以内の説明・大きな「▶ はじめる」ボタン・所要時間「⏱ 1場面 約1分」・場面1挿絵・長い前置きは「遊び方」折りたたみへ）
+ * 2. 上部「見て分かる 心理教育と面接の3つの型」図解ガイド（初期折りたたみで回答前のネタバレを防止・1枠2行以内・要点バッジ強調・細目は「くわしく」へ、チャッピー査読の絵の案を反映）
+ * 3. 全8場面の面接場面カード（IMG["sm-case1-1"〜"sm-case8-2"]＋場面1・場面8の2コマ切り替え＋1枠2行以内の面接設定SVG）
  *    ※人物はSVGで描かず生成挿絵枠（IMG）で表示。答える前は正解のセリフや方針を出さず、場面設定と本人の様子のみ表示
- * 3. 全24問（8場面×3問）の回答後SVG解説図（チャッピー査読の絵の案6件と各問の要点を .why の直下に回答後のみ表示）
- * 4. 明暗切替ボタン（setsumei-theme-v1）と window.__feedbackWhere
+ * 4. 全24問（8場面×3問）の回答後専用SVG解説図（チャッピー査読の絵の案6件・要点バッジ・1枠2行以内SVG・2行要約・「くわしく」補足）＋3問完了時のまとめカード
+ * 5. 早見表の3区分バッジ・明暗切替ボタン（setsumei-theme-v1）と window.__feedbackWhere
  */
 (function () {
   'use strict';
@@ -1307,12 +1724,15 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
   function getImg(key) {
     return (window.IMG && window.IMG[key]) ? window.IMG[key] : null;
   }
-  function prefersReducedMotion() {
-    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function renderKpis(kpis) {
+    if (!kpis || !kpis.length) return '';
+    return '<div class="sm-kpi-row">' + kpis.map(function (k) {
+      return '<span class="sm-big-num' + (k[1] ? ' ' + esc(k[1]) : '') + '">' + esc(k[0]) + '</span>';
+    }).join('') + '</div>';
   }
 
   /* =======================================================================
-   * 1. 明暗テーマ切替 ＆ 不具合・感想フォーム位置情報（__feedbackWhere）
+   * 1. 明暗テーマ切替・最初の画面で遊びたくなる入口カード・__feedbackWhere
    * ======================================================================= */
   function currentTheme() {
     var saved = lsGet(THEME_KEY);
@@ -1349,6 +1769,85 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
     tools.insertBefore(btn, tools.firstChild);
   }
 
+  function mountWelcomeCard() {
+    var top = document.querySelector('header.top');
+    if (!top || document.getElementById('smWelcome')) return;
+    var lead = top.querySelector('.lead');
+    var rule = top.querySelector('.rule');
+    var src1 = getImg('sm-case1-1');
+    var artInner = src1
+      ? '<img src="' + src1 + '" alt="退院前の外来診察室で、本人の同意のもと母親が隣に同席し、少し緊張した表情で医師と向き合う22歳男性患者の挿絵">'
+      : '<div class="sm-welcome-art-ph"><span>場面1の挿絵（sm-case1-1）<br>退院前の外来で母親同席のもと病名を伝える場面</span></div>';
+
+    var welcome = document.createElement('div');
+    welcome.className = 'sm-welcome';
+    welcome.id = 'smWelcome';
+    welcome.innerHTML =
+      '<div class="sm-welcome-main">' +
+        '<div class="sm-welcome-badges">' +
+          '<span class="sm-welcome-pill time">⏱ 1場面 約1分</span>' +
+          '<span class="sm-welcome-pill">📋 全8場面・24問</span>' +
+          '<span class="sm-welcome-pill law">💬 共同意思決定・家族支援・動機づけ面接</span>' +
+        '</div>' +
+        '<p class="sm-welcome-copy">病名や薬の説明、「もうやめたい」への返し方、家族の自責感や飲酒の迷い。8つの診察室で次にかける言葉を1場面約1分で選びます。</p>' +
+        '<div class="sm-welcome-actions">' +
+          '<button type="button" class="sm-start-btn" id="smStartBtn">▶ はじめる（場面1へ ・ 1場面 約1分）</button>' +
+          '<button type="button" class="sm-sub-start-btn" id="smOpenGuideBtn">🧭 面接と伝え方の3つの型を見る</button>' +
+        '</div>' +
+        '<details class="sm-howto" id="smHowto"></details>' +
+      '</div>' +
+      '<div class="sm-welcome-art">' +
+        artInner +
+        '<span class="sm-welcome-art-tag">場面1（1回目）：「統合失調症の病名を伝える」</span>' +
+      '</div>';
+
+    top.appendChild(welcome);
+
+    var howto = welcome.querySelector('#smHowto');
+    if (howto) {
+      var sum = document.createElement('summary');
+      sum.textContent = '遊び方・この面接練習の決まりを見る';
+      howto.appendChild(sum);
+      var hBody = document.createElement('div');
+      hBody.className = 'sm-howto-body';
+      if (lead) hBody.appendChild(lead);
+      if (rule) hBody.appendChild(rule);
+      howto.appendChild(hBody);
+    }
+
+    var startBtn = document.getElementById('smStartBtn');
+    if (startBtn) {
+      startBtn.addEventListener('click', function () {
+        var main = document.getElementById('main');
+        if (!main) return;
+        requestAnimationFrame(function () {
+          var h = document.getElementById('caseh');
+          var target = (h && h.closest('article.case')) || main;
+          if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (h && h.focus) h.focus({ preventScroll: true });
+        });
+      });
+    }
+
+    var openGuideBtn = document.getElementById('smOpenGuideBtn');
+    if (openGuideBtn) {
+      openGuideBtn.addEventListener('click', function () {
+        userToggledGuide = true;
+        var bd = document.getElementById('smGuideBody');
+        var tg = document.getElementById('smGuideToggle');
+        if (bd && bd.hidden) {
+          bd.hidden = false;
+          if (tg) {
+            tg.setAttribute('aria-expanded', 'true');
+            tg.textContent = '図解をたたむ';
+          }
+        }
+        var gd = document.getElementById('smGuide');
+        if (gd && gd.scrollIntoView) gd.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  }
+
   window.__feedbackWhere = function () {
     var caseEl = document.querySelector('#main .case');
     if (!caseEl) return '説明の練習／結果・早見表';
@@ -1360,98 +1859,95 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
 
   /* =======================================================================
    * 2. 上部ガイド：「見て分かる 心理教育と面接の3つの型」
-   *    ※チャッピー査読の絵の案1・2・6を反映。回答前のネタバレを防ぐため初期は折りたたみ
+   *    ※チャッピー査読の絵の案1・2・6を反映。1枠2行以内・要点バッジ強調・初期折りたたみ
    * ======================================================================= */
   var guideTab = 'sdm';
+  var userToggledGuide = false;
 
   function renderGuidePaneHTML(tab) {
     if (tab === 'sdm') {
       /* 査読・絵の案1：共同意思決定の図では、まず本人が母親の同席と情報共有の範囲を選び、続いて本人の理解を聞く流れを示す */
       return (
-        '<svg class="sm-guide-svg" viewBox="0 0 640 162" role="img" aria-label="共同意思決定の流れ：本人が同席と共有範囲を選び、続いて本人の理解を聞き、情報と目標を持ち寄って一緒に決める図">' +
-          '<rect x="10" y="14" width="192" height="134" rx="8" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.8"/>' +
-          '<text x="22" y="35" font-size="10.8" font-weight="700">① 同席と共有範囲の確認</text>' +
-          '<text x="22" y="56" font-size="9.5" font-weight="700">・成人本人が家族の同席を選択</text>' +
-          '<text x="22" y="74" font-size="9.5" font-weight="700">・家族にどこまで伝えるか（病名</text>' +
-          '<text x="22" y="90" font-size="9.5" font-weight="700">　や治療方針）を事前に本人と確認</text>' +
-          '<text x="22" y="114" font-size="9">※本人を外して家族だけに</text>' +
-          '<text x="22" y="129" font-size="9">　話すことは避ける（NICE CG178）</text>' +
-          '<path d="M206 81h16" stroke="var(--accent)" stroke-width="2.2"/>' +
-          '<polygon points="222,81 214,76 214,86" fill="var(--accent)"/>' +
-          '<rect x="224" y="14" width="192" height="134" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>' +
-          '<text x="236" y="35" font-size="10.8" font-weight="700">② 本人の理解と気持ちから聞く</text>' +
-          '<text x="236" y="56" font-size="9.5" font-weight="700">・今の状況やきっかけを本人が</text>' +
-          '<text x="236" y="72" font-size="9.5" font-weight="700">　どう受け止めているか尋ねる</text>' +
-          '<text x="236" y="92" font-size="9.5" font-weight="700">・不安ややめたい理由もまず傾聴</text>' +
-          '<text x="236" y="114" font-size="9">→ 本人の言葉から始めると説明が</text>' +
-          '<text x="236" y="129" font-size="9">　届きやすく、誤解も見つけられる</text>' +
-          '<path d="M420 81h16" stroke="var(--accent)" stroke-width="2.2"/>' +
-          '<polygon points="436,81 428,76 428,86" fill="var(--accent)"/>' +
-          '<rect x="438" y="14" width="192" height="134" rx="8" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
-          '<text x="450" y="35" font-size="10.8" font-weight="700">③ 情報と生活目標を持ち寄る</text>' +
-          '<text x="450" y="56" font-size="9.5" font-weight="700">・医師：複数要因・回復の見通し</text>' +
-          '<text x="450" y="72" font-size="9.5" font-weight="700">　（個人差あり）・副作用と対処</text>' +
-          '<text x="450" y="92" font-size="9.5" font-weight="700">・本人：望む生活・続けやすい形</text>' +
-          '<text x="450" y="114" font-size="9">→ 一方的な指示ではなく、</text>' +
-          '<text x="450" y="129" font-size="9">　一緒に治療と備えを決める（SDM）</text>' +
+        renderKpis([
+          ['事前同意：家族の同席と共有範囲を本人が選択', 'info'],
+          ['最初の一言：本人の今の理解と不安から聞く', 'ok'],
+          ['回復の見通し（個人差あり）・副作用と対処を共有', 'warn']
+        ]) +
+        '<svg class="sm-guide-svg" viewBox="0 0 640 88" role="img" aria-label="共同意思決定の流れ：本人が同席と共有範囲を選び、続いて本人の理解を聞き、情報と目標を持ち寄って一緒に決める図">' +
+          '<rect x="10" y="10" width="194" height="68" rx="7" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.8"/>' +
+          '<text x="20" y="34" font-size="10.4" font-weight="700">① 同席と共有範囲の選択</text>' +
+          '<text x="20" y="56" font-size="9">本人が母親同席と伝える範囲を事前選択</text>' +
+          '<path d="M206 44h14" stroke="var(--accent)" stroke-width="2.2"/>' +
+          '<polygon points="220,44 213,39 213,49" fill="var(--accent)"/>' +
+          '<rect x="222" y="10" width="196" height="68" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>' +
+          '<text x="232" y="34" font-size="10.4" font-weight="700">② 本人の理解と気持ちから聞く</text>' +
+          '<text x="232" y="56" font-size="9">今の受け止めや不安・やめたい理由を傾聴</text>' +
+          '<path d="M420 44h14" stroke="var(--accent)" stroke-width="2.2"/>' +
+          '<polygon points="434,44 427,39 427,49" fill="var(--accent)"/>' +
+          '<rect x="436" y="10" width="194" height="68" rx="7" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+          '<text x="446" y="34" font-size="10.4" font-weight="700">③ 情報と生活目標を持ち寄る</text>' +
+          '<text x="446" y="56" font-size="9">複数要因・見通し・副作用対処を一緒に相談</text>' +
         '</svg>' +
-        '<p class="sm-guide-note"><b>共同意思決定（SDM）：</b>まず成人本人が家族同席と共有範囲に同意しているかを確かめ、本人の理解や不安を聞いてから、治療の見通し（経過には個人差がある）や副作用の対処を共有して一緒に決めます。</p>'
+        '<p class="sm-guide-note sm-2line"><b>型1（共同意思決定・SDM）：</b>まず成人本人が家族同席と共有範囲を選び、本人の理解や不安を聞いてから、回復の見通しと副作用の対処を共有して一緒に決めます。</p>' +
+        '<details class="sm-more"><summary>くわしく（病名説明・服薬・再発予防での手順）</summary><div class="sm-more-body">' +
+          '・本人を外して家族だけに話すことは避け、本人の言葉から話を始めると説明が届きやすく誤解も見つけられます（NICE CG178）。<br>' +
+          '・発症には複数の要因が関わり、治療や支援で回復を目指せること（経過には個人差がある）を伝えます。<br>' +
+          '・起こる前の副作用と対処、回復直後の中止リスク、本人に特有の前ぶれサインと連絡先（クライシスプラン）を一緒に整えます。' +
+        '</div></details>'
       );
     }
     if (tab === 'ee') {
       /* 査読・絵の案2：高い感情表出と再発の関連は、家族を原因とする矢印や一度の発言で決まるゲージを避け、責めずに困りごとを伝える会話の見比べで示す */
       return (
-        '<svg class="sm-guide-svg" viewBox="0 0 640 162" role="img" aria-label="感情表出（EE）と家族支援：家族を原因とする矢印やゲージを避け、責めずに困りごとを伝える会話の見比べ図">' +
-          '<rect x="10" y="10" width="620" height="32" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.4"/>' +
-          '<text x="22" y="30" font-size="9.8" font-weight="700">前提：育て方で起きる病気ではない。高い感情表出（EE）と再発は追跡研究での関連所見であり、家族個人の原因づけではない</text>' +
-          '<rect x="10" y="50" width="302" height="102" rx="8" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.6"/>' +
-          '<text x="22" y="70" font-size="10.5" font-weight="700">△ 批判や過度の巻き込みが重なる会話例</text>' +
-          '<text x="22" y="90" font-size="9.5">・「いつまで寝ているの、甘えないで毎日7時に起きて」</text>' +
-          '<text x="22" y="108" font-size="9.5">・睡眠や薬の影響を確かめる前に叱責・過干渉が続く</text>' +
-          '<text x="22" y="128" font-size="9">→ 本人も家族も疲弊し、家庭内の緊張が高まりやすい</text>' +
-          '<text x="22" y="143" font-size="8.8">（※1回の発言で決まるゲージではなく、日々の関わりの傾向）</text>' +
-          '<rect x="328" y="50" width="302" height="102" rx="8" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
-          '<text x="340" y="70" font-size="10.5" font-weight="700">◎ 責めずに困りごとを伝え背景を確かめる会話例</text>' +
-          '<text x="340" y="90" font-size="9.5">・まず家族の自責感を和らげ、介護や見守りの苦労をねぎらう</text>' +
-          '<text x="340" y="108" font-size="9.5">・本人に夜の睡眠や日中の眠気、薬の後の変化を穏やかに聞く</text>' +
-          '<text x="340" y="126" font-size="9.5">・体調に合わせた小さな目標を本人と決め、家族の休息も確保</text>' +
-          '<text x="340" y="143" font-size="8.8">→ 本人と家族双方の負担が少ない関わり方を一緒に探す</text>' +
+        renderKpis([
+          ['出発点：「育て方のせいではない」と自責感を和らげる', 'ok'],
+          ['高EEと再発は関連所見（家族への原因づけや1回ゲージではない）', 'info'],
+          ['睡眠や薬の影響を確かめ、家族自身の休息・介護保険へつなぐ', 'warn']
+        ]) +
+        '<svg class="sm-guide-svg" viewBox="0 0 640 88" role="img" aria-label="感情表出（EE）と家族支援：家族を原因とする矢印やゲージを避け、責めずに困りごとを伝える会話の見比べ図">' +
+          '<rect x="10" y="10" width="302" height="68" rx="7" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.8"/>' +
+          '<text x="22" y="34" font-size="10.5" font-weight="700">△ 批判や過度の巻き込みが重なる会話例</text>' +
+          '<text x="22" y="56" font-size="9.1">睡眠や薬の影響を聞く前に叱責や過干渉が続き双方疲弊</text>' +
+          '<rect x="328" y="10" width="302" height="68" rx="7" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+          '<text x="340" y="34" font-size="10.5" font-weight="700">◎ 責めずに困りごとを伝え背景を確かめる会話例</text>' +
+          '<text x="340" y="56" font-size="9.1">自責感を和らげ、睡眠や体調を聞いて小さな目標と休息を確保</text>' +
         '</svg>' +
-        '<p class="sm-guide-note"><b>家族への心理教育と感情表出（EE）：</b>家族を責めたり原因づけたりせず、まず自責感を和らげます。生活上の困りごとは睡眠や薬の影響を確かめながら、責めずに伝える会話と家族自身の休息を支えます。</p>'
+        '<p class="sm-guide-note sm-2line"><b>型2（家族への心理教育と感情表出・EE）：</b>家族を責めたり原因づけたりせず、まず自責感を和らげ、責めずに困りごとを伝える会話と家族の休息を支えます。</p>' +
+        '<details class="sm-more"><summary>くわしく（感情表出［EE］と認知症家族への助言）</summary><div class="sm-more-body">' +
+          '・高い感情表出（批判・敵意・過関与）と再発の関連は追跡研究の所見であり、家族個人の原因づけや1回の発言で決まるゲージではありません。<br>' +
+          '・「昼まで寝ている」ときは夜間の睡眠や日中の眠気、薬の後の変化を本人に聞き、体調に合わせた小さな目標を決めます。<br>' +
+          '・認知症の物盗られ妄想でも強く否定せず気持ちを受け止め、身近な介護者ほど疑われやすいのは病気のせいと伝えて介護保険等の休息につなぎます。' +
+        '</div></details>'
       );
     }
     /* 査読・絵の案6：本人の「減らすなら」という言葉を受け止めたあと、依存・離脱の危険と肝臓の状態を先に確かめる分岐を示す */
     return (
-      '<svg class="sm-guide-svg" viewBox="0 0 640 162" role="img" aria-label="動機づけ面接（MI）から減酒・断酒を考える際に、離脱の危険と肝障害を先に確かめる分岐図">' +
-        '<rect x="10" y="14" width="186" height="134" rx="8" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
-        '<text x="20" y="34" font-size="10.5" font-weight="700">① 抵抗に逆らわず両価性を聞く</text>' +
-        '<text x="20" y="54" font-size="9.3">・説得や直面化は反発を強める</text>' +
-        '<text x="20" y="72" font-size="9.3">・来院を認め、責める問いや</text>' +
-        '<text x="20" y="87" font-size="9.3">　決めつけを避けて迷いを聞く</text>' +
-        '<text x="20" y="107" font-size="9.3">・良い点と困る点を本人の言葉で</text>' +
-        '<text x="20" y="123" font-size="9.3">　語ってもらい変わる言葉を育てる</text>' +
-        '<path d="M200 81h16" stroke="var(--accent)" stroke-width="2.2"/>' +
-        '<polygon points="216,81 208,76 208,86" fill="var(--accent)"/>' +
-        '<rect x="218" y="14" width="194" height="134" rx="8" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.8"/>' +
-        '<text x="228" y="34" font-size="10.5" font-weight="700">② 変わる言葉＋安全の先評価</text>' +
-        '<text x="228" y="54" font-size="9.3" font-weight="700">本人「減らすくらいなら…」</text>' +
-        '<text x="228" y="72" font-size="9.3">→ 受け止めた上で、急に減らす前に</text>' +
-        '<text x="228" y="88" font-size="9.3" font-weight="700">　 次の3点を早期に確かめる：</text>' +
-        '<text x="228" y="106" font-size="9.2">　 1. 今の実際の飲酒量・飲み方</text>' +
-        '<text x="228" y="121" font-size="9.2">　 2. 酒が切れたときの離脱症状歴</text>' +
-        '<text x="228" y="136" font-size="9.2">　 3. 肝機能障害の程度（NICE）</text>' +
-        '<path d="M416 54h16" stroke="var(--sm-crit)" stroke-width="2"/>' +
-        '<path d="M416 114h16" stroke="var(--sm-good)" stroke-width="2"/>' +
-        '<rect x="434" y="14" width="196" height="62" rx="7" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.6"/>' +
-        '<text x="444" y="33" font-size="9.8" font-weight="700">身体依存・離脱の危険あり</text>' +
-        '<text x="444" y="50" font-size="8.9">急な減酒・断酒で震え・けいれん等の</text>' +
-        '<text x="444" y="64" font-size="8.9">危険 → 医療のもとで安全に対処計画</text>' +
-        '<rect x="434" y="86" width="196" height="62" rx="7" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.6"/>' +
-        '<text x="444" y="105" font-size="9.8" font-weight="700">肝障害・依存の程度に応じた支援</text>' +
-        '<text x="444" y="122" font-size="8.9">断酒が望ましい場合はその理由を伝え、</text>' +
-        '<text x="444" y="136" font-size="8.9">安全な計画で継続的に支援する</text>' +
+      renderKpis([
+        ['動機づけ面接：抵抗に逆らわず両価性（良い点・困る点）を聞く', 'info'],
+        ['「減らすなら」→ 飲酒量・離脱症状歴・肝障害を先に確かめる', 'warn'],
+        ['希死念慮は直接聴取して緊急性評価 ／ BPSDは痛み・急な混乱を先確認', 'crit']
+      ]) +
+      '<svg class="sm-guide-svg" viewBox="0 0 640 88" role="img" aria-label="動機づけ面接（MI）から減酒・断酒を考える際に、離脱の危険と肝障害を先に確かめる分岐図">' +
+        '<rect x="10" y="10" width="194" height="68" rx="7" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.8"/>' +
+        '<text x="20" y="34" font-size="10.4" font-weight="700">① 抵抗に逆らわず迷いを聞く</text>' +
+        '<text x="20" y="56" font-size="9">来院を認め良い面と困る面を本人の言葉で</text>' +
+        '<path d="M206 44h14" stroke="var(--accent)" stroke-width="2.2"/>' +
+        '<polygon points="220,44 213,39 213,49" fill="var(--accent)"/>' +
+        '<rect x="222" y="10" width="196" height="68" rx="7" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.8"/>' +
+        '<text x="232" y="34" font-size="10.4" font-weight="700">② 変わる言葉＋安全を先評価</text>' +
+        '<text x="232" y="56" font-size="9">減酒の前に飲酒量・離脱歴・肝障害を確認</text>' +
+        '<path d="M420 44h14" stroke="var(--sm-crit)" stroke-width="2.2"/>' +
+        '<polygon points="434,44 427,39 427,49" fill="var(--sm-crit)"/>' +
+        '<rect x="436" y="10" width="194" height="68" rx="7" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.8"/>' +
+        '<text x="446" y="34" font-size="10.4" font-weight="700">③ 離脱リスク・肝障害に対処</text>' +
+        '<text x="446" y="56" font-size="9">急な減酒の離脱を防ぎ医療のもとで計画</text>' +
       '</svg>' +
-      '<p class="sm-guide-note"><b>動機づけ面接（MI）と安全確認：</b>反発に逆らわず両価性（迷い）を扱い、本人から「減らすなら」という言葉が出たら受け止めつつ、急な減酒・断酒による離脱や肝障害の程度を先に確かめます。</p>'
+      '<p class="sm-guide-note sm-2line"><b>型3（動機づけ面接と安全評価）：</b>反発に逆らわず迷いを扱い、「減らすなら」という言葉が出たら急な減酒による離脱や肝障害の程度を先に確かめます。</p>' +
+      '<details class="sm-more"><summary>くわしく（離脱リスク・双極症前ぶれ・うつ病希死念慮・BPSD）</summary><div class="sm-more-body">' +
+        '・身体依存があると急な減酒・断酒で震えやけいれん等の離脱が起こりうるため、医療のもとで安全に対処を計画します（NICE CG100）。<br>' +
+        '・双極症の前ぶれに気づいたら早めに連絡し大きな決定を延ばします（頓服は事前の取り決めがある場合のみ指示に従います）。<br>' +
+        '・うつ病では退職等の大きな決定を延ばし、死にたい気持ちを直接聞いて実行の意思・計画・支えを確かめ、危険が差し迫れば安全確保と緊急対応につなぎます。' +
+      '</div></details>'
     );
   }
 
@@ -1466,16 +1962,19 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
     sec.innerHTML =
       '<div class="sm-guide-head">' +
         '<h2 class="sm-guide-title" id="smGuideTitle">' +
-          '<span class="sm-badge">図解ガイド</span>' +
-          '<span>見て分かる 心理教育と面接の3つの型（回答後の復習にも使えます）</span>' +
+          '<span class="sm-badge">見て分かる</span>' +
+          '<span>心理教育と面接の3つの型（共同意思決定・家族支援・動機づけ面接）</span>' +
         '</h2>' +
-        '<button type="button" class="ghost" id="smGuideToggle" aria-expanded="false">ひらく</button>' +
+        '<button type="button" class="ghost" id="smGuideToggle" aria-expanded="false">図解をひらく</button>' +
+      '</div>' +
+      '<div class="sm-gate-note" id="smGateNote">' +
+        '<span>💡 答える前のネタバレを防ぐため閉じています（3問答えるか「図解をひらく」でいつでも見られます）。</span>' +
       '</div>' +
       '<div class="sm-guide-body" id="smGuideBody" hidden>' +
         '<div class="sm-nav-tabs" role="tablist" aria-label="面接の3つの型">' +
           '<button type="button" class="sm-nav-tab" role="tab" data-smtab="sdm" aria-selected="true">① 共同意思決定（同席確認→理解→共有）</button>' +
           '<button type="button" class="sm-nav-tab" role="tab" data-smtab="ee" aria-selected="false">② 家族支援と感情表出（会話の見比べ）</button>' +
-          '<button type="button" class="sm-nav-tab" role="tab" data-smtab="mi" aria-selected="false">③ 動機づけ面接と離脱・肝障害の評価</button>' +
+          '<button type="button" class="sm-nav-tab" role="tab" data-smtab="mi" aria-selected="false">③ 動機づけ面接と離脱・安全の評価</button>' +
         '</div>' +
         '<div class="sm-guide-pane" id="smGuidePane">' + renderGuidePaneHTML('sdm') + '</div>' +
       '</div>';
@@ -1485,10 +1984,11 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
     var bd = document.getElementById('smGuideBody');
     if (tg && bd) {
       tg.addEventListener('click', function () {
+        userToggledGuide = true;
         var open = bd.hidden;
         bd.hidden = !open;
         tg.setAttribute('aria-expanded', String(open));
-        tg.textContent = open ? 'たたむ' : 'ひらく';
+        tg.textContent = open ? '図解をたたむ' : '図解をひらく';
       });
     }
     sec.addEventListener('click', function (e) {
@@ -1505,23 +2005,23 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
   }
 
   /* =======================================================================
-   * 3. 全8場面の面接場面カード（回答前に出してよい前提状況と観察所見のみ）
+   * 3. 全8場面の面接場面カード（回答前に出してよい前提状況と観察所見のみ・1枠2行以内）
    * ======================================================================= */
   var CASE_SCENES = [
     {
-      pills: [['1回目・外来（退院前）', 'info'], ['22歳男性＋母親（同席同意済）', 'good'], ['様子：少し緊張して座っている', 'warn']],
+      pills: [['1回目・外来（退院前）', 'info'], ['22歳男性＋母親（同席同意済）', 'good'], ['様子：少し緊張して着席', 'warn']],
       illustKey: 'sm-case1-1',
       illustKey2: 'sm-case1-2',
       illustAlt: '退院前の外来診察室で、本人の同意のもと母親が隣に同席し、少し緊張した表情で医師と向き合う22歳男性患者の挿絵',
-      overlayTag: '面接の場面：本人は母親の同席と情報共有に同意済・少し緊張した表情で座っている',
-      cap: '初めての幻覚妄想で入院し落ち着いてきた22歳男性。本人の同意を得て母親が同席しており、これから統合失調症という見立てを伝える場面。',
-      svg: '<svg class="sm-scene-svg" viewBox="0 0 560 74" role="img" aria-label="退院前の外来で本人の同意のもと母親が同席している面接設定図">' +
-        '<rect x="10" y="10" width="264" height="54" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.5"/>' +
-        '<text x="22" y="29" font-size="9.8" font-weight="700">事前の確認（完了）：本人の同意</text>' +
-        '<text x="22" y="48" font-size="9">母親の同席と、病名・治療を母親にも共有することに同意</text>' +
-        '<rect x="284" y="10" width="266" height="54" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.5"/>' +
-        '<text x="296" y="29" font-size="9.8" font-weight="700">診察室での様子：22歳男性と母親</text>' +
-        '<text x="296" y="48" font-size="9">幻覚妄想は落ち着いてきた・本人は少し緊張した顔で着席</text>' +
+      overlayTag: '面接の場面：本人は母親の同席と情報共有に同意済・少し緊張して座っている',
+      cap: '初めての幻覚妄想が落ち着いた22歳男性。本人の同意のもと母親が同席し、統合失調症と伝える場面。',
+      svg: '<svg class="sm-scene-svg" viewBox="0 0 560 68" role="img" aria-label="退院前の外来で本人の同意のもと母親が同席している面接設定図">' +
+        '<rect x="10" y="8" width="264" height="52" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.5"/>' +
+        '<text x="22" y="27" font-size="9.6" font-weight="700">事前の確認（完了）：本人の同意</text>' +
+        '<text x="22" y="46" font-size="8.8">母親の同席と、病名・治療の共有に本人も同意済</text>' +
+        '<rect x="284" y="8" width="266" height="52" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.5"/>' +
+        '<text x="296" y="27" font-size="9.6" font-weight="700">診察室での様子：22歳男性と母親</text>' +
+        '<text x="296" y="46" font-size="8.8">幻覚妄想は落ち着き、本人は少し緊張して着席</text>' +
       '</svg>'
     },
     {
@@ -1529,14 +2029,14 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
       illustKey: 'sm-case2',
       illustAlt: '外来の診察室で薬のシートを見ながら「ずっと飲むんですか、副作用が怖いです」と話す22歳男性患者と医師の挿絵',
       overlayTag: '面接の場面：抗精神病薬の継続について「ずっと飲むんですか。副作用が怖いです」',
-      cap: '同じ22歳男性。抗精神病薬を続けることについて話す中で、副作用への恐れと「ずっと飲むのか」という疑問を口にした場面。',
-      svg: '<svg class="sm-scene-svg" viewBox="0 0 560 74" role="img" aria-label="抗精神病薬の継続に対する本人の疑問と不安を示す場面図">' +
-        '<rect x="10" y="10" width="272" height="54" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.5"/>' +
-        '<text x="22" y="29" font-size="9.8" font-weight="700">本人の言葉：「薬って、ずっと飲むんですか」</text>' +
-        '<text x="22" y="48" font-size="9">「副作用が怖いです」と率直に不安を話している</text>' +
-        '<rect x="292" y="10" width="258" height="54" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.5"/>' +
-        '<text x="304" y="29" font-size="9.8" font-weight="700">今日の面接のテーマ</text>' +
-        '<text x="304" y="48" font-size="9">副作用の説明・続ける期間と理由・飲み忘れ防止の相談</text>' +
+      cap: '同じ22歳男性。抗精神病薬を続けることについて、副作用への恐れと服用期間の疑問を口にした場面。',
+      svg: '<svg class="sm-scene-svg" viewBox="0 0 560 68" role="img" aria-label="抗精神病薬の継続に対する本人の疑問と不安を示す場面図">' +
+        '<rect x="10" y="8" width="272" height="52" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.5"/>' +
+        '<text x="22" y="27" font-size="9.6" font-weight="700">本人の言葉：「薬って、ずっと飲むんですか」</text>' +
+        '<text x="22" y="46" font-size="8.8">「副作用が怖いです」と率直に不安を話している</text>' +
+        '<rect x="292" y="8" width="258" height="52" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.5"/>' +
+        '<text x="304" y="27" font-size="9.6" font-weight="700">今日の面接のテーマ</text>' +
+        '<text x="304" y="46" font-size="8.8">副作用と対処・続ける理由・飲み忘れ防止の相談</text>' +
       '</svg>'
     },
     {
@@ -1544,14 +2044,14 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
       illustKey: 'sm-case3',
       illustAlt: '半年後に復学して元気な様子で外来を訪れ、「もう治ったと思う、薬をやめたい」と話す22歳男性患者の挿絵',
       overlayTag: '面接の場面：半年後に復学し症状はほぼ消失・「もう治ったと思う。薬をやめたい」',
-      cap: '退院から半年後。復学を果たして症状はほとんどなく、本人から「もう治ったと思う。薬をやめたい」と切り出された場面。',
-      svg: '<svg class="sm-scene-svg" viewBox="0 0 560 74" role="img" aria-label="半年後の復学と薬をやめたいという本人の希望を示す場面図">' +
-        '<rect x="10" y="10" width="256" height="54" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.5"/>' +
-        '<text x="22" y="29" font-size="9.8" font-weight="700">この半年間の経過</text>' +
-        '<text x="22" y="48" font-size="9">症状はほとんどなくなり、学校へ復学できている</text>' +
-        '<rect x="276" y="10" width="274" height="54" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.5"/>' +
-        '<text x="288" y="29" font-size="9.8" font-weight="700">本人の希望：「もう治ったと思う」</text>' +
-        '<text x="288" y="48" font-size="9">「薬をやめたい」と主治医に打ち明けたところ</text>' +
+      cap: '退院から半年後。復学して症状はほとんどなく、本人から「もう治ったと思う。薬をやめたい」と切り出された場面。',
+      svg: '<svg class="sm-scene-svg" viewBox="0 0 560 68" role="img" aria-label="半年後の復学と薬をやめたいという本人の希望を示す場面図">' +
+        '<rect x="10" y="8" width="256" height="52" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.5"/>' +
+        '<text x="22" y="27" font-size="9.6" font-weight="700">この半年間の経過：復学を達成</text>' +
+        '<text x="22" y="46" font-size="8.8">症状はほとんどなくなり学校生活に戻れている</text>' +
+        '<rect x="276" y="8" width="274" height="52" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.5"/>' +
+        '<text x="288" y="27" font-size="9.6" font-weight="700">本人の希望：「もう治ったと思う」</text>' +
+        '<text x="288" y="46" font-size="8.8">「薬をやめたい」と主治医に打ち明けたところ</text>' +
       '</svg>'
     },
     {
@@ -1559,14 +2059,14 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
       illustKey: 'sm-case4',
       illustAlt: '家族教室のあとに残り、「私の育て方が悪かったんでしょうか」と医師に相談する母親の挿絵',
       overlayTag: '面接の場面：家族教室のあとに残った母親「私の育て方が悪かったんでしょうか…」',
-      cap: '家族教室の終了後、母親が残って「私の育て方が悪かったんでしょうか。最近は、あの子が昼まで寝ているとつい怒ってしまって…」と打ち明けた場面。',
-      svg: '<svg class="sm-scene-svg" viewBox="0 0 560 74" role="img" aria-label="家族教室後に母親が語った自責感と家庭での困りごとを示す場面図">' +
-        '<rect x="10" y="10" width="268" height="54" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.5"/>' +
-        '<text x="22" y="29" font-size="9.8" font-weight="700">母親の言葉①：「私の育て方が悪かった？」</text>' +
-        '<text x="22" y="48" font-size="9">発症の原因が自分にあるのではないかと自分を責めている</text>' +
-        '<rect x="288" y="10" width="262" height="54" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.5"/>' +
-        '<text x="300" y="29" font-size="9.8" font-weight="700">母親の言葉②：「昼まで寝ているとつい怒る」</text>' +
-        '<text x="300" y="48" font-size="9">家庭での日中の過ごし方と声かけに悩んでいる</text>' +
+      cap: '家族教室のあとに母親が残り、「私の育て方が悪かったんでしょうか。昼まで寝ているとつい怒って…」と話す場面。',
+      svg: '<svg class="sm-scene-svg" viewBox="0 0 560 68" role="img" aria-label="家族教室後に母親が語った自責感と家庭での困りごとを示す場面図">' +
+        '<rect x="10" y="8" width="268" height="52" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.5"/>' +
+        '<text x="22" y="27" font-size="9.6" font-weight="700">母親の言葉①：「私の育て方が悪かった？」</text>' +
+        '<text x="22" y="46" font-size="8.8">発症の原因が自分にあるのではないかと自責している</text>' +
+        '<rect x="288" y="8" width="262" height="52" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.5"/>' +
+        '<text x="300" y="27" font-size="9.6" font-weight="700">母親の言葉②：「昼まで寝ているとつい怒る」</text>' +
+        '<text x="300" y="46" font-size="8.8">家庭での日中の過ごし方と声かけに悩んでいる</text>' +
       '</svg>'
     },
     {
@@ -1574,14 +2074,14 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
       illustKey: 'sm-case5',
       illustAlt: '外来の診察室で、再発による入院を防ぐ方法を落ち着いた様子で主治医に相談する35歳女性患者の挿絵',
       overlayTag: '面接の場面：躁病エピソードで2回入院歴のある35歳女性（現在安定）「どうしたら防げますか」',
-      cap: '双極症で過去に2回の躁病エピソードによる入院歴がある35歳女性。現在は安定しており、本人から再発予防について尋ねられた場面。',
-      svg: '<svg class="sm-scene-svg" viewBox="0 0 560 74" role="img" aria-label="双極症の安定期にある本人が過去の入院を踏まえて再発予防を相談する場面図">' +
-        '<rect x="10" y="10" width="262" height="54" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.5"/>' +
-        '<text x="22" y="29" font-size="9.8" font-weight="700">これまでの経過：躁病エピソードで入院2回</text>' +
-        '<text x="22" y="48" font-size="9">現在は気分・生活とも落ち着いた安定期にある</text>' +
-        '<rect x="282" y="10" width="268" height="54" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.5"/>' +
-        '<text x="294" y="29" font-size="9.8" font-weight="700">本人の相談：「また入院するのはいや」</text>' +
-        '<text x="294" y="48" font-size="9">「どうしたら防げますか」と前ぶれと備えを知りたがっている</text>' +
+      cap: '双極症で2回の躁病入院歴がある35歳女性。現在は安定しており、再発を防ぐ方法を相談された場面。',
+      svg: '<svg class="sm-scene-svg" viewBox="0 0 560 68" role="img" aria-label="双極症の安定期にある本人が過去の入院を踏まえて再発予防を相談する場面図">' +
+        '<rect x="10" y="8" width="262" height="52" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.5"/>' +
+        '<text x="22" y="27" font-size="9.6" font-weight="700">これまでの経過：躁病エピソードで入院2回</text>' +
+        '<text x="22" y="46" font-size="8.8">現在は気分・生活とも落ち着いた安定期にある</text>' +
+        '<rect x="282" y="8" width="268" height="52" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.5"/>' +
+        '<text x="294" y="27" font-size="9.6" font-weight="700">本人の相談：「また入院するのはいや」</text>' +
+        '<text x="294" y="46" font-size="8.8">「どうしたら防げますか」と前ぶれと備えを相談</text>' +
       '</svg>'
     },
     {
@@ -1589,14 +2089,14 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
       illustKey: 'sm-case6',
       illustAlt: 'スーツ姿で肩を落とし、「休んだら周りに迷惑がかかる。会社を辞めて田舎に帰ろうか」と話す42歳男性患者の挿絵',
       overlayTag: '面接の場面：うつ病と診断し休職を勧めた42歳男性「会社を辞めて田舎に帰ろうかと…」',
-      cap: 'うつ病と診断され休職を勧められた42歳男性。「休んだら周りに迷惑がかかる。それに、会社を辞めて田舎に帰ろうかと思っています」と話す場面。',
-      svg: '<svg class="sm-scene-svg" viewBox="0 0 560 74" role="img" aria-label="休職へのためらいと退職・転居を口にするうつ病患者の場面図">' +
-        '<rect x="10" y="10" width="268" height="54" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.5"/>' +
-        '<text x="22" y="29" font-size="9.8" font-weight="700">本人の発言①：「休んだら周りに迷惑がかかる」</text>' +
-        '<text x="22" y="48" font-size="9">休養や負担調整に対して申し訳なさを強く感じている</text>' +
-        '<rect x="288" y="10" width="262" height="54" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
-        '<text x="300" y="29" font-size="9.8" font-weight="700">本人の発言②：「会社を辞めて田舎に帰ろうか」</text>' +
-        '<text x="300" y="48" font-size="9">退職や転居の考えを口にしており、安全確認も必要な局面</text>' +
+      cap: 'うつ病と診断し休職を勧めた42歳男性。「休んだら迷惑がかかる。会社を辞めて田舎に帰ろうかと」と話す場面。',
+      svg: '<svg class="sm-scene-svg" viewBox="0 0 560 68" role="img" aria-label="休職へのためらいと退職・転居を口にするうつ病患者の場面図">' +
+        '<rect x="10" y="8" width="268" height="52" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.5"/>' +
+        '<text x="22" y="27" font-size="9.6" font-weight="700">本人の発言①：「休んだら周りに迷惑がかかる」</text>' +
+        '<text x="22" y="46" font-size="8.8">休養や負担調整に対して申し訳なさを強く感じている</text>' +
+        '<rect x="288" y="8" width="262" height="52" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
+        '<text x="300" y="27" font-size="9.6" font-weight="700">本人の発言②：「会社を辞めて田舎に帰ろうか」</text>' +
+        '<text x="300" y="46" font-size="8.8">退職や転居を口にしており安全確認も必要な局面</text>' +
       '</svg>'
     },
     {
@@ -1604,14 +2104,14 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
       illustKey: 'sm-case7',
       illustAlt: '物忘れ外来で、80歳の母親から毎日財布を盗まれたと責められて疲弊し医師に相談する娘の挿絵',
       overlayTag: '面接の場面：80歳母（アルツハイマー型認知症）と暮らす娘「違うと説明してもますます怒って…」',
-      cap: 'アルツハイマー型認知症の80歳の母親と暮らす娘が相談に来院。「母が毎日『財布を盗まれた』と私を責めるんです。違うと説明しても、ますます怒って…」と話す場面。',
-      svg: '<svg class="sm-scene-svg" viewBox="0 0 560 74" role="img" aria-label="物盗られの訴えと家族の疲弊を示す物忘れ外来の相談場面図">' +
-        '<rect x="10" y="10" width="272" height="54" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.5"/>' +
-        '<text x="22" y="29" font-size="9.8" font-weight="700">家庭での様子：母「財布を盗まれた」</text>' +
-        '<text x="22" y="48" font-size="9">娘が「違う」と説明しても、ますます怒りが強まっている</text>' +
-        '<rect x="292" y="10" width="258" height="54" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.5"/>' +
-        '<text x="304" y="29" font-size="9.8" font-weight="700">相談に来た人：同居する娘（主な介護者）</text>' +
-        '<text x="304" y="48" font-size="9">毎日の訴えにどう関わるかと、自身の介護疲れを抱えている</text>' +
+      cap: 'アルツハイマー型認知症の80歳母と暮らす娘が来院。「毎日『財布を盗まれた』と責められ、説明しても怒る」と話す場面。',
+      svg: '<svg class="sm-scene-svg" viewBox="0 0 560 68" role="img" aria-label="物盗られの訴えと家族の疲弊を示す物忘れ外来の相談場面図">' +
+        '<rect x="10" y="8" width="272" height="52" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.5"/>' +
+        '<text x="22" y="27" font-size="9.6" font-weight="700">家庭での様子：母「財布を盗まれた」</text>' +
+        '<text x="22" y="46" font-size="8.8">娘が「違う」と説明しても、ますます怒りが強まる</text>' +
+        '<rect x="292" y="8" width="258" height="52" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.5"/>' +
+        '<text x="304" y="27" font-size="9.6" font-weight="700">相談に来た人：同居する娘（主な介護者）</text>' +
+        '<text x="304" y="46" font-size="8.8">毎日の訴えへの関わり方と自身の介護疲れを抱える</text>' +
       '</svg>'
     },
     {
@@ -1620,56 +2120,23 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
       illustKey2: 'sm-case8-2',
       illustAlt: '診察室で腕を組み「妻に言われて来ただけ。酒はやめる気はない」と話す50歳男性患者と、穏やかに聴く医師の挿絵',
       overlayTag: '面接の場面：肝機能障害で内科から紹介・腕を組んで「妻に言われて来ただけ。酒はやめる気はない」',
-      cap: '肝機能障害で内科から紹介された50歳男性。「妻に言われて来ただけ。酒はやめる気はない。飲まなきゃやってられない」と腕を組んでいる場面。',
-      svg: '<svg class="sm-scene-svg" viewBox="0 0 560 74" role="img" aria-label="内科から紹介され腕を組んで受診した50歳男性の場面図">' +
-        '<rect x="10" y="10" width="268" height="54" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
-        '<text x="22" y="29" font-size="9.8" font-weight="700">診察室での姿勢と言葉：腕を組んで着席</text>' +
-        '<text x="22" y="48" font-size="9">「妻に言われて来ただけ。酒はやめる気はない」</text>' +
-        '<rect x="288" y="10" width="262" height="54" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.5"/>' +
-        '<text x="300" y="29" font-size="9.8" font-weight="700">受診の背景</text>' +
-        '<text x="300" y="48" font-size="9">内科で肝機能障害を指摘され、妻に心配されて来院している</text>' +
+      cap: '肝機能障害で内科から紹介された50歳男性。「妻に言われて来ただけ。酒はやめる気はない」と腕を組んでいる場面。',
+      svg: '<svg class="sm-scene-svg" viewBox="0 0 560 68" role="img" aria-label="内科から紹介され腕を組んで受診した50歳男性の場面図">' +
+        '<rect x="10" y="8" width="268" height="52" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
+        '<text x="22" y="27" font-size="9.6" font-weight="700">診察室での姿勢と言葉：腕を組んで着席</text>' +
+        '<text x="22" y="46" font-size="8.8">「妻に言われて来ただけ。酒はやめる気はない」</text>' +
+        '<rect x="288" y="8" width="262" height="52" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.5"/>' +
+        '<text x="300" y="27" font-size="9.6" font-weight="700">受診の背景：内科からの紹介</text>' +
+        '<text x="300" y="46" font-size="8.8">肝機能障害を指摘され、妻に心配されて来院</text>' +
       '</svg>'
     }
   ];
-
-  var motionTimer = null;
-  var motionPlaying = false;
-
-  function clearMotionTimer() {
-    if (motionTimer) {
-      clearInterval(motionTimer);
-      motionTimer = null;
-    }
-    motionPlaying = false;
-  }
-
-  function startMotionLoop(stageEl, btnEl, onceOnly) {
-    clearMotionTimer();
-    if (!stageEl) return;
-    motionPlaying = true;
-    if (btnEl) btnEl.textContent = '⏸ 動きを止める';
-    var ticks = 0;
-    stageEl.classList.add('is-step2');
-    motionTimer = setInterval(function () {
-      if (!document.body.contains(stageEl)) {
-        clearMotionTimer();
-        return;
-      }
-      ticks++;
-      stageEl.classList.toggle('is-step2');
-      if (onceOnly && ticks >= 5) {
-        stageEl.classList.remove('is-step2');
-        clearMotionTimer();
-        if (btnEl) btnEl.textContent = '▶ 動きを見る';
-      }
-    }, 700);
-  }
 
   function renderCaseSceneCardHTML(ci) {
     var sc = CASE_SCENES[ci] || CASE_SCENES[0];
     var src1 = getImg(sc.illustKey);
     var src2 = sc.illustKey2 ? getImg(sc.illustKey2) : null;
-    var hasMotion = !!sc.illustKey2;
+    var hasMotion = !!(src1 && src2);
 
     var pillsHTML = (sc.pills || []).map(function (p) {
       return '<span class="sm-pill ' + esc(p[1]) + '">' + esc(p[0]) + '</span>';
@@ -1690,8 +2157,8 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
     if (hasMotion) {
       motionBarHTML =
         '<div class="sm-motion-bar">' +
-          '<span class="sm-scene-cap">※2枚の挿絵を切り替えて面接中の本人の姿勢・表情の変化を再現します</span>' +
-          '<button type="button" class="sm-motion-btn" id="smMotionToggleBtn">▶ 動きを見る</button>' +
+          '<span class="sm-scene-cap">※ボタンを押すと2枚の挿絵で面接中の姿勢・表情の変化を1回切り替えます</span>' +
+          '<button type="button" class="sm-motion-btn" id="smMotionToggleBtn">次の姿勢を見る</button>' +
         '</div>';
     }
 
@@ -1709,7 +2176,8 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
   }
 
   /* =======================================================================
-   * 4. 全24問（8場面×3問）の回答後SVG解説図（チャッピー査読の絵の案6件を含む）
+   * 4. 全24問（8場面×3問）の回答後専用SVG解説図（チャッピー査読の絵の案6件を含む）
+   *    （要点バッジ＋1枠2行以内SVG＋2行要約＋「くわしく」折りたたみ）
    * ======================================================================= */
   function buildQuestionVis(ci, qi) {
     switch (ci + '-' + qi) {
@@ -1717,73 +2185,63 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
       case '0-0':
         /* 査読・絵の案1：共同意思決定の図では、まず本人が母親の同席と情報共有の範囲を選び、続いて本人の理解を聞く流れを示す */
         return {
-          title: '図解：同席と共有範囲の確認から「本人の理解」を聞くまでの順序（NICE CG178）',
-          cap: 'まず成人本人が母親の同席と共有範囲を選び（事前同意）、面接では本人が今どう理解しているかから話を始めます。本人を外して家族だけに話すのは避けます。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 112" role="img" aria-label="本人が母親の同席と情報共有の範囲を選び、続いて本人の理解を聞く流れ図">' +
-            '<rect x="10" y="14" width="164" height="84" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
-            '<text x="20" y="34" font-size="9.8" font-weight="700">① 同席と共有範囲の選択</text>' +
-            '<text x="20" y="52" font-size="8.8">・本人が母親の同席を選択</text>' +
-            '<text x="20" y="67" font-size="8.8">・病名や治療を母親にも</text>' +
-            '<text x="20" y="81" font-size="8.8">　伝える範囲を事前に確認</text>' +
-            '<path d="M178 56h14" stroke="var(--accent)" stroke-width="2"/>' +
-            '<polygon points="192,56 185,51 185,61" fill="var(--accent)"/>' +
-            '<rect x="194" y="14" width="172" height="84" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="2"/>' +
-            '<text x="204" y="34" font-size="9.8" font-weight="700">② 本人の理解から聞く（最初）</text>' +
-            '<text x="204" y="52" font-size="8.8" font-weight="700">「入院のきっかけを、今どう</text>' +
-            '<text x="204" y="66" font-size="8.8" font-weight="700">　考えていますか」</text>' +
-            '<text x="204" y="83" font-size="8.6">→ 誤解や不安を見つけられる</text>' +
-            '<path d="M370 56h14" stroke="var(--accent)" stroke-width="2"/>' +
-            '<polygon points="384,56 377,51 377,61" fill="var(--accent)"/>' +
-            '<rect x="386" y="14" width="164" height="84" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>' +
-            '<text x="396" y="34" font-size="9.8" font-weight="700">③ 本人の言葉に続けて説明</text>' +
-            '<text x="396" y="52" font-size="8.8">・見立てと治療の見通しを共有</text>' +
-            '<text x="396" y="68" font-size="8.8">・× 本人を外して家族だけに話す</text>' +
-            '<text x="396" y="83" font-size="8.8">・× 一方的な確定通告・脅し</text>' +
+          title: '図解：同席と共有範囲の選択から「本人の理解」を聞くまでの順序',
+          kpis: [['事前同意：母親の同席と共有範囲を本人が選択', 'info'], ['最初の一言：本人が今どう理解しているか聞く', 'ok']],
+          shortCap: 'まず成人本人が母親の同席と共有範囲を選び、面接は本人の今の理解を聞くことから始めます。',
+          moreCap: 'NICE統合失調症指針（CG178）および悪い知らせを伝える手順。本人の言葉から始めると説明が届きやすく誤解にも気づけます。本人を外して家族だけに話すのは避けます。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 86" role="img" aria-label="本人が母親の同席と情報共有の範囲を選び、続いて本人の理解を聞く流れ図">' +
+            '<rect x="10" y="10" width="168" height="66" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
+            '<text x="20" y="32" font-size="9.6" font-weight="700">① 同席と共有範囲の選択</text>' +
+            '<text x="20" y="54" font-size="8.6">本人が母親同席と伝える範囲を選択</text>' +
+            '<path d="M180 43h12" stroke="var(--accent)" stroke-width="2"/>' +
+            '<polygon points="192,43 185,38 185,48" fill="var(--accent)"/>' +
+            '<rect x="194" y="10" width="174" height="66" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+            '<text x="204" y="32" font-size="9.6" font-weight="700">② 本人の理解から聞く（最初）</text>' +
+            '<text x="204" y="54" font-size="8.6">「きっかけを今どう考えていますか」</text>' +
+            '<path d="M370 43h12" stroke="var(--accent)" stroke-width="2"/>' +
+            '<polygon points="382,43 375,38 375,48" fill="var(--accent)"/>' +
+            '<rect x="384" y="10" width="166" height="66" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>' +
+            '<text x="394" y="32" font-size="9.6" font-weight="700">③ 本人の言葉に続けて説明</text>' +
+            '<text x="394" y="54" font-size="8.6">✗ 本人を外して家族だけに話さない</text>' +
           '</svg>'
         };
       case '0-1':
         return {
           title: '図解：ストレス脆弱性モデル（複数の要因と治療・支援による回復）',
-          cap: '発症にはもともとのなりやすさにストレスなど複数の要因が関わります（WHO）。性格の弱さや家庭の育て方を責める説明は避けます。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 108" role="img" aria-label="複数の要因が関わるストレス脆弱性モデルと治療・支援による回復の図">' +
-            '<rect x="10" y="12" width="172" height="84" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
-            '<text x="20" y="32" font-size="9.8" font-weight="700">発症に関わる複数の要因</text>' +
-            '<text x="20" y="50" font-size="8.8">・もともとのなりやすさ（脆弱性）</text>' +
-            '<text x="20" y="66" font-size="8.8">・環境の変化やストレスの重なり</text>' +
-            '<text x="20" y="82" font-size="8.5">※頻度は集計法で変わるため一律断定しない</text>' +
-            '<path d="M186 54h16" stroke="var(--accent)" stroke-width="2"/>' +
-            '<rect x="204" y="12" width="172" height="84" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
-            '<text x="214" y="32" font-size="9.8" font-weight="700">治療と生活の支援で支える</text>' +
-            '<text x="214" y="50" font-size="8.8">・薬物療法で症状の波を和らげる</text>' +
-            '<text x="214" y="66" font-size="8.8">・心理教育・休養・環境の調整</text>' +
-            '<text x="214" y="82" font-size="8.8" font-weight="700">→ 回復を目指せることを伝える</text>' +
-            '<rect x="386" y="12" width="164" height="84" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
-            '<text x="396" y="32" font-size="9.8" font-weight="700">× 避ける説明</text>' +
-            '<text x="396" y="50" font-size="8.8">・「性格の弱さが原因」</text>' +
-            '<text x="396" y="66" font-size="8.8">・「家庭での育て方が原因」</text>' +
-            '<text x="396" y="82" font-size="8.8">・「薬だけで完全に消える」</text>' +
+          kpis: [['発症要因：もともとのなりやすさ＋ストレス等の複数要因', 'info'], ['治療と生活支援で回復を目指せる', 'ok']],
+          shortCap: '複数の要因が重なって発症に関わり、薬物療法と生活支援で回復を目指せることを伝えます。',
+          moreCap: 'WHO統合失調症ファクトシート。「性格の弱さ」や「家庭での育て方」を原因として本人や家族を責める説明、あるいは「薬だけで完全に消える」という断定は避けます。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 86" role="img" aria-label="複数の要因が関わるストレス脆弱性モデルと治療・支援による回復の図">' +
+            '<rect x="10" y="10" width="176" height="66" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
+            '<text x="20" y="32" font-size="9.6" font-weight="700">発症に関わる複数の要因</text>' +
+            '<text x="20" y="54" font-size="8.6">なりやすさ（脆弱性）＋ストレス等</text>' +
+            '<path d="M188 43h14" stroke="var(--accent)" stroke-width="2"/>' +
+            '<rect x="204" y="10" width="180" height="66" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+            '<text x="214" y="32" font-size="9.6" font-weight="700">◎ 治療と生活の支援で回復へ</text>' +
+            '<text x="214" y="54" font-size="8.6">薬物療法＋心理教育・休養・環境調整</text>' +
+            '<rect x="394" y="10" width="156" height="66" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
+            '<text x="404" y="32" font-size="9.6" font-weight="700">✗ 避ける説明</text>' +
+            '<text x="404" y="54" font-size="8.6">性格や育て方のせいにする</text>' +
           '</svg>'
         };
       case '0-2':
         return {
           title: '図解：不安の受け止めと、個人差を踏まえたリカバリーの見通し',
-          cap: '経過には個人差があり一律には断定できませんが、まず不安を受け止め、治療と支援で症状が落ち着き自分らしい生活を送る人もいると伝えます。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 106" role="img" aria-label="一生治らないのかという不安を受け止め、個人差を踏まえて希望とリカバリーを伝える図">' +
-            '<rect x="10" y="14" width="164" height="78" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.6"/>' +
-            '<text x="20" y="34" font-size="9.8" font-weight="700">① まず不安を受け止める</text>' +
-            '<text x="20" y="52" font-size="8.8">本人「一生治らないんですか」</text>' +
-            '<text x="20" y="70" font-size="9" font-weight="700">→「不安ですよね」と共感</text>' +
-            '<path d="M178 53h14" stroke="var(--accent)" stroke-width="2"/>' +
-            '<rect x="194" y="14" width="182" height="78" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
-            '<text x="204" y="34" font-size="9.8" font-weight="700">② 個人差と回復の見通し（WHO）</text>' +
-            '<text x="204" y="52" font-size="8.8">・経過には個人差がある（一律に断定しない）</text>' +
-            '<text x="204" y="68" font-size="8.8">・治療で症状が落ち着き、仕事や学校、</text>' +
-            '<text x="204" y="81" font-size="8.8">　自分らしい生活を送る人もいる</text>' +
-            '<path d="M380 53h14" stroke="var(--accent)" stroke-width="2"/>' +
-            '<rect x="396" y="14" width="154" height="78" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>' +
-            '<text x="406" y="34" font-size="9.8" font-weight="700">③ リカバリーを一緒に目指す</text>' +
-            '<text x="406" y="52" font-size="8.8">・再発予防と生活支援を継続</text>' +
-            '<text x="406" y="68" font-size="8.8">・本人が望む生活を目標に</text>' +
+          kpis: [['第一歩：「不安ですよね」と気持ちを受け止める', 'warn'], ['見通し：個人差を踏まえ落ち着いて暮らす人もいると伝える', 'ok']],
+          shortCap: 'まず不安を受け止め、経過には個人差があり治療と支援で落ち着いて暮らす人もいると伝えます。',
+          moreCap: '一律に割合を断定したり「一生変わらない」と突き放したりせず、再発予防と生活支援を続けながら本人が望む生活（リカバリー）を一緒に目指します。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 86" role="img" aria-label="一生治らないのかという不安を受け止め、個人差を踏まえて希望とリカバリーを伝える図">' +
+            '<rect x="10" y="10" width="166" height="66" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.6"/>' +
+            '<text x="20" y="32" font-size="9.6" font-weight="700">① まず不安を受け止める</text>' +
+            '<text x="20" y="54" font-size="8.6">「不安ですよね」と気持ちに共感</text>' +
+            '<path d="M178 43h14" stroke="var(--accent)" stroke-width="2"/>' +
+            '<rect x="194" y="10" width="186" height="66" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+            '<text x="204" y="32" font-size="9.6" font-weight="700">② 個人差と回復の見通し（WHO）</text>' +
+            '<text x="204" y="54" font-size="8.6">治療で落ち着き仕事や学校へ戻る人も</text>' +
+            '<path d="M382 43h14" stroke="var(--accent)" stroke-width="2"/>' +
+            '<rect x="398" y="10" width="152" height="66" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>' +
+            '<text x="408" y="32" font-size="9.6" font-weight="700">③ リカバリーを一緒に</text>' +
+            '<text x="408" y="54" font-size="8.6">望む生活を長期に支える</text>' +
           '</svg>'
         };
 
@@ -1791,56 +2249,51 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
       case '1-0':
         return {
           title: '図解：副作用と出たときの対処を「先に」話しておく理由',
-          cap: '知らされていない副作用は自己中断の大きな原因になります。起こりうる副作用と「出たら相談して調整できること」を事前に共有します。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 106" role="img" aria-label="副作用と対処を事前に説明する流れと隠した場合の自己中断リスクの対比図">' +
-            '<rect x="10" y="12" width="266" height="82" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
-            '<text x="20" y="32" font-size="9.8" font-weight="700">◎ 事前に副作用と対処を共有する</text>' +
-            '<text x="20" y="50" font-size="8.8">・よくある副作用（眠気・体重増加・そわそわ感など）</text>' +
-            '<text x="20" y="66" font-size="8.8">・出たときの相談先と調整方法（減量・変更など）</text>' +
-            '<text x="20" y="82" font-size="8.8" font-weight="700">→ 出たときに我慢せず主治医へ相談でき、中断を防ぐ</text>' +
-            '<rect x="286" y="12" width="264" height="82" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
-            '<text x="296" y="32" font-size="9.8" font-weight="700">× 「副作用はない」「我慢して」と伝える</text>' +
-            '<text x="296" y="50" font-size="8.8">・実際に眠気やそわそわ感が出たとき驚きと不信感</text>' +
-            '<text x="296" y="66" font-size="8.8">・主治医に言い出せないまま服薬を自己中断しやすい</text>' +
-            '<text x="296" y="82" font-size="8.8">→ 再発の大きな引き金になる</text>' +
+          kpis: [['事前説明：よくある副作用＋出たときの相談と調整法', 'ok'], ['未説明の副作用は自己中断の大きな原因', 'crit']],
+          shortCap: '起こりうる副作用と「出たら相談して調整できること」を先に伝えると、自己中断を防げます。',
+          moreCap: '眠気・体重増加・そわそわ感などの副作用を伏せたり「副作用はない」「出ても我慢して」と伝えたりすると、出たときに相談できず服薬中断につながります。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 86" role="img" aria-label="副作用と対処を事前に説明する流れと隠した場合の自己中断リスクの対比図">' +
+            '<rect x="10" y="10" width="266" height="66" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+            '<text x="20" y="32" font-size="9.8" font-weight="700">◎ 事前に副作用と対処法を共有する</text>' +
+            '<text x="20" y="54" font-size="8.8">出たときに我慢せず相談でき、減量・変更で継続へ</text>' +
+            '<rect x="286" y="10" width="264" height="66" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
+            '<text x="296" y="32" font-size="9.8" font-weight="700">✗ 「副作用はない」「我慢して」と伝える</text>' +
+            '<text x="296" y="54" font-size="8.8">出現時に不信感が強まり自己中断・再発の引き金に</text>' +
           '</svg>'
         };
       case '1-1':
         return {
           title: '図解：維持療法の理由と本人の目標を結びつける共同意思決定',
-          cap: '初発の統合失調症では症状が落ち着いた後も一定期間の維持療法が再発を減らします。一方的な命令ではなく、本人の目標と結びつけて一緒に決めます。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 106" role="img" aria-label="維持療法による再発予防の根拠と本人の生活目標を重ねて一緒に決める図">' +
-            '<rect x="10" y="14" width="174" height="78" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
-            '<text x="20" y="34" font-size="9.8" font-weight="700">医学的な見通し（医師から）</text>' +
-            '<text x="20" y="52" font-size="8.8">・症状が落ち着いた後も一定期間の</text>' +
-            '<text x="20" y="67" font-size="8.8">　維持療法が再発を大きく減らす</text>' +
-            '<text x="196" y="56" text-anchor="middle" font-size="14" font-weight="700">＋</text>' +
-            '<rect x="208" y="14" width="160" height="78" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>' +
-            '<text x="218" y="34" font-size="9.8" font-weight="700">本人の希望・生活目標</text>' +
-            '<text x="218" y="52" font-size="8.8">・復学や仕事を安定して続けたい</text>' +
-            '<text x="218" y="67" font-size="8.8">・副作用の負担は少なくしたい</text>' +
-            '<path d="M372 53h14" stroke="var(--sm-good)" stroke-width="2"/>' +
-            '<rect x="388" y="14" width="162" height="78" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
-            '<text x="398" y="34" font-size="9.8" font-weight="700">共同意思決定（SDM）</text>' +
-            '<text x="398" y="52" font-size="8.8">・しばらく続ける理由を共有</text>' +
-            '<text x="398" y="68" font-size="8.8">・本人が納得できる形で決定</text>' +
+          kpis: [['医学的根拠：症状軽快後の維持療法が再発を減らす', 'info'], ['共同意思決定：本人の目標（復学・仕事）と結んで相談', 'ok']],
+          shortCap: '症状が落ち着いた後も薬を続けることが再発予防に役立つ理由を説明し、本人の目標と結んで一緒に決めます。',
+          moreCap: '「医者の言うとおり一生飲んで」と命令したり、本人抜きで家族に決めさせたり、「調子が良ければ自分でやめてよい」と丸投げしたりするのは避けます。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 86" role="img" aria-label="維持療法による再発予防の根拠と本人の生活目標を重ねて一緒に決める図">' +
+            '<rect x="10" y="10" width="174" height="66" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
+            '<text x="20" y="32" font-size="9.6" font-weight="700">医学的な見通し（医師）</text>' +
+            '<text x="20" y="54" font-size="8.6">維持療法が再発を大きく減らす</text>' +
+            '<text x="196" y="47" text-anchor="middle" font-size="14" font-weight="700">＋</text>' +
+            '<rect x="208" y="10" width="160" height="66" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>' +
+            '<text x="218" y="32" font-size="9.6" font-weight="700">本人の希望・生活目標</text>' +
+            '<text x="218" y="54" font-size="8.6">復学や生活を安定して続けたい</text>' +
+            '<path d="M372 43h14" stroke="var(--sm-good)" stroke-width="2"/>' +
+            '<rect x="388" y="10" width="162" height="66" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+            '<text x="398" y="32" font-size="9.6" font-weight="700">共同意思決定（SDM）</text>' +
+            '<text x="398" y="54" font-size="8.6">続ける理由を共有し一緒に決定</text>' +
           '</svg>'
         };
       case '1-2':
         return {
           title: '図解：叱責や監視ではなく、生活に合わせて続けやすい形を探す',
-          cap: '生活リズムに合った服薬時刻、回数を減らす処方工夫、お薬カレンダー、必要に応じた持続性注射剤（LAI）の選択肢などを一緒に考えます。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 106" role="img" aria-label="飲み忘れを防ぐ生活密着の工夫と避けるべき対応の対比図">' +
-            '<rect x="10" y="12" width="340" height="82" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+          kpis: [['工夫：生活習慣に合う服薬時刻・回数調整・カレンダー', 'ok'], ['選択肢：必要なら持続性注射剤（LAI）も紹介', 'info']],
+          shortCap: 'いつなら飲みやすいか本人の生活に合う形を一緒に探し、回数調整やお薬カレンダーなどを工夫します。',
+          moreCap: '飲み忘れたときに次回2回分まとめて飲むのは危険です。「意志が弱い」と叱ったり家族に見張らせたりせず、必要なら持続性注射剤（LAI）も選択肢として紹介します。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 86" role="img" aria-label="飲み忘れを防ぐ生活密着の工夫と避けるべき対応の対比図">' +
+            '<rect x="10" y="10" width="336" height="66" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
             '<text x="20" y="32" font-size="9.8" font-weight="700">◎ 本人と一緒に探す「続けやすい仕組み」</text>' +
-            '<text x="20" y="50" font-size="8.8">① 生活習慣（夕食後・歯みがき時など）に合わせた飲みやすい時間</text>' +
-            '<text x="20" y="66" font-size="8.8">② 服用回数を減らす工夫・お薬カレンダーやアラームの活用</text>' +
-            '<text x="20" y="82" font-size="8.8">③ 希望や生活に合わせ、持続性注射剤（LAI）という選択肢も紹介</text>' +
-            '<rect x="360" y="12" width="190" height="82" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
-            '<text x="370" y="32" font-size="9.8" font-weight="700">× 避ける対応</text>' +
-            '<text x="370" y="50" font-size="8.8">・次回に2回分まとめて飲む</text>' +
-            '<text x="370" y="66" font-size="8.8">・「意志が弱い」と叱る</text>' +
-            '<text x="370" y="82" font-size="8.8">・家族に見張らせる</text>' +
+            '<text x="20" y="54" font-size="8.8">生活に合う時刻・回数を減らす工夫・カレンダー・LAIの選択肢</text>' +
+            '<rect x="356" y="10" width="194" height="66" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
+            '<text x="366" y="32" font-size="9.8" font-weight="700">✗ 避ける対応</text>' +
+            '<text x="366" y="54" font-size="8.8">2回分まとめ飲み・叱責・家族の監視</text>' +
           '</svg>'
         };
 
@@ -1848,60 +2301,56 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
       case '2-0':
         return {
           title: '図解：まず回復を認め、「やめたい理由」を聞くことから始める',
-          cap: '頭ごなしに禁止すると自己中断につながります。回復と復学をねぎらい、やめたい背景（副作用・通院負担・気持ち）を聞くと解決策が見えてきます。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 106" role="img" aria-label="回復を認めてやめたい理由を聞き、具体的な解決策へつなぐ3段階図">' +
-            '<rect x="10" y="14" width="166" height="78" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
-            '<text x="20" y="34" font-size="9.8" font-weight="700">① 回復と努力を認める</text>' +
-            '<text x="20" y="52" font-size="8.8">「ここまで頑張りましたね」</text>' +
-            '<text x="20" y="68" font-size="8.8">復学できた歩みを共有する</text>' +
-            '<path d="M180 53h14" stroke="var(--accent)" stroke-width="2"/>' +
-            '<rect x="196" y="14" width="176" height="78" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>' +
-            '<text x="206" y="34" font-size="9.8" font-weight="700">② やめたい理由を聞く</text>' +
-            '<text x="206" y="52" font-size="8.8">・昼の眠気やだるさ（副作用）？</text>' +
-            '<text x="206" y="67" font-size="8.8">・学校で飲む負担？病気の感覚？</text>' +
-            '<path d="M376 53h14" stroke="var(--accent)" stroke-width="2"/>' +
-            '<rect x="392" y="14" width="158" height="78" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
-            '<text x="402" y="34" font-size="9.8" font-weight="700">③ 理由に合った解決策へ</text>' +
-            '<text x="402" y="52" font-size="8.8">・飲む時間や量の調整</text>' +
-            '<text x="402" y="67" font-size="8.8">・副作用の少ない薬への変更</text>' +
+          kpis: [['第一声：「頑張りましたね」と復学と回復を認める', 'ok'], ['背景聴取：やめたい理由が分かれば減量・変更も検討可能', 'info']],
+          shortCap: 'まず回復と復学を認めてやめたい理由を聞くと、減量や薬の変更など別の解決策も見つかります。',
+          moreCap: '頭ごなしに「絶対だめ」「病気が悪くなっている証拠」と否定すると信頼が損なわれ自己中断を招きます。副作用・通院負担・気持ちなど背景を丁寧に聴取します。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 86" role="img" aria-label="回復を認めてやめたい理由を聞き、具体的な解決策へつなぐ3段階図">' +
+            '<rect x="10" y="10" width="166" height="66" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+            '<text x="20" y="32" font-size="9.6" font-weight="700">① 回復と努力を認める</text>' +
+            '<text x="20" y="54" font-size="8.6">「頑張りましたね」と復学を共有</text>' +
+            '<path d="M178 43h14" stroke="var(--accent)" stroke-width="2"/>' +
+            '<rect x="194" y="10" width="176" height="66" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>' +
+            '<text x="204" y="32" font-size="9.6" font-weight="700">② やめたい理由を聞く</text>' +
+            '<text x="204" y="54" font-size="8.6">眠気？飲む負担？病気の感覚？</text>' +
+            '<path d="M372 43h14" stroke="var(--accent)" stroke-width="2"/>' +
+            '<rect x="388" y="10" width="162" height="66" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
+            '<text x="398" y="32" font-size="9.6" font-weight="700">③ 理由に合う解決策へ</text>' +
+            '<text x="398" y="54" font-size="8.6">量の調整や別薬への変更を検討</text>' +
           '</svg>'
         };
       case '2-1':
         return {
-          title: '図解：回復して間もない時期の中止リスクと、段階的な経過観察（NICE CG178）',
-          cap: '回復直後の急な中止は再発の危険が高まります。続ける利点と副作用を話し合い、減量する場合も少しずつ進めながら再発サインを観察します。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 108" role="img" aria-label="回復間もない時期の急な中止リスクと、段階的な減量・経過観察を比較する図">' +
-            '<rect x="10" y="12" width="256" height="84" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
+          title: '図解：回復して間もない時期の中止リスクと、段階的な経過観察',
+          kpis: [['回復直後（半年）：急な中止は再発リスクが高い', 'crit'], ['減量するなら少しずつ進め、再発サインを経過観察', 'ok']],
+          shortCap: '回復して間もない時期は中止で再発しやすいため、利点と副作用を相談し、減量は少しずつ経過を見ます。',
+          moreCap: 'NICE統合失調症指針（CG178）。「再発してもまた飲めばすぐ治る」「復学できたならもう再発しない」といった安易な保証は避け、慎重に続け方を話し合います。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 86" role="img" aria-label="回復間もない時期の急な中止リスクと、段階的な減量・経過観察を比較する図">' +
+            '<rect x="10" y="10" width="256" height="66" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
             '<text x="20" y="32" font-size="9.8" font-weight="700">△ 回復して間もない時期の急な中止</text>' +
-            '<text x="20" y="50" font-size="8.8">・症状が消えてすぐの中断は再発の危険が高い</text>' +
-            '<text x="20" y="66" font-size="8.8">・再発すると学業や生活の立て直しに時間がかかる</text>' +
-            '<text x="20" y="82" font-size="8.8">（「また飲めばすぐ治る」とは限らない）</text>' +
-            '<rect x="278" y="12" width="272" height="84" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+            '<text x="20" y="54" font-size="8.8">再発リスクが高く、学業や生活の立て直しに負担</text>' +
+            '<rect x="278" y="10" width="272" height="66" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
             '<text x="288" y="32" font-size="9.8" font-weight="700">◎ 本人と一緒に進める再発予防（NICE CG178）</text>' +
-            '<text x="288" y="50" font-size="8.8">・今の時期に続ける利点と副作用を天秤にかけて相談</text>' +
-            '<text x="288" y="66" font-size="8.8">・減量する場合は一気にやめず、少しずつ段階的に進める</text>' +
-            '<text x="288" y="82" font-size="8.8" font-weight="700">・前ぶれのサインを共有し、注意深く経過観察する</text>' +
+            '<text x="288" y="54" font-size="8.8">利点と副作用を相談し、減量は少しずつ再発サインを観察</text>' +
           '</svg>'
         };
       case '2-2':
         return {
-          title: '図解：クライシスプラン（再発の前ぶれサインと対処の表・NICE CG178）',
-          cap: '本人に特有の前ぶれサイン（不眠・音への過敏・視線が気になる等）と、気づいたときの早めの対処・相談先を一緒に表にしておきます。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 106" role="img" aria-label="再発の前ぶれサインと早めの対処・連絡先をまとめたクライシスプランの図">' +
-            '<rect x="10" y="14" width="176" height="78" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.6"/>' +
-            '<text x="20" y="34" font-size="9.6" font-weight="700">① 本人に特有の前ぶれサイン</text>' +
-            '<text x="20" y="52" font-size="8.8">・眠れない日が続く</text>' +
-            '<text x="20" y="67" font-size="8.8">・物音や人の視線が過度に気になる</text>' +
-            '<path d="M190 53h14" stroke="var(--accent)" stroke-width="2"/>' +
-            '<rect x="206" y="14" width="168" height="78" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
-            '<text x="216" y="34" font-size="9.6" font-weight="700">② 気づいたときの自分の対処</text>' +
-            '<text x="216" y="52" font-size="8.8">・予定を減らして休養を優先する</text>' +
-            '<text x="216" y="67" font-size="8.8">・家族や信頼できる人に伝える</text>' +
-            '<path d="M378 53h14" stroke="var(--accent)" stroke-width="2"/>' +
-            '<rect x="394" y="14" width="156" height="78" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
-            '<text x="404" y="34" font-size="9.6" font-weight="700">③ 早めの相談・連絡先</text>' +
-            '<text x="404" y="52" font-size="8.8">・予約日前でも外来へ連絡する</text>' +
-            '<text x="404" y="67" font-size="8.8">・悪化する前に手当てを受ける</text>' +
+          title: '図解：クライシスプラン（再発の前ぶれサインと対処・連絡先の表）',
+          kpis: [['クライシスプラン：本人に特有の前ぶれサイン＋対処＋連絡先', 'ok'], ['不眠・音への過敏・視線が気になる等で早めに相談', 'warn']],
+          shortCap: '本人に特有の前ぶれサインと、気づいたときの対処・連絡先を表（クライシスプラン）にして共有します。',
+          moreCap: '眠れない、音に敏感になる、人の視線が気になるなど本人固有のサインを整理しておくと、悪化する前に予約外でも相談しやすくなります（NICE CG178）。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 86" role="img" aria-label="再発の前ぶれサインと早めの対処・連絡先をまとめたクライシスプランの図">' +
+            '<rect x="10" y="10" width="176" height="66" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.6"/>' +
+            '<text x="20" y="32" font-size="9.6" font-weight="700">① 本人に特有の前ぶれサイン</text>' +
+            '<text x="20" y="54" font-size="8.6">不眠・物音や視線が過度に気になる</text>' +
+            '<path d="M188 43h14" stroke="var(--accent)" stroke-width="2"/>' +
+            '<rect x="204" y="10" width="168" height="66" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
+            '<text x="214" y="32" font-size="9.6" font-weight="700">② 気づいたときの自分の対処</text>' +
+            '<text x="214" y="54" font-size="8.6">予定を減らし休養・家族へ伝える</text>' +
+            '<path d="M374 43h14" stroke="var(--accent)" stroke-width="2"/>' +
+            '<rect x="390" y="10" width="160" height="66" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+            '<text x="400" y="32" font-size="9.6" font-weight="700">③ 早めの相談・連絡先</text>' +
+            '<text x="400" y="54" font-size="8.6">予約前でも外来へ連絡し手当て</text>' +
           '</svg>'
         };
 
@@ -1909,254 +2358,229 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
       case '3-0':
         return {
           title: '図解：家族支援の出発点は「育て方のせいではない」と自責感を和らげること',
-          cap: '統合失調症は育て方が原因で起きる病気ではありません。強い自責感を抱える家族の重荷をまず下ろすことが、その後の協力と支援の土台になります。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 104" role="img" aria-label="母親の自責感を和らげて家族支援の土台をつくる図">' +
-            '<rect x="12" y="14" width="172" height="76" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.6"/>' +
-            '<text x="22" y="35" font-size="9.8" font-weight="700">家族が抱えやすい重荷</text>' +
-            '<text x="22" y="54" font-size="8.8">「私の育て方が悪かった？」</text>' +
-            '<text x="22" y="70" font-size="8.8">強い自責感と孤立感</text>' +
-            '<path d="M188 52h18" stroke="var(--sm-good)" stroke-width="2.2"/>' +
-            '<polygon points="206,52 198,47 198,57" fill="var(--sm-good)"/>' +
-            '<rect x="208" y="14" width="340" height="76" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
-            '<text x="220" y="35" font-size="10" font-weight="700">医師の最初の応答：「育て方で起きる病気ではありません」</text>' +
-            '<text x="220" y="54" font-size="9">・「ご自分を責めないでください」と明確に伝え、これまでの苦労をねぎらう</text>' +
-            '<text x="220" y="71" font-size="9">→ 自責感が和らぐことで、今後の関わり方を一緒に考える余裕が生まれる</text>' +
+          kpis: [['明確に伝える：「育て方のせいで起きる病気ではありません」', 'ok'], ['家族の強い自責感を和らげることが支援の出発点', 'info']],
+          shortCap: '「育て方のせいではない」とはっきり伝え、家族の強い自責感を和らげることが家族支援の第一歩です。',
+          moreCap: '家族は発症の原因が自分にあると責めていることが多く、まずその重荷を下ろすことで、その後の具体的な関わり方を一緒に考える余裕が生まれます。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 86" role="img" aria-label="母親の自責感を和らげて家族支援の土台をつくる図">' +
+            '<rect x="10" y="10" width="176" height="66" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.6"/>' +
+            '<text x="20" y="32" font-size="9.6" font-weight="700">家族が抱えやすい重荷</text>' +
+            '<text x="20" y="54" font-size="8.6">「私の育て方が悪かった？」と自責</text>' +
+            '<path d="M188 43h18" stroke="var(--sm-good)" stroke-width="2.2"/>' +
+            '<polygon points="206,43 198,38 198,48" fill="var(--sm-good)"/>' +
+            '<rect x="208" y="10" width="342" height="66" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+            '<text x="220" y="32" font-size="9.8" font-weight="700">◎ 医師の最初の応答：「育て方のせいではありません」</text>' +
+            '<text x="220" y="54" font-size="8.8">自責感を和らげて苦労をねぎらい、今後の関わり方を一緒に考える</text>' +
           '</svg>'
         };
       case '3-1':
         /* 査読・絵の案2：高い感情表出と再発の関連は、家族を原因とする矢印や一度の発言で決まるゲージを避け、責めずに困りごとを伝える会話の見比べで示す */
         return {
-          title: '図解：感情表出（EE）と家族の関わり方 ― 責めずに困りごとを伝える会話の見比べ',
-          cap: '高い感情表出（批判・敵意・過関与）は追跡研究で再発との関連が報告された所見であり、家族個人の原因づけではありません。本人と家族双方の負担が少ない関わり方を探します。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 122" role="img" aria-label="高い感情表出と再発の関連について家族への原因づけやゲージを避け、会話の見比べで示す図">' +
-            '<rect x="10" y="8" width="540" height="24" rx="5" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.2"/>' +
-            '<text x="20" y="24" font-size="8.9" font-weight="700">※高いEEと再発は外来追跡研究の関連所見（家族個人への原因づけや、1回の発言で決まるゲージではない）</text>' +
-            '<rect x="10" y="38" width="264" height="76" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
-            '<text x="20" y="56" font-size="9.6" font-weight="700">△ 批判や過度の世話を焼きすぎる会話</text>' +
-            '<text x="20" y="73" font-size="8.8">・「昼まで寝てばかりで駄目じゃないの！」</text>' +
-            '<text x="20" y="88" font-size="8.8">・心配のあまり生活のすべてに介入しすぎる</text>' +
-            '<text x="20" y="104" font-size="8.6">→ 本人の緊張と家族の疲労がともに高まりやすい</text>' +
-            '<rect x="286" y="38" width="264" height="76" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
-            '<text x="296" y="56" font-size="9.6" font-weight="700">◎ 責めずに困りごとを伝える穏やかな会話</text>' +
-            '<text x="296" y="73" font-size="8.8">・「昼まで寝ていると体調が心配になるよ」</text>' +
-            '<text x="296" y="88" font-size="8.8">・本人の話をよく聞き、好きなことやペースを尊重</text>' +
-            '<text x="296" y="104" font-size="8.6" font-weight="700">→ 家族自身の時間も大切にし、お互いの負担を減らす</text>' +
+          title: '図解：感情表出（EE）と関わり方 ― 責めずに困りごとを伝える会話の見比べ',
+          kpis: [['高EE（批判・敵意・過関与）と再発の多さには関連がある', 'warn'], ['家族への原因づけや1回ゲージではなく会話の工夫で負担軽減', 'ok']],
+          shortCap: '批判や過度な関与（高EE）と再発には関連があり、責めずに困りごとを伝える会話で双方の負担を減らします。',
+          moreCap: '高いEEと再発は追跡研究の関連所見であり、家族個人を原因扱いしたり1回の発言のゲージで測ったりするものではありません。本人と家族が楽になる伝え方を一緒に探します。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 88" role="img" aria-label="高い感情表出と再発の関連について家族への原因づけやゲージを避け、会話の見比べで示す図">' +
+            '<rect x="10" y="10" width="264" height="68" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
+            '<text x="20" y="32" font-size="9.6" font-weight="700">△ 批判や過度の世話を焼きすぎる会話</text>' +
+            '<text x="20" y="54" font-size="8.6">「寝てばかりで駄目！」や過干渉 → 双方の緊張と疲労増</text>' +
+            '<rect x="286" y="10" width="264" height="68" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+            '<text x="296" y="32" font-size="9.6" font-weight="700">◎ 責めずに困りごとを伝える穏やかな会話</text>' +
+            '<text x="296" y="54" font-size="8.6">「体調が心配だよ」と話を聞き、家族自身の時間も大切に</text>' +
           '</svg>'
         };
       case '3-2':
         return {
-          title: '図解：「昼まで寝ている」背景（睡眠・薬の影響）の確認と小さな目標づくり',
-          cap: '昼まで寝ているという情報だけでは原因は分かりません。まず本人に夜の睡眠や日中の眠気、薬の影響を聞き、体調に合わせた小さな目標と家族の休息を整えます。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 108" role="img" aria-label="昼まで寝ている原因を睡眠や薬の影響から確かめ、小さな目標と家族の休息を決める図">' +
-            '<rect x="10" y="12" width="178" height="84" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
-            '<text x="20" y="32" font-size="9.6" font-weight="700">① まず本人に背景を確かめる</text>' +
-            '<text x="20" y="50" font-size="8.7">・夜の就寝時刻・中途覚醒の有無</text>' +
-            '<text x="20" y="65" font-size="8.7">・日中の眠気や気分の状態</text>' +
-            '<text x="20" y="80" font-size="8.7">・薬を飲んだ後の眠気やだるさ</text>' +
-            '<path d="M192 54h14" stroke="var(--accent)" stroke-width="2"/>' +
-            '<rect x="208" y="12" width="172" height="84" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
-            '<text x="218" y="32" font-size="9.6" font-weight="700">② 本人と小さな目標を決める</text>' +
-            '<text x="218" y="50" font-size="8.7">・体調に合わせて起きる時刻や</text>' +
-            '<text x="218" y="65" font-size="8.7">　日中の無理のない活動を相談</text>' +
-            '<text x="218" y="80" font-size="8.7">・必要なら服薬時刻や量も調整</text>' +
-            '<path d="M384 54h14" stroke="var(--accent)" stroke-width="2"/>' +
-            '<rect x="400" y="12" width="150" height="84" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>' +
-            '<text x="410" y="32" font-size="9.6" font-weight="700">③ 家族自身の休息と支え</text>' +
-            '<text x="410" y="50" font-size="8.7">・家族が1人で抱え込まない</text>' +
-            '<text x="410" y="65" font-size="8.7">・家族自身の休息と相談先も確保</text>' +
+          title: '図解：「昼まで寝ている」背景（睡眠・体調・薬）の確認と小さな目標',
+          kpis: [['先確認：夜の睡眠・日中の眠気・気分・薬の後の変化を本人に聞く', 'info'], ['体調に合わせた小さな目標＋家族自身の休息と相談先', 'ok']],
+          shortCap: '昼まで寝る理由を本人の夜の睡眠や体調、薬の影響から確かめ、無理のない小さな目標を本人と決めます。',
+          moreCap: '「甘えだから毎朝7時に起こす」「夜の睡眠を聞かず一日中寝かせる」と決めつけず、服薬時刻や量の調整も検討しながら家族自身の休息も守ります。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 86" role="img" aria-label="昼まで寝ている原因を睡眠や薬の影響から確かめ、小さな目標と家族の休息を決める図">' +
+            '<rect x="10" y="10" width="178" height="66" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
+            '<text x="20" y="32" font-size="9.5" font-weight="700">① まず本人に背景を確かめる</text>' +
+            '<text x="20" y="54" font-size="8.6">夜の睡眠・日中の眠気・薬の影響</text>' +
+            '<path d="M190 43h14" stroke="var(--accent)" stroke-width="2"/>' +
+            '<rect x="206" y="10" width="174" height="66" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+            '<text x="216" y="32" font-size="9.5" font-weight="700">② 本人と小さな目標を決める</text>' +
+            '<text x="216" y="54" font-size="8.6">体調に合う起床時刻と日中の活動</text>' +
+            '<path d="M382 43h14" stroke="var(--accent)" stroke-width="2"/>' +
+            '<rect x="398" y="10" width="152" height="66" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>' +
+            '<text x="408" y="32" font-size="9.5" font-weight="700">③ 家族の休息と相談先</text>' +
+            '<text x="408" y="54" font-size="8.6">1人で抱え込まず休息を確保</text>' +
           '</svg>'
         };
 
       /* ---------------- 5回目：躁の前ぶれを一緒に見つける ---------------- */
       case '4-0':
         return {
-          title: '図解：本人の過去2回の経験から特有のサインを振り返る（NICE CG185）',
-          cap: '躁の前ぶれは人によって異なります。まず本人の過去の経験を聞き、本人の了解を得たうえで家族が気づいた変化も合わせて確認します。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 106" role="img" aria-label="過去2回の入院前の変化を本人の経験から聞き取り、了解を得て家族の観察も合わせる図">' +
-            '<rect x="10" y="12" width="268" height="82" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+          title: '図解：本人の過去2回の経験から特有のサインを振り返る',
+          kpis: [['出発点：「前の2回、入院の前にどんな変化がありましたか」', 'ok'], ['本人の了解を得て家族が気づいた変化も合わせる', 'info']],
+          shortCap: '前ぶれは人によって違うため、まず本人の過去2回の経験を聞き、了解を得て家族の視点も補います。',
+          moreCap: 'NICE双極症指針（CG185）。一般的な症状一覧を渡すだけより、短い睡眠でも元気に活動する・買い物が増えるなど本人固有の経験を振り返る方が早期発見に役立ちます。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 86" role="img" aria-label="過去2回の入院前の変化を本人の経験から聞き取り、了解を得て家族の観察も合わせる図">' +
+            '<rect x="10" y="10" width="268" height="66" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
             '<text x="20" y="32" font-size="9.8" font-weight="700">① 本人の過去の経験から聞く（出発点）</text>' +
-            '<text x="20" y="50" font-size="8.8">「前の2回、入院の前にどんな変化がありましたか」</text>' +
-            '<text x="20" y="66" font-size="8.8">・例：普段より短い睡眠でも元気で活動が増す、</text>' +
-            '<text x="20" y="80" font-size="8.8">　買い物や電話が増える、考えが次々浮かぶ など</text>' +
-            '<rect x="290" y="12" width="260" height="82" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
+            '<text x="20" y="54" font-size="8.8">睡眠短縮でも元気・買い物や活動の増加などを振り返る</text>' +
+            '<rect x="290" y="10" width="260" height="66" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
             '<text x="300" y="32" font-size="9.8" font-weight="700">② 本人の了解を得て家族の視点も補う</text>' +
-            '<text x="300" y="50" font-size="8.8">・周囲が先に気づきやすい変化（話し方・表情など）</text>' +
-            '<text x="300" y="66" font-size="8.8">・本人の同意のもとで家族からも聞き取り、</text>' +
-            '<text x="300" y="80" font-size="8.8">　「自分だけの前ぶれリスト」を一緒に作る</text>' +
+            '<text x="300" y="54" font-size="8.8">周囲が気づいた変化も合わせ自分だけの前ぶれ表へ</text>' +
           '</svg>'
         };
       case '4-1':
         return {
           title: '図解：起床・就寝・活動の時刻をそろえる（社会リズム療法の工夫）',
-          cap: '双極症の再発予防では、寝る時間と起きる時間、食事や活動の時刻をできる範囲でそろえ、好調時の予定の詰め込みや夜ふかしを避けます。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 104" role="img" aria-label="起床と就寝の時刻をそろえて生活リズムを整える社会リズムの図">' +
-            '<rect x="10" y="12" width="332" height="80" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
-            '<text x="20" y="32" font-size="9.8" font-weight="700">◎ 毎日の生活リズムをできるだけそろえる（社会リズム）</text>' +
-            '<text x="20" y="51" font-size="8.8">・【朝】起きる時間・朝の光　→ 【昼】食事と無理のない活動　→ 【夜】寝る時間</text>' +
-            '<text x="20" y="68" font-size="8.8">・休日も時刻を大きくずらさず、睡眠リズムの乱れから躁への波を防ぐ</text>' +
-            '<text x="20" y="83" font-size="8.4">（生活リズムを整えることは、社会リズム療法で使う再発予防の工夫の一つ）</text>' +
-            '<rect x="352" y="12" width="198" height="80" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
-            '<text x="362" y="32" font-size="9.8" font-weight="700">× 波を招きやすい習慣</text>' +
-            '<text x="362" y="50" font-size="8.8">・調子がいいときに予定を詰める</text>' +
-            '<text x="362" y="66" font-size="8.8">・夜ふかしで気分を上げる</text>' +
-            '<text x="362" y="82" font-size="8.8">・休日の極端な寝だめ</text>' +
+          kpis: [['社会リズム：寝る時間・起きる時間・食事の時刻をそろえる', 'ok'], ['避ける習慣：好調時の予定の詰め込み・夜ふかし・極端な寝だめ', 'warn']],
+          shortCap: '再発を防ぐ生活の工夫として、毎日の寝る時間と起きる時間、食事や活動の時刻をできる範囲でそろえます。',
+          moreCap: '生活リズムを整えることは対人関係・社会リズム療法（IPSRT）で用いる再発予防の柱の一つです。調子のよいときに予定を詰め込むと躁への波を招きやすくなります。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 86" role="img" aria-label="起床と就寝の時刻をそろえて生活リズムを整える社会リズムの図">' +
+            '<rect x="10" y="10" width="332" height="66" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+            '<text x="20" y="32" font-size="9.8" font-weight="700">◎ 毎日の生活リズムをそろえる（社会リズム）</text>' +
+            '<text x="20" y="54" font-size="8.8">起床・就寝・食事・活動の時刻を整え睡眠の乱れを防ぐ</text>' +
+            '<rect x="352" y="10" width="198" height="66" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
+            '<text x="362" y="32" font-size="9.8" font-weight="700">✗ 波を招きやすい習慣</text>' +
+            '<text x="362" y="54" font-size="8.8">好調時の予定詰め・夜ふかし</text>' +
           '</svg>'
         };
       case '4-2':
         /* 査読・絵の案3：前ぶれから早めの連絡と大きな決定の延期に進み、頓服（必要なときに使う薬）は事前の取り決めがある場合だけ枝で示す */
         return {
-          title: '図解：前ぶれに気づいたときの約束と、事前合意がある場合の頓服の枝（NICE CG185）',
-          cap: '前ぶれに気づいたら早めに主治医へ連絡し、契約や高額な買い物を延ばします。頓服はあらかじめ主治医と使う条件を決めて処方されている場合のみ枝として使います。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 124" role="img" aria-label="前ぶれから早めの連絡と大きな決定の延期に進み、頓服は事前の取り決めがある場合だけ枝で示す流れ図">' +
-            '<rect x="10" y="20" width="136" height="62" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.6"/>' +
-            '<text x="20" y="42" font-size="9.6" font-weight="700">前ぶれサインに気づく</text>' +
-            '<text x="20" y="59" font-size="8.6">・睡眠短縮でも元気</text>' +
-            '<text x="20" y="72" font-size="8.6">・活動や出費の増加</text>' +
-            '<path d="M148 51h22" stroke="var(--sm-good)" stroke-width="2.4"/>' +
-            '<polygon points="170,51 162,46 162,56" fill="var(--sm-good)"/>' +
-            '<rect x="172" y="10" width="378" height="54" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="2"/>' +
-            '<text x="184" y="29" font-size="10" font-weight="700">基本の約束（全員に共通する本線）</text>' +
-            '<text x="184" y="46" font-size="9" font-weight="700">① 早めに主治医（外来）へ連絡する　＋　② 大きな決定（契約・高額な買い物）は延ばす</text>' +
-            '<text x="184" y="59" font-size="8.4">（本人が希望すれば、あらかじめ家族ともこの計画を共有しておく）</text>' +
-            '<path d="M230 64v32h24" fill="none" stroke="var(--sm-info)" stroke-width="1.8" stroke-dasharray="4 3"/>' +
-            '<polygon points="256,96 248,91 248,101" fill="var(--sm-info)"/>' +
-            '<rect x="258" y="72" width="292" height="44" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6" stroke-dasharray="5 3"/>' +
-            '<text x="268" y="90" font-size="9.3" font-weight="700">条件付きの枝：事前の取り決めがある場合のみ（NICE CG185）</text>' +
-            '<text x="268" y="106" font-size="8.6">あらかじめ処方され、使う条件を主治医と合意している頓服（必要なときに使う薬）を指示どおり使う</text>' +
+          title: '図解：前ぶれ時の基本の約束と、事前の取り決めがある場合の頓服の枝',
+          kpis: [['基本の本線：早めに主治医へ連絡 ＋ 大きな決定（契約・買い物）は延ばす', 'ok'], ['条件付きの枝：事前に処方・使う条件を決めた頓服がある場合のみ指示どおり使用', 'info']],
+          shortCap: '前ぶれに気づいたら早めに主治医へ連絡して大きな決定を延ばし、頓服は事前の取り決めがある場合のみ使います。',
+          moreCap: 'NICE双極症指針（CG185）。自己判断での断薬や好調時の高額な買い物は避けます。本人が希望すれば家族ともこの計画をあらかじめ共有しておきます。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 96" role="img" aria-label="前ぶれから早めの連絡と大きな決定の延期に進み、頓服は事前の取り決めがある場合だけ枝で示す流れ図">' +
+            '<rect x="10" y="18" width="136" height="58" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.6"/>' +
+            '<text x="18" y="40" font-size="9.5" font-weight="700">前ぶれサインに気づく</text>' +
+            '<text x="18" y="60" font-size="8.5">睡眠短縮・活動や出費増</text>' +
+            '<path d="M148 36h22" stroke="var(--sm-good)" stroke-width="2.2"/>' +
+            '<polygon points="170,36 162,31 162,41" fill="var(--sm-good)"/>' +
+            '<rect x="172" y="8" width="378" height="40" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="2"/>' +
+            '<text x="184" y="25" font-size="9.6" font-weight="700">◎ 基本の約束（本線）：① 早めに主治医へ連絡 ＋ ② 大きな決定は延ばす</text>' +
+            '<text x="184" y="40" font-size="8.4">契約や高額な買い物を保留し、希望があれば家族とも計画を共有</text>' +
+            '<path d="M216 48v24h24" fill="none" stroke="var(--sm-info)" stroke-width="1.8" stroke-dasharray="4 3"/>' +
+            '<polygon points="242,72 234,67 234,77" fill="var(--sm-info)"/>' +
+            '<rect x="244" y="54" width="306" height="36" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6" stroke-dasharray="5 3"/>' +
+            '<text x="254" y="70" font-size="9.1" font-weight="700">条件付きの枝：事前の取り決めがある場合のみ（NICE CG185）</text>' +
+            '<text x="254" y="83" font-size="8.3">処方され使う条件を主治医と決めている頓服（必要なときの薬）を指示どおり使用</text>' +
           '</svg>'
         };
 
       /* ---------------- 6回目：うつ病の人と、休むことを話す ---------------- */
       case '5-0':
         return {
-          title: '図解：症状と仕事の状況に合わせた休養・負担調整（厚労省「こころの耳」）',
-          cap: '休養が回復を助けることを伝え、症状や職場の状況に合わせて業務負担の軽減や休職を本人と考えます。必要に応じて診断書などで手続きを支援します。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 106" role="img" aria-label="症状と仕事の状況に応じて負担軽減や休職を本人と相談し診断書等で支援する図">' +
-            '<rect x="10" y="14" width="168" height="78" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.6"/>' +
-            '<text x="20" y="34" font-size="9.6" font-weight="700">症状と仕事の状況を確認</text>' +
-            '<text x="20" y="52" font-size="8.8">・うつ症状の重さと疲労度</text>' +
-            '<text x="20" y="67" font-size="8.8">・職場での業務量・環境</text>' +
-            '<path d="M182 53h14" stroke="var(--accent)" stroke-width="2"/>' +
-            '<rect x="198" y="14" width="184" height="78" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
-            '<text x="208" y="34" font-size="9.6" font-weight="700">休養の意味を伝え一緒に調整</text>' +
-            '<text x="208" y="52" font-size="8.8">・「休むことは回復を助ける治療」</text>' +
-            '<text x="208" y="67" font-size="8.8">・負担を減らす方法や休職を相談</text>' +
-            '<path d="M386 53h14" stroke="var(--accent)" stroke-width="2"/>' +
-            '<rect x="402" y="14" width="148" height="78" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
-            '<text x="412" y="34" font-size="9.6" font-weight="700">手続きの具体的な支援</text>' +
-            '<text x="412" y="52" font-size="8.8">・必要に応じて診断書を作成</text>' +
-            '<text x="412" y="67" font-size="8.8">・治療を続けながら休養へ</text>' +
+          title: '図解：症状と仕事の状況に合わせた休養・負担調整',
+          kpis: [['この場面：仕事の負担を減らして休むことが回復を助ける', 'ok'], ['症状と職場の状況に合わせて相談し、必要なら診断書で支援', 'info']],
+          shortCap: '休養が回復を助けることを伝え、症状と仕事の状況に合わせて負担軽減や休職を本人と相談します。',
+          moreCap: '「休むのは甘え」「休むと復帰できなくなる」と追い詰めたり上司任せにしたりせず、必要に応じて診断書などで職場での手続きを具体的に支援します。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 86" role="img" aria-label="症状と仕事の状況に応じて負担軽減や休職を本人と相談し診断書等で支援する図">' +
+            '<rect x="10" y="10" width="170" height="66" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.6"/>' +
+            '<text x="20" y="32" font-size="9.5" font-weight="700">① 症状と仕事の状況確認</text>' +
+            '<text x="20" y="54" font-size="8.6">うつ症状の重さと業務負担</text>' +
+            '<path d="M182 43h14" stroke="var(--accent)" stroke-width="2"/>' +
+            '<rect x="198" y="10" width="184" height="66" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+            '<text x="208" y="32" font-size="9.5" font-weight="700">② 休養の意味を伝え一緒に調整</text>' +
+            '<text x="208" y="54" font-size="8.6">休むことは回復を助ける治療</text>' +
+            '<path d="M384 43h14" stroke="var(--accent)" stroke-width="2"/>' +
+            '<rect x="400" y="10" width="150" height="66" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
+            '<text x="410" y="32" font-size="9.5" font-weight="700">③ 診断書等で手続き支援</text>' +
+            '<text x="410" y="54" font-size="8.6">治療を続けながら休養へ</text>' +
           '</svg>'
         };
       case '5-1':
         return {
-          title: '図解：うつ病の時期は大きな決定（退職・転居・離婚）を回復まで先に延ばす',
-          cap: 'うつ病のときは物事を悲観的に考えやすいため、退職や転居などの重要な決定は急がず、治療と休養で回復してから考えるよう勧めます。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 104" role="img" aria-label="うつ病の悲観的思考の時期には退職や転居などの大きな決定を保留し回復後に考える図">' +
-            '<rect x="10" y="14" width="184" height="76" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
-            '<text x="20" y="34" font-size="9.6" font-weight="700">今の状態（うつ病の急性期）</text>' +
-            '<text x="20" y="52" font-size="8.8">・悲観的・自責的に考えやすい</text>' +
-            '<text x="20" y="68" font-size="8.8">・「辞めて田舎に帰るしかない」</text>' +
-            '<path d="M198 52h16" stroke="var(--accent)" stroke-width="2"/>' +
-            '<rect x="216" y="14" width="166" height="76" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.8"/>' +
-            '<text x="226" y="34" font-size="9.6" font-weight="700">大きな決定は「一時保留」</text>' +
-            '<text x="226" y="52" font-size="8.8" font-weight="700">・退職・転居・離婚などは</text>' +
-            '<text x="226" y="68" font-size="8.8" font-weight="700">　今すぐ結論を出さない</text>' +
-            '<path d="M386 52h16" stroke="var(--sm-good)" stroke-width="2"/>' +
-            '<rect x="404" y="14" width="146" height="76" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.6"/>' +
-            '<text x="414" y="34" font-size="9.6" font-weight="700">回復してから改めて検討</text>' +
-            '<text x="414" y="52" font-size="8.8">・まず休養と治療で元気を戻す</text>' +
-            '<text x="414" y="68" font-size="8.8">・視野が戻ってから選択する</text>' +
+          title: '図解：悲観的になりやすい時期は、退職など大きな決定を回復まで延ばす',
+          kpis: [['原則：退職・転居・離婚などの大きな決定は回復まで先に延ばす', 'warn'], ['まず休養と治療で視野が戻ってから改めて考える', 'ok']],
+          shortCap: 'うつ病の時期は物事を悲観的に考えやすいため、退職や転居などの大きな決定は回復するまで先に延ばします。',
+          moreCap: '急性期に「迷惑をかけるから辞めて田舎に帰る」と結論を急ぐと後悔につながりやすいため、まず休養と治療を優先するよう勧めます。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 86" role="img" aria-label="うつ病の悲観的思考の時期には退職や転居などの大きな決定を保留し回復後に考える図">' +
+            '<rect x="10" y="10" width="182" height="66" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
+            '<text x="20" y="32" font-size="9.5" font-weight="700">今の状態（うつ病の急性期）</text>' +
+            '<text x="20" y="54" font-size="8.6">悲観的・自責的に考えやすい時期</text>' +
+            '<path d="M194 43h14" stroke="var(--accent)" stroke-width="2"/>' +
+            '<rect x="210" y="10" width="170" height="66" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.8"/>' +
+            '<text x="220" y="32" font-size="9.5" font-weight="700">◎ 大きな決定は一時保留</text>' +
+            '<text x="220" y="54" font-size="8.6">退職・転居・離婚は今決めない</text>' +
+            '<path d="M382 43h14" stroke="var(--sm-good)" stroke-width="2"/>' +
+            '<rect x="398" y="10" width="152" height="66" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.6"/>' +
+            '<text x="408" y="32" font-size="9.5" font-weight="700">回復してから再検討</text>' +
+            '<text x="408" y="54" font-size="8.6">休養と治療で元気を戻す</text>' +
           '</svg>'
         };
       case '5-2':
         /* 査読・絵の案4：死にたい気持ちを直接聞く場面から、実行するつもりや計画、支えを確認し、安全確保と緊急対応に進む場合を示す */
         return {
-          title: '図解：希死念慮の直接確認から計画・支えの評価、緊急対応までの流れ（NICE NG222）',
-          cap: '死にたい気持ちは落ち着いて直接聞きます（聞いても気持ちは強まりません）。気持ちがある場合は実行の意思・計画・手段・支えを確かめ、危険が差し迫れば安全確保と緊急対応へつなぎます。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 116" role="img" aria-label="死にたい気持ちを直接聞く場面から、実行するつもりや計画、支えを確認し、安全確保と緊急対応に進む流れ図">' +
-            '<rect x="10" y="12" width="172" height="92" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.8"/>' +
-            '<text x="20" y="31" font-size="9.6" font-weight="700">① 落ち着いて直接聞く</text>' +
-            '<text x="20" y="48" font-size="8.8" font-weight="700">「死にたい気持ちになることは</text>' +
-            '<text x="20" y="62" font-size="8.8" font-weight="700">　ありますか」</text>' +
-            '<text x="20" y="79" font-size="8.4">※聞いても気持ちは強まらず、</text>' +
-            '<text x="20" y="92" font-size="8.4">　話せて楽になる人も多い</text>' +
-            '<path d="M186 58h14" stroke="var(--accent)" stroke-width="2"/>' +
-            '<polygon points="200,58 193,53 193,63" fill="var(--accent)"/>' +
-            '<rect x="202" y="12" width="176" height="92" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.8"/>' +
-            '<text x="212" y="31" font-size="9.6" font-weight="700">② 気持ちがあるときに確かめる</text>' +
-            '<text x="212" y="49" font-size="8.8">・実行するつもり（意図）の強さ</text>' +
-            '<text x="212" y="64" font-size="8.8">・具体的な計画や手段が手元にあるか</text>' +
-            '<text x="212" y="79" font-size="8.8">・頼れる人（家族や支援の支え）の</text>' +
-            '<text x="212" y="92" font-size="8.8">　有無を具体的に確認する</text>' +
-            '<path d="M382 58h14" stroke="var(--sm-crit)" stroke-width="2.2"/>' +
-            '<polygon points="396,58 389,53 389,63" fill="var(--sm-crit)"/>' +
-            '<rect x="398" y="12" width="152" height="92" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="2"/>' +
-            '<text x="408" y="31" font-size="9.6" font-weight="700">③ 危険が差し迫る場合</text>' +
-            '<text x="408" y="50" font-size="8.8" font-weight="700">・本人の安全をその場で確保</text>' +
-            '<text x="408" y="66" font-size="8.8" font-weight="700">・1人で帰さず家族等と連携</text>' +
-            '<text x="408" y="82" font-size="8.8" font-weight="700">・緊急の診療・入院等へつなぐ</text>' +
+          title: '図解：希死念慮の直接確認から計画・支えの評価、安全確保・緊急対応までの流れ',
+          kpis: [['①直接聞く：「死にたい気持ちになることはありますか」（聞いても強まらない）', 'info'], ['②実行の意図・計画・手段・支えを確認 → ③差し迫れば安全確保と緊急対応', 'crit']],
+          shortCap: '死にたい気持ちを落ち着いて直接聞き、実行するつもり・計画・手段・支えを確かめ、差し迫れば緊急対応につなぎます。',
+          moreCap: 'NICEうつ病指針（NG222）。尋ねることで死にたい気持ちが強まることはなく、話せて楽になる人も多くいます。危険が差し迫っていればその場で本人の安全を確保し緊急の診療へつなぎます。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 88" role="img" aria-label="死にたい気持ちを直接聞く場面から、実行するつもりや計画、支えを確認し、安全確保と緊急対応に進む流れ図">' +
+            '<rect x="10" y="10" width="174" height="68" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.8"/>' +
+            '<text x="20" y="32" font-size="9.5" font-weight="700">① 落ち着いて直接聞く</text>' +
+            '<text x="20" y="54" font-size="8.5">「死にたい気持ちになりますか」</text>' +
+            '<path d="M186 44h12" stroke="var(--accent)" stroke-width="2"/>' +
+            '<polygon points="198,44 191,39 191,49" fill="var(--accent)"/>' +
+            '<rect x="200" y="10" width="178" height="68" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.8"/>' +
+            '<text x="210" y="32" font-size="9.5" font-weight="700">② 実行の意図・計画・支え確認</text>' +
+            '<text x="210" y="54" font-size="8.5">計画と手段の有無・頼れる人の確認</text>' +
+            '<path d="M380 44h12" stroke="var(--sm-crit)" stroke-width="2.2"/>' +
+            '<polygon points="392,44 385,39 385,49" fill="var(--sm-crit)"/>' +
+            '<rect x="394" y="10" width="156" height="68" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="2"/>' +
+            '<text x="404" y="32" font-size="9.5" font-weight="700">③ 危険が差し迫る場合</text>' +
+            '<text x="404" y="54" font-size="8.5" font-weight="700">安全を確保し緊急の診療へ</text>' +
           '</svg>'
         };
 
       /* ---------------- 7回目：「財布を盗まれた」と言う母への対応 ---------------- */
       case '6-0':
         return {
-          title: '図解：否定や説得でぶつからず、困った気持ちを受け止めて一緒に確かめる',
-          cap: '置き忘れは考えられる原因の一つですが、訴えだけで何があったかは決めつけられません。強く否定せず不安を受け止め、実際に何があったか一緒に探します。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 108" role="img" aria-label="物盗られの訴えに対して否定せず気持ちを受け止め一緒に探す対応と否定した場合の比較図">' +
-            '<rect x="10" y="12" width="256" height="84" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
-            '<text x="20" y="32" font-size="9.6" font-weight="700">× 正論で否定・叱責・無視する</text>' +
-            '<text x="20" y="50" font-size="8.8">・「盗っていない」と毎回説明して論破しようとする</text>' +
-            '<text x="20" y="66" font-size="8.8">・本人にとっては「大切な物がない不安」が置き去りに</text>' +
-            '<text x="20" y="82" font-size="8.8">→ 不安や怒りがさらに強まり、介護者も消耗する</text>' +
-            '<rect x="278" y="12" width="272" height="84" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+          title: '図解：強い否定でぶつからず、困った気持ちを受け止めて一緒に探す',
+          kpis: [['強い否定・叱責・無視は不安と怒りを強めうる', 'crit'], ['「困った気持ち」を受け止め、実際に何があったか一緒に探す', 'ok']],
+          shortCap: '強く否定すると不安や怒りが増すことがあるため、困った気持ちを受け止めて一緒に探します。',
+          moreCap: 'しまった場所を思い出せず「盗られた」と感じることがあります。「盗っていない」と毎回論破しようとしたり厳しく注意したりせず、安心感を保ちながら一緒に確かめます。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 86" role="img" aria-label="物盗られの訴えに対して否定せず気持ちを受け止め一緒に探す対応と否定した場合の比較図">' +
+            '<rect x="10" y="10" width="256" height="66" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
+            '<text x="20" y="32" font-size="9.6" font-weight="700">✗ 正論で否定・叱責・無視する</text>' +
+            '<text x="20" y="54" font-size="8.6">「盗っていない」と論破 → 不安と怒りが強まり消耗</text>' +
+            '<rect x="278" y="10" width="272" height="66" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
             '<text x="288" y="32" font-size="9.6" font-weight="700">◎ 否定せず気持ちを受け止め一緒に確かめる</text>' +
-            '<text x="288" y="50" font-size="8.8">・「財布が見当たらなくて困っているんだね」と共感</text>' +
-            '<text x="288" y="66" font-size="8.8">・置き忘れ等の可能性も念頭に、何があったか一緒に探す</text>' +
-            '<text x="288" y="82" font-size="8.8" font-weight="700">→ 安心感が生まれ、本人の興奮が鎮まりやすい</text>' +
+            '<text x="288" y="54" font-size="8.6">「見当たらなくて困るね」と共感し一緒に探して安心へ</text>' +
           '</svg>'
         };
       case '6-1':
         return {
-          title: '図解：身近な介護者ほど対象になりやすい理由の説明と、介護者の休息（レスパイト）',
-          cap: '物盗られ妄想はいちばん身近で世話をしている家族に向かいやすい症状です。娘の接し方のせいではないと伝え、介護保険サービス等で休息を確保します。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 104" role="img" aria-label="身近な介護者ほど疑われやすいメカニズムの説明と介護保険サービスによる休息支援の図">' +
-            '<rect x="10" y="12" width="264" height="80" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
+          title: '図解：身近な介護者ほど疑われやすい理由の説明と、休める支援（介護保険）',
+          kpis: [['心理教育：一番身近な介護者ほど疑われやすいのは病気のせい', 'info'], ['介護者支援：デイサービス・ショートステイ等の介護保険と相談先', 'ok']],
+          shortCap: '身近な介護者ほど疑われやすいのは病気のせいだと娘をねぎらい、介護保険などで休める支援につなぎます。',
+          moreCap: '「あなたの接し方に問題がある」「休まず頑張って」と追い詰めるのは禁物です。介護者自身の休息（レスパイト）と地域の相談先を具体的に伝えます。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 86" role="img" aria-label="身近な介護者ほど疑われやすいメカニズムの説明と介護保険サービスによる休息支援の図">' +
+            '<rect x="10" y="10" width="264" height="66" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
             '<text x="20" y="32" font-size="9.6" font-weight="700">① 介護者の自責と傷つきを和らげる</text>' +
-            '<text x="20" y="50" font-size="8.8">・「身近で支えている人ほど疑われやすいのは病気のせい」</text>' +
-            '<text x="20" y="66" font-size="8.8">・娘さんの接し方が悪いからではないと明確に伝える</text>' +
-            '<rect x="286" y="12" width="264" height="80" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
-            '<text x="296" y="32" font-size="9.6" font-weight="700">② 介護者が休める仕組み（社会資源）へつなぐ</text>' +
-            '<text x="296" y="50" font-size="8.8">・デイサービス・ショートステイなどの介護保険利用</text>' +
-            '<text x="296" y="66" font-size="8.8">・地域包括支援センターや家族の相談先を紹介し休息を守る</text>' +
+            '<text x="20" y="54" font-size="8.6">身近で支える人ほど疑われやすいのは病気の症状</text>' +
+            '<rect x="286" y="10" width="264" height="66" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+            '<text x="296" y="32" font-size="9.6" font-weight="700">② 介護者が休める仕組み（社会資源）へ</text>' +
+            '<text x="296" y="54" font-size="8.6">デイサービス・ショートステイ等の介護保険と相談先</text>' +
           '</svg>'
         };
       case '6-2':
         /* 査読・絵の案5：普段と違う変化に気づいたら、痛み・急な混乱・環境の変化を順に確認し、関わり方や環境を調整する流れを示す */
         return {
-          title: '図解：普段と違う変化（BPSD）で薬より先に確かめる順序と対応（厚労省GL・NICE NG97）',
-          cap: '普段と違う変化に気づいたら、痛み・急な混乱（せん妄）・環境の変化を順に確認し、関わり方や環境を調整します。抗精神病薬は自他への危害や強い苦痛がある場合に限り慎重に検討します。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 120" role="img" aria-label="普段と違う変化に気づいたら痛み・急な混乱・環境の変化を順に確認し、関わり方や環境を調整する流れ図">' +
-            '<rect x="10" y="10" width="124" height="64" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.6"/>' +
-            '<text x="18" y="30" font-size="9.4" font-weight="700">普段と違う変化</text>' +
-            '<text x="18" y="47" font-size="8.5">・怒りっぽさ・興奮</text>' +
-            '<text x="18" y="61" font-size="8.5">・物盗られの訴え増</text>' +
-            '<path d="M136 42h14" stroke="var(--accent)" stroke-width="2"/>' +
-            '<polygon points="150,42 143,37 143,47" fill="var(--accent)"/>' +
-            '<rect x="152" y="10" width="214" height="64" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.8"/>' +
-            '<text x="162" y="28" font-size="9.5" font-weight="700">① 背景の原因を順に確認する（最優先）</text>' +
-            '<text x="162" y="44" font-size="8.6">1. 身体の痛み・便秘・脱水・感染症</text>' +
-            '<text x="162" y="57" font-size="8.6">2. 急な混乱（せん妄）や薬の影響</text>' +
-            '<text x="162" y="70" font-size="8.6">3. 環境や日課・関わり方の変化</text>' +
-            '<path d="M368 42h14" stroke="var(--sm-good)" stroke-width="2"/>' +
-            '<polygon points="382,42 375,37 375,47" fill="var(--sm-good)"/>' +
-            '<rect x="384" y="10" width="166" height="64" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
-            '<text x="394" y="28" font-size="9.5" font-weight="700">② 関わり方と環境を調整</text>' +
-            '<text x="394" y="45" font-size="8.6">・否定せず安心できる声かけ</text>' +
-            '<text x="394" y="59" font-size="8.6">・置き場所の工夫・介護支援</text>' +
-            '<rect x="10" y="82" width="540" height="30" rx="5" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.3"/>' +
-            '<text x="20" y="101" font-size="8.7" font-weight="700">※抗精神病薬の検討条件：自他への危害のおそれや強い苦痛がある場合に限り、死亡リスク等を考え最少量・短期間で見直す</text>' +
+          title: '図解：普段と違う変化（BPSD）で薬より先に確かめる順序と調整',
+          kpis: [['①先確認：痛み・急な混乱（せん妄）・環境の変化を順に確認', 'warn'], ['②関わり方と環境を調整（抗精神病薬は危害や強い苦痛時に最少量・短期）', 'ok']],
+          shortCap: '薬を考える前に、痛み・急な混乱（せん妄）・環境の変化を順に確かめ、接し方や環境を見直します。',
+          moreCap: '厚労省BPSDガイドライン・NICE NG97。抗精神病薬は自他への危害のおそれや強い苦痛がある場合に限り、死亡リスク等を考慮して効果が出る最も少ない量で短期間とし見直します。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 88" role="img" aria-label="普段と違う変化に気づいたら痛み・急な混乱・環境の変化を順に確認し、関わり方や環境を調整する流れ図">' +
+            '<rect x="10" y="10" width="144" height="68" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.6"/>' +
+            '<text x="18" y="32" font-size="9.4" font-weight="700">普段と違う変化</text>' +
+            '<text x="18" y="54" font-size="8.5">怒りっぽさ・訴えの増加</text>' +
+            '<path d="M156 44h12" stroke="var(--accent)" stroke-width="2"/>' +
+            '<polygon points="168,44 161,39 161,49" fill="var(--accent)"/>' +
+            '<rect x="170" y="10" width="202" height="68" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.8"/>' +
+            '<text x="180" y="32" font-size="9.4" font-weight="700">① 痛み・急な混乱・環境を順に確認</text>' +
+            '<text x="180" y="54" font-size="8.5">身体の痛みや便秘・せん妄・環境変化</text>' +
+            '<path d="M374 44h12" stroke="var(--sm-good)" stroke-width="2"/>' +
+            '<polygon points="386,44 379,39 379,49" fill="var(--sm-good)"/>' +
+            '<rect x="388" y="10" width="162" height="68" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+            '<text x="398" y="32" font-size="9.4" font-weight="700">② 関わり方と環境を調整</text>' +
+            '<text x="398" y="54" font-size="8.5">安心できる声かけと介護支援</text>' +
           '</svg>'
         };
 
@@ -2164,74 +2588,63 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
       case '7-0':
         return {
           title: '図解：動機づけ面接の第一歩 ― 抵抗に逆らわず、来てくれたことを認める',
-          cap: '説得や直面化（「死にますよ」「依存症を認めて」）は反発（抵抗）を強めます。まず来たくなかった中で受診したことをねぎらい、気持ちを受け止めます。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 106" role="img" aria-label="直面化による反発の強化と、来院を認めて抵抗に逆らわない応答の比較図">' +
-            '<rect x="10" y="12" width="256" height="82" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
-            '<text x="20" y="32" font-size="9.6" font-weight="700">× 説得・直面化で迫る</text>' +
-            '<text x="20" y="50" font-size="8.8">・「このままでは死にますよ」「依存症を認めて」</text>' +
-            '<text x="20" y="66" font-size="8.8">・本人は自分を守るために「絶対やめない」と反論</text>' +
-            '<text x="20" y="82" font-size="8.8">→ 反発（抵抗）が強まり、通院が途切れやすい</text>' +
-            '<rect x="278" y="12" width="272" height="82" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+          kpis: [['動機づけ面接：来てくれたことを認め、気持ちをそのまま受け止める', 'ok'], ['説得や直面化（「死にますよ」「認めて」）は反発（抵抗）を強める', 'crit']],
+          shortCap: '説得や直面化で反発を強めるのを避け、「来たくなかったのに来てくださったんですね」と受診を認めます。',
+          moreCap: '最初から断酒を迫ったり病名を認めさせようとしたりすると、本人は自分を守るために「絶対やめない」と反発を強め、通院自体が途切れやすくなります。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 86" role="img" aria-label="直面化による反発の強化と、来院を認めて抵抗に逆らわない応答の比較図">' +
+            '<rect x="10" y="10" width="256" height="66" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.5"/>' +
+            '<text x="20" y="32" font-size="9.6" font-weight="700">✗ 説得・直面化で迫る</text>' +
+            '<text x="20" y="54" font-size="8.6">「死にますよ」「依存症を認めて」→ 反発が強まり中断へ</text>' +
+            '<rect x="278" y="10" width="272" height="66" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
             '<text x="288" y="32" font-size="9.6" font-weight="700">◎ 抵抗に逆らわず来院を認める（動機づけ面接）</text>' +
-            '<text x="288" y="50" font-size="8.8" font-weight="700">・「来たくなかったのに、来てくださったんですね」</text>' +
-            '<text x="288" y="66" font-size="8.8">・本人の今の気持ちを否定せずそのまま受け止める</text>' +
-            '<text x="288" y="82" font-size="8.8" font-weight="700">→ 構えが和らぎ、自分の言葉で話し始められる</text>' +
+            '<text x="288" y="54" font-size="8.6">「来てくださったんですね」と受け止め構えを和らげる</text>' +
           '</svg>'
         };
       case '7-1':
         return {
-          title: '図解：責める問いや決めつけを避け、両価性（良いところ・困るところ）を聞く',
-          cap: '「なぜ」という語だけで問いの良し悪しは決まりませんが、責める問い方や答えの決めつけは避け、飲酒で得ていることと困っていることの両面を本人の言葉で聞きます（SAMHSA TIP 35）。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 108" role="img" aria-label="飲酒の良いところと困るところの両価性を本人の言葉で引き出す天秤図">' +
-            '<rect x="10" y="12" width="186" height="84" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
-            '<text x="20" y="32" font-size="9.5" font-weight="700">① 飲酒の良いところ（本人から）</text>' +
-            '<text x="20" y="50" font-size="8.8">・「仕事の疲れやストレスが抜ける」</text>' +
-            '<text x="20" y="66" font-size="8.8">・まず飲酒で得ている面も否定せず</text>' +
-            '<text x="20" y="80" font-size="8.8">　聞くことで率直に話しやすくなる</text>' +
-            '<text x="206" y="56" text-anchor="middle" font-size="13" font-weight="700">⇄</text>' +
-            '<rect x="218" y="12" width="186" height="84" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.6"/>' +
-            '<text x="228" y="32" font-size="9.5" font-weight="700">② 少し困るところ（本人から）</text>' +
-            '<text x="228" y="50" font-size="8.8">・「肝臓の数値や妻の心配は気になる」</text>' +
-            '<text x="228" y="66" font-size="8.8">・本人の口から「困る点」が出ると</text>' +
-            '<text x="228" y="80" font-size="8.8" font-weight="700">　変わる理由（チェンジトーク）になる</text>' +
-            '<rect x="414" y="12" width="136" height="84" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.4"/>' +
-            '<text x="422" y="32" font-size="9.3" font-weight="700">× 避ける聞き方</text>' +
-            '<text x="422" y="50" font-size="8.5">・責める問い方</text>' +
-            '<text x="422" y="65" font-size="8.5">・答えの決めつけ</text>' +
-            '<text x="422" y="80" font-size="8.2">（率直に話しにくくなる）</text>' +
+          title: '図解：責める問いや決めつけを避け、両価性（良い面・困る面）を聞く',
+          kpis: [['両価性の引き出し：「お酒の良いところと、困るところは？」', 'ok'], ['責める聞き方や答えの決めつけを避け、本人の言葉で語ってもらう', 'info']],
+          shortCap: '飲酒の良いところと困るところの両面を聞くと、本人の言葉から迷い（両価性）と変わる理由が見えてきます。',
+          moreCap: '「なぜやめられないのか」「肝臓が悪いのにどうして飲むのか」と責める問い方は率直な対話を妨げます。得ている面も聞いたうえで困る面を本人の口から引き出します。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 86" role="img" aria-label="飲酒の良いところと困るところの両価性を本人の言葉で引き出す天秤図">' +
+            '<rect x="10" y="10" width="184" height="66" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
+            '<text x="20" y="32" font-size="9.5" font-weight="700">① 飲酒の良いところ（本人）</text>' +
+            '<text x="20" y="54" font-size="8.6">疲れやストレスが抜ける面も傾聴</text>' +
+            '<text x="204" y="47" text-anchor="middle" font-size="13" font-weight="700">⇄</text>' +
+            '<rect x="214" y="10" width="188" height="66" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+            '<text x="224" y="32" font-size="9.5" font-weight="700">② 少し困るところ（本人）</text>' +
+            '<text x="224" y="54" font-size="8.6">肝臓の数値や妻の心配＝変わる理由に</text>' +
+            '<rect x="412" y="10" width="138" height="66" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.4"/>' +
+            '<text x="422" y="32" font-size="9.4" font-weight="700">✗ 避ける聞き方</text>' +
+            '<text x="422" y="54" font-size="8.5">責める問い・決めつけ</text>' +
           '</svg>'
         };
       case '7-2':
         /* 査読・絵の案6：本人の「減らすなら」という言葉を受け止めたあと、依存・離脱の危険と肝臓の状態を先に確かめる分岐を示す */
         return {
-          title: '図解：「減らすなら」を受け止めたあと、依存・離脱の危険と肝臓の状態を先に確かめる分岐（NICE）',
-          cap: '変化を考え始めた言葉を受け止め、まず今の飲酒量・酒が切れたときの離脱症状・肝障害の程度を確かめます。身体依存があれば急な減酒・断酒を避け医療のもとで安全に計画します。',
-          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 124" role="img" aria-label="本人の減らすならという言葉を受け止めたあと、依存・離脱の危険と肝臓の状態を先に確かめる分岐図">' +
-            '<rect x="10" y="18" width="150" height="88" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
-            '<text x="18" y="37" font-size="9.4" font-weight="700">① 変わる言葉を受け止める</text>' +
-            '<text x="18" y="54" font-size="8.6">本人「量を減らすくらいなら」</text>' +
-            '<text x="18" y="70" font-size="8.6" font-weight="700">→「減らすことなら考えられる</text>' +
-            '<text x="18" y="83" font-size="8.6" font-weight="700">　んですね」と肯定的に受ける</text>' +
-            '<path d="M162 62h14" stroke="var(--accent)" stroke-width="2"/>' +
-            '<polygon points="176,62 169,57 169,67" fill="var(--accent)"/>' +
-            '<rect x="178" y="18" width="174" height="88" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.8"/>' +
-            '<text x="188" y="37" font-size="9.4" font-weight="700">② 先に安全を確かめる（必須）</text>' +
-            '<text x="188" y="54" font-size="8.6" font-weight="700">「まず今の飲み方を教えて」</text>' +
-            '<text x="188" y="69" font-size="8.5">・毎日の飲酒量と飲む時間帯</text>' +
-            '<text x="188" y="82" font-size="8.5">・酒が切れたときの症状（離脱歴）</text>' +
-            '<text x="188" y="95" font-size="8.5">・肝機能障害の程度を評価</text>' +
-            '<path d="M354 44h16" stroke="var(--sm-crit)" stroke-width="2"/>' +
-            '<polygon points="370,44 363,39 363,49" fill="var(--sm-crit)"/>' +
-            '<path d="M354 86h16" stroke="var(--sm-info)" stroke-width="2"/>' +
-            '<polygon points="370,86 363,81 363,91" fill="var(--sm-info)"/>' +
-            '<rect x="372" y="10" width="178" height="52" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.6"/>' +
-            '<text x="380" y="28" font-size="9.1" font-weight="700">分岐A：身体依存・離脱リスクあり</text>' +
-            '<text x="380" y="42" font-size="8.3">急な減酒・断酒は震えやけいれん等の</text>' +
-            '<text x="380" y="54" font-size="8.3">危険 → 医療のもとで安全に対処を計画</text>' +
-            '<rect x="372" y="68" width="178" height="48" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
-            '<text x="380" y="85" font-size="9.1" font-weight="700">分岐B：肝障害・依存度に応じた方針</text>' +
-            '<text x="380" y="99" font-size="8.3">断酒が望ましい場合はその理由を伝え、</text>' +
-            '<text x="380" y="110" font-size="8.3">安全を確認しながら継続的に支援する</text>' +
+          title: '図解：「減らすなら」を受け止めたあと、依存・離脱の危険と肝臓の状態を先に確かめる分岐',
+          kpis: [['①受容：「減らすなら考えられるんですね」と変わる言葉を受け止める', 'ok'], ['②安全の先評価：今の飲酒量・離脱症状歴・肝障害を確かめ医療のもとで計画', 'warn']],
+          shortCap: '変化を考え始めた言葉を受け止め、減酒・断酒を進める前に飲酒量と離脱の危険、肝臓の状態を確かめます。',
+          moreCap: 'NICEアルコール使用障害指針（CG100）。身体依存があると急な減酒・断酒で震えやけいれん等の離脱が起こりうるため医療のもとで対処を計画します。肝障害や依存度に応じて断酒が望ましい場合はその理由も伝えて支援を続けます。',
+          svg: '<svg class="sm-qvis-svg" viewBox="0 0 560 96" role="img" aria-label="本人の減らすならという言葉を受け止めたあと、依存・離脱の危険と肝臓の状態を先に確かめる分岐図">' +
+            '<rect x="10" y="16" width="152" height="64" rx="6" fill="var(--sm-good-bg)" stroke="var(--sm-good)" stroke-width="1.8"/>' +
+            '<text x="18" y="38" font-size="9.4" font-weight="700">① 変わる言葉を受け止める</text>' +
+            '<text x="18" y="59" font-size="8.5">「減らすなら考えられるんですね」</text>' +
+            '<path d="M164 48h12" stroke="var(--accent)" stroke-width="2"/>' +
+            '<polygon points="176,48 169,43 169,53" fill="var(--accent)"/>' +
+            '<rect x="178" y="16" width="174" height="64" rx="6" fill="var(--sm-warn-bg)" stroke="var(--sm-warn)" stroke-width="1.8"/>' +
+            '<text x="188" y="38" font-size="9.4" font-weight="700">② 先に安全を確かめる（必須）</text>' +
+            '<text x="188" y="59" font-size="8.5">今の飲酒量・離脱症状歴・肝障害</text>' +
+            '<path d="M354 32h14" stroke="var(--sm-crit)" stroke-width="2"/>' +
+            '<polygon points="368,32 361,27 361,37" fill="var(--sm-crit)"/>' +
+            '<path d="M354 66h14" stroke="var(--sm-info)" stroke-width="2"/>' +
+            '<polygon points="368,66 361,61 361,71" fill="var(--sm-info)"/>' +
+            '<rect x="370" y="8" width="180" height="38" rx="6" fill="var(--sm-crit-bg)" stroke="var(--sm-crit)" stroke-width="1.6"/>' +
+            '<text x="378" y="24" font-size="8.9" font-weight="700">分岐A：身体依存・離脱の危険あり</text>' +
+            '<text x="378" y="39" font-size="8.1">急な減酒・断酒の離脱に備え医療で計画</text>' +
+            '<rect x="370" y="52" width="180" height="38" rx="6" fill="var(--sm-info-bg)" stroke="var(--sm-info)" stroke-width="1.6"/>' +
+            '<text x="378" y="68" font-size="8.9" font-weight="700">分岐B：肝障害・依存度に応じた支援</text>' +
+            '<text x="378" y="83" font-size="8.1">断酒が望ましい理由も伝え継続的に支援</text>' +
           '</svg>'
         };
       default:
@@ -2239,18 +2652,81 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
     }
   }
 
+  /* 各場面の3問すべてに答えたあとに表示する「この場面の面接3ステップまとめ」 */
+  var CASE_SUMMARY = [
+    ['場面1：病名を伝える', '同席同意のもと本人の理解から聞く', '複数要因と治療・支援での回復を説明', '不安を受け止め個人差を踏まえ希望を共有', 'ok'],
+    ['場面2：薬の説明', '副作用と対処を先に伝え自己中断防止', '維持療法の理由を生活目標と結び相談', '生活に合う服薬時刻・カレンダー・LAI提案', 'ok'],
+    ['場面3：「もうやめたい」', '復学と回復を認めやめたい理由を聞く', '回復直後の中止リスクと段階的観察を共有', '特有の前ぶれサインと連絡先の表を作成', 'warn'],
+    ['場面4：家族教室のあと', '「育て方のせいではない」と自責感を緩和', '高EEを避け責めずに困りごとを伝える会話へ', '睡眠や薬の影響を聞き小さな目標と家族休息', 'info'],
+    ['場面5：双極症の再発予防', '本人の過去2回の経験から前ぶれを聴取', '起床・就寝・活動の時刻をそろえる工夫', '前ぶれ時は早めの連絡と決定延期（合意時頓服）', 'ok'],
+    ['場面6：うつ病と休養', '仕事の負担を減らし休む意味と手続きを支援', '悲観的な時期は退職など大きな決定を延期', '死にたい気持ちを直接聞き計画・緊急性を確認', 'crit'],
+    ['場面7：認知症の母への対応', '否定せず困った気持ちを受け止め一緒に探す', '身近な人ほど疑われやすいと伝え介護保険へ', '薬の前に痛み・急な混乱・環境を順に確認', 'warn'],
+    ['場面8：「酒はやめる気はない」', '説得で反発を強めず来院してくれたことを承認', '飲酒の良い面と困る面を聞き迷いを引き出す', '「減らすなら」を受け止め離脱と肝障害を先評価', 'warn']
+  ];
+
+  function buildDoneMapHTML(ci) {
+    var s = CASE_SUMMARY[ci] || CASE_SUMMARY[0];
+    return (
+      '<div class="sm-done-map">' +
+        '<div class="sm-qvis-head">' +
+          '<span>面接3ステップでの振り返り：' + esc(s[0]) + '</span>' +
+          '<span class="sm-qvis-tag">3問回答後の整理</span>' +
+        '</div>' +
+        renderKpis([
+          ['①導入：' + s[1], s[4]],
+          ['②説明：' + s[2], 'ok'],
+          ['③備え：' + s[3], 'info']
+        ]) +
+      '</div>'
+    );
+  }
+
+  function enhanceRefTable() {
+    var rows = document.querySelectorAll('.ref tbody tr');
+    if (!rows || !rows.length) return;
+    var badges = [
+      ['sdm', '🤝 型1：共同意思決定'],
+      ['sdm', '💊 型1：共同意思決定'],
+      ['sdm', '🛡️ 型1：再発予防の相談'],
+      ['sdm', '📋 型1：クライシスプラン'],
+      ['fam', '🏠 型2：家族支援とEE'],
+      ['risk', '⏰ 型3：双極症の前ぶれ'],
+      ['risk', '🚨 型3：休養と安全確認'],
+      ['fam', '🏠 型2：認知症と家族支援'],
+      ['risk', '🧭 型3：動機づけと離脱評価']
+    ];
+    for (var i = 0; i < rows.length; i++) {
+      var th = rows[i].querySelector('th');
+      if (!th || th.querySelector('.sm-ref-badge')) continue;
+      var b = badges[i] || badges[0];
+      th.innerHTML = '<span class="sm-ref-badge ' + b[0] + '">' + b[1] + '</span><br>' + th.innerHTML;
+    }
+  }
+
   /* =======================================================================
-   * 5. 場面画面への差し込み（面接場面カード＋回答後の解説図）
+   * 5. 場面画面への差し込み（面接場面カード＋回答後の解説図＋上部ガイド連動）
    * ======================================================================= */
-  var lastMountedCase = -1;
 
   function enhanceCaseView() {
     var main = document.getElementById('main');
     if (!main) return;
     var caseEl = main.querySelector('article.case');
+    var resultEl = main.querySelector('section.result');
+    var guideBody = document.getElementById('smGuideBody');
+    var guideToggle = document.getElementById('smGuideToggle');
+    var gateNote = document.getElementById('smGateNote');
+
+    enhanceRefTable();
+
     if (!caseEl) {
-      clearMotionTimer();
-      lastMountedCase = -1;
+      if (resultEl && guideBody && !userToggledGuide) {
+        guideBody.hidden = false;
+        if (guideToggle) {
+          guideToggle.setAttribute('aria-expanded', 'true');
+          guideToggle.textContent = '図解をたたむ';
+        }
+        if (gateNote) gateNote.hidden = true;
+      }
       return;
     }
     var ci = +(caseEl.getAttribute('data-case') || 0);
@@ -2267,31 +2743,16 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
 
       var stageEl = document.getElementById('smIllustStage');
       var btnEl = document.getElementById('smMotionToggleBtn');
-      var sc = CASE_SCENES[ci] || CASE_SCENES[0];
-      if (sc.illustKey2 && stageEl) {
-        if (lastMountedCase !== ci) {
-          clearMotionTimer();
-          if (!prefersReducedMotion()) {
-            startMotionLoop(stageEl, btnEl, false);
-          }
-        } else if (motionPlaying) {
-          startMotionLoop(stageEl, btnEl, false);
-        }
-        if (btnEl) {
-          btnEl.addEventListener('click', function () {
-            if (motionPlaying) {
-              stageEl.classList.remove('is-step2');
-              clearMotionTimer();
-              btnEl.textContent = '▶ 動きを見る';
-            } else {
-              startMotionLoop(stageEl, btnEl, prefersReducedMotion());
-            }
-          });
-        }
-      } else if (lastMountedCase !== ci) {
-        clearMotionTimer();
+      if (stageEl && btnEl) {
+        var frame1 = stageEl.querySelector('.is-frame1');
+        var frame2 = stageEl.querySelector('.is-frame2');
+        btnEl.addEventListener('click', function () {
+          var second = stageEl.classList.toggle('is-step2');
+          frame1.setAttribute('aria-hidden', String(second));
+          frame2.setAttribute('aria-hidden', String(!second));
+          btnEl.textContent = second ? '最初の姿勢に戻す' : '次の姿勢を見る';
+        });
       }
-      lastMountedCase = ci;
     }
 
     /* 回答済みの設問（.why がある section.q）にだけ解説図を入れる */
@@ -2316,22 +2777,65 @@ IMG["sm-case8-2"] = "data:image/webp;base64,UklGRhSkAABXRUJQVlA4IAikAAAwCwOdASrA
       box.className = 'sm-qvis';
       box.innerHTML =
         '<div class="sm-qvis-head"><span>' + esc(v.title) + '</span><span class="sm-qvis-tag">回答後の図解</span></div>' +
+        renderKpis(v.kpis) +
         v.svg +
-        '<p class="sm-qvis-cap">' + esc(v.cap) + '</p>';
+        '<p class="sm-qvis-cap">' + esc(v.shortCap || v.cap) + '</p>' +
+        (v.moreCap
+          ? '<details class="sm-more"><summary>くわしく（面接の根拠・注意点）</summary><div class="sm-more-body">' + esc(v.moreCap) + '</div></details>'
+          : '');
       if (why.nextSibling) why.parentNode.insertBefore(box, why.nextSibling);
       else why.parentNode.appendChild(box);
+    }
+
+    /* 3問すべて回答済み（.done-q がある）なら場面まとめカードを表示し、上部ガイドもアンロック */
+    var doneQ = caseEl.querySelector('.done-q');
+    var existingMap = caseEl.querySelector('.sm-done-map');
+    if (doneQ) {
+      if (!existingMap) {
+        var mapWrap = document.createElement('div');
+        mapWrap.innerHTML = buildDoneMapHTML(ci);
+        var mapNode = mapWrap.firstElementChild;
+        if (mapNode) {
+          if (doneQ.nextSibling) doneQ.parentNode.insertBefore(mapNode, doneQ.nextSibling);
+          else doneQ.parentNode.appendChild(mapNode);
+        }
+      }
+      if (guideBody && !userToggledGuide) {
+        guideBody.hidden = false;
+        if (guideToggle) {
+          guideToggle.setAttribute('aria-expanded', 'true');
+          guideToggle.textContent = '図解をたたむ';
+        }
+      }
+      if (gateNote) {
+        gateNote.innerHTML = '<span>✅ <b>この場面の3問に回答しました：</b>心理教育と面接の3つの型（共同意思決定・家族支援・動機づけ面接）の全体図解を見比べられます。</span>';
+      }
+    } else {
+      if (existingMap) existingMap.remove();
+      if (guideBody && !userToggledGuide) {
+        guideBody.hidden = true;
+        if (guideToggle) {
+          guideToggle.setAttribute('aria-expanded', 'false');
+          guideToggle.textContent = '図解をひらく';
+        }
+      }
+      if (gateNote) {
+        gateNote.hidden = false;
+        gateNote.innerHTML = '<span>💡 答える前のネタバレを防ぐため閉じています（3問答えるか「図解をひらく」でいつでも見られます）。</span>';
+      }
     }
   }
 
   function init() {
     mountThemeBtn();
+    mountWelcomeCard();
     mountGuide();
     enhanceCaseView();
     var main = document.getElementById('main');
     if (main && window.MutationObserver) {
       new MutationObserver(function () {
         enhanceCaseView();
-      }).observe(main, { childList: true, subtree: true });
+      }).observe(main, { childList: true });
     }
   }
 

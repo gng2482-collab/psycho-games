@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261127231939">
+<meta name="app-version" content="20261129084708">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -831,7 +831,7 @@ details.ds-more[open] > summary::before{content:'－'}
   height:100%;
   object-fit:cover;
   display:block;
-  transition:opacity .24s cubic-bezier(.4,0,.2,1);
+  transition:opacity .7s cubic-bezier(.4,0,.2,1);
 }
 .ds-illust-img.is-frame2{
   opacity:0;
@@ -1771,10 +1771,6 @@ IMG["ds-case8"] = "data:image/webp;base64,UklGRsqtAABXRUJQVlA4IL6tAACQJQOdASrAAx
   function getImg(key) {
     return (window.IMG && window.IMG[key]) ? window.IMG[key] : null;
   }
-  function prefersReducedMotion() {
-    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  }
-
   function renderKpis(kpis) {
     if (!kpis || !kpis.length) return '';
     return '<div class="ds-kpi-row">' + kpis.map(function (k) {
@@ -2168,44 +2164,11 @@ IMG["ds-case8"] = "data:image/webp;base64,UklGRsqtAABXRUJQVlA4IL6tAACQJQOdASrAAx
     }
   ];
 
-  var motionTimer = null;
-  var motionPlaying = false;
-
-  function clearMotionTimer() {
-    if (motionTimer) {
-      clearInterval(motionTimer);
-      motionTimer = null;
-    }
-    motionPlaying = false;
-  }
-
-  function startMotionLoop(stageEl, btnEl, onceOnly) {
-    clearMotionTimer();
-    if (!stageEl) return;
-    motionPlaying = true;
-    if (btnEl) btnEl.textContent = '⏸ 動きを止める';
-    var ticks = 0;
-    stageEl.classList.add('is-step2');
-    motionTimer = setInterval(function () {
-      if (!document.body.contains(stageEl)) {
-        clearMotionTimer();
-        return;
-      }
-      ticks++;
-      stageEl.classList.toggle('is-step2');
-      if (onceOnly && ticks >= 5) {
-        stageEl.classList.remove('is-step2');
-        clearMotionTimer();
-        if (btnEl) btnEl.textContent = '▶ 動きを見る';
-      }
-    }, 680);
-  }
-
   function renderCaseSceneCardHTML(ci) {
     var sc = CASE_SCENES[ci] || CASE_SCENES[0];
     var src1 = getImg(sc.illustKey);
     var src2 = sc.illustKey2 ? getImg(sc.illustKey2) : null;
-    var hasMotion = !!sc.illustKey2;
+    var hasMotion = !!(src1 && src2);
 
     var pillsHTML = (sc.pills || []).map(function (p) {
       return '<span class="ds-pill ' + esc(p[1]) + '">' + esc(p[0]) + '</span>';
@@ -2227,7 +2190,7 @@ IMG["ds-case8"] = "data:image/webp;base64,UklGRsqtAABXRUJQVlA4IL6tAACQJQOdASrAAx
       motionBarHTML =
         '<div class="ds-motion-bar">' +
           '<span class="ds-scene-cap">※2枚の挿絵をなめらかに切り替えて診察室での動き（所見）を再現します</span>' +
-          '<button type="button" class="ds-motion-btn" id="dsMotionToggleBtn">▶ 動きを見る</button>' +
+          '<button type="button" class="ds-motion-btn" id="dsMotionToggleBtn">次の姿勢を見る</button>' +
         '</div>';
     }
 
@@ -2719,7 +2682,6 @@ IMG["ds-case8"] = "data:image/webp;base64,UklGRsqtAABXRUJQVlA4IL6tAACQJQOdASrAAx
   /* =======================================================================
    * 5. 症例画面への差し込み（受診場面カード＋回答後の解説図＋上部ガイド連動）
    * ======================================================================= */
-  var lastMountedCase = -1;
 
   function enhanceCaseView() {
     var main = document.getElementById('main');
@@ -2733,8 +2695,6 @@ IMG["ds-case8"] = "data:image/webp;base64,UklGRsqtAABXRUJQVlA4IL6tAACQJQOdASrAAx
     enhanceRefTable();
 
     if (!caseEl) {
-      clearMotionTimer();
-      lastMountedCase = -1;
       if (resultEl && guideBody && !userToggledGuide) {
         guideBody.hidden = false;
         if (guideToggle) {
@@ -2759,31 +2719,16 @@ IMG["ds-case8"] = "data:image/webp;base64,UklGRsqtAABXRUJQVlA4IL6tAACQJQOdASrAAx
 
       var stageEl = document.getElementById('dsIllustStage');
       var btnEl = document.getElementById('dsMotionToggleBtn');
-      var sc = CASE_SCENES[ci] || CASE_SCENES[0];
-      if (sc.illustKey2 && stageEl) {
-        if (lastMountedCase !== ci) {
-          clearMotionTimer();
-          if (!prefersReducedMotion()) {
-            startMotionLoop(stageEl, btnEl, false);
-          }
-        } else if (motionPlaying) {
-          startMotionLoop(stageEl, btnEl, false);
-        }
-        if (btnEl) {
-          btnEl.addEventListener('click', function () {
-            if (motionPlaying) {
-              stageEl.classList.remove('is-step2');
-              clearMotionTimer();
-              btnEl.textContent = '▶ 動きを見る';
-            } else {
-              startMotionLoop(stageEl, btnEl, prefersReducedMotion());
-            }
-          });
-        }
-      } else if (lastMountedCase !== ci) {
-        clearMotionTimer();
+      if (stageEl && btnEl) {
+        var frame1 = stageEl.querySelector('.is-frame1');
+        var frame2 = stageEl.querySelector('.is-frame2');
+        btnEl.addEventListener('click', function () {
+          var second = stageEl.classList.toggle('is-step2');
+          frame1.setAttribute('aria-hidden', String(second));
+          frame2.setAttribute('aria-hidden', String(!second));
+          btnEl.textContent = second ? '最初の姿勢に戻す' : '次の姿勢を見る';
+        });
       }
-      lastMountedCase = ci;
     }
 
     /* 回答済みの設問（.why がある section.q）にだけ解説図を入れる */

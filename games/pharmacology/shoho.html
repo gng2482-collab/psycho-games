@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261127231939">
+<meta name="app-version" content="20261129084708">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -341,7 +341,13 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 .foot{margin-top:28px; font-size:var(--fs-xs); color:var(--muted); max-width:52em}
 
 
-/* 処方チェック（shoho_vis.css）：上部3視点ラボ（査読8件反映）・8症例の受診場面カード（2コマ動き対応）・全24問の回答後SVG図解・全画面最適化 */
+/* 処方チェック（shoho_vis.css）：
+ * 1. 最初の画面で遊びたくなる入口カード（2行以内の説明・大きな「▶ はじめる」ボタン・所要時間「⏱ 1場面 約1分」・症例1挿絵・長い前置きは「遊び方」折りたたみへ）
+ * 2. 上部「見て分かる 処方チェックの3つの視点」図解・シミュレーター（初期折りたたみ・査読8件反映・1枠2行以内・数字と単位バッジ強調・細目は「くわしく」へ）
+ * 3. 全8症例の受診・相談場面カード（IMG["sh-case1"〜"sh-case8"]＋症例2・症例4の2コマ1回切り替え＋1枠2行以内の観察SVG）
+ * 4. 全24問（8症例×3問）の回答後SVG解説図（要点バッジ＋1枠2行以内SVG＋2行要約＋「くわしく」補足）＋3問完了時のまとめカード
+ * 5. 答えたときの手応え演出（0.24秒スタンプ＆ポップ・prefers-reduced-motion対応）と明暗切替（shoho-theme-v1）・全画面（cq-max）最適化
+ */
 :root{
   --sh-card:color-mix(in srgb, var(--panel) 94%, var(--paper));
   --sh-stage:color-mix(in srgb, var(--accent) 6%, var(--panel));
@@ -358,6 +364,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
+    --sh-stage:#191421;
     --sh-good:#66cf9c;
     --sh-warn:#f0b85a;
     --sh-crit:#f27d74;
@@ -366,6 +373,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   }
 }
 :root[data-theme="dark"]{
+  --sh-stage:#191421;
   --sh-good:#66cf9c;
   --sh-warn:#f0b85a;
   --sh-crit:#f27d74;
@@ -373,16 +381,285 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   --sh-grid:rgba(227,231,241,.14);
 }
 
-.rule a{
+.rule a, .foot a{
   display:inline-flex;
   align-items:center;
   min-height:44px;
   padding:0 4px;
+  vertical-align:baseline;
 }
 
-/* 上部：見て分かる 処方チェックの3つの視点ラボ */
+/* ================= 最初の画面で遊びたくなる入口カード（2026-11-28 短く・楽しく） ================= */
+.sh-welcome{
+  background:var(--panel);
+  border:2px solid var(--accent);
+  border-radius:12px;
+  padding:14px 16px;
+  display:grid;
+  grid-template-columns:1.28fr 1fr;
+  gap:14px;
+  align-items:center;
+  box-shadow:0 4px 16px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+@media (max-width:680px){
+  .sh-welcome{
+    grid-template-columns:1fr;
+    padding:12px;
+  }
+}
+.sh-welcome-main{
+  display:grid;
+  gap:10px;
+  min-width:0;
+}
+.sh-welcome-badges{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  align-items:center;
+}
+.sh-welcome-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:3px 10px;
+  border-radius:999px;
+  font-size:.76rem;
+  font-weight:700;
+  background:var(--accent-soft);
+  color:var(--accent);
+  border:1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+.sh-welcome-pill.time{
+  background:var(--sh-warn-bg);
+  color:var(--sh-warn);
+  border-color:var(--sh-warn);
+}
+.sh-welcome-pill.law{
+  background:var(--sh-info-bg);
+  color:var(--sh-info);
+  border-color:var(--sh-info);
+}
+.sh-welcome-copy{
+  margin:0;
+  font-size:.94rem;
+  font-weight:700;
+  line-height:1.48;
+  color:var(--ink);
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+@media (max-width:480px){
+  .sh-welcome-copy{font-size:.86rem}
+}
+.sh-welcome-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+.sh-start-btn{
+  min-height:48px;
+  padding:8px 18px;
+  border-radius:999px;
+  border:0;
+  background:var(--accent);
+  color:var(--accent-ink);
+  font:inherit;
+  font-size:.95rem;
+  font-weight:700;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  touch-action:manipulation;
+  box-shadow:0 3px 10px color-mix(in srgb, var(--accent) 30%, transparent);
+  transition:transform .12s, filter .15s;
+}
+.sh-start-btn:hover{filter:brightness(1.08)}
+.sh-start-btn:active{transform:scale(.97)}
+.sh-sub-start-btn{
+  min-height:46px;
+  padding:6px 14px;
+  border-radius:999px;
+  border:1.5px solid var(--accent);
+  background:var(--paper);
+  color:var(--accent);
+  font:inherit;
+  font-size:var(--fs-xs);
+  font-weight:700;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  touch-action:manipulation;
+  transition:background .15s, transform .12s;
+}
+.sh-sub-start-btn:hover{background:var(--accent-soft)}
+.sh-sub-start-btn:active{transform:scale(.97)}
+.sh-welcome-art{
+  position:relative;
+  border-radius:10px;
+  overflow:hidden;
+  border:1.5px solid var(--line);
+  background:var(--sh-stage);
+  aspect-ratio:16 / 9;
+  max-height:168px;
+}
+.sh-welcome-art img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.sh-welcome-art-ph{
+  width:100%;
+  height:100%;
+  min-height:130px;
+  display:grid;
+  place-items:center;
+  padding:10px;
+  text-align:center;
+  font-size:var(--fs-xs);
+  color:var(--muted);
+}
+.sh-welcome-art-tag{
+  position:absolute;
+  left:8px;
+  bottom:8px;
+  padding:2px 9px;
+  border-radius:999px;
+  background:color-mix(in srgb, var(--panel) 92%, transparent);
+  color:var(--ink);
+  border:1px solid var(--line);
+  font-size:.72rem;
+  font-weight:700;
+}
+
+/* 遊び方・前置きの折りたたみ */
+details.sh-howto{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:0 12px;
+  font-size:var(--fs-xs);
+  color:var(--muted);
+}
+details.sh-howto > summary{
+  min-height:44px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-weight:700;
+  color:var(--accent);
+  list-style:none;
+}
+details.sh-howto > summary::-webkit-details-marker{display:none}
+details.sh-howto > summary::before{
+  content:'＋';
+  display:inline-grid;
+  place-items:center;
+  width:20px;
+  height:20px;
+  border:1.5px solid var(--accent);
+  border-radius:50%;
+  font-size:.75rem;
+  flex:none;
+}
+details.sh-howto[open] > summary::before{content:'－'}
+.sh-howto-body{
+  padding:6px 0 12px;
+  border-top:1px dashed var(--line);
+  display:grid;
+  gap:6px;
+  line-height:1.55;
+  color:var(--ink);
+}
+
+/* ================= 数字・要点バッジ・2行制限・「くわしく」折りたたみ ================= */
+.sh-kpi-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  align-items:center;
+}
+.sh-big-num{
+  display:inline-flex;
+  align-items:baseline;
+  gap:3px;
+  padding:2px 9px;
+  border-radius:6px;
+  font-family:var(--f-display);
+  font-size:.96rem;
+  font-weight:700;
+  line-height:1.3;
+  background:var(--accent-soft);
+  color:var(--accent);
+  border:1.5px solid var(--accent);
+  font-variant-numeric:tabular-nums;
+}
+.sh-big-num.ok{background:var(--sh-good-bg); color:var(--sh-good); border-color:var(--sh-good)}
+.sh-big-num.warn{background:var(--sh-warn-bg); color:var(--sh-warn); border-color:var(--sh-warn)}
+.sh-big-num.crit{background:var(--sh-crit-bg); color:var(--sh-crit); border-color:var(--sh-crit)}
+.sh-big-num.info{background:var(--sh-info-bg); color:var(--sh-info); border-color:var(--sh-info)}
+
+.sh-2line{
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  line-height:1.45;
+}
+details.sh-more{
+  font-size:.76rem;
+  color:var(--muted);
+  margin-top:2px;
+}
+details.sh-more > summary{
+  min-height:44px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  color:var(--accent);
+  font-weight:700;
+  list-style:none;
+  padding:2px 6px;
+  border-radius:6px;
+}
+details.sh-more > summary::-webkit-details-marker{display:none}
+details.sh-more > summary::before{
+  content:'＋';
+  display:inline-grid;
+  place-items:center;
+  width:18px;
+  height:18px;
+  border:1.5px solid var(--accent);
+  border-radius:50%;
+  font-size:.7rem;
+  flex:none;
+}
+details.sh-more[open] > summary::before{content:'－'}
+.sh-more-body{
+  padding:6px 9px;
+  margin-top:2px;
+  border-radius:6px;
+  background:var(--paper);
+  border:1px dashed var(--line);
+  line-height:1.5;
+  color:var(--ink);
+  display:grid;
+  gap:4px;
+}
+
+/* ================= 上部：見て分かる 処方チェックの3つの視点ラボ ================= */
 .sh-guide{
-  margin-top:20px;
+  margin-top:18px;
   border:1.5px solid var(--sh-border);
   border-radius:var(--r);
   background:var(--panel);
@@ -399,6 +676,8 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   border-bottom:1px solid var(--line);
 }
 .sh-guide-title{
+  flex:1;
+  min-width:0;
   margin:0;
   font-size:var(--fs-m);
   font-weight:700;
@@ -406,6 +685,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   align-items:center;
   gap:8px;
   flex-wrap:wrap;
+  line-height:1.35;
 }
 .sh-badge{
   display:inline-flex;
@@ -417,12 +697,27 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   background:var(--accent);
   color:var(--accent-ink);
   letter-spacing:.04em;
+  white-space:nowrap;
 }
+.sh-gate-note{
+  padding:8px 14px;
+  font-size:var(--fs-xs);
+  color:var(--muted);
+  background:var(--sh-stage);
+  border-bottom:1px dashed var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.sh-gate-note b{color:var(--ink)}
 .sh-guide-body{
   padding:12px 14px 14px;
   display:grid;
-  gap:12px;
+  gap:10px;
 }
+.sh-guide-body[hidden]{display:none!important}
 .sh-nav-tabs{
   display:flex;
   flex-wrap:wrap;
@@ -440,22 +735,25 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   color:var(--ink);
   cursor:pointer;
   text-align:left;
+  transition:border-color .15s, background .15s, transform .1s;
 }
 .sh-nav-tab:hover{
   border-color:var(--accent);
 }
+.sh-nav-tab:active{transform:scale(.97)}
 .sh-nav-tab[aria-selected="true"]{
   border-color:var(--accent);
   background:var(--accent-soft);
   box-shadow:inset 0 0 0 1px var(--accent);
+  animation:shChipPop .22s cubic-bezier(.2,1.35,.4,1);
 }
 .sh-guide-pane{
   border:1px solid var(--line);
   border-radius:var(--r);
   background:var(--sh-stage);
-  padding:12px;
+  padding:10px 12px;
   display:grid;
-  gap:10px;
+  gap:8px;
 }
 .sh-sub-btns{
   display:flex;
@@ -508,19 +806,20 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 .sh-guide-svg .sn, .sh-scene-svg .sn, .sh-qvis-svg .sn{fill:var(--sh-crit)}
 .sh-guide-svg .sw, .sh-scene-svg .sw, .sh-qvis-svg .sw{fill:var(--sh-warn)}
 .sh-guide-note{
+  margin:0;
   font-size:var(--fs-s);
   color:var(--ink);
-  line-height:1.55;
+  line-height:1.48;
 }
 
-/* 各症例の受診場面カード（回答前に出す観察所見・場面挿絵） */
+/* ================= 各症例の受診場面カード（回答前に出す観察所見・場面挿絵） ================= */
 .sh-scene-card{
   border:1.5px solid var(--sh-border);
   border-radius:var(--r);
   background:var(--sh-stage);
   padding:10px 12px;
   display:grid;
-  gap:10px;
+  gap:8px;
 }
 .sh-scene-top{
   display:flex;
@@ -537,7 +836,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 .sh-pill{
   display:inline-flex;
   align-items:center;
-  padding:2px 8px;
+  padding:2px 9px;
   border-radius:999px;
   font-size:var(--fs-xs);
   font-weight:700;
@@ -550,16 +849,16 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 .sh-pill.crit{border-color:var(--sh-crit); background:var(--sh-crit-bg); color:var(--sh-crit)}
 .sh-pill.good{border-color:var(--sh-good); background:var(--sh-good-bg); color:var(--sh-good)}
 
-/* 生成挿絵枠＆2コマ切り替え（クロスフェード） */
+/* 生成挿絵枠＆2コマ切り替え（押したときだけ1回クロスフェード） */
 .sh-illust-wrap{
   display:grid;
-  gap:8px;
+  gap:6px;
 }
 .sh-illust-stage{
   position:relative;
   width:100%;
   aspect-ratio:16 / 9;
-  max-height:280px;
+  max-height:260px;
   border-radius:var(--r);
   overflow:hidden;
   border:1px solid var(--line);
@@ -572,7 +871,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   height:100%;
   object-fit:cover;
   display:block;
-  transition:opacity .24s cubic-bezier(.4,0,.2,1);
+  transition:opacity .7s cubic-bezier(.4,0,.2,1);
 }
 .sh-illust-img.is-frame2{
   opacity:0;
@@ -607,11 +906,11 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   display:inline-flex;
   align-items:center;
   gap:6px;
-  padding:4px 10px;
+  padding:3px 10px;
   border-radius:4px;
   font-size:var(--fs-xs);
   font-weight:700;
-  background:color-mix(in srgb, var(--panel) 90%, transparent);
+  background:color-mix(in srgb, var(--panel) 92%, transparent);
   color:var(--ink);
   border:1px solid var(--line);
   box-shadow:0 2px 8px var(--shadow);
@@ -639,20 +938,25 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   background:var(--accent-soft);
 }
 .sh-scene-cap{
+  margin:0;
   font-size:var(--fs-xs);
   color:var(--muted);
-  line-height:1.5;
+  line-height:1.42;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
 }
 
-/* 回答後の解説図（全24問） */
-.sh-qvis{
+/* ================= 回答後の解説図（全24問＋3問完了時のまとめカード） ================= */
+.sh-qvis, .sh-done-map{
   margin-top:8px;
   border:1.5px solid var(--sh-border);
   border-radius:var(--r);
   background:var(--sh-stage);
-  padding:10px 12px;
+  padding:9px 11px;
   display:grid;
-  gap:8px;
+  gap:6px;
 }
 .sh-qvis-head{
   display:flex;
@@ -666,38 +970,153 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 }
 .sh-qvis-tag{
   display:inline-block;
-  padding:1px 7px;
-  border-radius:4px;
+  padding:1px 8px;
+  border-radius:999px;
   background:var(--accent-soft);
   border:1px solid var(--sh-border);
-  font-size:.72rem;
+  font-size:.7rem;
 }
 .sh-qvis-cap{
+  margin:0;
   font-size:var(--fs-xs);
   color:var(--ink);
-  line-height:1.5;
+  font-weight:700;
+  line-height:1.42;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
 }
 
-/* 全画面（cq-max）での収まり調整 */
+/* 早見表の区分バッジ */
+.sh-ref-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:.74rem;
+  font-weight:700;
+  margin-bottom:4px;
+  border:1px solid var(--line);
+}
+.sh-ref-badge.crit{background:var(--sh-crit-bg); color:var(--sh-crit); border-color:var(--sh-crit)}
+.sh-ref-badge.warn{background:var(--sh-warn-bg); color:var(--sh-warn); border-color:var(--sh-warn)}
+.sh-ref-badge.info{background:var(--sh-info-bg); color:var(--sh-info); border-color:var(--sh-info)}
+
+/* ================= 答えたときの手応え演出（0.3秒以内・reduced-motion対応） ================= */
+.opt.right{
+  animation:shAnsRight .24s cubic-bezier(.2,1.35,.4,1);
+}
+.opt.wrong{
+  animation:shShake .24s ease-in-out;
+}
+.verdict{
+  position:relative;
+  overflow:hidden;
+  animation:shVerdictStamp .24s cubic-bezier(.2,1.4,.4,1) both!important;
+}
+.verdict::after{
+  content:'処方・点検済';
+  margin-left:auto;
+  padding:1px 8px;
+  border-radius:999px;
+  font-family:var(--f-display);
+  font-size:.74rem;
+  border:1.5px solid currentColor;
+  transform:rotate(-4deg);
+}
+.verdict.ng::after{
+  content:'処方を再確認';
+}
+.point{
+  animation:shPointSlide .22s ease-out both;
+}
+@keyframes shAnsRight{
+  0%{transform:scale(1)}
+  60%{transform:scale(1.015)}
+  100%{transform:scale(1)}
+}
+@keyframes shShake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-3px)}
+  75%{transform:translateX(3px)}
+}
+@keyframes shChipPop{
+  0%{transform:scale(1)}
+  60%{transform:scale(1.03)}
+  100%{transform:scale(1)}
+}
+@keyframes shVerdictStamp{
+  from{transform:scale(.94) translateY(-3px);opacity:0}
+  to{transform:none;opacity:1}
+}
+@keyframes shPointSlide{
+  from{opacity:0;transform:translateX(-5px)}
+  to{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion: reduce){
+  .sh-illust-img{transition:none}
+  .sh-nav-tab[aria-selected="true"],
+  .opt.right, .opt.wrong, .verdict, .point{
+    animation:none!important;
+  }
+}
+
+/* ================= 全画面（cq-max）での収まり調整 ================= */
 .cq-max .sh-guide{
   display:none!important;
 }
 .cq-max .sh-scene-card{
   padding:8px 10px;
-  gap:6px;
+  gap:5px;
 }
 .cq-max .sh-illust-stage{
-  max-height:175px;
+  max-height:165px;
 }
-.cq-max .sh-qvis{
-  grid-row:3;
-  margin-top:0;
-  padding:8px 10px;
-  gap:6px;
+.cq-max .sh-qvis, .cq-max .sh-done-map{
+  padding:7px 9px;
+  gap:4px;
+}
+.cq-max .sh-qvis-svg{
+  max-height:124px;
 }
 @media (max-width:850px) and (orientation:portrait), (max-width:620px){
+  .cq-max .cq-tools{
+    gap:4px;
+    flex-wrap:nowrap;
+  }
+  .cq-max .cq-tools .ghost{
+    padding:4px 8px;
+    font-size:.74rem;
+    white-space:nowrap;
+  }
+  .cq-max .case{
+    grid-template-rows:auto minmax(0,2.3fr) minmax(0,7.7fr);
+  }
   .cq-max .sh-illust-stage{
-    max-height:120px;
+    max-height:104px;
+  }
+  .cq-max .sh-qvis-svg{
+    max-height:88px;
+  }
+  .cq-max .q{
+    gap:5px;
+    padding:2px;
+  }
+  .cq-max .opts{
+    gap:4px;
+  }
+  .cq-max .opt{
+    padding:4px 8px;
+    line-height:1.35;
+  }
+  .cq-max .verdict{
+    padding:5px 10px;
+  }
+  .cq-max .point{
+    font-size:.82rem;
+    line-height:1.4;
   }
 }
 </style>
@@ -1337,11 +1756,12 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
 </script>
 <script>
 /* 処方チェック（shoho_vis.js）：
- * 1. 上部「見て分かる 処方チェックの3つの視点」図解・シミュレーター（初期折りたたみでネタバレ防止、チャッピー査読8件反映）
- * 2. 全8症例の受診・相談時場面カード（IMG["sh-case1"〜"sh-case8"]＋症例2リチウム振戦・症例4クロザピン眠気とミオクローヌスの2コマ切り替え＋観察SVG）
+ * 1. 最初の画面で遊びたくなる入口カード（2行以内の説明・大きな「▶ はじめる」ボタン・所要時間「⏱ 1場面 約1分」・症例1挿絵・長い前置きは「遊び方」折りたたみへ）
+ * 2. 上部「見て分かる 処方チェックの3つの視点」図解・シミュレーター（初期折りたたみでネタバレ防止・チャッピー査読8件反映・1枠2行以内・数字と単位バッジ強調・細目は「くわしく」へ）
+ * 3. 全8症例の受診・相談時場面カード（IMG["sh-case1"〜"sh-case8"]＋症例2リチウム振戦・症例4クロザピン眠気とミオクローヌスのボタン押下1回切り替え＋1枠2行以内の観察SVG）
  *    ※答える前は診断名や正解・換算合計を出さず、受診・相談時に見聞きできる生の所見のみを表示
- * 3. 全24問（8症例×3問）の回答後SVG解説図（.why の直下に回答後のみ表示、チャッピー査読の図の修正案8件をすべて反映）
- * 4. 明暗切替ボタン（shoho-theme-v1）と window.__feedbackWhere
+ * 4. 全24問（8症例×3問）の回答後専用SVG解説図（要点・数字バッジ＋1枠2行以内SVG＋2行要約＋「くわしく」補足・チャッピー査読8件完全反映）＋3問完了時のまとめカード
+ * 5. 早見表の区分バッジ・明暗切替ボタン（shoho-theme-v1）と window.__feedbackWhere
  */
 (function () {
   'use strict';
@@ -1358,12 +1778,15 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
   function getImg(key) {
     return (window.IMG && window.IMG[key]) ? window.IMG[key] : null;
   }
-  function prefersReducedMotion() {
-    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function renderKpis(kpis) {
+    if (!kpis || !kpis.length) return '';
+    return '<div class="sh-kpi-row">' + kpis.map(function (k) {
+      return '<span class="sh-big-num' + (k[1] ? ' ' + esc(k[1]) : '') + '">' + esc(k[0]) + '</span>';
+    }).join('') + '</div>';
   }
 
   /* =======================================================================
-   * 1. 明暗テーマ切替 ＆ 不具合・感想フォーム位置情報（__feedbackWhere）
+   * 1. 明暗テーマ切替・最初の画面で遊びたくなる入口カード・__feedbackWhere
    * ======================================================================= */
   function currentTheme() {
     var saved = lsGet(THEME_KEY);
@@ -1400,6 +1823,87 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
     tools.insertBefore(btn, tools.firstChild);
   }
 
+  var userToggledGuide = false;
+
+  function mountWelcomeCard() {
+    var top = document.querySelector('header.top');
+    if (!top || document.getElementById('shWelcome')) return;
+    var lead = top.querySelector('.lead');
+    var rule = top.querySelector('.rule');
+    var src1 = getImg('sh-case1');
+    var artInner = src1
+      ? '<img src="' + src1 + '" alt="精神科外来で82歳女性の家族が3種類の薬とお薬手帳を見せて相談し、夜中に82歳女性が廊下で戸惑う回想が添えられた挿絵">'
+      : '<div class="sh-welcome-art-ph"><span>症例1の挿絵（sh-case1）<br>お薬手帳と夜間混乱・転倒の相談</span></div>';
+
+    var welcome = document.createElement('div');
+    welcome.className = 'sh-welcome';
+    welcome.id = 'shWelcome';
+    welcome.innerHTML =
+      '<div class="sh-welcome-main">' +
+        '<div class="sh-welcome-badges">' +
+          '<span class="sh-welcome-pill time">⏱ 1場面 約1分</span>' +
+          '<span class="sh-welcome-pill">📋 全8件・24問</span>' +
+          '<span class="sh-welcome-pill law">💊 相互作用・QT・高齢者・周産期</span>' +
+        '</div>' +
+        '<p class="sh-welcome-copy">外来と病棟から回ってきた8件の処方を点検します。相互作用・QT延長・高齢者や妊娠希望・多剤大量の見直しを、1場面約1分で体験します。</p>' +
+        '<div class="sh-welcome-actions">' +
+          '<button type="button" class="sh-start-btn" id="shStartBtn">▶ はじめる（症例1へ ・ 1場面 約1分）</button>' +
+          '<button type="button" class="sh-sub-start-btn" id="shOpenGuideBtn">🧭 処方チェックの3つの視点を見る</button>' +
+        '</div>' +
+        '<details class="sh-howto" id="shHowto"></details>' +
+      '</div>' +
+      '<div class="sh-welcome-art">' +
+        artInner +
+        '<span class="sh-welcome-art-tag">症例1（9:10）：82歳・夜中に起きて混乱する</span>' +
+      '</div>';
+
+    top.appendChild(welcome);
+
+    var howto = welcome.querySelector('#shHowto');
+    if (howto) {
+      var sum = document.createElement('summary');
+      sum.textContent = '遊び方・関連アプリを見る';
+      howto.appendChild(sum);
+      var hBody = document.createElement('div');
+      hBody.className = 'sh-howto-body';
+      if (lead) hBody.appendChild(lead);
+      if (rule) hBody.appendChild(rule);
+      howto.appendChild(hBody);
+    }
+
+    var startBtn = document.getElementById('shStartBtn');
+    if (startBtn) {
+      startBtn.addEventListener('click', function () {
+        var main = document.getElementById('main');
+        if (!main) return;
+        requestAnimationFrame(function () {
+          var h = document.getElementById('caseh');
+          var target = (h && h.closest('article.case')) || main;
+          if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (h && h.focus) h.focus({ preventScroll: true });
+        });
+      });
+    }
+
+    var openGuideBtn = document.getElementById('shOpenGuideBtn');
+    if (openGuideBtn) {
+      openGuideBtn.addEventListener('click', function () {
+        userToggledGuide = true;
+        var bd = document.getElementById('shGuideBody');
+        var tg = document.getElementById('shGuideToggle');
+        if (bd && bd.hidden) {
+          bd.hidden = false;
+          if (tg) {
+            tg.setAttribute('aria-expanded', 'true');
+            tg.textContent = '図解をたたむ';
+          }
+        }
+        var gd = document.getElementById('shGuide');
+        if (gd && gd.scrollIntoView) gd.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  }
+
   window.__feedbackWhere = function () {
     var caseEl = document.querySelector('#main .case');
     if (!caseEl) return '処方チェック／点検の記録・早見表';
@@ -1410,27 +1914,26 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
   };
 
   /* =======================================================================
-   * 2. チャッピー査読8件反映の共通SVGパーツ（上部ラボ＆回答後解説図で共用）
+   * 2. チャッピー査読8件反映の共通SVGパーツ（1枠2行以内・上部ラボ＆回答後解説図で共用）
    * ======================================================================= */
 
   /* 査読案2：リチウム濃度の上昇は併用後の一例と示し、一定の速さで必ず中毒域に達するような色帯や表現を避ける */
   function svgPkLithium() {
     return (
-      '<svg class="sh-guide-svg" viewBox="0 0 580 182" role="img" aria-label="併用薬追加後のリチウム血中濃度推移の一例を示す模式グラフ（固定の中毒域色帯なし）">' +
-        '<rect x="64" y="22" width="496" height="124" rx="6" fill="var(--panel)" stroke="var(--line)"/>' +
-        '<line x1="64" y1="112" x2="560" y2="112" stroke="var(--sh-good)" stroke-width="1.5" stroke-dasharray="5 4"/>' +
-        '<text x="72" y="105" font-size="9.5" font-weight="700" class="so">併用前のおおよその安定推移（例）</text>' +
-        '<line x1="196" y1="22" x2="196" y2="146" stroke="var(--sh-warn)" stroke-width="2" stroke-dasharray="4 3"/>' +
-        '<text x="196" y="15" text-anchor="middle" font-size="10" font-weight="700" class="sw">▼ NSAIDs・ACE阻害薬・ARB・サイアザイド系など併用</text>' +
-        /* 個人差の幅を示す薄い扇状の領域（固定の色帯ではなく推移の幅） */
-        '<path d="M196 112 C270 108, 380 92, 548 82 L548 44 C380 54, 270 88, 196 112 Z" fill="var(--sh-crit-bg)" opacity="0.75"/>' +
-        '<path d="M72 112 L196 112 C275 96, 385 66, 548 48" fill="none" stroke="var(--sh-crit)" stroke-width="3.2" stroke-linecap="round"/>' +
-        '<path d="M196 112 C275 106, 385 88, 548 80" fill="none" stroke="var(--sh-warn)" stroke-width="1.8" stroke-dasharray="4 3"/>' +
-        '<circle cx="548" cy="48" r="5" fill="var(--sh-crit)"/>' +
-        '<text x="538" y="38" text-anchor="end" font-size="10.2" font-weight="700" class="sn">腎排泄低下による濃度上昇の一例</text>' +
-        '<text x="546" y="136" text-anchor="end" font-size="9.2" class="sm">※上がり方は腎機能・脱水・薬の量で一様ではない（個人差の幅あり）</text>' +
-        '<text x="72" y="164" font-size="9.5" class="sm">変化前（同じ量で安定）</text>' +
-        '<text x="556" y="164" text-anchor="end" font-size="9.5" class="sm">併用開始後の時間経過（一例） →</text>' +
+      '<svg class="sh-guide-svg" viewBox="0 0 580 156" role="img" aria-label="併用薬追加後のリチウム血中濃度推移の一例を示す模式グラフ（固定の中毒域色帯なし）">' +
+        '<rect x="56" y="20" width="504" height="110" rx="6" fill="var(--panel)" stroke="var(--line)"/>' +
+        '<line x1="56" y1="98" x2="560" y2="98" stroke="var(--sh-good)" stroke-width="1.5" stroke-dasharray="5 4"/>' +
+        '<text x="66" y="91" font-size="9.5" font-weight="700" class="so">併用前のおおよその安定推移（例）</text>' +
+        '<line x1="188" y1="20" x2="188" y2="130" stroke="var(--sh-warn)" stroke-width="2" stroke-dasharray="4 3"/>' +
+        '<text x="188" y="14" text-anchor="middle" font-size="9.8" font-weight="700" class="sw">▼ NSAIDs・ACE阻害薬/ARB・サイアザイド系併用</text>' +
+        '<path d="M188 98 C264 94, 376 80, 548 70 L548 38 C376 48, 264 76, 188 98 Z" fill="var(--sh-crit-bg)" opacity="0.75"/>' +
+        '<path d="M66 98 L188 98 C268 84, 380 56, 548 40" fill="none" stroke="var(--sh-crit)" stroke-width="3.2" stroke-linecap="round"/>' +
+        '<path d="M188 98 C268 92, 380 78, 548 68" fill="none" stroke="var(--sh-warn)" stroke-width="1.8" stroke-dasharray="4 3"/>' +
+        '<circle cx="548" cy="40" r="5" fill="var(--sh-crit)"/>' +
+        '<text x="538" y="33" text-anchor="end" font-size="10" font-weight="700" class="sn">腎排泄低下による濃度上昇の一例</text>' +
+        '<text x="546" y="121" text-anchor="end" font-size="9" class="sm">※上がり方は腎機能・脱水・薬の量で一様ではない（個人差の幅あり）</text>' +
+        '<text x="66" y="146" font-size="9.2" class="sm">変化前（同じ量で安定）</text>' +
+        '<text x="556" y="146" text-anchor="end" font-size="9.2" class="sm">併用開始後の時間経過（一例） →</text>' +
       '</svg>'
     );
   }
@@ -1438,26 +1941,26 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
   /* 査読案3：禁煙によるクロザピン濃度上昇は一例と示し、症例には肺炎の炎症でも上がりうることを別の矢印で添える */
   function svgPkClozapine() {
     return (
-      '<svg class="sh-guide-svg" viewBox="0 0 580 186" role="img" aria-label="禁煙によるCYP1A2誘導消失と肺炎の炎症の2つの矢印でクロザピン濃度が上がりうる一例を示す図">' +
-        '<rect x="64" y="20" width="496" height="130" rx="6" fill="var(--panel)" stroke="var(--line)"/>' +
-        '<line x1="64" y1="114" x2="560" y2="114" stroke="var(--sh-info)" stroke-width="1.5" stroke-dasharray="5 4"/>' +
-        '<text x="72" y="108" font-size="9.3" font-weight="700" class="sa">喫煙中（たばこの煙で CYP1A2 が誘導され代謝が速い状態）</text>' +
-        '<line x1="184" y1="20" x2="184" y2="150" stroke="var(--sh-warn)" stroke-width="2" stroke-dasharray="4 3"/>' +
-        '<text x="184" y="14" text-anchor="middle" font-size="10" font-weight="700" class="sw">▼ 入院して全館禁煙 ＋ 肺炎</text>' +
-        '<path d="M72 114 L184 114 C256 96, 350 64, 544 48" fill="none" stroke="var(--sh-crit)" stroke-width="3.2" stroke-linecap="round"/>' +
-        '<circle cx="544" cy="48" r="5" fill="var(--sh-crit)"/>' +
-        '<text x="534" y="38" text-anchor="end" font-size="10.2" font-weight="700" class="sn">クロザピン濃度上昇の推移（一例）</text>' +
-        /* 矢印1：禁煙 */
-        '<rect x="204" y="28" width="160" height="40" rx="5" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.5"/>' +
-        '<text x="212" y="44" font-size="9.2" font-weight="700">矢印①：禁煙（数日〜）</text>' +
-        '<text x="212" y="59" font-size="8.4">煙の CYP1A2 誘導が消え代謝減速</text>' +
-        '<path d="M284 68 L302 84" stroke="var(--sh-warn)" stroke-width="2"/>' +
-        /* 矢印2：肺炎の炎症（別矢印） */
-        '<rect x="380" y="76" width="166" height="44" rx="5" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.5"/>' +
-        '<text x="388" y="92" font-size="9.2" font-weight="700">矢印②：肺炎などの急性炎症</text>' +
-        '<text x="388" y="108" font-size="8.4">炎症でも CYP1A2 が抑えられ上昇</text>' +
-        '<path d="M446 76 L432 58" stroke="var(--sh-crit)" stroke-width="2"/>' +
-        '<text x="72" y="168" font-size="9.2" class="sm">※ニコチンパッチでは煙の酵素誘導は起きない／禁煙と炎症の両方が濃度上昇に関わりうる</text>' +
+      '<svg class="sh-guide-svg" viewBox="0 0 580 156" role="img" aria-label="禁煙によるCYP1A2誘導消失と肺炎の炎症の2つの矢印でクロザピン濃度が上がりうる一例を示す図">' +
+        '<rect x="56" y="18" width="504" height="114" rx="6" fill="var(--panel)" stroke="var(--line)"/>' +
+        '<line x1="56" y1="102" x2="560" y2="102" stroke="var(--sh-info)" stroke-width="1.5" stroke-dasharray="5 4"/>' +
+        '<text x="66" y="95" font-size="9.2" font-weight="700" class="sa">喫煙中（煙で CYP1A2 が誘導され代謝が速い状態）</text>' +
+        '<line x1="176" y1="18" x2="176" y2="132" stroke="var(--sh-warn)" stroke-width="2" stroke-dasharray="4 3"/>' +
+        '<text x="176" y="13" text-anchor="middle" font-size="9.8" font-weight="700" class="sw">▼ 入院して全館禁煙 ＋ 肺炎</text>' +
+        '<path d="M66 102 L176 102 C250 86, 346 56, 544 42" fill="none" stroke="var(--sh-crit)" stroke-width="3.2" stroke-linecap="round"/>' +
+        '<circle cx="544" cy="42" r="5" fill="var(--sh-crit)"/>' +
+        '<text x="534" y="34" text-anchor="end" font-size="10" font-weight="700" class="sn">クロザピン濃度上昇の推移（一例）</text>' +
+        /* 矢印1：禁煙（1枠2行以内） */
+        '<rect x="196" y="26" width="160" height="38" rx="5" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.5"/>' +
+        '<text x="204" y="41" font-size="9.2" font-weight="700">矢印①：禁煙（数日〜）</text>' +
+        '<text x="204" y="56" font-size="8.4">煙の CYP1A2 誘導が消え代謝減速</text>' +
+        '<path d="M276 64 L294 78" stroke="var(--sh-warn)" stroke-width="2"/>' +
+        /* 矢印2：肺炎の炎症（別矢印・1枠2行以内） */
+        '<rect x="376" y="68" width="170" height="38" rx="5" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.5"/>' +
+        '<text x="384" y="83" font-size="9.2" font-weight="700">矢印②：肺炎などの急性炎症</text>' +
+        '<text x="384" y="98" font-size="8.4">炎症でも CYP1A2 が抑えられ上昇</text>' +
+        '<path d="M442 68 L428 52" stroke="var(--sh-crit)" stroke-width="2"/>' +
+        '<text x="66" y="148" font-size="9" class="sm">※ニコチンパッチでは煙の酵素誘導は起きない／禁煙と炎症の両方が濃度上昇に関わりうる</text>' +
       '</svg>'
     );
   }
@@ -1465,44 +1968,33 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
   /* 査読案4：ラモトリギンの2曲線は同じ量で比較した濃度の変化として描き、共通の治療域・中毒域と固定の倍数を外す */
   function svgPkLamotrigineCompare() {
     return (
-      '<svg class="sh-guide-svg" viewBox="0 0 580 184" role="img" aria-label="同じ量のラモトリギンを使ったときの血中濃度変化をバルプロ酸併用とカルバマゼピン併用で比較した2曲線図（治療域色帯・固定倍数なし）">' +
-        '<text x="64" y="15" font-size="10" font-weight="700">同じ量のラモトリギンを投与したときの血中濃度推移の比較（模式図）</text>' +
-        '<rect x="64" y="22" width="496" height="126" rx="6" fill="var(--panel)" stroke="var(--line)"/>' +
-        /* 単独の基準線 */
-        '<path d="M76 92 C180 86, 320 84, 544 84" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>' +
-        '<text x="540" y="78" text-anchor="end" font-size="9.3" font-weight="700" class="sm">ラモトリギン単独（同じ量の基準推移）</text>' +
-        /* 曲線1：＋バルプロ酸（グルクロン酸抱合の阻害） */
-        '<path d="M76 92 C180 72, 320 52, 544 46" fill="none" stroke="var(--sh-crit)" stroke-width="3.2" stroke-linecap="round"/>' +
-        '<circle cx="544" cy="46" r="5" fill="var(--sh-crit)"/>' +
-        '<text x="534" y="38" text-anchor="end" font-size="10" font-weight="700" class="sn">曲線①：＋バルプロ酸併用（グルクロン酸抱合を阻害 → 濃度が上がる）</text>' +
-        /* 曲線2：＋カルバマゼピン（酵素誘導） */
-        '<path d="M76 92 C180 108, 320 122, 544 126" fill="none" stroke="var(--sh-info)" stroke-width="3" stroke-linecap="round"/>' +
-        '<circle cx="544" cy="126" r="5" fill="var(--sh-info)"/>' +
-        '<text x="534" y="140" text-anchor="end" font-size="10" font-weight="700" class="sa">曲線②：＋カルバマゼピン等の酵素誘導薬併用（代謝が速まり濃度が下がる）</text>' +
-        '<text x="72" y="166" font-size="9.2" class="sm">※組み合わせる薬ごとに開始量・増量間隔が異なるため、最新の電子添文の用法・用量表で確かめます</text>' +
+      '<svg class="sh-guide-svg" viewBox="0 0 580 156" role="img" aria-label="同じ量のラモトリギンを使ったときの血中濃度変化をバルプロ酸併用とカルバマゼピン併用で比較した2曲線図（治療域色帯・固定倍数なし）">' +
+        '<text x="56" y="14" font-size="9.8" font-weight="700">同じ量のラモトリギンを投与したときの血中濃度推移の比較（模式図）</text>' +
+        '<rect x="56" y="20" width="504" height="112" rx="6" fill="var(--panel)" stroke="var(--line)"/>' +
+        '<path d="M68 82 C176 76, 316 74, 544 74" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>' +
+        '<text x="540" y="68" text-anchor="end" font-size="9.2" font-weight="700" class="sm">ラモトリギン単独（同じ量の基準推移）</text>' +
+        '<path d="M68 82 C176 62, 316 46, 544 40" fill="none" stroke="var(--sh-crit)" stroke-width="3.2" stroke-linecap="round"/>' +
+        '<circle cx="544" cy="40" r="5" fill="var(--sh-crit)"/>' +
+        '<text x="534" y="33" text-anchor="end" font-size="9.8" font-weight="700" class="sn">曲線①：＋バルプロ酸併用（グルクロン酸抱合を阻害 → 濃度が上がる）</text>' +
+        '<path d="M68 82 C176 96, 316 110, 544 114" fill="none" stroke="var(--sh-info)" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="544" cy="114" r="5" fill="var(--sh-info)"/>' +
+        '<text x="534" y="126" text-anchor="end" font-size="9.8" font-weight="700" class="sa">曲線②：＋カルバマゼピン等の酵素誘導薬併用（代謝が速まり濃度が下がる）</text>' +
+        '<text x="66" y="148" font-size="9" class="sm">※組み合わせる薬ごとに開始量・増量間隔が異なるため、最新の電子添文の表で確かめます</text>' +
       '</svg>'
     );
   }
 
-  /* 査読案1：薬によるせん妄・転倒は疑いとして示し、感染や脱水なども並べて確かめる流れにする */
+  /* 査読案1：薬によるせん妄・転倒は疑いとして示し、感染や脱水なども並べて確かめる流れにする（1枠2行以内） */
   function svgElderlyParallelCheck() {
     return (
-      '<svg class="sh-guide-svg" viewBox="0 0 580 156" role="img" aria-label="高齢者の急な夜間混乱と転倒に対し薬の影響の疑いと感染や脱水などの身体原因を並べて確かめる図">' +
-        '<rect x="14" y="12" width="268" height="132" rx="7" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.8"/>' +
-        '<text x="26" y="34" font-size="10.8" font-weight="700">① 薬の影響の「疑い」を確かめる</text>' +
-        '<text x="26" y="55" font-size="9.4">・抗コリン薬（ジフェンヒドラミン等）の追加</text>' +
-        '<text x="26" y="73" font-size="9.4">　→ コリンエステラーゼ阻害薬と作用が拮抗</text>' +
-        '<text x="26" y="93" font-size="9.4">・ベンゾジアゼピン系睡眠薬の重なり</text>' +
-        '<text x="26" y="111" font-size="9.4">　→ せん妄・ふらつき・転倒の危険を高める</text>' +
-        '<text x="26" y="131" font-size="8.8" font-weight="700" class="sw">※薬だけで決めつけず「疑い」として評価</text>' +
-        '<text x="290" y="82" text-anchor="middle" font-size="15" font-weight="700">＋</text>' +
-        '<rect x="300" y="12" width="266" height="132" rx="7" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.8"/>' +
-        '<text x="312" y="34" font-size="10.8" font-weight="700">② ほかの身体原因も並べて確かめる</text>' +
-        '<text x="312" y="55" font-size="9.4">・感染症（尿路感染・肺炎・発熱など）</text>' +
-        '<text x="312" y="73" font-size="9.4">・脱水・電解質異常（低Naなど）・低酸素</text>' +
-        '<text x="312" y="93" font-size="9.4">・尿閉・便秘・痛み・環境の変化</text>' +
-        '<text x="312" y="111" font-size="9.4">・転倒による頭部外傷や骨折の有無</text>' +
-        '<text x="312" y="131" font-size="8.8" font-weight="700" class="sa">→ 早めに診察し、薬の見直しと身体評価を並行</text>' +
+      '<svg class="sh-guide-svg" viewBox="0 0 580 88" role="img" aria-label="高齢者の急な夜間混乱と転倒に対し薬の影響の疑いと感染や脱水などの身体原因を並べて確かめる図">' +
+        '<rect x="12" y="10" width="268" height="68" rx="7" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.8"/>' +
+        '<text x="24" y="34" font-size="10.4" font-weight="700">① 薬の影響の「疑い」を確かめる</text>' +
+        '<text x="24" y="56" font-size="9.2">抗コリン薬（ドネペジルと拮抗）＋ベンゾ系の重なり</text>' +
+        '<text x="290" y="50" text-anchor="middle" font-size="15" font-weight="700">＋</text>' +
+        '<rect x="300" y="10" width="268" height="68" rx="7" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.8"/>' +
+        '<text x="312" y="34" font-size="10.4" font-weight="700">② 感染・脱水等の身体原因も並べて確認</text>' +
+        '<text x="312" y="56" font-size="9.2">尿路感染・肺炎・脱水・電解質・尿閉・転倒外傷</text>' +
       '</svg>'
     );
   }
@@ -1511,7 +2003,7 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
    *          QTはQRSの開始からT波の終わり、QTcは心拍数で補正した値と示す。 */
   function svgQtLab(fDrugA, fLowK, fDrugB) {
     var count = (fDrugA ? 1 : 0) + (fLowK ? 1 : 0) + (fDrugB ? 1 : 0);
-    var qtWidth = 104 + count * 26; /* 画面上の模式的な幅のみ変化（ミリ秒の足し算予測値は出さない） */
+    var qtWidth = 104 + count * 26;
     var qStart = 116, rTop = 132, sEnd = 148, tMid = qStart + qtWidth - 30, tEnd = qStart + qtWidth;
     var col = count >= 2 ? 'var(--sh-crit)' : count === 1 ? 'var(--sh-warn)' : 'var(--sh-good)';
     var bgCol = count >= 2 ? 'var(--sh-crit-bg)' : count === 1 ? 'var(--sh-warn-bg)' : 'var(--sh-good-bg)';
@@ -1519,61 +2011,50 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
       : count === 2 ? '要因2つ重なり（模式例：延長イメージ）'
       : count === 1 ? '要因1つ（模式例：やや延長イメージ）'
       : '要因なし（模式例：基準の波形イメージ）';
-    var wave = 'M24 102 L68 102 Q80 86 92 102 L110 102 L' + qStart + ' 112 L' + rTop + ' 32 L' + sEnd + ' 122 L160 102 L' + (tMid - 26) + ' 102 Q' + tMid + ' 58 ' + tEnd + ' 102 L556 102';
+    var wave = 'M24 94 L68 94 Q80 78 92 94 L110 94 L' + qStart + ' 104 L' + rTop + ' 28 L' + sEnd + ' 114 L160 94 L' + (tMid - 26) + ' 94 Q' + tMid + ' 52 ' + tEnd + ' 94 L556 94';
     return (
-      '<svg class="sh-guide-svg" viewBox="0 0 580 196" role="img" aria-label="QT間隔はQRSの開始からT波の終わりであり、QTcは心拍数で補正した値であることを示す模式心電図">' +
-        '<rect x="14" y="12" width="552" height="172" rx="8" fill="var(--panel)" stroke="' + col + '" stroke-width="1.6"/>' +
-        '<line x1="14" y1="102" x2="566" y2="102" stroke="var(--sh-grid)"/>' +
-        /* QRS開始とT波終末の垂直ガイド線 */
-        '<line x1="' + qStart + '" y1="30" x2="' + qStart + '" y2="144" stroke="' + col + '" stroke-width="1.4" stroke-dasharray="3 2"/>' +
-        '<line x1="' + tEnd + '" y1="54" x2="' + tEnd + '" y2="144" stroke="' + col + '" stroke-width="1.4" stroke-dasharray="3 2"/>' +
-        /* QT間隔の帯（QRSの開始〜T波の終わり） */
-        '<rect x="' + qStart + '" y="126" width="' + (tEnd - qStart) + '" height="16" rx="4" fill="' + bgCol + '" stroke="' + col + '" stroke-width="1.4"/>' +
-        '<text x="' + Math.round((qStart + tEnd) / 2) + '" y="138" text-anchor="middle" font-size="9.5" font-weight="700">QT間隔</text>' +
-        '<text x="' + Math.round((qStart + tEnd) / 2) + '" y="156" text-anchor="middle" font-size="9.5" font-weight="700">▲ QRS波の開始 〜 T波の終わり ▲</text>' +
-        /* 心電図波形 */
+      '<svg class="sh-guide-svg" viewBox="0 0 580 166" role="img" aria-label="QT間隔はQRSの開始からT波の終わりであり、QTcは心拍数で補正した値であることを示す模式心電図">' +
+        '<rect x="14" y="10" width="552" height="146" rx="8" fill="var(--panel)" stroke="' + col + '" stroke-width="1.6"/>' +
+        '<line x1="14" y1="94" x2="566" y2="94" stroke="var(--sh-grid)"/>' +
+        '<line x1="' + qStart + '" y1="26" x2="' + qStart + '" y2="132" stroke="' + col + '" stroke-width="1.4" stroke-dasharray="3 2"/>' +
+        '<line x1="' + tEnd + '" y1="48" x2="' + tEnd + '" y2="132" stroke="' + col + '" stroke-width="1.4" stroke-dasharray="3 2"/>' +
+        '<rect x="' + qStart + '" y="116" width="' + (tEnd - qStart) + '" height="16" rx="4" fill="' + bgCol + '" stroke="' + col + '" stroke-width="1.4"/>' +
+        '<text x="' + Math.round((qStart + tEnd) / 2) + '" y="128" text-anchor="middle" font-size="9.4" font-weight="700">QT間隔（QRS開始〜T波終末）</text>' +
         '<path d="' + wave + '" fill="none" stroke="' + col + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<text x="80" y="82" text-anchor="middle" font-size="10" class="sm">P波</text>' +
-        '<text x="' + rTop + '" y="26" text-anchor="middle" font-size="10" font-weight="700">QRS波</text>' +
-        '<text x="' + tMid + '" y="52" text-anchor="middle" font-size="10" font-weight="700">T波</text>' +
-        /* 右上の説明ボックス（固定ミリ秒の足し算は出さない） */
-        '<rect x="304" y="20" width="252" height="62" rx="6" fill="' + bgCol + '" stroke="' + col + '" stroke-width="1.4"/>' +
-        '<text x="314" y="37" font-size="9.8" font-weight="700">' + stateLbl + '</text>' +
-        '<text x="314" y="53" font-size="9" font-weight="700">・QTc ＝ QT間隔を心拍数で補正した値</text>' +
-        '<text x="314" y="68" font-size="8.3">※動かす幅は模式例（固定msの足し算で実測値は予測不可）</text>' +
-        '<text x="24" y="176" font-size="8.8" class="sm">※QT延長薬の重ねや低カリウム・低マグネシウム・徐脈などが重なると、致死的不整脈（TdP）の危険が高まります</text>' +
+        '<text x="80" y="74" text-anchor="middle" font-size="9.5" class="sm">P波</text>' +
+        '<text x="' + rTop + '" y="22" text-anchor="middle" font-size="9.5" font-weight="700">QRS波</text>' +
+        '<text x="' + tMid + '" y="46" text-anchor="middle" font-size="9.5" font-weight="700">T波</text>' +
+        '<rect x="304" y="18" width="252" height="48" rx="6" fill="' + bgCol + '" stroke="' + col + '" stroke-width="1.4"/>' +
+        '<text x="314" y="35" font-size="9.6" font-weight="700">' + stateLbl + '</text>' +
+        '<text x="314" y="53" font-size="8.8">QTc＝心拍数補正値（幅は模式例・固定ms加算不可）</text>' +
+        '<text x="24" y="148" font-size="8.6" class="sm">※QT延長薬の重ねや低カリウム・低マグネシウム等が重なると致死的不整脈（TdP）の危険が高まる</text>' +
       '</svg>'
     );
   }
 
-  /* 査読案8：CP換算1000mgの線は薬の総量を見直す目安と示し、多剤併用かどうかは薬の種類数で示す */
+  /* 査読案8：CP換算1000mgの線は薬の総量を見直す目安と示し、多剤併用かどうかは薬の種類数で示す（1枠2行以内） */
   function svgCpConcept(revealCase8) {
     return (
-      '<svg class="sh-guide-svg" viewBox="0 0 580 152" role="img" aria-label="CP換算1000mgの線は薬の総量を見直す目安であり、多剤併用かどうかは薬の種類数で示す図">' +
-        /* 左〜中央：総量のものさし（CP換算） */
-        '<rect x="12" y="12" width="366" height="128" rx="7" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/>' +
-        '<text x="24" y="32" font-size="10.5" font-weight="700">軸①：薬の「総量」のものさし（クロルプロマジン［CP］換算）</text>' +
-        '<rect x="24" y="46" width="336" height="28" rx="5" fill="var(--paper)" stroke="var(--line)"/>' +
+      '<svg class="sh-guide-svg" viewBox="0 0 580 124" role="img" aria-label="CP換算1000mgの線は薬の総量を見直す目安であり、多剤併用かどうかは薬の種類数で示す図">' +
+        '<rect x="12" y="10" width="366" height="104" rx="7" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/>' +
+        '<text x="24" y="30" font-size="10.2" font-weight="700">軸①：薬の「総量」のものさし（クロルプロマジン［CP］換算）</text>' +
+        '<rect x="24" y="42" width="336" height="26" rx="5" fill="var(--paper)" stroke="var(--line)"/>' +
         (revealCase8
-          ? '<rect x="24" y="46" width="100" height="28" rx="4" fill="var(--accent)"/><text x="74" y="64" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">RIS 600</text>' +
-            '<rect x="124" y="46" width="134" height="28" fill="var(--sh-warn)"/><text x="191" y="64" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">OLZ 800</text>' +
-            '<rect x="258" y="46" width="50" height="28" rx="4" fill="var(--sh-crit)"/><text x="283" y="64" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">CP 300</text>'
-          : '<rect x="24" y="46" width="90" height="28" rx="4" fill="var(--accent)"/><text x="69" y="64" text-anchor="middle" font-size="9.2" font-weight="700" fill="#fff">薬剤A（CP換算）</text>' +
-            '<rect x="114" y="46" width="95" height="28" fill="var(--sh-warn)"/><text x="161" y="64" text-anchor="middle" font-size="9.2" font-weight="700" fill="#fff">薬剤B（CP換算）</text>' +
-            '<rect x="209" y="46" width="65" height="28" rx="4" fill="var(--sh-crit)"/><text x="241" y="64" text-anchor="middle" font-size="9.2" font-weight="700" fill="#fff">薬剤C</text>'
+          ? '<rect x="24" y="42" width="100" height="26" rx="4" fill="var(--accent)"/><text x="74" y="59" text-anchor="middle" font-size="9.2" font-weight="700" fill="#fff">RIS 600mg</text>' +
+            '<rect x="124" y="42" width="134" height="26" fill="var(--sh-warn)"/><text x="191" y="59" text-anchor="middle" font-size="9.2" font-weight="700" fill="#fff">OLZ 800mg</text>' +
+            '<rect x="258" y="42" width="50" height="26" rx="4" fill="var(--sh-crit)"/><text x="283" y="59" text-anchor="middle" font-size="9.2" font-weight="700" fill="#fff">CP 300</text>'
+          : '<rect x="24" y="42" width="90" height="26" rx="4" fill="var(--accent)"/><text x="69" y="59" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">薬剤A（CP換算）</text>' +
+            '<rect x="114" y="42" width="95" height="26" fill="var(--sh-warn)"/><text x="161" y="59" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">薬剤B（CP換算）</text>' +
+            '<rect x="209" y="42" width="65" height="26" rx="4" fill="var(--sh-crit)"/><text x="241" y="59" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">薬剤C</text>'
         ) +
-        '<line x1="192" y1="38" x2="192" y2="84" stroke="var(--sh-crit)" stroke-width="2.2" stroke-dasharray="4 3"/>' +
-        '<text x="192" y="98" text-anchor="middle" font-size="9.6" font-weight="700" class="sn">▲ CP換算 1000mg（薬の総量を見直す目安の一つ）</text>' +
-        '<text x="24" y="122" font-size="8.8" class="sm">' + (revealCase8 ? '症例8の合計：600＋800＋300＝約1700mg（総量見直し目安の1000mgを超過）' : '異なる抗精神病薬の量をCP換算で合計し、総量が過大でないか確かめます') + '</text>' +
-        /* 右：種類数のものさし（多剤併用かどうか） */
-        '<rect x="390" y="12" width="178" height="128" rx="7" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.8"/>' +
-        '<text x="402" y="32" font-size="10.2" font-weight="700">軸②：「多剤併用」か</text>' +
-        '<text x="402" y="50" font-size="9.4" font-weight="700">→ 薬の「種類数」で示す</text>' +
-        '<rect x="402" y="60" width="154" height="24" rx="4" fill="var(--sh-good-bg)" stroke="var(--sh-good)"/>' +
-        '<text x="479" y="76" text-anchor="middle" font-size="9.2" font-weight="700">1種類 ＝ 単剤療法（基本）</text>' +
-        '<rect x="402" y="90" width="154" height="24" rx="4" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)"/>' +
-        '<text x="479" y="106" text-anchor="middle" font-size="9.2" font-weight="700">複数種類 ＝ 多剤併用</text>' +
-        '<text x="402" y="130" font-size="8.4">※総量（CP換算）とは別に評価</text>' +
+        '<line x1="192" y1="34" x2="192" y2="76" stroke="var(--sh-crit)" stroke-width="2.2" stroke-dasharray="4 3"/>' +
+        '<text x="192" y="92" text-anchor="middle" font-size="9.4" font-weight="700" class="sn">▲ CP換算 1000mg（薬の総量を見直す目安の一つ）</text>' +
+        '<rect x="390" y="10" width="178" height="104" rx="7" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.8"/>' +
+        '<text x="402" y="30" font-size="10" font-weight="700">軸②：「多剤併用」かは種類数</text>' +
+        '<rect x="402" y="42" width="154" height="24" rx="4" fill="var(--sh-good-bg)" stroke="var(--sh-good)"/>' +
+        '<text x="479" y="58" text-anchor="middle" font-size="9" font-weight="700">1種類 ＝ 単剤療法（基本）</text>' +
+        '<rect x="402" y="74" width="154" height="24" rx="4" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)"/>' +
+        '<text x="479" y="90" text-anchor="middle" font-size="9" font-weight="700">複数種類 ＝ 多剤併用</text>' +
       '</svg>'
     );
   }
@@ -1591,13 +2072,27 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
         : pkMode === 'ltg' ? svgPkLamotrigineCompare()
         : pkMode === 'ach' ? svgElderlyParallelCheck()
         : svgPkLithium();
-      var note = pkMode === 'clz'
-        ? '<b>禁煙と肺炎（CYP1A2）：</b>たばこの煙による酵素誘導が禁煙で消える経路と、肺炎などの急性炎症で代謝が抑えられる経路の2つの矢印から濃度が上がりえます。'
+      var kpis = pkMode === 'clz'
+        ? [['禁煙（CYP1A2誘導消失）＋肺炎（急性炎症）の2矢印', 'crit'], ['禁煙後の減量目安：3〜4割ほど減らすことが多い', 'warn']]
         : pkMode === 'ltg'
-        ? '<b>同じ量で比べた2曲線：</b>ラモトリギンはバルプロ酸併用で代謝（グルクロン酸抱合）が遅くなり濃度が上がり、カルバマゼピン併用では酵素誘導で下がります。'
+        ? [['＋バルプロ酸：グルクロン酸抱合阻害で濃度上昇', 'crit'], ['成人併用開始：最初の2週間（1〜14日目）は 25mg を隔日', 'ok']]
         : pkMode === 'ach'
-        ? '<b>高齢者の夜間混乱・転倒：</b>抗コリン薬・ベンゾジアゼピン系によるせん妄・転倒は「疑い」として示し、感染や脱水などの身体原因も並べて確かめます。'
-        : '<b>リチウムと併用薬：</b>NSAIDs や ACE阻害薬・ARB・サイアザイド系利尿薬で腎排泄が減り濃度が上がりえます（上がり方は一様ではなく個人差があります）。';
+        ? [['薬（抗コリン薬＋ベンゾ系）は「疑い」として評価', 'warn'], ['感染・脱水・電解質等の身体原因も並べて確認', 'info']]
+        : [['NSAIDs・ACE阻害薬/ARB・利尿薬で腎排泄低下', 'crit'], ['中毒疑い時は直ちにリチウム中止＋緊急採血・評価', 'warn']];
+      var note = pkMode === 'clz'
+        ? '<b>禁煙と肺炎（CYP1A2）：</b>煙による酵素誘導が禁煙で消える経路と、肺炎の炎症で代謝が抑えられる経路の2つの矢印から濃度が上がりえます。'
+        : pkMode === 'ltg'
+        ? '<b>同じ量で比べた2曲線：</b>ラモトリギンはバルプロ酸併用で代謝が遅くなり濃度が上がり、カルバマゼピン併用では酵素誘導で下がります。'
+        : pkMode === 'ach'
+        ? '<b>高齢者の夜間混乱・転倒：</b>抗コリン薬・ベンゾ系によるせん妄・転倒は「疑い」として示し、感染や脱水などの身体原因も並べて確かめます。'
+        : '<b>リチウムと併用薬：</b>NSAIDs や ACE阻害薬・ARB・サイアザイド系利尿薬で腎排泄が減り濃度が上がりえます（上がり方には個人差があります）。';
+      var more = pkMode === 'clz'
+        ? '・ニコチンパッチではたばこの煙による CYP1A2 誘導は起きません。<br>・強い眠気やミオクローヌス（手足のぴくつき）があれば過量を疑ってすぐ診察し、感染時は白血球数と好中球数も直ちに確認します。'
+        : pkMode === 'ltg'
+        ? '・バルプロ酸併用で開始量が多いと重い皮膚障害（開始8週以内に特に注意）の危険が増します。<br>・組み合わせる薬ごとに開始量・増量間隔が異なるため、最新の電子添文の表で確かめます。'
+        : pkMode === 'ach'
+        ? '・ジフェンヒドラミン（強い抗コリン作用）はドネペジル（アセチルコリンを増やす）と作用が打ち消し合います。<br>・ベンゾジアゼピン系の見直しでは、服用期間や連用による離脱症状のおそれも確かめます。'
+        : '・粗い手のふるえ・下痢・吐き気・ふらつきはリチウム中毒のサインです。<br>・鎮痛薬はアセトアミノフェンが無難で、意識低下やけいれん等があれば血中濃度・腎機能・推移を合わせて血液透析を急いで検討します。';
       return (
         '<div class="sh-sub-btns" role="group" aria-label="相互作用パターンの切り替え">' +
           '<button type="button" class="sh-sub-btn warn" data-shpk="li" aria-pressed="' + (pkMode === 'li') + '">リチウム濃度変化（一例）</button>' +
@@ -1605,8 +2100,10 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
           '<button type="button" class="sh-sub-btn" data-shpk="ltg" aria-pressed="' + (pkMode === 'ltg') + '">ラモトリギン同量2曲線</button>' +
           '<button type="button" class="sh-sub-btn" data-shpk="ach" aria-pressed="' + (pkMode === 'ach') + '">高齢者の薬と身体要因</button>' +
         '</div>' +
+        renderKpis(kpis) +
         svg +
-        '<p class="sh-guide-note">' + note + '</p>'
+        '<p class="sh-guide-note sh-2line">' + note + '</p>' +
+        '<details class="sh-more"><summary>くわしく（作用機序と臨床での確認点）</summary><div class="sh-more-body">' + more + '</div></details>'
       );
     }
     if (guideTab === 'qt') {
@@ -1616,13 +2113,29 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
           '<button type="button" class="sh-sub-btn warn" data-shqt="k" aria-pressed="' + qtState.k + '">＋ 低カリウム血症などの電解質異常</button>' +
           '<button type="button" class="sh-sub-btn warn" data-shqt="b" aria-pressed="' + qtState.b + '">＋ QT延長作用のある注射薬</button>' +
         '</div>' +
+        renderKpis([
+          ['QT＝QRS波の開始〜T波の終わり ／ QTc＝心拍数補正値', 'info'],
+          ['QTc 500ms 前後は要注意（エスシタロプラムはQT延長で禁忌）', 'crit']
+        ]) +
         svgQtLab(qtState.a, qtState.k, qtState.b) +
-        '<p class="sh-guide-note"><b>QT間隔とQTc：</b>QTはQRS波の開始からT波の終わりまで、QTcは心拍数で補正した値です。要因が重なると延長しやすくなります（動かす幅は教材用の模式例です）。</p>'
+        '<p class="sh-guide-note sh-2line"><b>QT間隔とQTc：</b>QTはQRS波の開始からT波の終わり、QTcは心拍数で補正した値です（動かす幅は模式例で、固定msの足し算で実測値は予測できません）。</p>' +
+        '<details class="sh-more"><summary>くわしく（QT延長時の対応と危険因子）</summary><div class="sh-more-body">' +
+          '・ハロペリドール（特に静注）やエスシタロプラムはQTを延ばします。低K・低Mg・徐脈・女性・心疾患は危険を高めます。<br>' +
+          '・延長時は原因薬を見合わせ、心電図を監視しながら低カリウム・低マグネシウムを補正して QTc を再確認します。' +
+        '</div></details>'
       );
     }
     return (
+      renderKpis([
+        ['総量の目安：CP換算 1000mg 前後は量を見直す目安の一つ', 'warn'],
+        ['多剤併用かどうか：薬の「種類数」で評価（1種類＝単剤が基本）', 'info']
+      ]) +
       svgCpConcept(false) +
-      '<p class="sh-guide-note"><b>総量と種類数の区別：</b>CP換算1000mgの線は薬の「総量」を見直す目安の一つとして使い、多剤併用かどうかは抗精神病薬の「種類数」で評価します。</p>'
+      '<p class="sh-guide-note sh-2line"><b>総量と種類数の区別：</b>CP換算1000mgの線は薬の「総量」を見直す目安の一つとして使い、多剤併用かどうかは抗精神病薬の「種類数」で示します。</p>' +
+      '<details class="sh-more"><summary>くわしく（換算の目安と計画的な減量）</summary><div class="sh-more-body">' +
+        '・換算の目安例：リスペリドン 1mg ≒ CP 100mg、オランザピン 2.5mg ≒ CP 100mg。<br>' +
+        '・多剤大量の見直しでは急な一括中止による再燃・リバウンドを避け、本人と目標を共有して1剤ずつ少しずつ減らします。' +
+      '</div></details>'
     );
   }
 
@@ -1634,14 +2147,16 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
     sec.className = 'sh-guide';
     sec.id = 'shGuide';
     sec.setAttribute('aria-labelledby', 'shGuideTitle');
-    /* 答える前のヒントになりすぎないよう初期状態は折りたたみ（ひらくボタンでいつでも閲覧可） */
     sec.innerHTML =
       '<div class="sh-guide-head">' +
         '<h2 class="sh-guide-title" id="shGuideTitle">' +
           '<span class="sh-badge">見て分かる</span>' +
           '<span>処方チェックの3つの視点（相互作用・QT心電図・総量と種類数）</span>' +
         '</h2>' +
-        '<button type="button" class="ghost" id="shGuideToggle" aria-expanded="false">ひらく</button>' +
+        '<button type="button" class="ghost" id="shGuideToggle" aria-expanded="false">図解をひらく</button>' +
+      '</div>' +
+      '<div class="sh-gate-note" id="shGateNote">' +
+        '<span>💡 答える前のネタバレを防ぐため閉じています（3問答えるか「図解をひらく」でいつでも見られます）。</span>' +
       '</div>' +
       '<div class="sh-guide-body" id="shGuideBody" hidden>' +
         '<div class="sh-nav-tabs" role="tablist" aria-label="処方チェックの3つの視点">' +
@@ -1657,10 +2172,11 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
     var bd = document.getElementById('shGuideBody');
     if (tg && bd) {
       tg.addEventListener('click', function () {
+        userToggledGuide = true;
         var open = bd.hidden;
         bd.hidden = !open;
         tg.setAttribute('aria-expanded', String(open));
-        tg.textContent = open ? 'たたむ' : 'ひらく';
+        tg.textContent = open ? '図解をたたむ' : '図解をひらく';
       });
     }
     sec.addEventListener('click', function (e) {
@@ -1693,90 +2209,90 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
   }
 
   /* =======================================================================
-   * 4. 全8症例の受診・相談場面カード（回答前に出してよい観察所見のみ）
+   * 4. 全8症例の受診・相談場面カード（回答前に出してよい観察所見のみ・1枠2行以内）
    * ======================================================================= */
   var CASE_SCENES = [
     {
       /* 症例1：82歳・夜中に起きて混乱する */
-      pills: [['9:10 外来（家族から電話）', 'info'], ['82歳女性・ドネペジル内服中', 'warn'], ['夜間の混乱・転倒2回', 'crit']],
+      pills: [['9:10 外来（家族から電話）', 'info'], ['82歳女性・ドネペジル 5mg', 'warn'], ['夜間の混乱・転倒2回', 'crit']],
       illustKey: 'sh-case1',
       illustAlt: '精神科外来で82歳女性の家族が3種類の薬（ドネペジル・ブロチゾラム・市販のジフェンヒドラミン）とお薬手帳を見せて相談し、夜中に82歳女性が廊下で戸惑う回想が添えられた挿絵',
       overlayTag: '家族からの電話相談：睡眠薬と市販薬が重なり、この1週間で夜間混乱と転倒2回',
-      cap: '朝にドネペジル5mg、寝る前に内科のブロチゾラム0.25mgに加え、市販の睡眠改善薬（ジフェンヒドラミン）を飲み始めてから夜中に起きて混乱し2回転んだ場面。',
-      svg: '<svg class="sh-scene-svg" viewBox="0 0 560 76" role="img" aria-label="現在飲んでいる3つの薬とこの1週間の夜間の変化を整理した観察図">' +
-        '<rect x="10" y="10" width="334" height="56" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.5"/>' +
-        '<text x="20" y="29" font-size="9.6" font-weight="700">現在の服薬：朝 ドネペジル 5mg ／ 寝る前 ブロチゾラム 0.25mg</text>' +
-        '<text x="20" y="49" font-size="9.2">＋ 家族が追加した市販薬：ジフェンヒドラミン（睡眠改善薬）寝る前</text>' +
-        '<rect x="354" y="10" width="196" height="56" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.6"/>' +
-        '<text x="364" y="29" font-size="9.6" font-weight="700">この1週間の変化</text>' +
-        '<text x="364" y="49" font-size="9">夜中に起きて混乱・転倒2回</text>' +
+      cap: '朝にドネペジル5mg、寝る前にブロチゾラム0.25mgと市販のジフェンヒドラミンを飲み、夜間の混乱と転倒2回が続いた場面。',
+      svg: '<svg class="sh-scene-svg" viewBox="0 0 560 68" role="img" aria-label="現在飲んでいる3つの薬とこの1週間の夜間の変化を整理した観察図">' +
+        '<rect x="10" y="8" width="334" height="52" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.5"/>' +
+        '<text x="20" y="27" font-size="9.5" font-weight="700">処方：朝 ドネペジル 5mg ／ 寝る前 ブロチゾラム 0.25mg</text>' +
+        '<text x="20" y="46" font-size="9">＋ 市販薬：ジフェンヒドラミン（睡眠改善薬）寝る前</text>' +
+        '<rect x="354" y="8" width="196" height="52" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.6"/>' +
+        '<text x="364" y="27" font-size="9.5" font-weight="700">この1週間の変化</text>' +
+        '<text x="364" y="46" font-size="9">夜中に起きて混乱・転倒2回</text>' +
       '</svg>'
     },
     {
       /* 症例2：リチウムの人が、腰痛と高血圧で（2コマ切替：粗い手のふるえ） */
-      pills: [['9:40 外来', 'info'], ['58歳男性・炭酸リチウム 800mg/日', 'warn'], ['動きの所見：粗いふるえ・ふらつき', 'crit']],
+      pills: [['9:40 外来', 'info'], ['58歳男性・炭酸リチウム 800mg/日', 'warn'], ['粗い手のふるえ・下痢・ふらつき', 'crit']],
       illustKey: 'sh-case2-1',
       illustKey2: 'sh-case2-2',
       illustAlt: '診察室でお薬手帳を前に両手を出し、粗い手のふるえ（振戦）とふらつきがみられる58歳男性患者の挿絵',
-      overlayTag: '診察室の観察：1か月前に他科で2剤が始まり、この数日、粗い手のふるえ・下痢・吐き気・ふらつき',
-      cap: '炭酸リチウム800mg/日で安定していたが、1か月前に整形外科でロキソプロフェン、内科でエナラプリルが始まり、粗いふるえ・下痢・吐き気・ふらつきが出た場面。',
-      svg: '<svg class="sh-scene-svg" viewBox="0 0 560 76" role="img" aria-label="炭酸リチウム継続中に他科の2剤が加わり数日前から粗いふるえと消化器症状が出た経過図">' +
-        '<rect x="10" y="10" width="266" height="56" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.5"/>' +
-        '<text x="20" y="29" font-size="9.6" font-weight="700">精神科：炭酸リチウム 800mg/日（以前は0.7前後）</text>' +
-        '<text x="20" y="49" font-size="9">1か月前〜：ロキソプロフェン（腰痛）＋エナラプリル（高血圧）</text>' +
-        '<rect x="286" y="10" width="264" height="56" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.6"/>' +
-        '<text x="296" y="29" font-size="9.6" font-weight="700">この数日の診察所見</text>' +
-        '<text x="296" y="49" font-size="9">手の粗いふるえ・下痢と吐き気・ふらつき</text>' +
+      overlayTag: '診察室の観察：1か月前に他科で2剤が始まり、数日前から粗い手のふるえ・下痢・吐き気・ふらつき',
+      cap: '炭酸リチウム800mg/日で安定していたが、1か月前にロキソプロフェンとエナラプリルが始まり、粗いふるえと消化器症状が出た場面。',
+      svg: '<svg class="sh-scene-svg" viewBox="0 0 560 68" role="img" aria-label="炭酸リチウム継続中に他科の2剤が加わり数日前から粗いふるえと消化器症状が出た経過図">' +
+        '<rect x="10" y="8" width="268" height="52" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.5"/>' +
+        '<text x="20" y="27" font-size="9.4" font-weight="700">精神科：炭酸リチウム 800mg/日（以前 0.7 前後）</text>' +
+        '<text x="20" y="46" font-size="8.8">1か月前〜：ロキソプロフェン＋エナラプリル開始</text>' +
+        '<rect x="288" y="8" width="262" height="52" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.6"/>' +
+        '<text x="298" y="27" font-size="9.5" font-weight="700">この数日の診察所見</text>' +
+        '<text x="298" y="46" font-size="9">手の粗いふるえ・下痢と吐き気・ふらつき</text>' +
       '</svg>'
     },
     {
       /* 症例3：パロキセチンに、痛み止めが加わる */
-      pills: [['10:20 外来（歯科から照会）', 'info'], ['45歳女性・パロキセチン 20mg', 'warn'], ['抜歯後の鎮痛薬処方の問い合わせ', 'info']],
+      pills: [['10:20 外来（歯科から照会）', 'info'], ['45歳女性・パロキセチン 20mg', 'warn'], ['抜歯後のトラマドール配合錠照会', 'info']],
       illustKey: 'sh-case3',
       illustAlt: '歯科からの照会電話を受けお薬手帳を確認する精神科医と、抜歯後の頬を押さえる45歳女性患者の挿絵',
       overlayTag: '歯科からの照会：パロキセチン服用中の患者に抜歯後トラマドール配合錠を出してよいか',
-      cap: 'パニック症でパロキセチン20mg、片頭痛にスマトリプタンを時々使用中。抜歯後の痛みに歯科がトラマドール・アセトアミノフェン配合錠を予定し照会してきた場面。',
-      svg: '<svg class="sh-scene-svg" viewBox="0 0 560 76" role="img" aria-label="精神科の現在の処方と歯科で予定している鎮痛薬を並べた照会内容図">' +
-        '<rect x="10" y="10" width="268" height="56" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.5"/>' +
-        '<text x="20" y="29" font-size="9.6" font-weight="700">現在使用中の薬</text>' +
-        '<text x="20" y="49" font-size="9">パロキセチン 20mg（毎日）／ スマトリプタン（片頭痛時）</text>' +
-        '<path d="M282 38h18" stroke="var(--accent)" stroke-width="2"/>' +
-        '<rect x="304" y="10" width="246" height="56" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.6"/>' +
-        '<text x="314" y="29" font-size="9.6" font-weight="700">歯科で予定している処方（照会）</text>' +
-        '<text x="314" y="49" font-size="9">トラマドール・アセトアミノフェン配合錠</text>' +
+      cap: 'パニック症でパロキセチン20mg、片頭痛時にスマトリプタンを使用中。抜歯後の鎮痛にトラマドール配合錠を使えるか照会された場面。',
+      svg: '<svg class="sh-scene-svg" viewBox="0 0 560 68" role="img" aria-label="精神科の現在の処方と歯科で予定している鎮痛薬を並べた照会内容図">' +
+        '<rect x="10" y="8" width="268" height="52" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.5"/>' +
+        '<text x="20" y="27" font-size="9.5" font-weight="700">現在使用中の薬</text>' +
+        '<text x="20" y="46" font-size="9">パロキセチン 20mg ／ 片頭痛時 スマトリプタン</text>' +
+        '<path d="M282 34h18" stroke="var(--accent)" stroke-width="2"/>' +
+        '<rect x="304" y="8" width="246" height="52" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.6"/>' +
+        '<text x="314" y="27" font-size="9.5" font-weight="700">歯科で予定している処方（照会）</text>' +
+        '<text x="314" y="46" font-size="9">トラマドール・アセトアミノフェン配合錠</text>' +
       '</svg>'
     },
     {
       /* 症例4：クロザピンの人が、入院して禁煙（2コマ切替：強い眠気と手足のぴくつき） */
-      pills: [['11:00 病棟（入院2週目）', 'info'], ['36歳男性・クロザピン 400mg/日', 'warn'], ['動きの所見：強い眠気・流涎・ぴくつき', 'crit']],
+      pills: [['11:00 病棟（入院2週目）', 'info'], ['36歳男性・クロザピン 400mg/日', 'warn'], ['強い眠気・流涎・手足のぴくつき', 'crit']],
       illustKey: 'sh-case4-1',
       illustKey2: 'sh-case4-2',
       illustAlt: '全館禁煙の病棟ベッドで昼間も眠り込み、よだれと手足がぴくっと動くミオクローヌスがみられる36歳男性患者の挿絵',
       overlayTag: '病棟での観察：肺炎で入院し全館禁煙10日目、昼間も眠り込み・流涎・手足のぴくつき',
-      cap: 'クロザピン400mgを飲み1日40本喫煙していたが、肺炎で入院し全館禁煙。入院10日目から昼間も眠り込み、よだれが多く、手足がぴくっと動いた場面。',
-      svg: '<svg class="sh-scene-svg" viewBox="0 0 560 76" role="img" aria-label="入院前の喫煙状況から肺炎入院と全館禁煙、入院10日目の所見への経過図">' +
-        '<rect x="10" y="10" width="266" height="56" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.5"/>' +
-        '<text x="20" y="29" font-size="9.6" font-weight="700">処方と環境の変化：クロザピン 400mg/日（同量）</text>' +
-        '<text x="20" y="49" font-size="9">入院前は1日40本喫煙 → 肺炎で入院し病院は全館禁煙</text>' +
-        '<rect x="286" y="10" width="264" height="56" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.6"/>' +
-        '<text x="296" y="29" font-size="9.6" font-weight="700">入院10日目からの所見</text>' +
-        '<text x="296" y="49" font-size="9">昼間も強い眠気・よだれ（流涎）・ミオクローヌス</text>' +
+      cap: 'クロザピン400mg/日で1日40本喫煙していたが、肺炎で入院し全館禁煙。10日目から強い眠気・流涎・手足のぴくつきが出た場面。',
+      svg: '<svg class="sh-scene-svg" viewBox="0 0 560 68" role="img" aria-label="入院前の喫煙状況から肺炎入院と全館禁煙、入院10日目の所見への経過図">' +
+        '<rect x="10" y="8" width="268" height="52" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.5"/>' +
+        '<text x="20" y="27" font-size="9.4" font-weight="700">処方と環境：クロザピン 400mg/日（同量継続）</text>' +
+        '<text x="20" y="46" font-size="8.8">入院前 1日40本喫煙 → 肺炎で入院し全館禁煙</text>' +
+        '<rect x="288" y="8" width="262" height="52" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.6"/>' +
+        '<text x="298" y="27" font-size="9.5" font-weight="700">入院10日目からの所見</text>' +
+        '<text x="298" y="46" font-size="9">昼間も強い眠気・流涎・ミオクローヌス</text>' +
       '</svg>'
     },
     {
       /* 症例5：バルプロ酸に、ラモトリギンを足す */
-      pills: [['13:30 外来', 'info'], ['40歳女性・バルプロ酸 800mg/日', 'warn'], ['ラモトリギン追加の処方案点検', 'info']],
+      pills: [['13:30 外来', 'info'], ['40歳女性・バルプロ酸 800mg/日', 'warn'], ['ラモトリギン追加案（25mg連日）の点検', 'info']],
       illustKey: 'sh-case5',
       illustAlt: 'バルプロ酸内服中の40歳女性患者へのラモトリギン追加で、研修医の処方案をカレンダーで確認する指導医の挿絵',
       overlayTag: '処方案の点検：バルプロ酸 800mg/日内服中の成人にラモトリギンをどう始めるか',
-      cap: '双極症でバルプロ酸800mg/日を飲んでいる女性にラモトリギンを追加予定。研修医の案は「25mg/日（毎日）から始めて2週ごとに増やす」通常量だった場面。',
-      svg: '<svg class="sh-scene-svg" viewBox="0 0 560 76" role="img" aria-label="現在のバルプロ酸処方と研修医が作成したラモトリギン開始案を並べた点検図">' +
-        '<rect x="10" y="10" width="248" height="56" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.5"/>' +
-        '<text x="20" y="29" font-size="9.6" font-weight="700">現在の処方（成人・薬疹歴なし）</text>' +
-        '<text x="20" y="49" font-size="9">バルプロ酸 800mg/日（うつ状態をくり返す）</text>' +
-        '<rect x="268" y="10" width="282" height="56" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.6"/>' +
-        '<text x="278" y="29" font-size="9.6" font-weight="700">研修医の追加処方案（点検対象）</text>' +
-        '<text x="278" y="49" font-size="9">ラモトリギン 25mg/日（連日）から始め2週ごとに増量</text>' +
+      cap: '双極症でバルプロ酸800mg/日を服用中の成人女性。研修医が「ラモトリギン25mg/日（連日）で開始し2週ごとに増量」と提案した場面。',
+      svg: '<svg class="sh-scene-svg" viewBox="0 0 560 68" role="img" aria-label="現在のバルプロ酸処方と研修医が作成したラモトリギン開始案を並べた点検図">' +
+        '<rect x="10" y="8" width="248" height="52" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.5"/>' +
+        '<text x="20" y="27" font-size="9.5" font-weight="700">現在の処方（成人・薬疹歴なし）</text>' +
+        '<text x="20" y="46" font-size="9">バルプロ酸 800mg/日（うつ状態を反復）</text>' +
+        '<rect x="268" y="8" width="282" height="52" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.6"/>' +
+        '<text x="278" y="27" font-size="9.5" font-weight="700">研修医の追加処方案（点検対象）</text>' +
+        '<text x="278" y="46" font-size="9">ラモトリギン 25mg/日（連日）開始・2週ごと増量</text>' +
       '</svg>'
     },
     {
@@ -1785,14 +2301,14 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
       illustKey: 'sh-case6',
       illustAlt: '診察室でお薬手帳とノートを広げ、来年の妊娠希望について精神科医に相談する28歳女性患者の挿絵',
       overlayTag: '外来での相談：バルプロ酸 1000mg/日で3年間安定、「来年、子どもがほしい」',
-      cap: '過去に重い躁病エピソードが2回あり、バルプロ酸1000mg/日で3年間安定している28歳女性から「来年、子どもがほしい。薬はどうしたらいい？」と相談された場面。',
-      svg: '<svg class="sh-scene-svg" viewBox="0 0 560 76" role="img" aria-label="現在のバルプロ酸治療とこれまでの経過、来年の妊娠希望を整理した相談図">' +
-        '<rect x="10" y="10" width="276" height="56" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.5"/>' +
-        '<text x="20" y="29" font-size="9.6" font-weight="700">これまでの経過と現在の処方</text>' +
-        '<text x="20" y="49" font-size="9">バルプロ酸 1000mg/日で3年間再発なし（過去に重い躁2回）</text>' +
-        '<rect x="296" y="10" width="254" height="56" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.6"/>' +
-        '<text x="306" y="29" font-size="9.6" font-weight="700">本人の相談（妊娠前）</text>' +
-        '<text x="306" y="49" font-size="9">「来年、子どもがほしい。薬はどうしたらいい？」</text>' +
+      cap: '過去に重い躁病エピソードが2回あり、バルプロ酸1000mg/日で3年間安定している28歳女性から来年の妊娠希望を相談された場面。',
+      svg: '<svg class="sh-scene-svg" viewBox="0 0 560 68" role="img" aria-label="現在のバルプロ酸治療とこれまでの経過、来年の妊娠希望を整理した相談図">' +
+        '<rect x="10" y="8" width="276" height="52" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.5"/>' +
+        '<text x="20" y="27" font-size="9.5" font-weight="700">現在の処方と経過</text>' +
+        '<text x="20" y="46" font-size="9">バルプロ酸 1000mg/日で3年間再発なし（重い躁2回）</text>' +
+        '<rect x="296" y="8" width="254" height="52" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.6"/>' +
+        '<text x="306" y="27" font-size="9.5" font-weight="700">本人の相談（妊娠前）</text>' +
+        '<text x="306" y="46" font-size="9">「来年、子どもがほしい。薬はどうしたらいい？」</text>' +
       '</svg>'
     },
     {
@@ -1801,19 +2317,18 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
       illustKey: 'sh-case7',
       illustAlt: '救急外来の処置室で心電図モニター（QTc 498ms）と採血結果（K 2.9）を見ながら精神科医に相談する救急医の挿絵',
       overlayTag: '救急外来での相談時所見：エスシタロプラム 20mg 内服中・嘔吐後 K 2.9 mEq/L・相談時心電図 QTc 498ms',
-      cap: 'エスシタロプラム20mg内服中。嘔吐が続いて救急受診し、K 2.9 mEq/L、相談時の心電図は QTc 498ms。点滴を抜こうとする患者にハロペリドール静注をしてよいか相談された場面。',
+      cap: 'エスシタロプラム20mg服用中。嘔吐後の救急受診で K 2.9 mEq/L、相談時 QTc 498ms。興奮へのハロペリドール静注を相談された場面。',
       /* 査読案6・7反映：症例の心電図は相談時の QTc 498ms とし、QRS開始〜T波終末（QT）と心拍数補正（QTc）を明示（ハロペリドールは未投与） */
-      svg: '<svg class="sh-scene-svg" viewBox="0 0 560 92" role="img" aria-label="救急外来での相談時の心電図（QTc 498ms、K 2.9 mEq/L、ハロペリドール未投与）を示す波形図">' +
-        '<rect x="10" y="8" width="540" height="76" rx="6" fill="var(--panel)" stroke="var(--sh-crit)" stroke-width="1.6"/>' +
-        '<line x1="16" y1="50" x2="340" y2="50" stroke="var(--sh-grid)"/>' +
-        '<line x1="88" y1="16" x2="88" y2="74" stroke="var(--sh-crit)" stroke-width="1.2" stroke-dasharray="3 2"/>' +
-        '<line x1="238" y1="24" x2="238" y2="74" stroke="var(--sh-crit)" stroke-width="1.2" stroke-dasharray="3 2"/>' +
-        '<path d="M18 50 L48 50 Q58 38 68 50 L82 50 L88 58 L100 16 L112 64 L122 50 L184 50 Q212 22 238 50 L336 50" fill="none" stroke="var(--sh-crit)" stroke-width="2.6" stroke-linecap="round"/>' +
-        '<text x="163" y="76" text-anchor="middle" font-size="8.8" font-weight="700" class="sn">▲ QT間隔（QRS開始〜T波終末）▲</text>' +
-        '<rect x="348" y="14" width="194" height="64" rx="5" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)"/>' +
-        '<text x="358" y="32" font-size="9.8" font-weight="700" class="sn">相談時の心電図：QTc 498ms</text>' +
-        '<text x="358" y="48" font-size="8.8">・内服：エスシタロプラム 20mg</text>' +
-        '<text x="358" y="62" font-size="8.8">・採血：K 2.9 mEq/L（ハロペリドール未投与）</text>' +
+      svg: '<svg class="sh-scene-svg" viewBox="0 0 560 82" role="img" aria-label="救急外来での相談時の心電図（QTc 498ms、K 2.9 mEq/L、ハロペリドール未投与）を示す波形図">' +
+        '<rect x="10" y="6" width="540" height="70" rx="6" fill="var(--panel)" stroke="var(--sh-crit)" stroke-width="1.6"/>' +
+        '<line x1="16" y1="44" x2="332" y2="44" stroke="var(--sh-grid)"/>' +
+        '<line x1="88" y1="14" x2="88" y2="66" stroke="var(--sh-crit)" stroke-width="1.2" stroke-dasharray="3 2"/>' +
+        '<line x1="238" y1="20" x2="238" y2="66" stroke="var(--sh-crit)" stroke-width="1.2" stroke-dasharray="3 2"/>' +
+        '<path d="M18 44 L48 44 Q58 34 68 44 L82 44 L88 52 L100 14 L112 58 L122 44 L184 44 Q212 18 238 44 L328 44" fill="none" stroke="var(--sh-crit)" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<text x="163" y="68" text-anchor="middle" font-size="8.6" font-weight="700" class="sn">▲ QT間隔（QRS開始〜T波終末）▲</text>' +
+        '<rect x="340" y="12" width="202" height="58" rx="5" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)"/>' +
+        '<text x="350" y="31" font-size="9.6" font-weight="700" class="sn">相談時心電図：QTc 498ms（未投与）</text>' +
+        '<text x="350" y="51" font-size="8.8">エスシタロプラム 20mg ／ K 2.9 mEq/L</text>' +
       '</svg>'
     },
     {
@@ -1821,57 +2336,24 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
       pills: [['16:00 病棟（転院してきた人）', 'info'], ['50歳男性・抗精神病薬3種類', 'warn'], ['過鎮静・流涎・便秘・体重増加・ふるえ', 'warn']],
       illustKey: 'sh-case8',
       illustAlt: '転院してきた50歳男性患者が日中もぼんやり座り、机の上に抗精神病薬3種類とビペリデン・センノシドの処方内容が並ぶ挿絵',
-      overlayTag: '転院時の観察：陽性症状は落ち着いているが、抗精神病薬3種類＋副作用止め・下剤で日中ぼんやり',
-      cap: '他院から転院してきた50歳男性。陽性症状は落ち着いているが、日中ぼんやりしてよだれ・便秘・体重増加・ふるえがあり、抗精神病薬が3種類処方されている場面。',
-      svg: '<svg class="sh-scene-svg" viewBox="0 0 560 76" role="img" aria-label="転院時の処方薬一覧と現在の症状を並べた観察図（換算合計は回答後に表示）">' +
-        '<rect x="10" y="10" width="310" height="56" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.5"/>' +
-        '<text x="20" y="29" font-size="9.4" font-weight="700">転院時の抗精神病薬（3種類）：</text>' +
-        '<text x="20" y="49" font-size="9">リスペリドン 6mg ／ オランザピン 20mg ／ クロルプロマジン 300mg</text>' +
-        '<rect x="330" y="10" width="220" height="56" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.5"/>' +
-        '<text x="340" y="29" font-size="9.4" font-weight="700">併用：ビペリデン 3mg、センノシド</text>' +
-        '<text x="340" y="49" font-size="8.8">所見：過鎮静・流涎・便秘・体重増・ふるえ</text>' +
+      overlayTag: '転院時の観察：陽性症状は安定しているが、抗精神病薬3種類＋副作用止め・下剤で日中ぼんやり',
+      cap: '陽性症状は安定しているが、抗精神病薬3種類とビペリデン・センノシドを服用し、日中ぼんやりして流涎・便秘・ふるえがある場面。',
+      svg: '<svg class="sh-scene-svg" viewBox="0 0 560 68" role="img" aria-label="転院時の処方薬一覧と現在の症状を並べた観察図（換算合計は回答後に表示）">' +
+        '<rect x="10" y="8" width="312" height="52" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.5"/>' +
+        '<text x="20" y="27" font-size="9.4" font-weight="700">転院時の抗精神病薬（3種類）</text>' +
+        '<text x="20" y="46" font-size="8.8">リスペリドン 6mg ／ オランザピン 20mg ／ CP 300mg</text>' +
+        '<rect x="332" y="8" width="218" height="52" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.5"/>' +
+        '<text x="342" y="27" font-size="9.4" font-weight="700">併用：ビペリデン 3mg、センノシド</text>' +
+        '<text x="342" y="46" font-size="8.8">所見：過鎮静・流涎・便秘・体重増・ふるえ</text>' +
       '</svg>'
     }
   ];
-
-  var motionTimer = null;
-  var motionPlaying = false;
-
-  function clearMotionTimer() {
-    if (motionTimer) {
-      clearInterval(motionTimer);
-      motionTimer = null;
-    }
-    motionPlaying = false;
-  }
-
-  function startMotionLoop(stageEl, btnEl, onceOnly) {
-    clearMotionTimer();
-    if (!stageEl) return;
-    motionPlaying = true;
-    if (btnEl) btnEl.textContent = '⏸ 動きを止める';
-    var ticks = 0;
-    stageEl.classList.add('is-step2');
-    motionTimer = setInterval(function () {
-      if (!document.body.contains(stageEl)) {
-        clearMotionTimer();
-        return;
-      }
-      ticks++;
-      stageEl.classList.toggle('is-step2');
-      if (onceOnly && ticks >= 5) {
-        stageEl.classList.remove('is-step2');
-        clearMotionTimer();
-        if (btnEl) btnEl.textContent = '▶ 動きを見る';
-      }
-    }, 680);
-  }
 
   function renderCaseSceneCardHTML(ci) {
     var sc = CASE_SCENES[ci] || CASE_SCENES[0];
     var src1 = getImg(sc.illustKey);
     var src2 = sc.illustKey2 ? getImg(sc.illustKey2) : null;
-    var hasMotion = !!sc.illustKey2;
+    var hasMotion = !!(src1 && src2);
 
     var pillsHTML = (sc.pills || []).map(function (p) {
       return '<span class="sh-pill ' + esc(p[1]) + '">' + esc(p[0]) + '</span>';
@@ -1892,8 +2374,8 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
     if (hasMotion) {
       motionBarHTML =
         '<div class="sh-motion-bar">' +
-          '<span class="sh-scene-cap">※2枚の挿絵をなめらかに切り替えて診察・病棟での動き（所見）を再現します</span>' +
-          '<button type="button" class="sh-motion-btn" id="shMotionToggleBtn">▶ 動きを見る</button>' +
+          '<span class="sh-scene-cap">※ボタンを押すと1回ゆっくり切り替わり、所見の姿勢を比べられます</span>' +
+          '<button type="button" class="sh-motion-btn" id="shMotionToggleBtn">次の姿勢を見る</button>' +
         '</div>';
     }
 
@@ -1911,7 +2393,7 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
   }
 
   /* =======================================================================
-   * 5. 全24問（8症例×3問）の回答後SVG解説図（チャッピー査読8件完全反映）
+   * 5. 全24問（8症例×3問）の回答後SVG解説図（チャッピー査読8件完全反映・1枠2行以内）
    * ======================================================================= */
   function buildQuestionVis(ci, qi) {
     switch (ci + '-' + qi) {
@@ -1919,45 +2401,46 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
       case '0-0':
         /* 査読案1：薬によるせん妄・転倒は疑いとして示し、感染や脱水なども並べて確かめる流れにする */
         return {
-          title: '図解：薬によるせん妄・転倒は「疑い」として示し、感染や脱水なども並べて確かめる',
-          cap: 'ジフェンヒドラミン（強い抗コリン作用）とブロチゾラム（ベンゾジアゼピン系）の重なりによるせん妄・転倒を疑いつつ、感染や脱水などの身体原因も並行して調べます。',
+          title: '図解：薬によるせん妄・転倒は「疑い」とし、感染や脱水も並べて確かめる',
+          kpis: [['薬の影響の「疑い」：抗コリン薬＋ベンゾ系', 'warn'], ['並行評価：感染・脱水・電解質等の身体原因も確認', 'info']],
+          shortCap: 'ジフェンヒドラミンとブロチゾラムによるせん妄・転倒を疑いつつ、感染や脱水などの身体原因も並行して調べます。',
+          moreCap: 'ジフェンヒドラミンは強い抗コリン作用でせん妄や尿閉を起こしやすく、ブロチゾラムもせん妄・転倒の危険を高めます。急な混乱は薬だけで決めつけず早めに診察します。',
           svg: svgElderlyParallelCheck()
         };
       case '0-1':
         return {
           title: '図解：ドネペジルと抗コリン薬（ジフェンヒドラミン）の薬力学的な拮抗',
-          cap: 'ドネペジルはアセチルコリンを増やして働かせますが、抗コリン薬はその受容体を妨げるため、治療効果を打ち消し合い、せん妄の危険も高めます。',
-          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 112" role="img" aria-label="ドネペジルとジフェンヒドラミンがアセチルコリンの働きをめぐって打ち消し合う図">' +
-            '<rect x="14" y="14" width="188" height="84" rx="7" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.6"/>' +
-            '<text x="26" y="36" font-size="10.5" font-weight="700">ドネペジル（認知症治療薬）</text>' +
-            '<text x="26" y="56" font-size="9.2">・コリンエステラーゼを阻害</text>' +
-            '<text x="26" y="74" font-size="9.5" font-weight="700" class="so">→ アセチルコリンを増やす</text>' +
-            '<rect x="214" y="34" width="132" height="44" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.8"/>' +
-            '<text x="280" y="53" text-anchor="middle" font-size="10.2" font-weight="700" class="sn">⇄ 作用が打ち消し合う</text>' +
-            '<text x="280" y="69" text-anchor="middle" font-size="8.8">（薬力学的な拮抗）</text>' +
-            '<rect x="358" y="14" width="188" height="84" rx="7" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.6"/>' +
-            '<text x="370" y="36" font-size="10.5" font-weight="700">ジフェンヒドラミン（市販薬）</text>' +
-            '<text x="370" y="56" font-size="9.2">・強い抗コリン作用を持つ</text>' +
-            '<text x="370" y="74" font-size="9.5" font-weight="700" class="sn">→ アセチルコリンの働きを妨げる</text>' +
+          kpis: [['ドネペジル：アセチルコリン（ACh）を増やす', 'ok'], ['抗コリン薬：AChの働きを妨げ効果を打ち消す', 'crit']],
+          shortCap: 'ドネペジルと抗コリン薬はアセチルコリンの働きをめぐって作用が打ち消し合い、治療効果が弱まります。',
+          moreCap: 'ドネペジルはコリンエステラーゼを阻害してアセチルコリンを増やしますが、抗コリン薬はその受容体を遮断するため、認知機能への治療効果を妨げ、せん妄も起こしやすくなります。',
+          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 84" role="img" aria-label="ドネペジルとジフェンヒドラミンがアセチルコリンの働きをめぐって打ち消し合う図">' +
+            '<rect x="12" y="10" width="188" height="64" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.6"/>' +
+            '<text x="22" y="32" font-size="10" font-weight="700">ドネペジル（認知症治療薬）</text>' +
+            '<text x="22" y="54" font-size="9" font-weight="700" class="so">分解を抑え ACh を増やす</text>' +
+            '<rect x="212" y="20" width="136" height="44" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.8"/>' +
+            '<text x="280" y="39" text-anchor="middle" font-size="9.8" font-weight="700" class="sn">⇄ 作用が打ち消し合う</text>' +
+            '<text x="280" y="55" text-anchor="middle" font-size="8.6">（薬力学的な拮抗）</text>' +
+            '<rect x="360" y="10" width="188" height="64" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.6"/>' +
+            '<text x="370" y="32" font-size="10" font-weight="700">ジフェンヒドラミン（市販薬）</text>' +
+            '<text x="370" y="54" font-size="9" font-weight="700" class="sn">抗コリン作用で働きを妨げる</text>' +
           '</svg>'
         };
       case '0-2':
         return {
-          title: '図解：市販薬の中止と、ブロチゾラムの服用状況・離脱リスクを踏まえた見直し',
-          cap: '市販の睡眠改善薬は中止し、ブロチゾラムは服用期間や連用による離脱症状のおそれを確かめて段階的な減量などを処方医と見直します。',
-          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 110" role="img" aria-label="市販薬の中止とブロチゾラムの服用状況確認、非薬物調整の3ステップを示す図">' +
-            '<rect x="12" y="14" width="170" height="82" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.6"/>' +
-            '<text x="22" y="34" font-size="10" font-weight="700">① 市販睡眠改善薬</text>' +
-            '<text x="22" y="54" font-size="9.2">・ジフェンヒドラミンを中止</text>' +
-            '<text x="22" y="72" font-size="8.8">・抗コリン負荷を速やかに外す</text>' +
-            '<rect x="195" y="14" width="176" height="82" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.6"/>' +
-            '<text x="205" y="34" font-size="10" font-weight="700">② ブロチゾラム（処方医と）</text>' +
-            '<text x="205" y="54" font-size="9.2">・服用状況と離脱リスクを確認</text>' +
-            '<text x="205" y="72" font-size="8.8">・連用時は急にやめず段階的に</text>' +
-            '<rect x="384" y="14" width="164" height="82" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.6"/>' +
-            '<text x="394" y="34" font-size="10" font-weight="700">③ 生活リズム・環境調整</text>' +
-            '<text x="394" y="54" font-size="9.2">・日中の活動と夜の睡眠環境</text>' +
-            '<text x="394" y="72" font-size="8.8">・夜間の足元照明など転倒予防</text>' +
+          title: '図解：市販薬の中止と、ブロチゾラムの服用状況・離脱リスク確認',
+          kpis: [['① 市販の抗コリン睡眠改善薬は中止', 'crit'], ['② ベンゾ系は服用歴と離脱の危険を処方医と確認', 'warn']],
+          shortCap: '市販の睡眠改善薬は中止し、ブロチゾラムは連用による離脱症状のおそれを確かめて段階的な減量などを検討します。',
+          moreCap: 'ベンゾジアゼピン系を長期連用している場合は急な中止で離脱症状や反跳性不眠が出ることがあるため段階的に見直します。不眠には日中の活動や夜の睡眠環境調整を優先します。',
+          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 84" role="img" aria-label="市販薬の中止とブロチゾラムの服用状況確認、非薬物調整の3ステップを示す図">' +
+            '<rect x="12" y="10" width="170" height="64" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.6"/>' +
+            '<text x="22" y="32" font-size="9.8" font-weight="700">① 市販睡眠改善薬</text>' +
+            '<text x="22" y="54" font-size="8.8">ジフェンヒドラミンを中止</text>' +
+            '<rect x="195" y="10" width="176" height="64" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.6"/>' +
+            '<text x="205" y="32" font-size="9.8" font-weight="700">② ブロチゾラムの見直し</text>' +
+            '<text x="205" y="54" font-size="8.8">服用歴・離脱リスクを確認し漸減</text>' +
+            '<rect x="384" y="10" width="164" height="64" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.6"/>' +
+            '<text x="394" y="32" font-size="9.8" font-weight="700">③ 生活リズム・環境調整</text>' +
+            '<text x="394" y="54" font-size="8.8">日中活動・夜間照明で転倒予防</text>' +
           '</svg>'
         };
 
@@ -1966,99 +2449,95 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
         /* 査読案2：リチウム濃度の上昇は併用後の一例と示し、一定の速さで必ず中毒域に達するような色帯や表現を避ける */
         return {
           title: '図解：併用薬によるリチウム濃度上昇の推移（一例・上がり方は一様ではない）',
-          cap: 'NSAIDs（ロキソプロフェン）や ACE阻害薬（エナラプリル）の併用でリチウムの腎排泄が低下し血中濃度が上がりえます（一定の速さで必ず中毒域に達するわけではありません）。',
+          kpis: [['NSAIDs＋ACE阻害薬併用 → リチウム腎排泄が低下', 'crit'], ['中毒サイン：粗い手のふるえ・下痢・吐き気・ふらつき', 'warn']],
+          shortCap: 'ロキソプロフェン（NSAIDs）やエナラプリル（ACE阻害薬）の併用でリチウムの腎排泄が減り、血中濃度が上がりえます。',
+          moreCap: '上がり方は腎機能・脱水・薬の量で一様ではなく、一定の速さで必ず中毒域に達するわけではありません。ARBやサイアザイド系利尿薬も同様に濃度を上げえます。',
           svg: svgPkLithium()
         };
       case '1-1':
         return {
           title: '図解：リチウム中毒を疑ったときの直ちに行う初動と透析の判断軸',
-          cap: '直ちにリチウムを中止し、血中濃度・腎機能・電解質を緊急測定して補液等の対応を行います。透析は症状の重さ・腎機能・血中濃度の推移を合わせて判断します。',
-          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 112" role="img" aria-label="リチウムの即時中止、採血と補液、症状と腎機能と濃度推移を合わせた透析判断の3段階図">' +
-            '<rect x="12" y="14" width="164" height="84" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.8"/>' +
-            '<text x="22" y="34" font-size="10" font-weight="700">① 直ちに投与を中止</text>' +
-            '<text x="22" y="54" font-size="9">・炭酸リチウムをすぐ休薬</text>' +
-            '<text x="22" y="72" font-size="8.8">・併用薬や脱水の状況も確認</text>' +
-            '<path d="M180 56h14" stroke="var(--accent)" stroke-width="2"/>' +
-            '<rect x="198" y="14" width="166" height="84" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.6"/>' +
-            '<text x="208" y="34" font-size="10" font-weight="700">② 緊急採血・全身評価</text>' +
-            '<text x="208" y="54" font-size="9">・血中濃度・腎機能・電解質</text>' +
-            '<text x="208" y="72" font-size="8.8">・脱水があれば速やかに補液</text>' +
-            '<path d="M368 56h14" stroke="var(--accent)" stroke-width="2"/>' +
-            '<rect x="386" y="14" width="162" height="84" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.6"/>' +
-            '<text x="396" y="34" font-size="10" font-weight="700">③ 血液透析の検討</text>' +
-            '<text x="396" y="54" font-size="8.8">・意識低下やけいれん等の症状</text>' +
-            '<text x="396" y="72" font-size="8.8">・腎機能と血中濃度の推移で判断</text>' +
+          kpis: [['初動：直ちにリチウム中止＋緊急採血・補液', 'crit'], ['透析判断：症状（意識低下・けいれん等）・腎機能・濃度推移', 'info']],
+          shortCap: '直ちにリチウムを中止し、血中濃度・腎機能・電解質を緊急測定して補液し、症状と推移から透析を判断します。',
+          moreCap: '意識低下やけいれん等の重い神経症状があれば血中濃度の数値にかかわらず血液透析を急いで検討します。腎機能や血中濃度の推移も合わせて判断に使います。',
+          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 84" role="img" aria-label="リチウムの即時中止、採血と補液、症状と腎機能と濃度推移を合わせた透析判断の3段階図">' +
+            '<rect x="12" y="10" width="164" height="64" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.8"/>' +
+            '<text x="22" y="32" font-size="9.8" font-weight="700">① 直ちに投与を中止</text>' +
+            '<text x="22" y="54" font-size="8.8">炭酸リチウムをすぐ休薬</text>' +
+            '<path d="M180 42h14" stroke="var(--accent)" stroke-width="2"/>' +
+            '<rect x="198" y="10" width="166" height="64" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.6"/>' +
+            '<text x="208" y="32" font-size="9.8" font-weight="700">② 緊急採血・全身評価</text>' +
+            '<text x="208" y="54" font-size="8.8">濃度・腎機能・電解質測定と補液</text>' +
+            '<path d="M368 42h14" stroke="var(--accent)" stroke-width="2"/>' +
+            '<rect x="386" y="10" width="162" height="64" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.6"/>' +
+            '<text x="396" y="32" font-size="9.8" font-weight="700">③ 血液透析の検討</text>' +
+            '<text x="396" y="54" font-size="8.6">症状・腎機能・濃度推移で判断</text>' +
           '</svg>'
         };
       case '1-2':
         return {
           title: '図解：リチウム服用中の鎮痛薬・降圧薬の選び方と他科連携',
-          cap: '鎮痛にはアセトアミノフェンが無難で、降圧薬は影響の少ない薬（Ca拮抗薬など）を内科と相談します。サイアザイド系利尿薬も濃度を上げるため注意します。',
-          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 110" role="img" aria-label="リチウム濃度を上げやすい薬と代替しやすい薬の対比および血中濃度確認を示す図">' +
-            '<rect x="12" y="12" width="262" height="86" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.5"/>' +
-            '<text x="24" y="32" font-size="10" font-weight="700">▲ リチウム濃度を上げうる主な併用薬</text>' +
-            '<text x="24" y="52" font-size="9.2">・NSAIDs（ロキソプロフェンなど）</text>' +
-            '<text x="24" y="69" font-size="9.2">・ACE阻害薬／ARB（エナラプリルなど）</text>' +
-            '<text x="24" y="86" font-size="9.2">・サイアザイド系利尿薬（※これも濃度上昇）</text>' +
-            '<rect x="286" y="12" width="262" height="86" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.6"/>' +
-            '<text x="298" y="32" font-size="10" font-weight="700">◎ 今後の処方の工夫と他科連携</text>' +
-            '<text x="298" y="52" font-size="9.2">・鎮痛薬：アセトアミノフェンが無難</text>' +
-            '<text x="298" y="69" font-size="9.2">・降圧薬：Ca拮抗薬などを内科と相談</text>' +
-            '<text x="298" y="86" font-size="9.2">・やむを得ず併用する際は血中濃度を測定</text>' +
+          kpis: [['鎮痛薬の第一選択例：アセトアミノフェン', 'ok'], ['注意：サイアザイド系利尿薬もリチウム濃度を上げる', 'crit']],
+          shortCap: '鎮痛にはアセトアミノフェンを選び、降圧薬は影響の少ない薬（Ca拮抗薬など）を内科と相談します。',
+          moreCap: 'やむを得ず相互作用のある薬を併用する場合は血中濃度をこまめに測定します。お薬手帳で他科の処方を毎回確認する習慣が中毒予防に大切です。',
+          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 84" role="img" aria-label="リチウム濃度を上げやすい薬と代替しやすい薬の対比および血中濃度確認を示す図">' +
+            '<rect x="12" y="10" width="262" height="64" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.5"/>' +
+            '<text x="24" y="32" font-size="9.8" font-weight="700">▲ リチウム濃度を上げうる主な併用薬</text>' +
+            '<text x="24" y="54" font-size="8.8">NSAIDs ／ ACE阻害薬・ARB ／ サイアザイド系利尿薬</text>' +
+            '<rect x="286" y="10" width="262" height="64" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.6"/>' +
+            '<text x="298" y="32" font-size="9.8" font-weight="700">◎ 今後の処方の工夫と他科連携</text>' +
+            '<text x="298" y="54" font-size="8.8">鎮痛はアセトアミノフェン・併用時は血中濃度測定</text>' +
           '</svg>'
         };
 
       /* ---------------- 症例3（10:20 SSRI とトラマドール） ---------------- */
       case '2-0':
         return {
-          title: '図解：作用の重なり（薬力学）によるセロトニン症候群の危険',
-          cap: 'パロキセチン（SSRI）にトラマドール（セロトニン・NA再取り込み阻害作用も併せ持つ）やトリプタンが重なると、セロトニン症候群を起こしえます。',
-          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 112" role="img" aria-label="パロキセチンとトラマドールとトリプタンの重なりでセロトニン症候群の3徴が起きうる図">' +
-            '<rect x="12" y="14" width="234" height="84" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.6"/>' +
-            '<text x="22" y="34" font-size="10" font-weight="700">セロトニン作用の重なり（薬力学）</text>' +
-            '<text x="22" y="54" font-size="9.2">・パロキセチン（SSRI）</text>' +
-            '<text x="22" y="70" font-size="9.2">＋ トラマドール（再取り込み阻害も）</text>' +
-            '<text x="22" y="86" font-size="8.8">（＋ 片頭痛時のスマトリプタン）</text>' +
-            '<path d="M250 56h20" stroke="var(--sh-crit)" stroke-width="2.2"/>' +
-            '<rect x="274" y="14" width="274" height="84" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.8"/>' +
-            '<text x="286" y="34" font-size="10.2" font-weight="700" class="sn">セロトニン症候群の主な3徴</text>' +
-            '<text x="286" y="54" font-size="9.2">① 精神症状：不安・焦燥・混乱</text>' +
-            '<text x="286" y="70" font-size="9.2">② 自律神経症状：発汗・発熱・頻脈</text>' +
-            '<text x="286" y="86" font-size="9.2">③ 神経・筋症状：ミオクローヌス・反射亢進</text>' +
+          title: '図解：セロトニン作用の重なり（薬力学）によるセロトニン症候群の危険',
+          kpis: [['パロキセチン（SSRI）＋トラマドール（＋トリプタン）', 'crit'], ['3徴：不安焦燥・自律神経（発汗/発熱/頻脈）・ミオクローヌス/反射亢進', 'warn']],
+          shortCap: 'SSRI にトラマドール（セロトニン再取り込み阻害も持つ）が重なると、セロトニン症候群の危険が高まります。',
+          moreCap: 'トラマドールはオピオイド作用に加えてセロトニン・ノルアドレナリン再取り込みも阻害します。片頭痛時のスマトリプタン（トリプタン系）も重なる要因になります。',
+          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 84" role="img" aria-label="パロキセチンとトラマドールとトリプタンの重なりでセロトニン症候群の3徴が起きうる図">' +
+            '<rect x="12" y="10" width="234" height="64" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.6"/>' +
+            '<text x="22" y="32" font-size="9.8" font-weight="700">セロトニン作用の重なり（薬力学）</text>' +
+            '<text x="22" y="54" font-size="8.8">パロキセチン＋トラマドール（＋トリプタン）</text>' +
+            '<path d="M250 42h20" stroke="var(--sh-crit)" stroke-width="2.2"/>' +
+            '<rect x="274" y="10" width="274" height="64" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.8"/>' +
+            '<text x="286" y="32" font-size="10" font-weight="700" class="sn">セロトニン症候群の主な3徴</text>' +
+            '<text x="286" y="54" font-size="8.8">精神（焦燥）・自律神経（発汗/発熱）・筋（ミオクローヌス）</text>' +
           '</svg>'
         };
       case '2-1':
         return {
-          title: '図解：代謝の阻害（薬物動態：CYP2D6阻害）でトラマドールの鎮痛が弱まりうる',
-          cap: 'トラマドール自体にも鎮痛作用がありますが、CYP2D6でより強いオピオイド作用を持つ活性代謝物にも変わります。パロキセチンがCYP2D6を抑えると鎮痛の一部が弱まりえます。',
-          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 112" role="img" aria-label="パロキセチンによるCYP2D6阻害でトラマドールの活性代謝物が減り鎮痛が弱まりうる図">' +
-            '<rect x="12" y="16" width="156" height="80" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.5"/>' +
-            '<text x="22" y="38" font-size="9.8" font-weight="700">トラマドール</text>' +
-            '<text x="22" y="56" font-size="8.8">（親化合物自体にも</text>' +
-            '<text x="22" y="70" font-size="8.8">　鎮痛作用あり）</text>' +
-            '<rect x="184" y="16" width="176" height="80" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.6"/>' +
-            '<text x="272" y="36" text-anchor="middle" font-size="9.8" font-weight="700" class="sn">酵素 CYP2D6 で代謝</text>' +
-            '<text x="272" y="56" text-anchor="middle" font-size="9" font-weight="700">✖ パロキセチンが CYP2D6 を阻害</text>' +
-            '<text x="272" y="74" text-anchor="middle" font-size="8.6">（活性代謝物への変換が低下）</text>' +
-            '<rect x="376" y="16" width="172" height="80" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.5"/>' +
-            '<text x="386" y="36" font-size="9.6" font-weight="700">活性代謝物が減少</text>' +
-            '<text x="386" y="56" font-size="8.8">・より強いオピオイド作用を</text>' +
-            '<text x="386" y="70" font-size="8.8">　持つ代謝物が減り鎮痛減弱</text>' +
+          title: '図解：パロキセチンの CYP2D6 阻害でトラマドールの鎮痛が弱まりうる',
+          kpis: [['薬物動態：パロキセチンが代謝酵素 CYP2D6 を強く阻害', 'warn'], ['結果：オピオイド作用の強い活性代謝物が減り鎮痛減弱', 'info']],
+          shortCap: 'パロキセチンが CYP2D6 を抑えるため、トラマドールの活性代謝物が減って鎮痛作用の一部が弱まりえます。',
+          moreCap: 'トラマドール自体（親化合物）にも鎮痛作用はありますが、CYP2D6 によってより強いオピオイド作用を持つ活性代謝物に変換されます。併用で「鎮痛は弱まるのにセロトニン作用は重なる」不利益が生じえます。',
+          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 84" role="img" aria-label="パロキセチンによるCYP2D6阻害でトラマドールの活性代謝物が減り鎮痛が弱まりうる図">' +
+            '<rect x="12" y="10" width="156" height="64" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.5"/>' +
+            '<text x="22" y="32" font-size="9.6" font-weight="700">トラマドール</text>' +
+            '<text x="22" y="54" font-size="8.6">親化合物にも鎮痛作用あり</text>' +
+            '<rect x="184" y="10" width="176" height="64" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.6"/>' +
+            '<text x="272" y="32" text-anchor="middle" font-size="9.6" font-weight="700" class="sn">✖ CYP2D6 をパロキセチンが阻害</text>' +
+            '<text x="272" y="54" text-anchor="middle" font-size="8.6">活性代謝物への変換が低下</text>' +
+            '<rect x="376" y="10" width="172" height="64" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.5"/>' +
+            '<text x="386" y="32" font-size="9.6" font-weight="700">活性代謝物が減少</text>' +
+            '<text x="386" y="54" font-size="8.6">オピオイド鎮痛の一部が減弱</text>' +
           '</svg>'
         };
       case '2-2':
         return {
-          title: '図解：歯科への代替案の返信と、パロキセチン急中止による中断症候群の回避',
-          cap: 'パロキセチンは急に止めず継続したまま、抜歯後の痛みにはアセトアミノフェン単剤やNSAIDsなどの代替案を理由とともに歯科へ返事します。',
-          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 108" role="img" aria-label="歯科への代替鎮痛薬提案とパロキセチン継続による中断症候群回避を並べた図">' +
-            '<rect x="12" y="12" width="262" height="84" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.8"/>' +
-            '<text x="24" y="33" font-size="10" font-weight="700">◎ 歯科への返事（理由＋代替案）</text>' +
-            '<text x="24" y="53" font-size="9.2">・セロトニン症候群とCYP2D6阻害の理由を説明</text>' +
-            '<text x="24" y="71" font-size="9.2">・アセトアミノフェン単剤やNSAIDs等を提案</text>' +
-            '<rect x="286" y="12" width="262" height="84" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.5"/>' +
-            '<text x="298" y="33" font-size="10" font-weight="700">▲ パロキセチンを急に止めない理由</text>' +
-            '<text x="298" y="53" font-size="9.2">・急な中止で中断症候群（めまい・電気が走る</text>' +
-            '<text x="298" y="71" font-size="9.2">　ような感覚・焦燥など）や再燃が出やすい</text>' +
+          title: '図解：歯科への代替鎮痛薬の提案と、パロキセチン急中止（中断症候群）の回避',
+          kpis: [['歯科への返信：アセトアミノフェン単剤や NSAIDs を提案', 'ok'], ['パロキセチン：急な中止は中断症候群が出るため継続', 'warn']],
+          shortCap: 'パロキセチンは継続したまま、抜歯後の痛みにはアセトアミノフェン単剤などの代替案を理由と添えて歯科へ返信します。',
+          moreCap: 'パロキセチンを急にやめると中断症候群（めまい・電気が走る感覚・焦燥など）やパニック発作の再燃が起きやすいため、鎮痛薬側を調整します。',
+          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 84" role="img" aria-label="歯科への代替鎮痛薬提案とパロキセチン継続による中断症候群回避を並べた図">' +
+            '<rect x="12" y="10" width="262" height="64" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.8"/>' +
+            '<text x="24" y="32" font-size="9.8" font-weight="700">◎ 歯科への返事（理由＋代替案）</text>' +
+            '<text x="24" y="54" font-size="8.8">相互作用の理由を添えアセトアミノフェン単剤等を提案</text>' +
+            '<rect x="286" y="10" width="262" height="64" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.5"/>' +
+            '<text x="298" y="32" font-size="9.8" font-weight="700">▲ パロキセチンを急に止めない</text>' +
+            '<text x="298" y="54" font-size="8.8">急な中止で中断症候群（めまい・電撃様感覚等）の危険</text>' +
           '</svg>'
         };
 
@@ -2067,45 +2546,43 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
         /* 査読案3：禁煙によるクロザピン濃度上昇は一例と示し、症例には肺炎の炎症でも上がりうることを別の矢印で添える */
         return {
           title: '図解：禁煙による濃度上昇（一例）と、肺炎の炎症でも上がりうる2つの矢印',
-          cap: 'たばこの煙で強まっていた CYP1A2 代謝が禁煙で元に戻ることに加え、肺炎の炎症でも CYP1A2 が抑えられてクロザピン濃度が上がりえます。',
+          kpis: [['矢印①：禁煙で煙による CYP1A2 誘導が消失', 'warn'], ['矢印②：肺炎の急性炎症でも CYP1A2 が抑えられ濃度上昇', 'crit']],
+          shortCap: '禁煙で CYP1A2 代謝が元に戻る経路と、肺炎の炎症で代謝が抑えられる経路の2つの矢印から濃度が上がりえます。',
+          moreCap: 'たばこの煙（多環芳香族炭化水素）が CYP1A2 を誘導するため、ニコチンパッチに替えても煙の誘導消失による濃度上昇は同様に起こります。',
           svg: svgPkClozapine()
         };
       case '3-1':
         return {
-          title: '図解：クロザピン過量兆候（強い眠気・ミオクローヌス）と感染時の緊急対応',
-          cap: 'ミオクローヌス（けいれんの兆候）や強い眠気があれば速やかに診察して減量・一時中止を判断し、感染時は白血球数・好中球数も直ちに確認します。',
-          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 110" role="img" aria-label="クロザピンの減量や一時中止の判断、血中濃度測定、感染時の白血球と好中球の即時確認を示す図">' +
-            '<rect x="12" y="12" width="176" height="86" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.8"/>' +
-            '<text x="22" y="32" font-size="9.8" font-weight="700">① すぐ診察し減量・一時中止</text>' +
-            '<text x="22" y="51" font-size="8.8">・ミオクローヌスはけいれん兆候</text>' +
-            '<text x="22" y="67" font-size="8.8">・禁煙後は3〜4割減量が目安の</text>' +
-            '<text x="22" y="81" font-size="8.8">　ことが多い</text>' +
-            '<rect x="198" y="12" width="166" height="86" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.6"/>' +
-            '<text x="208" y="32" font-size="9.8" font-weight="700">② 血中濃度・全身評価</text>' +
-            '<text x="208" y="51" font-size="8.8">・測定できる場合は血中濃度を確認</text>' +
-            '<text x="208" y="67" font-size="8.8">・結果を待たずに臨床症状から</text>' +
-            '<text x="208" y="81" font-size="8.8">　速やかに用量対応を判断</text>' +
-            '<rect x="374" y="12" width="174" height="86" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.6"/>' +
-            '<text x="384" y="32" font-size="9.8" font-weight="700">③ 感染時の血液検査（直ちに）</text>' +
-            '<text x="384" y="51" font-size="8.8">・肺炎などの感染があるときは</text>' +
-            '<text x="384" y="67" font-size="8.8">　白血球数と好中球数を直ちに確認</text>' +
-            '<text x="384" y="81" font-size="8.8">（無顆粒球症の除外・監視）</text>' +
+          title: '図解：クロザピン過量兆候への即時対応と、感染時の白血球・好中球確認',
+          kpis: [['禁煙後の減量目安：3〜4割ほど減らすことが多い', 'warn'], ['感染時：白血球数と好中球数も直ちに確認', 'crit']],
+          shortCap: '強い眠気やミオクローヌスがあればすぐ診察して減量・一時中止を判断し、肺炎の感染があるため血球数も直ちに調べます。',
+          moreCap: 'ミオクローヌスはけいれん発作の前ぶれになりえます。血中濃度の結果を待たずに臨床症状から速やかに用量を判断し、無顆粒球症を除外するため白血球数・好中球数を直ちに確認します。',
+          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 84" role="img" aria-label="クロザピンの減量や一時中止の判断、血中濃度測定、感染時の白血球と好中球の即時確認を示す図">' +
+            '<rect x="12" y="10" width="176" height="64" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.8"/>' +
+            '<text x="22" y="32" font-size="9.6" font-weight="700">① すぐ診察し減量・一時中止</text>' +
+            '<text x="22" y="54" font-size="8.6">禁煙後は3〜4割減量が目安</text>' +
+            '<rect x="198" y="10" width="166" height="64" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.6"/>' +
+            '<text x="208" y="32" font-size="9.6" font-weight="700">② 血中濃度・全身評価</text>' +
+            '<text x="208" y="54" font-size="8.6">結果を待たず症状から速やかに判断</text>' +
+            '<rect x="374" y="10" width="174" height="64" rx="6" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.6"/>' +
+            '<text x="384" y="32" font-size="9.6" font-weight="700">③ 感染時の血液検査（直ちに）</text>' +
+            '<text x="384" y="54" font-size="8.6">白血球数と好中球数を直ちに確認</text>' +
           '</svg>'
         };
       case '3-2':
         return {
           title: '図解：入院（禁煙）と退院後（再喫煙）で動くクロザピン濃度と用量見直し',
-          cap: '退院後に再び喫煙を始めると CYP1A2 が誘導されて濃度が下がりうるため、入退院のたびに喫煙状況と薬の量をセットで確認します。',
-          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 106" role="img" aria-label="入院禁煙時の濃度上昇と退院後再喫煙時の濃度低下を対比し入退院時の確認を示す図">' +
-            '<rect x="12" y="12" width="252" height="82" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.5"/>' +
-            '<text x="24" y="32" font-size="10" font-weight="700">入院・禁煙したとき</text>' +
-            '<text x="24" y="52" font-size="9.2">・CYP1A2 誘導が消え、代謝が遅くなる</text>' +
-            '<text x="24" y="70" font-size="9.2" font-weight="700" class="sn">→ 濃度が上がる（過鎮静・けいれん等に注意）</text>' +
-            '<text x="280" y="56" text-anchor="middle" font-size="16" font-weight="700">⇄</text>' +
-            '<rect x="296" y="12" width="252" height="82" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.5"/>' +
-            '<text x="308" y="32" font-size="10" font-weight="700">退院後・また吸い始めたとき</text>' +
-            '<text x="308" y="52" font-size="9.2">・たばこの煙で再び CYP1A2 が誘導される</text>' +
-            '<text x="308" y="70" font-size="9.2" font-weight="700" class="sa">→ 濃度が下がる（再燃に注意し量を見直す）</text>' +
+          kpis: [['入院・禁煙時：代謝減速 → 濃度上昇（過鎮静・けいれん注意）', 'crit'], ['退院・再喫煙時：CYP1A2 再誘導 → 濃度低下（再燃注意）', 'info']],
+          shortCap: '退院後に再び吸い始めると代謝が速まって血中濃度が下がりうるため、入退院時は喫煙状況と量をセットで確認します。',
+          moreCap: '喫煙の本数や禁煙・再喫煙のタイミングによってクロザピン濃度は大きく動くため、退院前に喫煙予定を話し合い外来での用量調整につなげます。',
+          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 84" role="img" aria-label="入院禁煙時の濃度上昇と退院後再喫煙時の濃度低下を対比し入退院時の確認を示す図">' +
+            '<rect x="12" y="10" width="252" height="64" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.5"/>' +
+            '<text x="24" y="32" font-size="9.8" font-weight="700">入院・禁煙したとき</text>' +
+            '<text x="24" y="54" font-size="8.8" font-weight="700" class="sn">CYP1A2 誘導が消え濃度が上がる</text>' +
+            '<text x="280" y="47" text-anchor="middle" font-size="16" font-weight="700">⇄</text>' +
+            '<rect x="296" y="10" width="252" height="64" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.5"/>' +
+            '<text x="308" y="32" font-size="9.8" font-weight="700">退院後・また吸い始めたとき</text>' +
+            '<text x="308" y="54" font-size="8.8" font-weight="700" class="sa">煙で再び誘導され濃度が下がる</text>' +
           '</svg>'
         };
 
@@ -2115,65 +2592,63 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
          *          症例には開始2週間の隔日投与を日付で示す。 */
         return {
           title: '図解：同じ量で比較した濃度変化と、成人・バルプロ酸併用時の開始2週間（隔日投与）日程',
-          cap: 'バルプロ酸併用ではラモトリギンのグルクロン酸抱合が遅くなるため、この成人例では最初の2週間（1〜14日目）は 25mg を1日おき（隔日）に投与して重い皮膚障害の危険を下げます。',
-          svg: '<svg class="sh-qvis-svg" viewBox="0 0 580 156" role="img" aria-label="同じ量でのラモトリギン濃度比較（治療域色帯・固定倍数なし）と開始14日間の隔日投与カレンダー">' +
-            /* 左パネル：同じ量での濃度比較（共通の治療域・中毒域と固定倍数を外す） */
-            '<rect x="10" y="10" width="234" height="136" rx="6" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/>' +
-            '<text x="20" y="28" font-size="9.5" font-weight="700">同じ量で比較した濃度の変化</text>' +
-            '<path d="M24 104 C80 98, 140 96, 228 96" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="4 3"/>' +
-            '<text x="226" y="112" text-anchor="end" font-size="8.6" class="sm">単独（同じ量の基準）</text>' +
-            '<path d="M24 104 C80 74, 140 52, 228 46" fill="none" stroke="var(--sh-crit)" stroke-width="2.8" stroke-linecap="round"/>' +
-            '<circle cx="228" cy="46" r="4.5" fill="var(--sh-crit)"/>' +
-            '<text x="226" y="39" text-anchor="end" font-size="9" font-weight="700" class="sn">＋バルプロ酸（代謝阻害で上昇）</text>' +
-            '<text x="20" y="134" font-size="8.2" class="sm">※急な濃度上昇は重い皮膚障害の危険を高める</text>' +
-            /* 右パネル：開始2週間（1日目〜14日目）の隔日投与カレンダー */
-            '<rect x="254" y="10" width="316" height="136" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.8"/>' +
-            '<text x="266" y="28" font-size="9.8" font-weight="700">成人のバルプロ酸併用時：開始2週間（1〜14日目）の隔日投与</text>' +
-            /* 第1週（1〜7日目） */
-            '<g transform="translate(264,38)">' +
-              '<rect x="0" y="0" width="40" height="40" rx="4" fill="var(--accent)"/><text x="20" y="15" text-anchor="middle" font-size="8.2" fill="#fff">1日目</text><text x="20" y="31" text-anchor="middle" font-size="8.8" font-weight="700" fill="#fff">25mg</text>' +
-              '<rect x="43" y="0" width="40" height="40" rx="4" fill="var(--panel)" stroke="var(--line)"/><text x="63" y="15" text-anchor="middle" font-size="8.2" class="sm">2日目</text><text x="63" y="31" text-anchor="middle" font-size="8.6" class="sm">休薬</text>' +
-              '<rect x="86" y="0" width="40" height="40" rx="4" fill="var(--accent)"/><text x="106" y="15" text-anchor="middle" font-size="8.2" fill="#fff">3日目</text><text x="106" y="31" text-anchor="middle" font-size="8.8" font-weight="700" fill="#fff">25mg</text>' +
-              '<rect x="129" y="0" width="40" height="40" rx="4" fill="var(--panel)" stroke="var(--line)"/><text x="149" y="15" text-anchor="middle" font-size="8.2" class="sm">4日目</text><text x="149" y="31" text-anchor="middle" font-size="8.6" class="sm">休薬</text>' +
-              '<rect x="172" y="0" width="40" height="40" rx="4" fill="var(--accent)"/><text x="192" y="15" text-anchor="middle" font-size="8.2" fill="#fff">5日目</text><text x="192" y="31" text-anchor="middle" font-size="8.8" font-weight="700" fill="#fff">25mg</text>' +
-              '<rect x="215" y="0" width="40" height="40" rx="4" fill="var(--panel)" stroke="var(--line)"/><text x="235" y="15" text-anchor="middle" font-size="8.2" class="sm">6日目</text><text x="235" y="31" text-anchor="middle" font-size="8.6" class="sm">休薬</text>' +
-              '<rect x="258" y="0" width="40" height="40" rx="4" fill="var(--accent)"/><text x="278" y="15" text-anchor="middle" font-size="8.2" fill="#fff">7日目</text><text x="278" y="31" text-anchor="middle" font-size="8.8" font-weight="700" fill="#fff">25mg</text>' +
+          kpis: [['成人・バルプロ酸併用時：最初の2週間（1〜14日目）は 25mg を隔日投与', 'ok'], ['連日25mg開始は過量となり重い皮膚障害の危険が高い', 'crit']],
+          shortCap: 'バルプロ酸併用では代謝（グルクロン酸抱合）が遅くなるため、成人は最初の2週間（1〜14日目）25mgを1日おき（隔日）に投与します。',
+          moreCap: '解説のとおりバルプロ酸はラモトリギンの代謝を遅らせ血中濃度をおよそ2倍に上げます。開始量が多い・増量が速いと重い皮膚障害の危険が高まるため、最新の電子添文の表に沿って段階的に増やします。',
+          svg: '<svg class="sh-qvis-svg" viewBox="0 0 580 144" role="img" aria-label="同じ量でのラモトリギン濃度比較（治療域色帯・固定倍数なし）と開始14日間の隔日投与カレンダー">' +
+            '<rect x="10" y="8" width="234" height="128" rx="6" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/>' +
+            '<text x="20" y="26" font-size="9.4" font-weight="700">同じ量で比較した濃度の変化</text>' +
+            '<path d="M24 98 C80 92, 140 90, 228 90" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="4 3"/>' +
+            '<text x="226" y="106" text-anchor="end" font-size="8.5" class="sm">単独（同じ量の基準）</text>' +
+            '<path d="M24 98 C80 68, 140 48, 228 42" fill="none" stroke="var(--sh-crit)" stroke-width="2.8" stroke-linecap="round"/>' +
+            '<circle cx="228" cy="42" r="4.5" fill="var(--sh-crit)"/>' +
+            '<text x="226" y="36" text-anchor="end" font-size="8.8" font-weight="700" class="sn">＋バルプロ酸（代謝阻害で上昇）</text>' +
+            '<text x="20" y="126" font-size="8" class="sm">※急な濃度上昇は重い皮膚障害の危険</text>' +
+            '<rect x="254" y="8" width="316" height="128" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.8"/>' +
+            '<text x="266" y="26" font-size="9.5" font-weight="700">成人のバルプロ酸併用時：開始2週間（1〜14日目）の隔日投与</text>' +
+            '<g transform="translate(264,34)">' +
+              '<rect x="0" y="0" width="40" height="38" rx="4" fill="var(--accent)"/><text x="20" y="14" text-anchor="middle" font-size="8" fill="#fff">1日目</text><text x="20" y="30" text-anchor="middle" font-size="8.6" font-weight="700" fill="#fff">25mg</text>' +
+              '<rect x="43" y="0" width="40" height="38" rx="4" fill="var(--panel)" stroke="var(--line)"/><text x="63" y="14" text-anchor="middle" font-size="8" class="sm">2日目</text><text x="63" y="30" text-anchor="middle" font-size="8.4" class="sm">休薬</text>' +
+              '<rect x="86" y="0" width="40" height="38" rx="4" fill="var(--accent)"/><text x="106" y="14" text-anchor="middle" font-size="8" fill="#fff">3日目</text><text x="106" y="30" text-anchor="middle" font-size="8.6" font-weight="700" fill="#fff">25mg</text>' +
+              '<rect x="129" y="0" width="40" height="38" rx="4" fill="var(--panel)" stroke="var(--line)"/><text x="149" y="14" text-anchor="middle" font-size="8" class="sm">4日目</text><text x="149" y="30" text-anchor="middle" font-size="8.4" class="sm">休薬</text>' +
+              '<rect x="172" y="0" width="40" height="38" rx="4" fill="var(--accent)"/><text x="192" y="14" text-anchor="middle" font-size="8" fill="#fff">5日目</text><text x="192" y="30" text-anchor="middle" font-size="8.6" font-weight="700" fill="#fff">25mg</text>' +
+              '<rect x="215" y="0" width="40" height="38" rx="4" fill="var(--panel)" stroke="var(--line)"/><text x="235" y="14" text-anchor="middle" font-size="8" class="sm">6日目</text><text x="235" y="30" text-anchor="middle" font-size="8.4" class="sm">休薬</text>' +
+              '<rect x="258" y="0" width="40" height="38" rx="4" fill="var(--accent)"/><text x="278" y="14" text-anchor="middle" font-size="8" fill="#fff">7日目</text><text x="278" y="30" text-anchor="middle" font-size="8.6" font-weight="700" fill="#fff">25mg</text>' +
             '</g>' +
-            /* 第2週（8〜14日目） */
-            '<g transform="translate(264,84)">' +
-              '<rect x="0" y="0" width="40" height="40" rx="4" fill="var(--panel)" stroke="var(--line)"/><text x="20" y="15" text-anchor="middle" font-size="8.2" class="sm">8日目</text><text x="20" y="31" text-anchor="middle" font-size="8.6" class="sm">休薬</text>' +
-              '<rect x="43" y="0" width="40" height="40" rx="4" fill="var(--accent)"/><text x="63" y="15" text-anchor="middle" font-size="8.2" fill="#fff">9日目</text><text x="63" y="31" text-anchor="middle" font-size="8.8" font-weight="700" fill="#fff">25mg</text>' +
-              '<rect x="86" y="0" width="40" height="40" rx="4" fill="var(--panel)" stroke="var(--line)"/><text x="106" y="15" text-anchor="middle" font-size="8.2" class="sm">10日目</text><text x="106" y="31" text-anchor="middle" font-size="8.6" class="sm">休薬</text>' +
-              '<rect x="129" y="0" width="40" height="40" rx="4" fill="var(--accent)"/><text x="149" y="15" text-anchor="middle" font-size="8.2" fill="#fff">11日目</text><text x="149" y="31" text-anchor="middle" font-size="8.8" font-weight="700" fill="#fff">25mg</text>' +
-              '<rect x="172" y="0" width="40" height="40" rx="4" fill="var(--panel)" stroke="var(--line)"/><text x="192" y="15" text-anchor="middle" font-size="8.2" class="sm">12日目</text><text x="192" y="31" text-anchor="middle" font-size="8.6" class="sm">休薬</text>' +
-              '<rect x="215" y="0" width="40" height="40" rx="4" fill="var(--accent)"/><text x="235" y="15" text-anchor="middle" font-size="8.2" fill="#fff">13日目</text><text x="235" y="31" text-anchor="middle" font-size="8.8" font-weight="700" fill="#fff">25mg</text>' +
-              '<rect x="258" y="0" width="40" height="40" rx="4" fill="var(--panel)" stroke="var(--line)"/><text x="278" y="15" text-anchor="middle" font-size="8.2" class="sm">14日目</text><text x="278" y="31" text-anchor="middle" font-size="8.6" class="sm">休薬</text>' +
+            '<g transform="translate(264,78)">' +
+              '<rect x="0" y="0" width="40" height="38" rx="4" fill="var(--panel)" stroke="var(--line)"/><text x="20" y="14" text-anchor="middle" font-size="8" class="sm">8日目</text><text x="20" y="30" text-anchor="middle" font-size="8.4" class="sm">休薬</text>' +
+              '<rect x="43" y="0" width="40" height="38" rx="4" fill="var(--accent)"/><text x="63" y="14" text-anchor="middle" font-size="8" fill="#fff">9日目</text><text x="63" y="30" text-anchor="middle" font-size="8.6" font-weight="700" fill="#fff">25mg</text>' +
+              '<rect x="86" y="0" width="40" height="38" rx="4" fill="var(--panel)" stroke="var(--line)"/><text x="106" y="14" text-anchor="middle" font-size="8" class="sm">10日目</text><text x="106" y="30" text-anchor="middle" font-size="8.4" class="sm">休薬</text>' +
+              '<rect x="129" y="0" width="40" height="38" rx="4" fill="var(--accent)"/><text x="149" y="14" text-anchor="middle" font-size="8" fill="#fff">11日目</text><text x="149" y="30" text-anchor="middle" font-size="8.6" font-weight="700" fill="#fff">25mg</text>' +
+              '<rect x="172" y="0" width="40" height="38" rx="4" fill="var(--panel)" stroke="var(--line)"/><text x="192" y="14" text-anchor="middle" font-size="8" class="sm">12日目</text><text x="192" y="30" text-anchor="middle" font-size="8.4" class="sm">休薬</text>' +
+              '<rect x="215" y="0" width="40" height="38" rx="4" fill="var(--accent)"/><text x="235" y="14" text-anchor="middle" font-size="8" fill="#fff">13日目</text><text x="235" y="30" text-anchor="middle" font-size="8.6" font-weight="700" fill="#fff">25mg</text>' +
+              '<rect x="258" y="0" width="40" height="38" rx="4" fill="var(--panel)" stroke="var(--line)"/><text x="278" y="14" text-anchor="middle" font-size="8" class="sm">14日目</text><text x="278" y="30" text-anchor="middle" font-size="8.4" class="sm">休薬</text>' +
             '</g>' +
-            '<text x="266" y="138" font-size="8.2">※最初の2週間は1日おき（隔日）に25mg、その後も電子添文に沿って段階的に増量</text>' +
+            '<text x="266" y="129" font-size="8">※1〜14日目は1日おき（隔日）に25mg、その後は電子添文に沿って増量</text>' +
           '</svg>'
         };
       case '4-1':
         return {
           title: '図解：重い皮膚障害の早期サイン（開始8週以内に注意）と中断時の対応',
-          cap: '発疹・発熱・口や目の粘膜異常が出たら直ちに中止して受診するよう伝え、服用が何日か途切れた場合も自己判断で再開せず相談してもらいます。',
-          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 108" role="img" aria-label="発疹と発熱と粘膜異常の即時受診サインおよび中断時に自己判断で再開しない注意を示す図">' +
-            '<rect x="12" y="12" width="286" height="84" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.8"/>' +
-            '<text x="24" y="32" font-size="10" font-weight="700" class="sn">⚠ すぐ中止して受診するサイン（開始8週以内に特に注意）</text>' +
-            '<text x="24" y="52" font-size="9.2">・広がる発疹 ／ 発熱（38℃以上など）</text>' +
-            '<text x="24" y="70" font-size="9.2">・口（口内炎・唇のただれ）や目（充血）など粘膜の異常</text>' +
-            '<text x="24" y="86" font-size="8.6">（SJS／TEN／DIHS などの重篤な皮膚障害を警戒）</text>' +
-            '<rect x="308" y="12" width="240" height="84" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.6"/>' +
-            '<text x="320" y="32" font-size="10" font-weight="700">服用が何日か途切れたときは？</text>' +
-            '<text x="320" y="52" font-size="9.2">・自己判断で元の量から再開しない</text>' +
-            '<text x="320" y="70" font-size="9.2">・中断期間や併用薬で再開方法が変わる</text>' +
-            '<text x="320" y="86" font-size="8.6">→ 必ず処方医へ先に相談する</text>' +
+          kpis: [['開始8週以内に特に注意：発疹・発熱・口や目の粘膜異常', 'crit'], ['何日か途切れたとき：自己判断で再開せず処方医へ相談', 'info']],
+          shortCap: '発疹に発熱や口・目の粘膜異常が伴えば直ちに中止して受診し、休薬後は自己判断で元の量から再開しないよう伝えます。',
+          moreCap: 'SJS（スティーブンス・ジョンソン症候群）や TEN、DIHS などの重い皮膚障害は早期発見・即時中止が重要です。中断期間や併用薬によって再開時の初期量が変わります。',
+          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 84" role="img" aria-label="発疹と発熱と粘膜異常の即時受診サインおよび中断時に自己判断で再開しない注意を示す図">' +
+            '<rect x="12" y="10" width="286" height="64" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.8"/>' +
+            '<text x="24" y="32" font-size="9.8" font-weight="700" class="sn">⚠ すぐ中止して受診（開始8週以内に特に注意）</text>' +
+            '<text x="24" y="54" font-size="8.8">広がる発疹・発熱・口や目の粘膜異常（ただれ・充血）</text>' +
+            '<rect x="308" y="10" width="240" height="64" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.6"/>' +
+            '<text x="320" y="32" font-size="9.8" font-weight="700">服用が何日か途切れたとき</text>' +
+            '<text x="320" y="54" font-size="8.8">自己判断で元の量から再開せず必ず処方医へ相談</text>' +
           '</svg>'
         };
       case '4-2':
         /* 査読案4：ラモトリギンの2曲線は同じ量で比較した濃度の変化として描き、共通の治療域・中毒域と固定の倍数を外す */
         return {
           title: '図解：同じ量で比較したラモトリギンの2曲線（＋バルプロ酸 vs ＋カルバマゼピン）',
-          cap: 'バルプロ酸（グルクロン酸抱合阻害→濃度上昇）とカルバマゼピン等の酵素誘導薬（代謝誘導→濃度低下）では逆向きに動くため、併用薬ごとの表で増やし方を確かめます。',
+          kpis: [['＋バルプロ酸：グルクロン酸抱合阻害 → 濃度が上がる', 'crit'], ['＋カルバマゼピン等の酵素誘導薬：代謝促進 → 濃度が下がる', 'info']],
+          shortCap: 'カルバマゼピン・フェニトインなどの酵素誘導薬を併用するとラモトリギンの分解が速まり、血中濃度が下がります。',
+          moreCap: 'バルプロ酸併用とは逆向きに濃度が動くため、組み合わせる薬ごとに電子添文の用法・用量表で開始量と増やし方を確かめます。',
           svg: svgPkLamotrigineCompare()
         };
 
@@ -2182,55 +2657,52 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
         /* 査読案5：「気づいてからでは遅い」を、神経管は妊娠に気づく前に形成が進むことがある、気づいた時点でも自己中止せず早めに相談、の2点に置き換える */
         return {
           title: '図解：神経管の形成時期と、妊娠前・妊娠に気づいた時点それぞれの大切な対応',
-          cap: '神経管は妊娠に気づく前から形成が進むことがあるため妊娠前からの相談が理想ですが、妊娠に気づいた時点でも自己判断で急に中止せず早めに処方医へ相談します。',
-          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 116" role="img" aria-label="神経管は妊娠に気づく前に形成が進むことがある点と、気づいた時点でも自己中止せず早めに相談する2点を示す図">' +
-            '<rect x="12" y="12" width="262" height="92" rx="7" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.8"/>' +
-            '<text x="24" y="33" font-size="10" font-weight="700">① 妊娠に気づく前の時期（器官形成初期）</text>' +
-            '<text x="24" y="53" font-size="9.2">・脳や脊髄のもとになる「神経管」は、</text>' +
-            '<text x="24" y="69" font-size="9.2" font-weight="700">　妊娠に気づく前から形成が進むことがある</text>' +
-            '<text x="24" y="88" font-size="8.6">・バルプロ酸は先天異常と子の発達への影響の危険が高い</text>' +
-            '<rect x="286" y="12" width="262" height="92" rx="7" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.8"/>' +
-            '<text x="298" y="33" font-size="10" font-weight="700">② 妊娠前も、気づいた時点でも</text>' +
-            '<text x="298" y="53" font-size="9.2">・妊娠前から計画的に薬の見直しと葉酸補充を相談</text>' +
-            '<text x="298" y="71" font-size="9.2" font-weight="700" class="so">・もし妊娠に気づいた時点でも、自己判断で急に</text>' +
-            '<text x="298" y="87" font-size="9.2" font-weight="700" class="so">　中止せず（再発の危険）早めに処方医へ相談</text>' +
+          kpis: [['① 神経管は妊娠に気づく前から形成が進むことがある', 'warn'], ['② 気づいた時点でも自己判断で急に中止せず早めに相談', 'ok']],
+          shortCap: 'バルプロ酸は先天異常や子の発達への影響の危険が高く、神経管は妊娠に気づく前から形成が進むことがあります。',
+          moreCap: '国内の電子添文では、躁状態の治療で妊娠中や妊娠の可能性がある場合、治療上やむを得ないときを除いて投与しません。妊娠に気づいた時点でも自己中止は再発の危険があるため早めに処方医へ相談します。',
+          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 88" role="img" aria-label="神経管は妊娠に気づく前に形成が進むことがある点と、気づいた時点でも自己中止せず早めに相談する2点を示す図">' +
+            '<rect x="12" y="10" width="262" height="68" rx="7" fill="var(--sh-warn-bg)" stroke="var(--sh-warn)" stroke-width="1.8"/>' +
+            '<text x="24" y="33" font-size="9.8" font-weight="700">① 妊娠に気づく前の時期（器官形成初期）</text>' +
+            '<text x="24" y="55" font-size="8.8">神経管は妊娠に気づく前から形成が進むことがある</text>' +
+            '<rect x="286" y="10" width="262" height="68" rx="7" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.8"/>' +
+            '<text x="298" y="33" font-size="9.8" font-weight="700">② 妊娠前も、気づいた時点でも</text>' +
+            '<text x="298" y="55" font-size="8.8" font-weight="700" class="so">気づいた時点でも自己中止せず早めに処方医へ相談</text>' +
           '</svg>'
         };
       case '5-1':
         return {
           title: '図解：妊娠前からの共同意思決定（計画的な切り替え ＋ 葉酸の補充）',
-          cap: '急な自己中止は再発の危険を高めるため、妊娠前から本人と一緒に薬の切り替え・調整と葉酸の補充を並行して計画します。',
-          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 108" role="img" aria-label="妊娠前からの計画的な薬の見直しと葉酸補充を並行して進める共同意思決定の図">' +
-            '<rect x="12" y="14" width="256" height="80" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.8"/>' +
-            '<text x="24" y="35" font-size="10.2" font-weight="700">柱①：妊娠前からの計画的な薬の見直し</text>' +
-            '<text x="24" y="55" font-size="9.2">・過去の重い躁病エピソードも踏まえて再発を予防</text>' +
-            '<text x="24" y="73" font-size="9.2">・本人と危険と利益を話し合い段階的に切り替え</text>' +
-            '<text x="280" y="58" text-anchor="middle" font-size="15" font-weight="700">＋</text>' +
-            '<rect x="292" y="14" width="256" height="80" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.6"/>' +
-            '<text x="304" y="35" font-size="10.2" font-weight="700">柱②：妊娠前からの葉酸の補充</text>' +
-            '<text x="304" y="55" font-size="9.2">・神経管の先天異常の危険を下げるために補充</text>' +
-            '<text x="304" y="73" font-size="9.2">※葉酸だけでなくバルプロ酸の見直しも並行して行う</text>' +
+          kpis: [['妊娠前から：再発予防を踏まえた計画的な薬の見直し', 'ok'], ['並行して：妊娠前からの葉酸の補充を相談', 'info']],
+          shortCap: '急な中止は再発しやすいため、妊娠前から本人と一緒に計画的な薬の切り替えと葉酸の補充を並行して相談します。',
+          moreCap: '過去の重い躁病エピソードも踏まえて再発予防と胎児への危険を話し合います。葉酸は神経管の先天異常の危険を下げるために補充しますが、バルプロ酸自体の見直しも必要です。',
+          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 84" role="img" aria-label="妊娠前からの計画的な薬の見直しと葉酸補充を並行して進める共同意思決定の図">' +
+            '<rect x="12" y="10" width="256" height="64" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.8"/>' +
+            '<text x="24" y="32" font-size="9.8" font-weight="700">柱①：妊娠前からの計画的な薬の見直し</text>' +
+            '<text x="24" y="54" font-size="8.8">急な中止を避け、危険と利益を話し合い段階的に調整</text>' +
+            '<text x="280" y="48" text-anchor="middle" font-size="15" font-weight="700">＋</text>' +
+            '<rect x="292" y="10" width="256" height="64" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.6"/>' +
+            '<text x="304" y="32" font-size="9.8" font-weight="700">柱②：妊娠前からの葉酸の補充</text>' +
+            '<text x="304" y="54" font-size="8.8">神経管閉鎖障害の危険を下げるため薬見直しと並行</text>' +
           '</svg>'
         };
       case '5-2':
         return {
           title: '図解：産後数週間の再発リスク上昇と、睡眠を守る体制づくり',
-          cap: '出産後の数週間は双極症の再発（躁・混合状態・精神病など）の危険が高い時期です。夜間授乳で睡眠が削られない工夫と薬・授乳の相談が大切です。',
-          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 108" role="img" aria-label="妊娠前から妊娠中、産後数週間の再発リスクと睡眠保護の工夫を示す時間軸図">' +
-            '<rect x="12" y="14" width="164" height="80" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)"/>' +
-            '<text x="94" y="36" text-anchor="middle" font-size="9.8" font-weight="700">妊娠前〜妊娠中</text>' +
-            '<text x="94" y="55" text-anchor="middle" font-size="8.8">計画的な処方の見直し</text>' +
-            '<text x="94" y="72" text-anchor="middle" font-size="8.8">産科・小児科との連携準備</text>' +
-            '<path d="M180 54h16" stroke="var(--accent)" stroke-width="2"/>' +
-            '<rect x="200" y="14" width="174" height="80" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.8"/>' +
-            '<text x="287" y="36" text-anchor="middle" font-size="10" font-weight="700" class="sn">⚠ 産後 数週間</text>' +
-            '<text x="287" y="55" text-anchor="middle" font-size="9">双極症の再発危険が特に高い</text>' +
-            '<text x="287" y="72" text-anchor="middle" font-size="8.8">（夜間授乳による睡眠不足が引き金）</text>' +
-            '<path d="M378 54h16" stroke="var(--accent)" stroke-width="2"/>' +
-            '<rect x="398" y="14" width="150" height="80" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.6"/>' +
-            '<text x="473" y="36" text-anchor="middle" font-size="9.8" font-weight="700">産後の予防策</text>' +
-            '<text x="473" y="55" text-anchor="middle" font-size="8.8">睡眠を守る家族・支援の工夫</text>' +
-            '<text x="473" y="72" text-anchor="middle" font-size="8.8">薬ごとの授乳情報を確認</text>' +
+          kpis: [['産後数週間：双極症の再発（躁・混合・精神病）リスク高', 'crit'], ['予防の柱：夜間授乳での睡眠不足を防ぐ支援＋薬ごとの授乳確認', 'ok']],
+          shortCap: '出産後の数週間は再発の危険が特に高い時期であり、夜間の睡眠を守る家族・支援の工夫と授乳情報の確認が大切です。',
+          moreCap: '夜間の授乳で睡眠が削られることが再発の引き金になります。授乳中にすべての向精神薬が使えないわけではなく、薬ごとに情報を確かめて本人・家族と決めます。',
+          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 84" role="img" aria-label="妊娠前から妊娠中、産後数週間の再発リスクと睡眠保護の工夫を示す時間軸図">' +
+            '<rect x="12" y="10" width="164" height="64" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)"/>' +
+            '<text x="94" y="32" text-anchor="middle" font-size="9.6" font-weight="700">妊娠前〜妊娠中</text>' +
+            '<text x="94" y="54" text-anchor="middle" font-size="8.6">計画的な処方調整と連携準備</text>' +
+            '<path d="M180 42h16" stroke="var(--accent)" stroke-width="2"/>' +
+            '<rect x="200" y="10" width="174" height="64" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.8"/>' +
+            '<text x="287" y="32" text-anchor="middle" font-size="9.8" font-weight="700" class="sn">⚠ 産後 数週間</text>' +
+            '<text x="287" y="54" text-anchor="middle" font-size="8.6">再発危険が特に高い（睡眠不足注意）</text>' +
+            '<path d="M378 42h16" stroke="var(--accent)" stroke-width="2"/>' +
+            '<rect x="398" y="10" width="150" height="64" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.6"/>' +
+            '<text x="473" y="32" text-anchor="middle" font-size="9.6" font-weight="700">産後の予防策</text>' +
+            '<text x="473" y="54" text-anchor="middle" font-size="8.6">睡眠確保の分担・薬別の授乳確認</text>' +
           '</svg>'
         };
 
@@ -2239,62 +2711,55 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
         /* 査読案6・7：症例の心電図は相談時のQTc 498msとし、解答後に出すハロペリドール併用時の波形には未投与の仮定と明示する */
         return {
           title: '図解：相談時の心電図（QTc 498ms）と、ハロペリドール併用を仮定した波形（未投与の仮定）',
-          cap: '相談時点で既に QTc 498ms（K 2.9 mEq/L、エスシタロプラム服用中）と延長しており、ここにハロペリドール静注を重ねると致死的不整脈の危険がさらに高まります。',
-          svg: '<svg class="sh-qvis-svg" viewBox="0 0 580 156" role="img" aria-label="相談時の実測QTc 498msの波形と、もしハロペリドール静注を併用した場合の未投与の仮定波形を上下に並べた図">' +
-            /* 上段：相談時の心電図（QTc 498ms） */
-            '<rect x="10" y="10" width="560" height="62" rx="6" fill="var(--panel)" stroke="var(--sh-warn)" stroke-width="1.6"/>' +
-            '<text x="20" y="28" font-size="9.6" font-weight="700" class="sw">① 救急外来からの相談時の心電図（実測：QTc 498ms ／ K 2.9 mEq/L ＋ エスシタロプラム 20mg）</text>' +
-            '<path d="M24 52 L56 52 Q64 42 72 52 L88 52 L94 58 L104 28 L114 62 L124 52 L182 52 Q210 30 236 52 L320 52" fill="none" stroke="var(--sh-warn)" stroke-width="2.5" stroke-linecap="round"/>' +
-            '<line x1="94" y1="30" x2="94" y2="66" stroke="var(--sh-warn)" stroke-dasharray="2 2"/>' +
-            '<line x1="236" y1="32" x2="236" y2="66" stroke="var(--sh-warn)" stroke-dasharray="2 2"/>' +
-            '<text x="336" y="48" font-size="8.8">QT＝QRSの開始からT波の終わり</text>' +
-            '<text x="336" y="62" font-size="8.8">QTc＝心拍数で補正した値（既に500ms前後）</text>' +
-            /* 下段：ハロペリドール併用時（未投与の仮定） */
-            '<rect x="10" y="80" width="560" height="66" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.8"/>' +
-            '<text x="20" y="98" font-size="9.6" font-weight="700" class="sn">② もしハロペリドール静注を重ねた場合の波形（※実際には未投与・見送りとした仮定の模式図）</text>' +
-            '<path d="M24 124 L56 124 Q64 114 72 124 L88 124 L94 130 L104 100 L114 134 L124 124 L208 124 Q242 98 274 124 L320 124" fill="none" stroke="var(--sh-crit)" stroke-width="2.8" stroke-linecap="round"/>' +
-            '<line x1="94" y1="100" x2="94" y2="140" stroke="var(--sh-crit)" stroke-dasharray="2 2"/>' +
-            '<line x1="274" y1="102" x2="274" y2="140" stroke="var(--sh-crit)" stroke-dasharray="2 2"/>' +
-            '<text x="336" y="118" font-size="9" font-weight="700" class="sn">→ QT間隔がさらに延び、致死的不整脈（TdP）の危険</text>' +
-            '<text x="336" y="134" font-size="8.4">※波形幅は未投与の仮定を示した模式図です</text>' +
+          kpis: [['相談時実測：QTc 498ms（K 2.9 mEq/L ＋ エスシタロプラム 20mg）', 'warn'], ['ハロペリドール静注の重ね（未投与の仮定）：TdP（致死的不整脈）の危険', 'crit']],
+          shortCap: '相談時点で既に QTc 498ms（K 2.9 mEq/L）と延長しており、ハロペリドール静注を重ねると致死的不整脈の危険が増します。',
+          moreCap: 'QTはQRSの開始からT波の終わり、QTcは心拍数で補正した値です（QTc 500ms 前後は要注意）。下段の併用波形は実際には未投与（見送り）とした仮定の模式図です。',
+          svg: '<svg class="sh-qvis-svg" viewBox="0 0 580 136" role="img" aria-label="相談時の実測QTc 498msの波形と、もしハロペリドール静注を併用した場合の未投与の仮定波形を上下に並べた図">' +
+            '<rect x="10" y="8" width="560" height="56" rx="6" fill="var(--panel)" stroke="var(--sh-warn)" stroke-width="1.6"/>' +
+            '<text x="20" y="25" font-size="9.4" font-weight="700" class="sw">① 相談時の心電図（実測：QTc 498ms ／ K 2.9 mEq/L ＋ エスシタロプラム 20mg）</text>' +
+            '<path d="M24 46 L56 46 Q64 36 72 46 L88 46 L94 52 L104 26 L114 56 L124 46 L182 46 Q210 26 236 46 L316 46" fill="none" stroke="var(--sh-warn)" stroke-width="2.5" stroke-linecap="round"/>' +
+            '<line x1="94" y1="26" x2="94" y2="58" stroke="var(--sh-warn)" stroke-dasharray="2 2"/>' +
+            '<line x1="236" y1="28" x2="236" y2="58" stroke="var(--sh-warn)" stroke-dasharray="2 2"/>' +
+            '<text x="330" y="48" font-size="8.8">QT＝QRS開始〜T波終末 ／ QTc＝心拍数補正値</text>' +
+            '<rect x="10" y="72" width="560" height="56" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.8"/>' +
+            '<text x="20" y="89" font-size="9.4" font-weight="700" class="sn">② もしハロペリドール静注を重ねた場合の波形（※未投与・見送りとした仮定の模式図）</text>' +
+            '<path d="M24 112 L56 112 Q64 102 72 112 L88 112 L94 118 L104 90 L114 120 L124 112 L208 112 Q242 88 274 112 L316 112" fill="none" stroke="var(--sh-crit)" stroke-width="2.8" stroke-linecap="round"/>' +
+            '<line x1="94" y1="90" x2="94" y2="122" stroke="var(--sh-crit)" stroke-dasharray="2 2"/>' +
+            '<line x1="274" y1="92" x2="274" y2="122" stroke="var(--sh-crit)" stroke-dasharray="2 2"/>' +
+            '<text x="330" y="114" font-size="8.8" font-weight="700" class="sn">→ さらに延長し致死的不整脈（TdP）の危険（未投与の仮定）</text>' +
           '</svg>'
         };
       case '6-1':
         return {
           title: '図解：QT延長時の初動（原因薬の見合わせ ＋ 電解質補正 ＋ QTc再評価）',
-          cap: 'ハロペリドール静注は見送り、エスシタロプラムもいったん見合わせ、心電図監視下で低カリウム（およびマグネシウム）を補正して QTc を再確認します。',
-          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 110" role="img" aria-label="静注見送りと原因薬見合わせ、カリウムとマグネシウム補正と心電図監視、補正後のQTc再評価を示す図">' +
-            '<rect x="12" y="12" width="174" height="86" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.6"/>' +
-            '<text x="22" y="32" font-size="9.8" font-weight="700">① QT延長薬を重ねない</text>' +
-            '<text x="22" y="51" font-size="8.8">・ハロペリドール静注は見送る</text>' +
-            '<text x="22" y="67" font-size="8.8">・エスシタロプラムもいったん</text>' +
-            '<text x="22" y="81" font-size="8.8">　見合わせる</text>' +
-            '<rect x="196" y="12" width="174" height="86" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.8"/>' +
-            '<text x="206" y="32" font-size="9.8" font-weight="700">② 電解質補正と心電図監視</text>' +
-            '<text x="206" y="51" font-size="8.8">・心電図モニターで継続監視</text>' +
-            '<text x="206" y="67" font-size="8.8">・低K（K 2.9）を補正し、Mgも</text>' +
-            '<text x="206" y="81" font-size="8.8">　測って不足があれば補う</text>' +
-            '<rect x="380" y="12" width="168" height="86" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.6"/>' +
-            '<text x="390" y="32" font-size="9.8" font-weight="700">③ QTc再確認と安全な対応</text>' +
-            '<text x="390" y="51" font-size="8.8">・電解質補正後に QTc を再評価</text>' +
-            '<text x="390" y="67" font-size="8.8">・声かけ・環境調整を行い、必要時</text>' +
-            '<text x="390" y="81" font-size="8.8">　はQT影響の少ない方法を相談</text>' +
+          kpis: [['① ハロペリドール静注見送り・エスシタロプラム見合わせ', 'crit'], ['② 低K（K 2.9 mEq/L）・Mg補正＋心電図監視下でQTc再評価', 'ok']],
+          shortCap: '静注を見送り原因薬も見合わせたうえで、心電図を監視しながら低カリウム・マグネシウムを補正し QTc を再確認します。',
+          moreCap: '興奮にはまず声かけや環境調整を行い、薬物対応が必要な場合もQTへの影響が少ない方法を救急医と相談して選びます。',
+          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 84" role="img" aria-label="静注見送りと原因薬見合わせ、カリウムとマグネシウム補正と心電図監視、補正後のQTc再評価を示す図">' +
+            '<rect x="12" y="10" width="174" height="64" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.6"/>' +
+            '<text x="22" y="32" font-size="9.6" font-weight="700">① QT延長薬を重ねない</text>' +
+            '<text x="22" y="54" font-size="8.6">静注見送り・原因内服も見合わせ</text>' +
+            '<rect x="196" y="10" width="174" height="64" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.8"/>' +
+            '<text x="206" y="32" font-size="9.6" font-weight="700">② 電解質補正と心電図監視</text>' +
+            '<text x="206" y="54" font-size="8.6">低K（K 2.9）・低Mg補正と連続監視</text>' +
+            '<rect x="380" y="10" width="168" height="64" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.6"/>' +
+            '<text x="390" y="32" font-size="9.6" font-weight="700">③ QTc再確認と安全な対応</text>' +
+            '<text x="390" y="54" font-size="8.6">補正後にQTc再評価・環境調整</text>' +
           '</svg>'
         };
       case '6-2':
         return {
-          title: '図解：エスシタロプラムの禁忌（QT延長）と開始前・治療中の危険因子確認',
-          cap: '国内の電子添文では、エスシタロプラムはQT延長のある患者には禁忌です。心疾患・低カリウム・QTを延ばす併用薬などの危険因子と心電図を確認します。',
-          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 108" role="img" aria-label="エスシタロプラムのQT延長禁忌と確認すべき心血管系危険因子を示す図">' +
-            '<rect x="12" y="12" width="248" height="84" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.8"/>' +
-            '<text x="24" y="34" font-size="10.2" font-weight="700" class="sn">国内電子添文上の禁忌</text>' +
-            '<text x="24" y="56" font-size="9.4" font-weight="700">・QT延長のある患者には投与しない</text>' +
-            '<text x="24" y="76" font-size="8.8">（用量依存的にQT延長を起こしうる）</text>' +
-            '<rect x="272" y="12" width="276" height="84" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.6"/>' +
-            '<text x="284" y="34" font-size="10" font-weight="700">処方時・経過中に確かめる危険因子</text>' +
-            '<text x="284" y="54" font-size="9">・低カリウム血症・低マグネシウム血症（嘔吐・下痢・利尿薬）</text>' +
-            '<text x="284" y="70" font-size="9">・心疾患・徐脈・高齢・女性・QTを延ばす他剤の併用</text>' +
-            '<text x="284" y="86" font-size="8.8">→ 危険因子があれば心電図と電解質を確認</text>' +
+          title: '図解：エスシタロプラムの禁忌（QT延長）と危険因子の確認',
+          kpis: [['国内電子添文：QT延長のある患者には投与禁忌', 'crit'], ['確認因子：心疾患・低K・低Mg・徐脈・QT延長薬の併用', 'info']],
+          shortCap: '国内の電子添文ではエスシタロプラムはQT延長のある患者には禁忌であり、開始前や経過中に危険因子と心電図を確認します。',
+          moreCap: 'エスシタロプラムは用量依存的にQT延長を起こしうるため、嘔吐・下痢・利尿薬などによる電解質異常や併用薬にも注意が必要です。',
+          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 84" role="img" aria-label="エスシタロプラムのQT延長禁忌と確認すべき心血管系危険因子を示す図">' +
+            '<rect x="12" y="10" width="248" height="64" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.8"/>' +
+            '<text x="24" y="32" font-size="10" font-weight="700" class="sn">国内電子添文上の禁忌</text>' +
+            '<text x="24" y="54" font-size="9" font-weight="700">QT延長のある患者には投与しない</text>' +
+            '<rect x="272" y="10" width="276" height="64" rx="6" fill="var(--sh-info-bg)" stroke="var(--sh-info)" stroke-width="1.6"/>' +
+            '<text x="284" y="32" font-size="9.8" font-weight="700">処方時・経過中に確かめる危険因子</text>' +
+            '<text x="284" y="54" font-size="8.8">低K・低Mg・心疾患・徐脈・QT延長薬の併用 → 心電図確認</text>' +
           '</svg>'
         };
 
@@ -2302,43 +2767,42 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
       case '7-0':
         /* 査読案8：CP換算1000mgの線は薬の総量を見直す目安と示し、多剤併用かどうかは薬の種類数で示す */
         return {
-          title: '図解：CP換算1000mgの線は薬の「総量」を見直す目安、多剤併用かは薬の「種類数」で示す',
-          cap: 'リスペリドン6mg（≒600mg）＋オランザピン20mg（≒800mg）＋クロルプロマジン300mg＝約1700mg。CP換算は総量の目安で、多剤併用かどうかは種類数（3種類）で見ます。',
+          title: '図解：CP換算1000mg線は薬の「総量」見直し目安、多剤併用かは「種類数」',
+          kpis: [['合計：600mg＋800mg＋300mg ＝ 約1700mg（CP換算）', 'crit'], ['総量目安：1000mg前後 ／ 多剤併用かは種類数（3種類）で評価', 'info']],
+          shortCap: 'リスペリドン6mg（≒600mg）＋オランザピン20mg（≒800mg）＋CP 300mg＝約1700mg。総量と種類数を区別して評価します。',
+          moreCap: 'CP換算は異なる抗精神病薬の総量を同じものさしで見る方法で、1000mg前後は総量を見直す目安の一つです。多剤併用かどうかは薬の種類数で見ます。',
           svg: svgCpConcept(true)
         };
       case '7-1':
         return {
-          title: '図解：単剤化の原則と、抗精神病薬3剤＋抗コリン薬による副作用の重なり',
-          cap: '抗精神病薬の多剤大量は効果の上乗せが乏しく副作用を増やします。抗コリン薬（ビペリデン）の漫然とした併用も便秘・認知機能低下・遅発性ジスキネジア悪化に関わります。',
-          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 108" role="img" aria-label="抗精神病薬3種類とビペリデンの重なりによる過鎮静や便秘などの副作用と単剤化の原則を示す図">' +
-            '<rect x="12" y="12" width="262" height="84" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.6"/>' +
-            '<text x="24" y="32" font-size="10" font-weight="700">現在の重なり（3種類＋抗コリン薬）</text>' +
-            '<text x="24" y="52" font-size="9">・効果の上乗せは乏しいまま副作用が累積</text>' +
-            '<text x="24" y="68" font-size="9">・日中ぼんやり（過鎮静）・流涎・ふるえ・体重増</text>' +
-            '<text x="24" y="84" font-size="8.8">・ビペリデン併用 → 便秘・認知機能低下・TD悪化</text>' +
-            '<rect x="286" y="12" width="262" height="84" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.8"/>' +
-            '<text x="298" y="32" font-size="10" font-weight="700">◎ 統合失調症の薬物療法の基本</text>' +
-            '<text x="298" y="52" font-size="9.2">・抗精神病薬は「単剤・適正量」が基本</text>' +
-            '<text x="298" y="68" font-size="9.2">・抗コリン薬も漫然と続けず減量・中止を検討</text>' +
-            '<text x="298" y="84" font-size="8.8">・生活の質（日中の覚醒・体調）を取り戻す</text>' +
+          title: '図解：単剤化の原則と、抗精神病薬3種類＋抗コリン薬による副作用の累積',
+          kpis: [['統合失調症の薬物療法：単剤が基本', 'ok'], ['多剤＋抗コリン薬（ビペリデン）：過鎮静・便秘・認知低下・TD悪化', 'crit']],
+          shortCap: '多剤併用は効果の上乗せが乏しく副作用を増やします。抗コリン薬の漫然とした併用も便秘や認知機能低下に関わります。',
+          moreCap: '抗コリン薬（ビペリデン）は便秘・口渇・認知機能低下だけでなく遅発性ジスキネジア（TD）の悪化にも関わるため、抗精神病薬の整理と合わせて見直します。',
+          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 84" role="img" aria-label="抗精神病薬3種類とビペリデンの重なりによる過鎮静や便秘などの副作用と単剤化の原則を示す図">' +
+            '<rect x="12" y="10" width="262" height="64" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.6"/>' +
+            '<text x="24" y="32" font-size="9.8" font-weight="700">現在の重なり（3種類＋ビペリデン）</text>' +
+            '<text x="24" y="54" font-size="8.8">過鎮静・流涎・便秘・体重増・認知機能低下・TD悪化</text>' +
+            '<rect x="286" y="10" width="262" height="64" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.8"/>' +
+            '<text x="298" y="32" font-size="9.8" font-weight="700">◎ 統合失調症の薬物療法の基本</text>' +
+            '<text x="298" y="54" font-size="8.8">単剤・適正量を基本に、抗コリン薬も漫然と続けない</text>' +
           '</svg>'
         };
       case '7-2':
         return {
           title: '図解：本人と目標を共有し、1剤ずつ少しずつ減らす計画的な減量ステップ',
-          cap: '急な減量・一括中止は再燃や離脱・リバウンドの危険があるため、本人の希望（昼間の眠気や副作用を減らしたい）を目標に、1剤ずつ段階的に減らします。',
-          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 110" role="img" aria-label="本人との目標共有から1剤ずつ段階的に減らす階段と急な一括中止を避ける注意を示す図">' +
-            '<rect x="12" y="12" width="332" height="86" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.8"/>' +
-            '<text x="24" y="32" font-size="10" font-weight="700">◎ 計画的な減量（1剤ずつ・少しずつ）</text>' +
-            '<rect x="24" y="42" width="92" height="22" rx="4" fill="var(--accent)"/><text x="70" y="57" text-anchor="middle" font-size="8.6" font-weight="700" fill="#fff">① 本人と目標共有</text>' +
-            '<rect x="124" y="50" width="98" height="22" rx="4" fill="var(--sh-info)"/><text x="173" y="65" text-anchor="middle" font-size="8.6" font-weight="700" fill="#fff">② 1剤を選び漸減</text>' +
-            '<rect x="230" y="58" width="102" height="22" rx="4" fill="var(--sh-good)"/><text x="281" y="73" text-anchor="middle" font-size="8.6" font-weight="700" fill="#fff">③ 経過を見て次へ</text>' +
-            '<text x="24" y="91" font-size="8.5">※副作用の重いものや鎮静の強いものから少しずつ整理</text>' +
-            '<rect x="356" y="12" width="192" height="86" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.5"/>' +
-            '<text x="366" y="32" font-size="9.8" font-weight="700" class="sn">✖ 避ける進め方</text>' +
-            '<text x="366" y="52" font-size="8.8">・翌日から一気に1剤にする</text>' +
-            '<text x="366" y="68" font-size="8.8">・すべて急に中止する</text>' +
-            '<text x="366" y="84" font-size="8.6">→ 再燃やリバウンドの危険</text>' +
+          kpis: [['進め方：本人の希望を目標に 1剤ずつ少しずつ減量', 'ok'], ['急な一括中止・翌日からの単剤化：再燃やリバウンドの危険', 'crit']],
+          shortCap: '急な減量や一括中止は再燃・リバウンドの危険があるため、本人と目標を共有して1剤ずつ段階的に減らします。',
+          moreCap: '「昼間の眠気を減らしたい」「便秘や体重増加を減らしたい」といった本人の希望を目標にし、副作用の重いものや鎮静の強いものから少しずつ整理します。',
+          svg: '<svg class="sh-qvis-svg" viewBox="0 0 560 88" role="img" aria-label="本人との目標共有から1剤ずつ段階的に減らす階段と急な一括中止を避ける注意を示す図">' +
+            '<rect x="12" y="10" width="332" height="68" rx="6" fill="var(--sh-good-bg)" stroke="var(--sh-good)" stroke-width="1.8"/>' +
+            '<text x="24" y="31" font-size="9.8" font-weight="700">◎ 計画的な減量（1剤ずつ・少しずつ）</text>' +
+            '<rect x="24" y="42" width="92" height="24" rx="4" fill="var(--accent)"/><text x="70" y="58" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">① 本人と目標共有</text>' +
+            '<rect x="124" y="42" width="98" height="24" rx="4" fill="var(--sh-info)"/><text x="173" y="58" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">② 1剤を選び漸減</text>' +
+            '<rect x="230" y="42" width="102" height="24" rx="4" fill="var(--sh-good)"/><text x="281" y="58" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">③ 経過を見て次へ</text>' +
+            '<rect x="356" y="10" width="192" height="68" rx="6" fill="var(--sh-crit-bg)" stroke="var(--sh-crit)" stroke-width="1.5"/>' +
+            '<text x="366" y="32" font-size="9.6" font-weight="700" class="sn">✖ 避ける進め方</text>' +
+            '<text x="366" y="54" font-size="8.6">翌日から一気に1剤・急な全中止</text>' +
           '</svg>'
         };
       default:
@@ -2346,22 +2810,84 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
     }
   }
 
+  /* 各症例の3問すべてに答えたあとに表示する「この症例の処方チェック3ステップまとめ」 */
+  var CASE_SUMMARY = [
+    ['症例1：高齢者の夜間混乱・転倒', '抗コリン＋ベンゾの疑いと身体評価', 'ドネペジルと抗コリン薬は拮抗', '市販薬中止＋ベンゾ離脱リスク確認', 'warn'],
+    ['症例2：リチウムと他科併用薬', 'NSAIDs＋ACE阻害薬で腎排泄低下', '直ちに休薬し緊急採血・全身評価', '鎮痛はアセトアミノフェン・濃度測定', 'crit'],
+    ['症例3：SSRIと抜歯後鎮痛薬', 'トラマドール重複でセロトニン症候群', 'CYP2D6阻害で鎮痛の一部が減弱', 'SSRIは続けアセトアミノフェン等提案', 'warn'],
+    ['症例4：クロザピンと入院禁煙・肺炎', '禁煙＋肺炎炎症の2矢印で濃度上昇', 'すぐ診察し減量/休薬（禁煙後3〜4割減目安）', '退院後の再喫煙でも濃度が動く', 'crit'],
+    ['症例5：バルプロ酸＋ラモトリギン', '成人併用は最初2週間25mgを隔日', '開始8週以内の発疹・発熱・粘膜異常注意', 'CBZ等の酵素誘導薬では逆に濃度低下', 'crit'],
+    ['症例6：妊娠希望とバルプロ酸', '神経管は気づく前に形成・自己中止も不可', '妊娠前から計画的切替＋葉酸補充を相談', '産後数週間は再発高リスク・睡眠保護', 'info'],
+    ['症例7：QTc 498ms・K 2.9と静注相談', 'QT延長薬の重ね＋低Kで致死的不整脈危険', '静注見送り・低KとMg補正＋心電図監視', 'エスシタロプラムはQT延長患者に禁忌', 'crit'],
+    ['症例8：抗精神病薬3種類の見直し', '600＋800＋300＝約1700mg（総量と種類数）', '単剤が基本・抗コリン薬併用も副作用増', '本人と目標共有し1剤ずつ段階的に減量', 'info']
+  ];
+
+  function buildDoneMapHTML(ci) {
+    var s = CASE_SUMMARY[ci] || CASE_SUMMARY[0];
+    return (
+      '<div class="sh-done-map">' +
+        '<div class="sh-qvis-head">' +
+          '<span>この処方の点検まとめ：' + esc(s[0]) + '</span>' +
+          '<span class="sh-qvis-tag">3問回答後の整理</span>' +
+        '</div>' +
+        renderKpis([
+          ['①機序・評価：' + s[1], s[4]],
+          ['②判断・初動：' + s[2], s[4] === 'crit' ? 'crit' : 'ok'],
+          ['③今後の工夫：' + s[3], 'info']
+        ]) +
+      '</div>'
+    );
+  }
+
+  function enhanceRefTable() {
+    var rows = document.querySelectorAll('.ref tbody tr');
+    if (!rows || !rows.length) return;
+    var badges = [
+      ['crit', '🔄 腎排泄・濃度上昇'],
+      ['crit', '⛔ 併用禁忌・濃度急減'],
+      ['warn', '⚠️ 代謝阻害・隔日開始'],
+      ['crit', '⚡ セロトニン作用重複'],
+      ['crit', '⛔ 併用禁忌・代謝阻害'],
+      ['warn', '🚭 禁煙・CYP1A2変動'],
+      ['crit', '💓 QT延長・電解質'],
+      ['warn', '🧓 高齢者の抗コリン・BZD'],
+      ['info', '🤰 周産期と計画的相談']
+    ];
+    for (var i = 0; i < rows.length; i++) {
+      var th = rows[i].querySelector('th');
+      if (!th || th.querySelector('.sh-ref-badge')) continue;
+      var b = badges[i] || badges[0];
+      th.innerHTML = '<span class="sh-ref-badge ' + b[0] + '">' + b[1] + '</span><br>' + th.innerHTML;
+    }
+  }
+
   /* =======================================================================
-   * 6. 症例画面への差し込み（受診場面カード＋回答後の解説図）
+   * 6. 症例画面への差し込み（受診場面カード＋回答後の解説図＋上部ガイド連動）
    * ======================================================================= */
-  var lastMountedCase = -1;
 
   function enhanceCaseView() {
     var main = document.getElementById('main');
     if (!main) return;
-    /* 旧版の要素が残っていれば除去 */
     var oldCase = main.querySelector('.sv-case');
     if (oldCase) oldCase.remove();
 
     var caseEl = main.querySelector('article.case');
+    var resultEl = main.querySelector('section.result');
+    var guideBody = document.getElementById('shGuideBody');
+    var guideToggle = document.getElementById('shGuideToggle');
+    var gateNote = document.getElementById('shGateNote');
+
+    enhanceRefTable();
+
     if (!caseEl) {
-      clearMotionTimer();
-      lastMountedCase = -1;
+      if (resultEl && guideBody && !userToggledGuide) {
+        guideBody.hidden = false;
+        if (guideToggle) {
+          guideToggle.setAttribute('aria-expanded', 'true');
+          guideToggle.textContent = '図解をたたむ';
+        }
+        if (gateNote) gateNote.hidden = true;
+      }
       return;
     }
     var ci = +(caseEl.getAttribute('data-case') || 0);
@@ -2378,31 +2904,16 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
 
       var stageEl = document.getElementById('shIllustStage');
       var btnEl = document.getElementById('shMotionToggleBtn');
-      var sc = CASE_SCENES[ci] || CASE_SCENES[0];
-      if (sc.illustKey2 && stageEl) {
-        if (lastMountedCase !== ci) {
-          clearMotionTimer();
-          if (!prefersReducedMotion()) {
-            startMotionLoop(stageEl, btnEl, false);
-          }
-        } else if (motionPlaying) {
-          startMotionLoop(stageEl, btnEl, false);
-        }
-        if (btnEl) {
-          btnEl.addEventListener('click', function () {
-            if (motionPlaying) {
-              stageEl.classList.remove('is-step2');
-              clearMotionTimer();
-              btnEl.textContent = '▶ 動きを見る';
-            } else {
-              startMotionLoop(stageEl, btnEl, prefersReducedMotion());
-            }
-          });
-        }
-      } else if (lastMountedCase !== ci) {
-        clearMotionTimer();
+      if (stageEl && btnEl) {
+        var frame1 = stageEl.querySelector('.is-frame1');
+        var frame2 = stageEl.querySelector('.is-frame2');
+        btnEl.addEventListener('click', function () {
+          var second = stageEl.classList.toggle('is-step2');
+          frame1.setAttribute('aria-hidden', String(second));
+          frame2.setAttribute('aria-hidden', String(!second));
+          btnEl.textContent = second ? '最初の姿勢に戻す' : '次の姿勢を見る';
+        });
       }
-      lastMountedCase = ci;
     }
 
     /* 回答済みの設問（.why がある section.q）にだけ解説図を入れる */
@@ -2427,15 +2938,58 @@ IMG["sh-case8"] = "data:image/webp;base64,UklGRq6xAABXRUJQVlA4IKKxAABQPgOdASrAAx
       box.className = 'sh-qvis';
       box.innerHTML =
         '<div class="sh-qvis-head"><span>' + esc(v.title) + '</span><span class="sh-qvis-tag">回答後の図解</span></div>' +
+        renderKpis(v.kpis) +
         v.svg +
-        '<p class="sh-qvis-cap">' + esc(v.cap) + '</p>';
+        '<p class="sh-qvis-cap">' + esc(v.shortCap || v.cap) + '</p>' +
+        (v.moreCap
+          ? '<details class="sh-more"><summary>くわしく（作用機序・注意点）</summary><div class="sh-more-body">' + esc(v.moreCap) + '</div></details>'
+          : '');
       if (why.nextSibling) why.parentNode.insertBefore(box, why.nextSibling);
       else why.parentNode.appendChild(box);
+    }
+
+    /* 3問すべて回答済み（.done-q がある）なら症例まとめカードを表示し、上部ガイドもアンロック */
+    var doneQ = caseEl.querySelector('.done-q');
+    var existingMap = caseEl.querySelector('.sh-done-map');
+    if (doneQ) {
+      if (!existingMap) {
+        var mapWrap = document.createElement('div');
+        mapWrap.innerHTML = buildDoneMapHTML(ci);
+        var mapNode = mapWrap.firstElementChild;
+        if (mapNode) {
+          if (doneQ.nextSibling) doneQ.parentNode.insertBefore(mapNode, doneQ.nextSibling);
+          else doneQ.parentNode.appendChild(mapNode);
+        }
+      }
+      if (guideBody && !userToggledGuide) {
+        guideBody.hidden = false;
+        if (guideToggle) {
+          guideToggle.setAttribute('aria-expanded', 'true');
+          guideToggle.textContent = '図解をたたむ';
+        }
+      }
+      if (gateNote) {
+        gateNote.innerHTML = '<span>✅ <b>この処方の3問に回答しました：</b>処方チェックの3つの視点（相互作用・QT心電図・総量と種類数）の全体図解を見比べられます。</span>';
+      }
+    } else {
+      if (existingMap) existingMap.remove();
+      if (guideBody && !userToggledGuide) {
+        guideBody.hidden = true;
+        if (guideToggle) {
+          guideToggle.setAttribute('aria-expanded', 'false');
+          guideToggle.textContent = '図解をひらく';
+        }
+      }
+      if (gateNote) {
+        gateNote.hidden = false;
+        gateNote.innerHTML = '<span>💡 答える前のネタバレを防ぐため閉じています（3問答えるか「図解をひらく」でいつでも見られます）。</span>';
+      }
     }
   }
 
   function init() {
     mountThemeBtn();
+    mountWelcomeCard();
     mountGuide();
     enhanceCaseView();
     var main = document.getElementById('main');
