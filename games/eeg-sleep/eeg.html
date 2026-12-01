@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261129084708">
+<meta name="app-version" content="20261202082108">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -987,7 +987,7 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
     <ol class="rules">
       <li><b><span class="n">約束1</span> 1本の線は「差」</b>脳波の1本は、2つの電極の電位の差です。<code>F3−C3</code> は「F3 から C3 を引いた値」。線をタップすると、どの2つかを頭の図に出します。<svg class="rule-anim" id="ra1" viewBox="0 0 240 88" role="img" aria-label="約束1の図"></svg></li>
       <li><b><span class="n">約束2</span> 上向きがマイナス</b>脳波はマイナス（陰性）を上に描きます。脳の表面の棘波はたいていマイナスなので、上向きに振れます。<svg class="rule-anim" id="ra2" viewBox="0 0 240 88" role="img" aria-label="約束2の図"></svg></li>
-      <li><b><span class="n">約束3</span> 向かい合ったら焦点</b>双極導出で、となり合う2本が逆向きに振れて向かい合ったら（位相逆転）、2本が共有する電極が焦点です。<svg class="rule-anim" id="ra3" viewBox="0 0 240 88" role="img" aria-label="約束3の図"></svg></li>
+      <li><b><span class="n">約束3</span> 向かい合う波が手がかり</b>双極導出で、となり合う2本が同時に逆向きに振れることを位相逆転といいます。2本に共通する電極の近くで、頭皮上の電位が周囲より高いか低いことを示す手がかりです。<svg class="rule-anim" id="ra3" viewBox="0 0 240 88" role="img" aria-label="約束3の図"></svg></li>
       <li><b><span class="n">約束4</span> 読む順番</b>①目を閉じた後頭部のα波 ②左右差 ③突発的な波。いきなり異常を探さず、背景から読みます。<svg class="rule-anim" id="ra4" viewBox="0 0 240 100" role="img" aria-label="約束4の図"></svg></li>
     </ol>
       </div>
@@ -1016,7 +1016,7 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
       <div class="hgrid rv">
         <a class="htile" href="#elec" data-mode="elec"><b>電極つけ練習</b><span data-oki="10-20法の場所さー">10-20法の場所</span><i aria-hidden="true">▶</i></a>
         <a class="htile" href="#dojo" data-mode="dojo"><b>波形道場</b><span data-oki="波の名前当てるよー">波の名前を当てる</span><i aria-hidden="true">▶</i></a>
-        <a class="htile" href="#hunter" data-mode="hunter"><b>位相逆転ハンター</b><span data-oki="焦点の電極さがすよー">焦点の電極を探す</span><i aria-hidden="true">▶</i></a>
+        <a class="htile" href="#hunter" data-mode="hunter"><b>位相逆転ハンター</b><span data-oki="位相逆転の電極さがすよー">位相逆転の電極を探す</span><i aria-hidden="true">▶</i></a>
         <a class="htile" href="#flash" data-mode="flash"><b>5秒チャレンジ</b><span data-oki="5秒だけ見て当てるよー">5秒だけ見て当てる</span><i aria-hidden="true">▶</i></a>
         <a class="htile" href="#hossa" data-mode="hossa"><b>発作当てクイズ</b><span data-oki="動き見て当てるよー">動きを見て当てる</span><i aria-hidden="true">▶</i></a>
         <a class="htile" href="#review" data-mode="review"><b>まちがい復習</b><span data-oki="まちがえた問題さー" id="revTab">まちがえた問題</span><i aria-hidden="true">▶</i></a>
@@ -3315,7 +3315,7 @@ IMG["lv-pnes-2"] = "data:image/webp;base64,UklGRuiyAABXRUJQVlA4INyyAAAwXAOdASrAA
     } else {
       var ok = rd.pickE === rd.e;
       html += '<div class="why"><p><b>' + (ok ? '正解。' + rd.e + ' です。' : '答えは ' + rd.e + '（あなたは ' + rd.pickE + '）。') + '</b>' + esc(reversalText(rd.e)) + '</p></div>';
-      if (!ok && !rd.sim) html += '<button type="button" class="ghost sim-btn" data-go="similar">' + T('🔁 焦点の場所を変えた記録で、もう一問', '🔁 焦点の場所変えて、もう一問いくよー') + '</button>';
+      if (!ok && !rd.sim) html += '<button type="button" class="ghost sim-btn" data-go="similar">' + T('🔁 波が大きく出る場所を変えて、もう一問', '🔁 波が大きく出る場所変えて、もう一問いくよー') + '</button>';
       if (rd.judge) {
         var kinds = Object.entries(HUNTER_KINDS);
         html += '<h3 class="qh" id="qh2" tabindex="-1"><span class="qn">見分け</span><span>この波は、脳の棘波？ それとも電極のアーチファクト？</span></h3>' +
@@ -4525,7 +4525,7 @@ IMG["lv-pnes-2"] = "data:image/webp;base64,UklGRuiyAABXRUJQVlA4INyyAAAwXAOdASrAA
     document.getElementById('ra3').innerHTML =
       '<text x="2" y="23">F3−C3</text><path class="ra-t" d="' + wp(fac(-1), 40, 236, 20) + '"/>' +
       '<text x="2" y="59">C3−P3</text><path class="ra-t" d="' + wp(fac(1), 40, 236, 56) + '"/>' +
-      '<g class="ra-pulse"><path d="M140 30 L140 40 M136 36 L140 41 L144 36" stroke="var(--hot)" fill="none" stroke-width="1.5"/><path d="M140 47 L140 42" stroke="var(--hot)" stroke-width="1.5"/><text x="150" y="36" class="ra-lab">向かい合う</text><text x="150" y="48" class="ra-lab">＝C3 が焦点</text></g>' +
+      '<g class="ra-pulse"><path d="M140 30 L140 40 M136 36 L140 41 L144 36" stroke="var(--hot)" fill="none" stroke-width="1.5"/><path d="M140 47 L140 42" stroke="var(--hot)" stroke-width="1.5"/><text x="150" y="36" class="ra-lab">向かい合う</text><text x="150" y="48" class="ra-lab">C3 付近で大きい</text></g>' +
       '<text x="40" y="84">F3 ─ <tspan fill="var(--hot)" font-weight="700">C3</tspan> ─ P3：C3 を共有する2本</text>';
     // 約束4：脳波全体の模式図。①後頭部のα波（開眼で消える）②左右差 ③突発的な波 の場所を順に囲む
     var rowsY = [12, 24, 36, 52, 64, 76], rowsN = ['F 左', 'C 左', 'O 左', 'F 右', 'C 右', 'O 右'], EO = 150;

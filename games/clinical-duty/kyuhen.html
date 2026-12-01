@@ -1,0 +1,3194 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261202082108">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=clinical-duty">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="当直の急変対応" data-where="games/clinical-duty/kyuhen.html" data-group="clinical-duty"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='当直の急変対応',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>当直の急変対応</title>
+<style>
+.kyuhen {
+  color-scheme: light;
+  --paper: #f4f0e7; --card: #fffdf7; --ink: #182a31; --muted: #4b6168;
+  --line: #b3c1bd; --accent: #10574d; --action: #e4f1ea; --alert: #9b3925;
+  --bar: #377b72; --track: #d7e1dc;
+  box-sizing: border-box; min-height: 100dvh; background: var(--paper); color: var(--ink);
+  padding: 12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  font: 1rem/1.5 "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+}
+.kyuhen[data-dark] {
+  color-scheme: dark;
+  --paper: #101a20; --card: #18272e; --ink: #f0f5ee; --muted: #bacac8;
+  --line: #526e73; --accent: #94e4c8; --action: #25453f; --alert: #ffad91;
+  --bar: #6ac3ae; --track: #344c53;
+}
+.kyuhen:fullscreen { overflow: auto }
+body { margin: 0 }
+.kyuhen *, .kyuhen *::before, .kyuhen *::after { box-sizing: inherit }
+.kyuhen [hidden] { display: none !important }
+.ky-shell { width: min(100%, 960px); margin-inline: auto }
+.ky-head, .ky-monitor-head, .ky-row, .ky-result-head {
+  display: flex; gap: 8px 12px; align-items: center; justify-content: space-between
+}
+.ky-head { margin-bottom: 12px }
+.ky-head h1, .kyuhen h2, .kyuhen h3, .kyuhen p { margin: 0 }
+.ky-head h1, .kyuhen h2 { font-family: "DotGothic16", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif }
+.ky-head h1 { font-size: clamp(1.15rem, 4.6vw, 1.9rem); letter-spacing: .045em }
+.ky-tools { display: flex; flex-wrap: wrap; gap: 5px }
+.kyuhen button {
+  font: inherit; color: inherit; cursor: pointer; min-height: 44px; border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 10px; background: var(--card); touch-action: manipulation
+}
+.kyuhen button:hover:not(:disabled) { border-color: var(--accent); background: var(--action) }
+.kyuhen button:disabled { cursor: default; color: var(--muted) }
+.kyuhen button:focus-visible, .kyuhen summary:focus-visible, .kyuhen input:focus-visible, .kyuhen [tabindex="-1"]:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px
+}
+.kyuhen a { color: var(--accent) }
+.kyuhen summary { cursor: pointer }
+.kyuhen .ky-primary { background: var(--action); border-color: var(--accent); font-weight: 700 }
+.ky-muted { color: var(--muted); font-size: .875rem }
+.ky-hero, .ky-panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px }
+.ky-hero { border-top: 4px solid var(--bar); margin-bottom: 12px }
+.ky-hero h2 { font-size: clamp(1.25rem, 5vw, 1.8rem); margin-bottom: 5px }
+.ky-hero details { margin-top: 8px }
+.ky-layout { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
+.ky-card { display: grid; align-content: start; gap: 6px }
+.ky-card h3 { font-size: 1rem }
+.ky-card button { text-align: left }
+.ky-card-status { color: var(--accent); font-size: .875rem }
+.ky-gear { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0 }
+.ky-gear li { background: var(--action); border-radius: 5px; padding: 3px 8px; font-size: .875rem }
+.ky-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px }
+.ky-game { display: grid; gap: 8px }
+.ky-monitor { background: #101c22; border: 1px solid #3e6669; color: #e5f6ed; border-radius: 11px; padding: 8px 10px }
+.ky-monitor-head { font-size: .875rem }
+.ky-monitor-head b { color: #9ef4ce }
+.ky-monitor canvas { display: block; width: 100%; height: 76px; margin-top: 4px }
+.ky-timers { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px }
+.ky-timers label { display: flex; justify-content: space-between; align-items: baseline; gap: 2px 8px; font-size: .875rem }
+.ky-time { font-weight: 700; font-variant-numeric: tabular-nums }
+.ky-timers progress { display: block; height: 6px; width: 100%; appearance: none; border: 0; border-radius: 6px; background: var(--track); overflow: hidden }
+.ky-timers progress::-webkit-progress-bar { background: var(--track) }
+.ky-timers progress::-webkit-progress-value { background: var(--bar) }
+.ky-timers progress::-moz-progress-bar { background: var(--bar) }
+.ky-timers .ky-urgent progress::-webkit-progress-value { background: var(--alert) }
+.ky-timers .ky-urgent progress::-moz-progress-bar { background: var(--alert) }
+.ky-scene { display: grid; gap: 3px; padding: 8px 10px }
+.ky-scene h2 { font-size: 1.03rem; line-height: 1.38 }
+.ky-cue { font-size: .875rem; color: var(--muted) }
+.ky-reply { font-size: .85rem; min-height: 1.25em; color: var(--accent) }
+.ky-reply[data-warning] { color: var(--alert) }
+.ky-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px }
+.ky-options button { line-height: 1.28; text-align: start; font-size: .96rem }
+.ky-supplement { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px }
+.ky-supplement details { padding: 8px 10px }
+.ky-list { margin: 6px 0 0; padding-left: 1.35em }
+.ky-list li { margin-bottom: 4px }
+.ky-log { max-height: 15rem; overflow-y: auto }
+.ky-log time { font-variant-numeric: tabular-nums; color: var(--muted) }
+.ky-handoff { display: grid; gap: 8px }
+.ky-check-row { display: flex; align-items: center; min-height: 44px; gap: 8px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer }
+.ky-check-row input { accent-color: var(--bar); flex: 0 0 auto; width: 18px; height: 18px }
+.ky-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10.5rem, 100%), 1fr)); gap: 8px; margin: 10px 0 }
+.ky-metrics .ky-panel { padding: 10px }
+.ky-metric-value { font-size: 1.18rem; font-weight: 700; color: var(--accent); margin-top: 3px !important }
+.ky-stars { color: var(--accent); font-size: 1.45rem; letter-spacing: .08em; white-space: nowrap }
+.ky-track { display: flex; height: 13px; border-radius: 4px; overflow: hidden; background: var(--track); margin-top: 9px }
+.ky-track span { background: var(--alert) }
+.ky-track .ky-on { background: var(--bar) }
+.kyuhen footer { color: var(--muted); font-size: .8rem; margin-top: 14px }
+@media (max-width: 610px) {
+  .kyuhen { padding-top: 7px }
+  .ky-head { margin-bottom: 7px; gap: 4px }
+  .ky-tools button { padding-inline: 6px; font-size: .8rem }
+  .ky-options { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .ky-options button { padding: 5px 7px; font-size: .925rem }
+  .ky-layout { grid-template-columns: 1fr }
+  .ky-monitor canvas { height: 58px }
+}
+@media (max-height: 720px) {
+  .ky-game { gap: 6px }
+  .ky-monitor canvas { height: 47px }
+  .ky-scene { padding-block: 5px }
+}
+
+.ky-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 8px; font-size: .875rem }
+.ky-settings select { font: inherit; min-height: 44px; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding-inline: 8px }
+.ky-levels { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px }
+.ky-levels button { display: grid; gap: 4px; text-align: start; padding: 12px }
+.ky-levels strong { font-size: 1.05rem }
+.ky-case-title { margin: 12px 0 8px }
+.ky-run-grid { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 275px); align-items: start }
+.ky-game, .ky-side { min-width: 0 }
+.ky-side { display: grid; gap: 8px }
+.ky-side .ky-panel { padding: 9px }
+.ky-crew { display: flex; flex-wrap: wrap; gap: 5px; padding: 5px 1px }
+.ky-crew .ky-person { display: grid; gap: 2px; flex: 1 1 105px; text-align: start; padding: 4px 6px; font-size: .85rem; line-height: 1.25 }
+.ky-crew .ky-person[data-new] { background: var(--action); border-color: var(--accent) }
+.ky-crew .ky-person[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent) }
+.ky-crew .ky-person span { font-size: .75rem; color: var(--muted) }
+.ky-role-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; margin-top: 5px }
+.ky-role-grid button { font-size: .8rem; padding-inline: 4px; text-align: start }
+.ky-role-grid button:disabled { opacity: .68 }
+.ky-picker { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 }
+.ky-picker button { font-size: .86rem }
+.ky-calm { display: block; width: 100%; margin-block: 3px; accent-color: var(--bar) }
+.ky-voice { color: var(--accent); min-width: 0 }
+.ky-self { display: grid; gap: 5px; overflow: hidden; padding: 7px }
+.ky-self .ky-chest { width: 100%; border: 1px solid #54727b; background: #1e3540; padding: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+.ky-chest svg { display: block; width: 100%; height: clamp(108px, 23vh, 200px); pointer-events: none }
+.ky-body { transform-box: view-box; transform-origin: 50% 56%; }
+.ky-beat-ring { opacity: .36; }
+.ky-chest[aria-disabled="true"] { cursor: default }
+.ky-tempo { position: relative; height: 8px; border-radius: 8px; background: var(--track); margin-block: 4px }
+.ky-tempo-zone { position: absolute; inset-block: 0; background: var(--bar); border-radius: inherit }
+.ky-tempo-mark { position: absolute; height: 14px; width: 4px; top: -3px; border-radius: 3px; background: var(--ink); }
+.ky-pace { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px }
+.ky-reply:empty, .ky-voice:empty { display: none }
+@media (max-width: 680px) {
+  .ky-run-grid { grid-template-columns: minmax(0,1fr) }
+  .ky-crew { flex-wrap: nowrap; overflow-x: auto; }
+  .ky-crew .ky-person { flex: 0 0 auto; min-width: 5.7rem }
+  .ky-calm { margin: 0 }
+}
+</style>
+
+<div class="kyuhen" id="ky-app">
+<div class="ky-shell">
+  <header class="ky-head">
+    <h1>当直の急変対応</h1>
+    <div class="ky-tools">
+      <button id="ky-back" type="button" hidden>症例一覧</button>
+      <button id="ky-theme" type="button" aria-pressed="false">暗い画面</button>
+      <button id="ky-full" type="button" hidden>全画面</button>
+    </div>
+  </header>
+
+  <div class="ky-settings">
+    <label for="ky-motion" hidden>画面の動き</label>
+    <select id="ky-motion" hidden>
+      <option value="normal">ふつう</option>
+      <option value="soft">弱め</option>
+      <option value="still">止める</option>
+    </select>
+    <button id="ky-speech" type="button" aria-pressed="true" hidden>音：入</button>
+  </div>
+
+  <main>
+    <section id="ky-home">
+      <div class="ky-hero">
+        <h2>救急隊が着くまで</h2>
+        <p>精神科の当直医として、限られた人と道具で指示を出します。</p>
+        <details>
+          <summary>遊び方</summary>
+          <p>場面に合った指示を選び、応援が来たら人の札から担当を決めます。記録係は処置の時刻を残し、次の確認を声で知らせます。</p>
+          <p>119番で救急隊の時計が始まります。待機中は症例の時計が早く進みます。</p>
+        </details>
+      </div>
+      <div id="ky-levels" class="ky-levels"></div>
+      <h2 id="ky-case-list-title" class="ky-case-title" tabindex="-1" hidden></h2>
+      <div id="ky-cases" class="ky-layout" hidden></div>
+    </section>
+
+    <section id="ky-brief" class="ky-panel" hidden>
+      <h2 id="ky-brief-title" tabindex="-1"></h2>
+      <p id="ky-brief-info"></p>
+      <p id="ky-staff"></p>
+      <ul class="ky-gear" id="ky-gear" aria-label="使える道具"></ul>
+      <p id="ky-missing" class="ky-muted"></p>
+      <p class="ky-muted">AEDは、必要なときに電気ショックを案内する機器です。バッグマスクは、マスクを通して空気を送る道具です。</p>
+      <div class="ky-actions"><button id="ky-start" class="ky-primary" type="button">対応を始める</button></div>
+    </section>
+
+    <section id="ky-run" hidden>
+      <div class="ky-run-grid">
+      <div class="ky-game">
+        <div class="ky-row ky-muted"><b id="ky-run-level"></b><span>経過 <time class="ky-time" id="ky-clock">00:00</time></span></div>
+        <div id="ky-monitor" class="ky-monitor" hidden>
+          <div class="ky-monitor-head"><b id="ky-monitor-label">心電図</b></div>
+          <canvas id="ky-wave" role="img" aria-label="模擬心電図"></canvas>
+        </div>
+        <div class="ky-timers">
+          <div>
+            <label for="ky-arrival-bar"><span>救急隊</span><span id="ky-arrival" class="ky-time">通報前</span></label>
+            <progress id="ky-arrival-bar" max="1" value="0"></progress>
+          </div>
+          <div id="ky-deadline-block">
+            <label for="ky-deadline-bar"><span id="ky-deadline-label">指示の残り</span><span id="ky-deadline" class="ky-time"></span></label>
+            <progress id="ky-deadline-bar" max="1" value="1"></progress>
+          </div>
+        </div>
+        <div class="ky-panel ky-scene" id="ky-scene">
+          <div class="ky-row ky-muted"><span id="ky-context"></span><span id="ky-press-status"></span></div>
+          <h2 id="ky-situation" tabindex="-1"></h2>
+          <p id="ky-cue" class="ky-cue"></p>
+          <p id="ky-reply" class="ky-reply" role="status"></p>
+        </div>
+        <section id="ky-self" class="ky-panel ky-self" aria-label="自分で胸骨圧迫" hidden>
+          <div class="ky-pace"><strong>自分で胸骨圧迫</strong><span id="ky-tempo-value" class="ky-muted"></span></div>
+          <button id="ky-chest" class="ky-chest" type="button" aria-label="胸骨圧迫。胸かスペースキーを押し続ける">
+            <svg viewBox="0 0 440 205" aria-hidden="true">
+              <defs>
+                <linearGradient id="ky-skin" x2="0" y2="1"><stop stop-color="#e9b398"/><stop offset="1" stop-color="#bf816a"/></linearGradient>
+              </defs>
+              <rect width="440" height="205" fill="#263f4b"/>
+              <path d="M45 205V53Q49 25 104 20H337Q390 22 397 55V205" fill="#829da2"/>
+              <path d="M198 0H242L244 26C252 34 283 39 310 47Q341 55 351 89L379 205H61L89 89Q99 55 130 47C157 39 188 34 196 26Z" fill="url(#ky-skin)" stroke="#a76955" stroke-width="2" class="ky-body" id="ky-torso"/>
+              <path d="M131 46Q112 67 131 115L155 205H49L71 91Q83 53 131 46ZM309 46Q328 67 309 115L285 205H391L369 91Q357 53 309 46Z" fill="#4d727f" stroke="#adc4c8" stroke-width="2"/>
+              <path d="M151 57Q178 53 211 65M289 57Q262 53 229 65" fill="none" stroke="#b7755f" stroke-width="2" stroke-linecap="round"/>
+              <g id="ky-pads" class="ky-body" hidden>
+                <path d="M164 65C140 23 85 25 35 20M266 151C328 97 376 100 416 93" fill="none" stroke="#e4edf1" stroke-width="3"/>
+                <rect x="137" y="56" width="39" height="30" rx="5" fill="#e8f0ee" stroke="#56717c" stroke-width="2" transform="rotate(-16 156 71)"/>
+                <rect x="262" y="134" width="41" height="32" rx="5" fill="#e8f0ee" stroke="#56717c" stroke-width="2" transform="rotate(23 282 150)"/>
+                <path d="M154 70h9m-4-4v8m119 74h9m-4-4v8" stroke="#617f86" stroke-width="2"/>
+              </g>
+              <g id="ky-hands" class="ky-body">
+                <ellipse cx="220" cy="129" rx="42" ry="19" fill="#613d38" opacity=".23"/>
+                <path d="M123 205L188 136Q186 127 198 117L222 111Q229 110 230 116L214 124L245 125Q253 127 250 134L233 144Q223 153 206 152L167 205Z" fill="#e4ac82" stroke="#98634f" stroke-width="2"/>
+                <path d="M292 205L239 139Q227 142 219 136L202 115Q198 109 203 106Q208 103 214 109L222 117L211 102Q209 96 215 94Q220 93 224 99L233 110L228 98Q227 92 233 91Q239 92 242 100L252 118Q255 130 255 136L333 205Z" fill="#f4c59d" stroke="#9d6b54" stroke-width="2"/>
+                <circle id="ky-beat-ring" class="ky-beat-ring" cx="220" cy="115" r="22" fill="none" stroke="#c7f6e2" stroke-width="2"/>
+              </g>
+            </svg>
+          </button>
+          <div class="ky-tempo" aria-hidden="true"><span id="ky-tempo-zone" class="ky-tempo-zone"></span><i id="ky-tempo-mark" class="ky-tempo-mark" hidden></i></div>
+          <p id="ky-self-help" class="ky-muted"></p>
+          <button id="ky-quick-swap" type="button">交代して</button>
+        </section>
+        <p id="ky-notice" class="ky-voice" role="status"></p>
+        <div class="ky-row" id="ky-wait-actions" hidden><button id="ky-drug-clock" type="button">投与時刻を確認</button></div>
+        <div class="ky-options" id="ky-options" role="group" aria-label="職員への指示"></div>
+        <section id="ky-handoff" class="ky-panel ky-handoff" hidden>
+          <h2 id="ky-handoff-title" tabindex="-1">救急隊への引き継ぎ</h2>
+          <p>記録と一致し、救急隊に渡す項目をすべて選んでください。</p>
+          <div id="ky-handoff-record"></div>
+          <div id="ky-handoff-options" class="ky-handoff"></div>
+          <button id="ky-finish" type="button" class="ky-primary">これで引き継ぐ</button>
+        </section>
+      </div>
+      <aside class="ky-side" id="ky-live-details">
+        <section class="ky-panel" id="ky-team">
+          <div class="ky-row"><h3>現場の人</h3><span id="ky-player" class="ky-muted"></span></div>
+          <div id="ky-crew" class="ky-crew" aria-label="現場の職員"></div>
+          <label for="ky-calm" class="ky-muted">現場の落ち着き <strong id="ky-calm-value"></strong></label>
+          <meter class="ky-calm" id="ky-calm" min="0" max="100" low="50" high="75" optimum="100" value="82"></meter>
+          <div id="ky-order-picker" hidden>
+            <p id="ky-order-title" class="ky-muted"></p>
+            <div class="ky-picker" id="ky-order-people" role="group" aria-label="指示する相手"></div>
+          </div>
+          <details id="ky-team-details">
+            <summary>役割と指示</summary>
+            <p id="ky-team-help" class="ky-muted"></p>
+            <div class="ky-role-grid" id="ky-role-buttons"></div>
+          </details>
+        </section>
+        <details class="ky-panel" id="ky-live-record" open>
+          <summary>処置の記録</summary>
+          <p id="ky-record-status" class="ky-muted"></p>
+          <ol id="ky-log" class="ky-list ky-log"></ol>
+        </details>
+        <details class="ky-panel">
+          <summary>使える道具</summary>
+          <p id="ky-live-gear" class="ky-muted"></p>
+        </details>
+      </aside>
+      </div>
+    </section>
+
+    <section id="ky-results" hidden>
+      <div class="ky-row ky-result-head">
+        <h2 id="ky-result-title" tabindex="-1">対応の振り返り</h2>
+        <p id="ky-stars" class="ky-stars"></p>
+      </div>
+      <div id="ky-metrics" class="ky-metrics"></div>
+      <div class="ky-panel" id="ky-compression-timeline">
+        <h3>胸骨圧迫の流れ</h3>
+        <div class="ky-track" id="ky-track" role="img" aria-label="胸骨圧迫の時間の図"></div>
+        <p class="ky-muted" id="ky-track-caption"></p>
+      </div>
+      <p id="ky-after-handoff" hidden></p>
+      <div class="ky-supplement">
+        <details class="ky-panel">
+          <summary>くわしく</summary>
+          <p id="ky-takeaway"></p>
+          <ul class="ky-list" id="ky-case-details" hidden></ul>
+          <ul class="ky-list">
+            <li>成人の圧迫は1分に100〜120回。胸の真ん中（胸骨の下半分）に手を重ね、約5cm押して6cmを超えないようにします。押したあとは胸が元に戻るように力を抜きます。</li>
+            <li>人工呼吸ができる場合は圧迫30回に人工呼吸を2回。複数人がいれば、約2分ごとに波形の確認などに合わせて圧迫役を交代します。</li>
+            <li>練習の圧迫割合は、圧迫開始の指示から心拍再開、看取りへの移行、救急隊到着のいずれかまでで計算します。画面の動きがつらいときは「止める」を選んでください。</li>
+          </ul>
+          <ul class="ky-list" id="ky-bls-guide">
+            <li>呼びかけに反応せず普段どおりの呼吸がなければ、応援と119番、AEDを頼み、胸骨圧迫から始めます。しゃくり上げるだけの呼吸も、普段どおりの呼吸に含めません。</li>
+            <li>AEDの解析とショックのときは、全員が患者から離れます。ショックの有無にかかわらず、心停止が続いていれば案内に従ってすぐに圧迫を再開します。</li>
+            <li>強い咳ができなくなった窒息では、背中をたたく処置5回と腹部突き上げ5回を交互に行います。反応がなくなったら圧迫から心肺蘇生を始めます。</li>
+          </ul>
+          <ul class="ky-list" id="ky-acls-guide" hidden>
+            <li>呼吸と脈は同時に10秒以内で確認します。手動のショック前後の圧迫中断はできるだけ短くします。</li>
+            <li>薬を入れる経路は静脈路を優先し、迅速な確保が難しい場合は骨髄路（骨を通す経路）を検討します。ショックが効かなければアドレナリン1mgを早く投与し、3〜5分間隔で追加します。ショック非適応ではできるだけ早く投与します。</li>
+            <li>米国心臓協会の手順では、アドレナリンは2回目、アミオダロンなどの抗不整脈薬は3回目のショック後です。3回以上でも心室細動が続く場合は、体制に応じてパッドの向きの変更を検討します。日本蘇生協議会は、体制のある院外心停止の手順で2台を使う連続ショック（DSED）も検討しています。</li>
+            <li>心停止の原因として、酸素や体液の不足、血液中の酸や塩類の異常、低体温、胸の中に空気や心臓の周りに液体がたまる状態、中毒、心臓や肺の血栓（4H4T）を考えます。</li>
+            <li>心拍が戻ったら呼吸と血圧を監視し、12誘導心電図と転院の準備を行います。意識が戻らなければ37.5℃以下を目標に発熱を防ぎます。</li>
+          </ul>
+          <p class="ky-muted"><a href="https://www.jrc-cpr.org/jrc-guideline-2025/">日本蘇生協議会 2025</a> ・ <a href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/algorithms">米国心臓協会 2025</a></p>
+        </details>
+        <details class="ky-panel" id="ky-result-record">
+          <summary>処置と引き継ぎの記録</summary>
+          <ol id="ky-result-log" class="ky-list ky-log"></ol>
+          <ul id="ky-check-review" class="ky-list"></ul>
+        </details>
+      </div>
+      <div class="ky-actions"><button id="ky-retry" class="ky-primary" type="button">同じ症例をやり直す</button></div>
+    </section>
+  </main>
+  <footer>学習用の試作です。実際の対応は所属施設の手順と最新のガイドラインに従ってください。BLS・ACLSの講習の代わりにはなりません。</footer>
+</div>
+</div>
+
+<script id="kyuhen-data">
+// 症例の原本。配布用HTMLの「kyuhen-data」スクリプトにも埋め込む。
+// 根拠：AHA 2025 成人一次救命処置・窒息 https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-basic-life-support
+// 根拠：https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-basic-life-support （AHA 2025 成人一次救命処置。腹臥位・頭頸部外傷）
+// 根拠：https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support/ （AHA 2025 成人二次救命処置 第16節。非同期ショック、トルサードの再発）
+// 根拠：https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-and-pediatric-special-circumstances-of-resuscitation （AHA 2025 特殊な状況 20.2・21.13。肺塞栓、ナトリウムチャネル遮断薬中毒）
+// 根拠：https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/ethics （AHA 2025 倫理。意向の確認を待つ間の心肺蘇生と共同意思決定）
+// 根拠：AHA 2025 質の高いCPRの要点（確認10秒、圧迫100〜120回/分・深さ5〜6cm、30対2） https://cpr.heart.org/-/media/6F6AA2073C974E00B84957BBB2E4AECB.pdf
+// 根拠：JRC蘇生ガイドライン2025公開版 成人ALS（静脈路優先・薬の時期と用量・中断・体温） https://www.jrc-cpr.org/wp-content/uploads/2025/10/ALS2025_PC_ver1.pdf
+// 根拠：AHA 2025 成人心停止アルゴリズム（2分、1mg・3〜5分、抗不整脈薬、二相性のエネルギー） https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ACLS-CA-250527.pdf
+// 根拠：AHA 2025 心拍再開後（発熱予防、酸素・換気・血圧） https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/post-cardiac-arrest-care/
+// 根拠：https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-and-pediatric-special-circumstances-of-resuscitation/content/guidelines-accordion/toxicology-nested-section/table-4 （AHA 2025 特殊な状況 表4。炭酸水素ナトリウムの成人初回量）
+// 根拠：https://www.mhlw.go.jp/stf/newpage_02783.html （厚生労働省 人生会議。本人の意思とチームでの話し合い）
+// 根拠：AHA 2025 成人一次救命処置 6.2・7.2（胸骨の下半分に両手を重ねる、約2分で交代） https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-basic-life-support
+// 根拠：AHA 2025 救命の体制（チームと役割の明確化） https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/systems-of-care
+// 根拠：AHA 2025 チーム配置図（圧迫・除細動・換気・薬・時間と記録） https://cpr.heart.org/-/media/DB6E8D17B51243E39FF7BBA3A1E6D809.pdf
+// 根拠：AHA チームの振り返り用紙（指示の復唱・実施報告） https://cpr.heart.org/-/media/Files/Professional/Quality-Improvement/Get-With-the-Guidelines/Get-With-The-Guidelines-Resuscitation/PEARLS-Hot-Debriefing-Form-Examples-UCM_4865711.pdf
+// 未確認：2025年JRC・AHAの公開本文に基づくトルサードでの硫酸マグネシウムの具体的な用量。
+
+var MEDICINE = {
+  rhythmCheck: 10, cycle: 120, epiMin: 180, epiMax: 300, epiTarget: 240,
+  rateMin: 100, rateMax: 120,
+  // 練習の目標。AHAの一般的な最低目標は60%。80%超は高いレベルの目安。
+  trainingFraction: 80
+};
+
+var RHYTHMS = {
+  vf: "VF（心室細動。心臓が小刻みに震え、血液を送り出せない）",
+  pea: "PEA（心電図に波があっても脈がない心停止）",
+  asystole: "心静止（心電図がほぼ平らな心停止）",
+  sinus: "整った心電図の波形",
+  vt: "心室頻拍（心室から出る速い脈）",
+  pvt: "無脈性心室頻拍（速い波形があっても脈がない心停止）",
+  tdp: "トルサード・ド・ポワント（波の高さと向きが周期的に変わる不整脈）",
+  wideqrs: "幅の広い波形"
+};
+
+// 各場面の先頭が正答。cost はゲーム内で失う秒数。
+function instruction(t, say, effect) {
+  return {t, say, effect, ok: true, cost: 0};
+}
+
+function mistake(t, why, cost = 3, say = "その指示でいいですか？", interrupt = false) {
+  return {t, why, cost, say, interrupt, ok: false};
+}
+
+function scene(rhythm, situation, cue, choices, next, settings = {}) {
+  return {rhythm, situation, cue, choices, next, limit: 8, ...settings};
+}
+
+function waitScene(rhythm, next, settings = {}) {
+  return {rhythm, next, wait: true, ...settings};
+}
+
+function response(next) {
+  return scene("off", "呼びかけへの反応を確かめます。", "まだ肩には触れていません。", [
+    instruction("肩をたたいて、声をかけて", "声にも肩をたたく刺激にも反応がありません。", "recognize"),
+    mistake("自分で立てるか試してみて", "倒れた人を立たせず、まず反応を調べます。"),
+    mistake("まず血圧計を持ってきて", "血圧計を待つと心停止に気づくのが遅れます。"),
+    mistake("ベッドまで運んで休ませて", "移動より先に、その場で反応を調べます。"),
+    mistake("先に家族の電話番号を探して", "家族への連絡より、目の前の急変への対応が先です。"),
+    mistake("顔に水をかけて起こして", "肩を軽くたたいて呼びかけ、反応を調べます。")
+  ], next, {rescue: true});
+}
+
+function emergencyCall(next, advanced = false) {
+  const device = advanced ? "除細動器" : "AED";
+  return scene("off", "呼びかけても動きません。", "そばに職員がいます。何を頼みますか？", [
+    instruction("応援！ 119番と" + device + "、救急カート",
+      "119番をかけ、応援、" + device + "と救急カートを手配します。", "call"),
+    mistake("家族への電話を先にお願い", "救急隊への通報と救命の準備を先にします。"),
+    mistake("まず病室のベッドへ運んで", "移動で通報や圧迫を遅らせないようにします。"),
+    mistake("入院時の検査と今日の処方を先に持ってきて", "急変時は、まず応援と" + device + "を手配します。"),
+    mistake("まず主治医に電話をつなぎ、搬送の相談をして", "応援と119番を先に。連絡は別の人に頼めます。"),
+    mistake("血圧を測ってから電話して", "反応がないため、血圧を待たず通報を頼みます。")
+  ], next, {rescue: true});
+}
+
+function breathing(next, cue, advanced = false) {
+  return scene("off", "反応がありません。通報は別の職員が行っています。", cue, [
+    instruction(advanced ? "呼吸と脈を一緒に確かめて" : "普段どおりの呼吸か確かめて",
+      advanced ? "普段どおりの呼吸はなく、脈もはっきりしません。" : "普段どおりの呼吸はありません。"),
+    mistake("血圧と体温を先に測って", advanced ? "呼吸と脈を短く確認します。血圧は後です。" : "普段どおりの呼吸か短く確認します。血圧は後です。"),
+    mistake("呼吸が落ち着くまで待って", "息をあえぐだけの死戦期呼吸は正常な呼吸に含めません。"),
+    mistake("時計を見ながら長めに測って", advanced ? "呼吸と脈の確認は同時に、10秒以内に行います。" : "普段どおりの呼吸か10秒以内に確認します。"),
+    mistake("呼吸は後で、まず水を飲ませて", "反応がない人に水を飲ませると気道に入るおそれがあります。"),
+    mistake("座らせて呼吸の様子を見て", "倒れて反応がない人は、仰向けで呼吸を確認します。")
+  ], next, {limit: MEDICINE.rhythmCheck, rescue: true});
+}
+
+function startPress(next, situation, self = false, advanced = false) {
+  return scene("off", situation, advanced ? "除細動器の手配は進んでいます。" : "AEDの手配は進んでいます。", [
+    instruction(self ? "佐藤さん、胸骨圧迫を始めて" : "胸の真ん中をすぐ押して",
+      self ? "佐藤さんが胸の真ん中に両手を重ね、圧迫を始めます。" : "胸骨圧迫を始めます。", "start"),
+    self ? mistake("私が押すから、ほかは各自で動いて", "リーダーが圧迫に手を取られると指示が止まります。看護師に圧迫を頼み、全体を見ます。")
+      : mistake("機器が着いてから始めて", "除細動器の準備を待たず、胸骨圧迫から始めます。"),
+    mistake(advanced ? "圧迫より先に点滴を取って" : "圧迫より先に血圧を測って", "心停止が疑われるときは胸骨圧迫を始めます。"),
+    mistake("人工呼吸だけを続けて", "反応がなく心停止が疑われるときは胸骨圧迫を始めます。"),
+    mistake("ひとまず酸素だけ当てて", "酸素を当てるだけでは、心停止で血液を送れません。"),
+    mistake("もう一度ゆっくり呼吸を見て", "普段どおりの呼吸がなければ、圧迫を遅らせません。")
+  ], next, {rescue: true});
+}
+
+function pads(next, advanced = false) {
+  return scene("off", advanced ? "手動除細動器が到着しました。" : "AEDが到着しました。",
+    advanced ? "心電図も表示できる除細動器です。" : "AED「胸をはだけて、図のとおりにパッドを貼ってください」", [
+    instruction("圧迫は続けて、パッドを貼って", "右胸の上と左の脇腹にパッドを貼りました。", "pads"),
+    mistake("パッドを貼る間は圧迫を止めて", "パッドはできるだけ圧迫を続けながら貼ります。", 4, "圧迫が一時中断しました。", true),
+    mistake("服の上からパッドを貼って", "パッドは服を開いて皮膚に貼ります。"),
+    mistake("先に救急隊の到着を待って", "使える除細動器を先に準備します。")
+  ], next, {rescue: true, voice: advanced ? "" : "胸をはだけて、図のとおりにパッドを貼ってください"});
+}
+
+function aedClear(next, first = false) {
+  return scene("off", first ? "パッドが付きました。AEDで解析します。" : "AEDで次の解析をします。",
+    "AED「体に触れないでください。心臓のリズムを調べます」", [
+    instruction("離れて！ AEDで解析して", "全員が患者から離れ、AEDが解析しました。", "clear"),
+    mistake("体を押さえたまま解析して", "圧迫や体の動きが解析を妨げます。全員が患者から離れます。"),
+    mistake("パッドをはがしてから確認して", "パッドは貼ったままで解析します。"),
+    mistake("先に脈を時間をかけて調べて", "AEDの解析を遅らせず、圧迫の中断を短くします。")
+  ], next, {rescue: true, clear: true, voice: "体に触れないでください。心臓のリズムを調べます"});
+}
+
+function shock(next, advanced = false, failed = false, rhythm = "vf") {
+  return scene(advanced ? rhythm : "off", advanced ? "除細動器の充電ができました。" : "AEDの解析が終わりました。",
+    advanced ? "看護師「充電できました。安全を確認します」" : "AED「ショックが必要です」", [
+    instruction(rhythm === "tdp" ? "全員離れて！ 非同期ショック" : "全員離れて！ ショック",
+      "誰も触れていないことを確認してショックしました。", failed ? "failedShock" : "shock"),
+    mistake("体を支えたままショックして", "ショックの前に全員が患者から離れます。"),
+    mistake("先にもう一度、長めに脈を見て", "ショックが必要と判断したら、圧迫の中断をできるだけ短くします。"),
+    mistake("救急隊が着いてからショックして", "準備ができたら、安全を確認してすみやかに行います。")
+  ], next, {limit: MEDICINE.rhythmCheck, pause: !advanced, clear: true, rescue: true,
+    voice: advanced ? "" : "ショックが必要です"});
+}
+
+function resume(next, shockGiven, advanced = false, rhythm = "vf") {
+  const voice = (shockGiven ? "ショックを行いました。" : "ショックは不要です。") + "すぐに胸骨圧迫を再開してください。";
+  return scene(advanced ? rhythm : "off", shockGiven ? "電気ショックを行いました。" : "AEDの解析が終わりました。",
+    advanced ? "看護師「ショックは完了しました」" : "AED「" + voice + "」", [
+    instruction("すぐに胸骨圧迫を再開して", "すぐ圧迫に戻ります。", "resume"),
+    mistake("圧迫はせず、ゆっくり脈を見て", "ショック直後もショック不要のときも、心停止が続いていればすぐ圧迫に戻ります。"),
+    mistake("パッドをはがして様子を見て", "パッドはそのままにして圧迫を続けます。"),
+    mistake("いったん休んで救急隊を待って", "救急隊が引き継ぐまで、必要な救命処置を続けます。")
+  ], next, {limit: MEDICINE.rhythmCheck, pause: true, rescue: true, voice: advanced ? "" : voice,
+    aedResult: advanced ? null : shockGiven ? "shock" : "noShock"});
+}
+
+function assessVF(next, repeated = false) {
+  return scene("vf", repeated ? "約2分が経ち、リズムを確認します。正常な呼吸はなく、脈もありません。"
+      : "モニターに波形が出ました。正常な呼吸はなく、脈もありません。",
+    "看護師「この波形でショックを行いますか？」", [
+    instruction("心室細動。圧迫しながら充電", "VF（心室細動）です。圧迫を再開しながら充電します。", "shockableFound"),
+    mistake("心静止。ショックせずに圧迫", "心静止はほぼ平らな波形です。不規則に振れるVFはショックの適応です。"),
+    mistake("正常な波形。圧迫を中止して", "規則的な拍動を示す波形がなく、脈もありません。"),
+    mistake("無脈性電気活動。薬を優先して", "無脈性電気活動は波形があって脈がない状態です。この波形は心室細動で、ショックが必要です。")
+  ], next, {limit: MEDICINE.rhythmCheck, pause: true, rescue: true});
+}
+
+function vein(next, rhythm = "vf", difficult = false) {
+  return scene(rhythm, "圧迫は続いています。薬を入れる経路を準備します。", "看護師が点滴の道具を出しました。", [
+    instruction("圧迫は続けて、腕に点滴を取って",
+      difficult ? "腕の静脈路はすぐには取れません。骨髄路の器具はあります。" : "腕の静脈に点滴の管が入りました。",
+      difficult ? "ivFailed" : "iv"),
+    mistake("先に骨の中へ薬の管を入れて", "静脈路が第一です。すぐ取れないときは設備があれば骨髄路を考えます。", 4, "まず腕の静脈路を試せます。"),
+    mistake("圧迫を止めてから点滴を取って", "点滴は圧迫と並行して取れます。", 5, "圧迫が一時中断しました。", true),
+    mistake("静脈より先に筋肉へ注射して", "心停止で使うアドレナリンは静脈路が第一です。"),
+    mistake("先に太い首の静脈を取って", "まずは腕などの末梢静脈路をすみやかに確保します。"),
+    mistake("救急隊が来るまで点滴は待って", "この病棟では圧迫しながら点滴を確保できます。")
+  ], next, {rescue: true});
+}
+
+function adrenaline(next, repeat = false, {rhythm = "vf", via = "iv", early = false} = {}) {
+  const route = via === "io" ? "骨髄路" : "静脈路";
+  return scene(rhythm,
+    repeat ? "胸骨圧迫は続いています。前回の投与時刻と現在の時刻を確認してください。"
+      : early ? "ショック適応のない心停止です。胸骨圧迫を続けています。"
+        : "最初のショックで不整脈が抑えられず、再度ショックを行いました。圧迫を再開しています。",
+    route + "とアドレナリンを使えます。", [
+    instruction("アドレナリン1mg、" + route + "から", route + "から入れました。時刻を記録します。", "epi"),
+    mistake("投与は救急隊が着くまで待って", "投与できる状態になったら、圧迫しながらすみやかに入れます。"),
+    mistake("まずアミオダロンを入れて", "この場面ではアドレナリンを優先します。抗不整脈薬はショック抵抗性のVFなどで考えます。", 4, "この場面ではアドレナリンを先に使います。"),
+    mistake("腕の筋肉へ注射しておいて", "確保した" + route + "から入れます。"),
+    mistake("圧迫は一度止めてから薬を入れて", "血流を保つため、圧迫を続けながら投与します。", 5, "圧迫が一時中断しました。", true),
+    mistake(repeat ? "追加は次のリズム確認まで待って" : "薬は増やしてまとめて入れて",
+      "成人の心停止では1回1mgを使い、必要に応じ3〜5分ごとに追加します。")
+  ], next, {epiPrompt: true});
+}
+
+function cause(rhythm, next, airway = false, clues = null) {
+  return scene(rhythm, clues?.situation ?? (airway ? "口から食べ物のかけらを取りました。まだ脈はありません。"
+      : "圧迫を続けています。倒れる前のことを同室の人に聞けます。"),
+    clues?.cue ?? (airway ? "マスクで空気を送ると胸が上がります。" : "同室の人「少し前に胸が痛いと言っていました」"), [
+    instruction(clues?.order ?? (airway ? "窒息による酸素不足を考えて" : "胸痛を記録、血栓も考えて"),
+      clues?.reply ?? (airway ? "窒息と酸素不足を原因の候補に記録します。" : "胸痛と心臓の血栓の疑いを記録します。"), "cause"),
+    mistake("圧迫を止めて原因を調べて", "原因は質の高い圧迫を続けながら調べます。", 5, "圧迫が一時中断しました。", true),
+    clues?.mistake ?? mistake("薬が原因と決めて記録して", "目の前の経過や所見を手がかりに候補を考えます。"),
+    mistake("原因は聞かずに記録を閉じて", "原因の候補は、救急隊の次の判断に役立ちます。"),
+    mistake("先に全員で検査室へ運んで", "現場の救命処置を続け、移動や検査は適切な時期に調整します。"),
+    mistake("見た人に帰ってもらって", "目撃した人に倒れる前の様子や時刻を短く聞きます。")
+  ], next);
+}
+
+function team(rhythm, next, place = "病棟") {
+  const afterRosc = rhythm === "sinus";
+  return scene(rhythm, afterRosc ? "心拍が戻り、呼吸と血圧を見ています。" : "救急隊が到着するまで救命処置を続けます。", "手の空いた職員が一人来ました。", [
+    instruction(place === "病棟" ? "入口へ、救急隊を病棟に案内して" :
+      place === "老健" ? "玄関へ、救急隊を食堂に案内して" : "玄関へ、救急隊を" + place + "に案内して",
+      "入口で救急隊を待ちます。先に記録と書類をまとめます。", "team"),
+    mistake(afterRosc ? "患者を見ている人は入口へ行って" : "圧迫中の人は入口へ向かって",
+      afterRosc ? "呼吸と血圧を見る人を残し、別の職員に案内を頼みます。" : "圧迫と人工呼吸の担当を残し、別の職員に案内を頼みます。"),
+    mistake("到着するまで全員で休んで", "救急隊が引き継ぐまで、必要な救命処置を続けます。"),
+    mistake("記録は全部あとで思い出して", "処置の時刻や本人の意向は、その場でそろえると正確に渡せます。"),
+    mistake("みんなで家族に電話をして", "家族への連絡は救命を続けられる人員を保って行います。"),
+    mistake("パッドをしまって外で待って", "パッドは付けたまま、必要な処置を続けます。")
+  ], next);
+}
+
+function visibleObject(next, remote = false) {
+  return scene("off", "圧迫から人工呼吸に移るところです。口の手前に食べ物が見えます。",
+    remote ? "電話「見えるところにあります。指で届きそうです」" : "看護師「手前にあって取れそうです」", [
+    instruction("見える物だけ取って、換気して", "見える物を取りました。バッグで空気を送ると胸が上がります。", "airway"),
+    mistake("見えない奥まで指で探って", "見えない物を指で探ると、奥に押し込むおそれがあります。"),
+    mistake("口に水を入れて流してみて", "水を入れると、気道に入り状態を悪化させるおそれがあります。"),
+    mistake("反応がなくても背中をたたいて", "反応がなくなったら、胸骨圧迫から心肺蘇生を続けます。"),
+    mistake("胸が上がるまで何度も吹いて", "胸が上がらなくても、換気を繰り返して圧迫を長く中断しません。"),
+    mistake("AEDの電源を切ってから取って", "AEDは付けたまま、換気のために気道を開いた時に見える物だけ取ります。")
+  ], next, {rescue: true, pause: true});
+}
+
+function draftCase(meta, rhythm, first, firstCue, firstChoice, second, secondCue, secondChoice) {
+  return {
+    ...meta, ready: false, start: "first",
+    steps: {
+      first: scene(rhythm, first, firstCue, [
+        instruction(firstChoice, "手配します。"),
+        mistake("誰か来て状況が変わるまで、その場で待って", "急変時は反応や呼吸など、状態を先に確認します。"),
+        mistake("今わかっている所見と時刻は、記録しなくていい", "目撃した状況と時刻を記録します。")
+      ], "second"),
+      second: scene(rhythm, second, secondCue, [
+        instruction(secondChoice, "次の担当に伝えます。"),
+        mistake("ここまでに行った処置と今の状態は伝えずに任せて", "次の担当に所見と行った処置を渡します。"),
+        mistake("本人の情報の確認はあとにして", "確認できた情報を集め、必要な処置と並行して引き継ぎます。")
+      ], "handoff")
+    }
+  };
+}
+
+// 応援の到着時刻（119番からの秒数）と配置は架空の施設設定。
+const wardStaff = [
+  {name: "佐藤", job: "病棟看護師", at: 0},
+  {name: "田中", job: "看護師", at: 60},
+  {name: "鈴木", job: "応援看護師", at: 105},
+  {name: "高橋", job: "応援看護師", at: 180},
+  {name: "森", job: "看護師長", at: 300},
+  {name: "加藤", job: "応援職員", at: 360}
+];
+
+const careStaff = [
+  {name: "山田", job: "看護職員", at: 0},
+  {name: "伊藤", job: "介護職員", at: 0},
+  {name: "小林", job: "応援介護職員", at: 95},
+  {name: "松本", job: "応援看護職員", at: 150},
+  {name: "井上", job: "応援介護職員", at: 270}
+];
+
+function aedCycle(id, next, {first = false, shockable = false} = {}) {
+  const outcome = id + "Result";
+  const steps = {[id]: aedClear(outcome, first)};
+  if (shockable) {
+    steps[outcome] = shock(id + "Resume");
+    steps[id + "Resume"] = resume(next, true);
+  } else {
+    steps[outcome] = resume(next, false);
+  }
+  return steps;
+}
+
+function pulse(next, advanced) {
+  return scene(advanced ? "sinus" : "off", "胸骨圧迫中に、自分で普段どおりの呼吸を始めました。",
+    advanced ? "看護師「首で脈が触れます。声かけには応じません」" : "胸が規則的に動いています。呼びかけには応じません。", [
+    instruction(advanced ? "脈が戻った、酸素と血圧を見て" : "圧迫を止めて、呼吸を見守って",
+      "胸骨圧迫を終え、呼吸が保たれているか確認します。", "rosc"),
+    mistake("すぐに電気ショックを追加して", "呼吸と循環の再開を認めたら、観察と心拍再開後の対応に移ります。"),
+    mistake("目を開けるまで圧迫を続けて", "普段どおりの呼吸が戻ったら、呼吸が保たれているか観察します。"),
+    mistake("器具を全部外してから観察して", "状態がまた変わるおそれがあるので、パッドを付けたまま見守ります。"),
+    mistake("付き添いを残さず全員で入口へ", "患者を見守る職員を残します。")
+  ], next, {rescue: true, pause: true, limit: MEDICINE.rhythmCheck});
+}
+
+function assessNoShock(rhythm, next, repeated = false) {
+  const wide = rhythm === "wideqrs";
+  return scene(rhythm,
+    repeated ? "約2分が経ち、短くリズムを確認します。波形は続きますが、脈はありません。"
+      : "モニターに規則的な波形が出ています。普段どおりの呼吸も、はっきりした脈もありません。",
+    wide ? "看護師「QRS（心室が電気的に活動する波）の幅が広いです」"
+      : "看護師「モニターには波があります。首で脈は触れません」", [
+    instruction("PEA。ショックせず圧迫を再開", "波形があっても脈がないPEAです。すぐ圧迫に戻ります。", "noShockFound"),
+    mistake(wide ? "幅が広く無脈なので、すぐ除細動" : "脈が触れないので、すぐ除細動",
+      wide ? "波形の幅だけで無脈性心室頻拍とは判断しません。ここでは速い心室頻拍ではなくPEAです。"
+        : "PEA（無脈性電気活動）は電気ショックの適応がありません。"),
+    mistake("波形が整っているので圧迫を終了", "モニター上の波形だけでは血液が流れているとは判断できません。"),
+    mistake("血圧が測れるまで圧迫を待って", "脈がはっきり触れなければ、圧迫の中断を短くします。")
+  ], next, {limit: MEDICINE.rhythmCheck, pause: true, rescue: true});
+}
+
+function marrow(next) {
+  return scene("pea", "腕の静脈路をすぐ確保できません。胸骨圧迫は続いています。",
+    "看護師「骨髄路（骨の中に薬を入れる経路）の器具があります」", [
+    instruction("圧迫を続け、骨髄路を確保して", "骨髄路を確保しました。すぐ投与できます。", "io"),
+    mistake("静脈路が取れるまで腕だけで粘って", "静脈路をすみやかに確保できなければ、骨髄路で投与の遅れを減らします。"),
+    mistake("圧迫を止めてから骨髄路を取って", "胸骨圧迫と並行して確保します。", 5, "圧迫が一時中断しました。", true),
+    mistake("アドレナリンを筋肉に入れて待って", "心停止のアドレナリンには静脈路または骨髄路を使います。")
+  ], next, {rescue: true});
+}
+
+function assessTorsades(next, repeated = false) {
+  return scene("tdp", repeated ? "約2分後の確認で、波の向きが再び変わっています。脈はありません。"
+    : "モニターの波は速く、波の高さと向きが周期的に変わります。脈はありません。",
+    "看護師「今夜の心電図にはQTが延びていると記載があります」", [
+    instruction("トルサード。圧迫しながら充電", "波の向きがねじれる無脈性の心室頻拍です。圧迫を再開し、非同期モードで充電します。", "shockableFound"),
+    mistake("波形があるのでショックは見送って", "無脈性のトルサードは除細動の適応です。"),
+    mistake("同期が合うまで待ってショックして", "波形が変化するので同期が安定しません。非同期で速やかに除細動します。"),
+    mistake("先にマグネシウムを用意してから充電", "マグネシウムの準備で除細動を待たせません。")
+  ], next, {limit: MEDICINE.rhythmCheck, pause: true, rescue: true});
+}
+
+function noShockCycle(rhythm, via = "iv") {
+  return {
+    cycle: waitScene(rhythm, "cycleCheck", {at: "cycle", drugNext: "repeatDrug"}),
+    cycleCheck: assessNoShock(rhythm, "cycle", true),
+    repeatDrug: adrenaline("cycle", true, {rhythm, via})
+  };
+}
+
+const wardAdvancedStaff = wardStaff.map(person => person.name === "田中" ? {...person, at: 0} : person);
+const advancedGear = ["手動除細動器・心電図モニター", "救急カート", "バッグマスクと酸素", "末梢静脈路の器具", "アドレナリン"];
+const wardAdvanced = {
+  level: "acls", place: "病棟", ready: true, start: "response", eta: 540, aedDelay: 16,
+  staff: "当直医のあなたと看護師2人で始まります。応援は順に到着します。",
+  crew: wardAdvancedStaff, gear: advancedGear, dn: "心肺蘇生を望まないという書類は未確認"
+};
+
+function advancedStart(next, cue, afterResponse = "call") {
+  return {
+    response: response(afterResponse), call: emergencyCall("breathing", true),
+    breathing: breathing("start", cue, true),
+    start: startPress("firstWait", "反応がなく、普段どおりの呼吸も、はっきりした脈もありません。", false, true),
+    firstWait: waitScene("off", "pads", {at: "aed"}),
+    pads: pads(next, true)
+  };
+}
+
+const wardBLS = {
+  level: "bls", place: "病棟", ready: true, eta: 480, aedDelay: 20,
+  staff: "当直医のあなたと看護師2人で始まります。ほかの病棟からも応援が来ます。",
+  crew: wardAdvancedStaff, gear: ["AED", "救急カート", "バッグマスク", "酸素"],
+  missing: "", dn: "心肺蘇生を望まないという書類は未確認"
+};
+
+function wardBLSStart(cue, afterStart) {
+  return {
+    response: response("call"), call: emergencyCall("breathing"),
+    breathing: breathing("start", cue),
+    start: startPress(afterStart, "反応がなく、普段どおりの呼吸もありません。", true),
+    firstWait: waitScene("off", "pads", {at: "aed"}),
+    pads: pads("firstCheck"),
+    ...aedCycle("firstCheck", "firstCycle", {first: true})
+  };
+}
+
+const wardVF = {
+  id: 1, place: "病棟", person: "58歳・男性", start: "response",
+  witness: "倒れる瞬間の目撃なし。巡回中に発見", dn: "心肺蘇生を望まないという書類は未確認",
+  firstRhythm: "vf", ready: true
+};
+
+var CASES = [
+  {
+    ...wardVF, level: "bls", title: "巡回中、廊下で倒れていた",
+    preview: "夜の巡回中。廊下で倒れている人を看護師が見つけました。",
+    staff: "当直医のあなたと看護師2人で始まります。応援は順に到着します。",
+    crew: wardAdvancedStaff, gear: ["AED", "救急カート", "バッグマスク", "酸素"],
+    missing: "", eta: 540, aedDelay: 16,
+    takeaway: "あえぐような呼吸は普段どおりの呼吸ではありません。圧迫を始め、AEDの案内に従ってショック後はすぐに再開します。",
+    steps: {
+      response: response("call"), call: emergencyCall("breathing"),
+      breathing: breathing("start", "ときどき、しゃくり上げるように息をしています。"),
+      start: startPress("firstWait", "反応はなく、普段どおりの呼吸もありません。", true),
+      firstWait: waitScene("off", "pads", {at: "aed"}),
+      pads: pads("firstCheck"),
+      ...aedCycle("firstCheck", "firstCycle", {first: true, shockable: true}),
+      firstCycle: waitScene("off", "secondCheck", {at: "cycle"}),
+      ...aedCycle("secondCheck", "secondCycle", {shockable: true}),
+      secondCycle: waitScene("off", "thirdCheck", {at: "cycle"}),
+      ...aedCycle("thirdCheck", "thirdCycle", {shockable: true}),
+      thirdCycle: waitScene("off", "pulse", {at: "cycle"}),
+      pulse: pulse("team", false),
+      team: team("sinus", "postWait"),
+      postWait: waitScene("off", "handoff", {at: "arrival"})
+    }
+  },
+  {
+    id: 2, level: "bls", place: "病棟", title: "食事中、せき込んで声が出ない", person: "72歳・女性",
+    preview: "夕食中にせき込み、立ち上がって喉を押さえています。",
+    staff: "当直医のあなたと看護師2人で始まります。食堂に応援が来ます。",
+    crew: wardAdvancedStaff, gear: ["AED", "救急カート", "バッグマスク", "酸素", "吸引"],
+    missing: "", ready: true, start: "cough", eta: 480, aedDelay: 20, firstRhythm: "pea",
+    witness: "食事中にせき込み、目の前で反応がなくなった", dn: "心肺蘇生を望まないという書類は未確認",
+    possibleCause: "食べ物が詰まった窒息による酸素不足",
+    takeaway: "強い咳ができる間は咳を促します。声や有効な咳が出なければ、背中をたたく処置と腹部突き上げを交互に行います。反応がなくなったら胸骨圧迫から心肺蘇生を始めます。",
+    steps: {
+      cough: scene("off", "食事の途中で、強い咳が何回も出ています。返事はできます。", "看護師「まだ自分で息ができています」", [
+        instruction("咳を続けて、そばで見ていて", "咳が弱くなり、声が出なくなりました。"),
+        mistake("すぐ仰向けにして胸を押して", "本人に反応があり、強く咳ができる間は咳を促します。"),
+        mistake("水を多めに飲ませて流して", "水を飲ませると気道に入る危険があります。"),
+        mistake("指で口の奥まで探してみて", "見えない物を指で探ると、奥に押し込むおそれがあります。")
+      ], "choking", {rescue: true}),
+      choking: scene("off", "声が出ず、有効な咳もできません。", "本人にはまだ反応があります。", [
+        instruction("119番！ 背中と腹を5回ずつ", "応援とAEDを呼びます。背中を5回たたき、腹を5回突き上げます。交互に続けましたが、反応がなくなりました。", "chokeCall"),
+        mistake("まだ反応があるから咳だけ促して", "声や有効な咳が出ない窒息では、すぐに処置を始めます。"),
+        mistake("AEDが来てから背中をたたいて", "通報とAEDの手配を頼みながら、背中をたたき腹を突き上げます。"),
+        mistake("119番のあと水を飲ませて", "背部叩打5回と腹部突き上げ5回を交互に行います。")
+      ], "start", {rescue: true}),
+      start: startPress("beforeMouth", "反応がなくなり、普段どおりの呼吸もありません。患者を床に寝かせました。", true),
+      beforeMouth: waitScene("off", "mouth", {at: "breath"}),
+      mouth: visibleObject("firstWait"),
+      firstWait: waitScene("off", "pads", {at: "aed"}),
+      pads: pads("firstCheck"),
+      ...aedCycle("firstCheck", "firstCycle", {first: true}),
+      firstCycle: waitScene("off", "secondCheck", {at: "cycle"}),
+      ...aedCycle("secondCheck", "team"),
+      team: team("off", "cycle"),
+      cycle: waitScene("off", "cycleCheck", {at: "cycle"}),
+      ...aedCycle("cycleCheck", "cycle")
+    }
+  },
+  {
+    id: 7, level: "bls", place: "老健", title: "施設から電話、食後に反応がない", person: "86歳・入所者",
+    preview: "夜、老健（介護老人保健施設）の看護職員から当直室に電話が入りました。",
+    staff: "老健に看護職員と介護職員が1人ずついます。あなたは当直室から通話しながら向かいます。",
+    crew: careStaff, gear: ["AED", "救急カート", "バッグマスク", "酸素", "吸引"],
+    missing: "", ready: true, start: "response", eta: 600, aedDelay: 34, doctorDelay: 168, firstRhythm: "asystole",
+    witness: "食後に発見。倒れた瞬間の目撃なし", dn: "本人の意向を示す書類は到着時点で未確認",
+    possibleCause: "食後に食べ物を取り除いた。窒息による酸素不足を疑う",
+    takeaway: "電話では返事を確かめながら、反応、119番とAED、普段どおりの呼吸、胸骨圧迫を短い文で指示します。",
+    steps: {
+      response: response("call"), call: emergencyCall("breathing"),
+      breathing: breathing("start", "電話「胸が動くか、まだはっきりしません」"),
+      start: startPress("beforeMouth", "電話「普段どおりの呼吸はありません」"),
+      beforeMouth: waitScene("off", "mouth", {at: "breath"}),
+      mouth: visibleObject("firstWait", true),
+      firstWait: waitScene("off", "pads", {at: "aed"}),
+      pads: pads("firstCheck"),
+      ...aedCycle("firstCheck", "firstCycle", {first: true}),
+      firstCycle: waitScene("off", "secondCheck", {at: "cycle"}),
+      ...aedCycle("secondCheck", "cause"),
+      cause: cause("off", "team", true),
+      team: team("off", "cycle", "老健"),
+      cycle: waitScene("off", "cycleCheck", {at: "cycle"}),
+      ...aedCycle("cycleCheck", "cycle")
+    }
+  },
+  {
+    ...wardVF, level: "acls", title: "廊下で倒れた人にショックを繰り返す",
+    preview: "胸の痛みを訴えたあと、廊下で倒れているところを見つけました。",
+    staff: "当直医のあなたと看護師2人で始まります。応援が順に到着します。",
+    crew: [...wardStaff.map(person => person.name === "田中" ? {...person, at: 0} : person),
+      {name: "渡辺", job: "応援医師", at: 65},
+      {name: "吉田", job: "救急外来看護師", at: 140}],
+    gear: ["手動除細動器・心電図モニター", "救急カート", "バッグマスクと酸素", "末梢静脈路・骨髄路の器具", "アドレナリン", "アミオダロン"],
+    missing: "手動除細動器は1台です。高度な気道確保の器具はありません。",
+    eta: 600, aedDelay: 16, drug: true,
+    possibleCause: "倒れる前の胸痛から、心臓の血管の詰まりを疑う",
+    takeaway: "圧迫と除細動を優先し、静脈路を並行して確保します。ショック不成功が分かったらすみやかにアドレナリンを投与し、ショック抵抗性の心室細動では抗不整脈薬を検討します。",
+    steps: {
+      response: response("call"), call: emergencyCall("breathing", true),
+      breathing: breathing("start", "ときどき、しゃくり上げるように息をしています。", true),
+      start: startPress("firstWait", "反応がなく、普段どおりの呼吸も、はっきりした脈もありません。", false, true),
+      firstWait: waitScene("off", "pads", {at: "aed"}),
+      pads: pads("firstCheck", true),
+      firstCheck: assessVF("firstShock"),
+      firstShock: shock("firstResume", true),
+      firstResume: resume("vein", true, true),
+      vein: vein("firstCycle"),
+      firstCycle: waitScene("vf", "secondCheck", {at: "cycle"}),
+      secondCheck: assessVF("secondShock", true),
+      secondShock: shock("secondResume", true, true),
+      secondResume: resume("firstDrug", true, true),
+      firstDrug: adrenaline("secondCycle"),
+      secondCycle: waitScene("vf", "thirdCheck", {at: "cycle", drugNext: "repeatSecond"}),
+      repeatSecond: adrenaline("secondCycle", true),
+      thirdCheck: assessVF("thirdShock", true),
+      thirdShock: shock("thirdResume", true),
+      thirdResume: resume("antiarrhythmic", true, true),
+      antiarrhythmic: scene("vf", "3回ショックを行っても心室細動が続いていました。圧迫は再開しました。",
+        "腕の静脈路があり、アミオダロンを使えます。", [
+        instruction("アミオダロン300mg、静脈路から", "静脈路からアミオダロンを入れました。圧迫は継続します。", "amio"),
+        mistake("マグネシウムを一律に投与して", "この心室細動にマグネシウムを一律には使いません。"),
+        mistake("炭酸水素ナトリウムを先に入れて", "特別な原因が確認されていない心停止では、一律には使いません。"),
+        mistake("圧迫を止めてアドレナリンを追加", "圧迫を続け、前回の投与時刻を見てアドレナリンの追加時期を判断します。")
+      ], "cause"),
+      cause: cause("vf", "thirdCycle"),
+      thirdCycle: waitScene("vf", "fourthCheck", {at: "cycle", drugNext: "repeatThird"}),
+      repeatThird: adrenaline("thirdCycle", true),
+      fourthCheck: assessVF("fourthShock", true),
+      fourthShock: shock("fourthResume", true),
+      fourthResume: resume("fourthCycle", true, true),
+      fourthCycle: waitScene("vf", "pulse", {at: "cycle", drugNext: "repeatFourth"}),
+      repeatFourth: adrenaline("fourthCycle", true),
+      pulse: pulse("post", true),
+      post: scene("sinus", "心拍が再開しました。呼びかけには応じません。", "呼吸、酸素の値、血圧を見ています。", [
+        instruction("発熱を防ぎ、12誘導と転院準備", "酸素と血圧を監視し、12誘導心電図を取り、37.5℃以下を目標に発熱を防ぎます。", "post"),
+        mistake("冷たい点滴をすぐ大量に入れて", "心拍再開直後に冷たい点滴を大量に入れる方法を一律には使いません。"),
+        mistake("酸素、血圧、体温は転院後に見て", "呼吸や血圧の異常を早く見つけ、現場から対応を続けます。"),
+        mistake("パッドとモニターを片づけて", "再び心停止することがあるので監視を続けます。")
+      ], "team"),
+      team: team("sinus", "postWait"),
+      postWait: waitScene("sinus", "handoff", {at: "arrival"})
+    }
+  },
+  {
+    ...wardAdvanced, id: 3, firstRhythm: "pea", title: "体の固定を解いた直後に倒れた", person: "45歳",
+    preview: "身体的拘束（体の動きを制限する処置）を外した直後、立ち上がった人が看護師の前で倒れました。",
+    witnessed: true, witness: "身体的拘束を解除した直後に倒れた。看護師が目撃",
+    gear: [...advancedGear, "骨髄路の器具"], missing: "この病棟では血栓を溶かす治療はできません。",
+    possibleCause: "長い臥床と片脚の腫れから肺塞栓を疑う",
+    takeaway: "波形があっても脈がないPEAでは、ショックせず圧迫を再開し、アドレナリンをできるだけ早く投与します。",
+    details: [
+      "静脈路が第一です。短時間で確保できなければ骨髄路を使います。アドレナリンは、その後3〜5分ごとに追加します。",
+      "4H4Tは治療できる心停止の原因を探すための枠組みです。長い臥床（寝た状態が続くこと）と片脚の腫れは、血栓が肺の血管をふさぐ肺塞栓の手がかりです。",
+      "高い質の胸骨圧迫を続けながら、疑った理由を救急隊と受け入れ病院に伝えます。"
+    ],
+    requiresCause: true,
+    followup: {done: "救急隊と受け入れ病院へ、肺塞栓疑いとその根拠を連絡済み",
+      pending: "肺塞栓疑いの事前連絡は未実施"},
+    steps: {
+      ...advancedStart("firstCheck", "倒れてから、胸が規則的に動いていません。"),
+      firstCheck: assessNoShock("pea", "vein"),
+      vein: vein("marrow", "pea", true),
+      marrow: marrow("firstDrug"),
+      firstDrug: adrenaline("cause", false, {rhythm: "pea", via: "io", early: true}),
+      cause: cause("pea", "notify", false, {
+        situation: "胸骨圧迫を続けながら、4H4T（手当てできる心停止の原因）を見直します。",
+        cue: "看護師「長く横になっていて、固定中に左脚だけ腫れていました」",
+        order: "臥床と片脚の腫れを記録。肺塞栓を疑う",
+        reply: "肺塞栓（肺の血管が血の塊で詰まること）を疑う根拠として記録します。",
+        mistake: mistake("固定を解いた直後なので迷走神経反射と記録", "失神だけと決めず、片脚の腫れと長い臥床から肺塞栓も考えます。")
+      }),
+      notify: scene("pea", "胸骨圧迫は続いています。血栓を溶かす治療はこの病棟ではできません。",
+        "連絡係「現場に向かう隊と、受け入れ病院に伝えられます」", [
+        instruction("圧迫は続けて。肺塞栓疑いを両方に伝えて",
+          "救急隊と受け入れ病院に、長い臥床と片脚の腫れ、肺塞栓の疑いを伝えます。", "followup"),
+        mistake("確定診断がつくまで受け入れ先への連絡を待って", "治療の準備に役立つため、疑いの段階で所見を伝えます。"),
+        mistake("胸骨圧迫をいったん止め、先に検査室へ運んで", "胸骨圧迫を続けながら救急隊と受け入れ先につなぎます。"),
+        mistake("院内で血栓を溶かす治療ができるまで待って", "この病棟では実施できません。圧迫を続け、受け入れ先に疑いを伝えます。")
+      ], "team"),
+      team: team("pea", "cycle"),
+      ...noShockCycle("pea", "io")
+    }
+  },
+  {
+    ...wardAdvanced, id: 4, firstRhythm: "tdp", title: "抗精神病薬の調整中、急に意識を失った", person: "63歳",
+    preview: "抗精神病薬を調整中です。今夜の心電図でQT（心室が電気的に活動を始めて回復するまでの時間）の延長を指摘されました。",
+    witnessed: true, witness: "薬の調整中。談話室で急に意識を失ったところを職員が目撃",
+    gear: [...advancedGear, "硫酸マグネシウム"], missing: "",
+    possibleCause: "抗精神病薬の調整中にQTが延長。再発するトルサード・ド・ポワントを疑う",
+    takeaway: "脈のないトルサード・ド・ポワントには、波に合わせない非同期のショックをすぐ行います。再発時は原因薬を中止し、電解質を確認しながら硫酸マグネシウムを検討します。",
+    details: [
+      "トルサード・ド・ポワントは、QTが延びたときに起きる、波の高さや向きがねじれるように変化する心室頻拍です。圧迫を続けながら充電し、安全を確認して除細動します。",
+      "再発を抑えるため、カリウムとマグネシウムを確認し、異常があれば補正を検討します。硫酸マグネシウムの量は施設の手順・薬剤部で確認します。"
+    ],
+    requiresCause: true,
+    followup: {done: "原因薬の中止を指示。カリウム・マグネシウムの確認と硫酸マグネシウムの検討を依頼",
+      pending: "原因薬の中止、電解質の確認と硫酸マグネシウムの検討は未指示"},
+    steps: {
+      ...advancedStart("firstCheck", "急にくずれ落ちたあと、普段どおりの呼吸がありません。"),
+      firstCheck: assessTorsades("firstShock"),
+      firstShock: shock("firstResume", true, false, "tdp"),
+      firstResume: resume("vein", true, true, "artifact"),
+      vein: vein("firstCycle", "artifact"),
+      firstCycle: waitScene("artifact", "secondCheck", {at: "cycle"}),
+      secondCheck: assessTorsades("secondShock", true),
+      secondShock: shock("secondResume", true, true, "tdp"),
+      secondResume: resume("firstDrug", true, true, "artifact"),
+      firstDrug: adrenaline("cause", false, {rhythm: "artifact"}),
+      cause: cause("artifact", "qtCare", false, {
+        situation: "ショック後に圧迫を再開しました。何が不整脈の再発に関わったか考えます。",
+        cue: "看護師「抗精神病薬を調整してからQTが延びています。カリウムとマグネシウムの結果は見ていません」",
+        order: "薬の変更とQT延長を原因の手がかりに",
+        reply: "薬の変更とQT延長を記録し、トルサードの再発を疑います。",
+        mistake: mistake("脈が消えたのでパッドの接触不良と記録", "薬の調整後のQT延長と、向きが変わる速い波形が判断の手がかりです。")
+      }),
+      qtCare: scene("artifact", "除細動後の確認でトルサードの再発がありました。圧迫と並行して再発対策を考えます。",
+        "看護師「薬の記録と血液検査を確認できます」", [
+        instruction("原因薬を中止。電解質を確認し、硫酸Mgを検討",
+          "カリウムとマグネシウムを確認します。硫酸マグネシウムの量は施設の手順・薬剤部で確認します。", "followup"),
+        mistake("薬はそのまま、硫酸マグネシウムだけ入れて", "QTを延ばす原因薬を中止し、電解質の異常も確認します。"),
+        mistake("心室頻拍なので、QTを見ずアミオダロンを追加", "QT延長に伴うトルサードでは、QTを延ばす薬で悪化するおそれがあります。"),
+        mistake("ショックを済ませたので、採血も処方確認も転院後に", "除細動後も再発し得ます。薬と電解質を圧迫と並行して見直します。")
+      ], "team"),
+      team: team("artifact", "afterShock"),
+      afterShock: waitScene("artifact", "cycleCheck", {at: "cycle", drugNext: "repeatAfterShock"}),
+      repeatAfterShock: adrenaline("afterShock", true, {rhythm: "artifact"}),
+      ...noShockCycle("pea")
+    }
+  },
+  {
+    ...wardAdvanced, id: 5, firstRhythm: "wideqrs", title: "薬の空き袋のそばで倒れた", person: "成人",
+    preview: "病室の床で倒れています。三環系抗うつ薬の空き袋が近くにあります。",
+    witness: "三環系抗うつ薬の空き袋のそばに倒れていた。倒れた瞬間の目撃なし",
+    gear: [...advancedGear, "炭酸水素ナトリウム"], missing: "",
+    possibleCause: "三環系抗うつ薬によるナトリウムチャネル遮断を疑う。服薬量・時刻は未確認",
+    takeaway: "幅の広いQRSと薬の空き袋は三環系抗うつ薬中毒の手がかりです。蘇生を続けながら炭酸水素ナトリウムを検討し、中毒情報センターに相談します。",
+    details: [
+      "三環系抗うつ薬の中毒では、心臓の電気を伝えるナトリウムの通り道がふさがれ、QRSの幅が広がります。規則的な波形で脈がないこの場面はPEAです。",
+      "炭酸水素ナトリウムは、三環系などのナトリウムチャネル遮断薬による重い心臓の中毒で検討する薬です。通常の心停止で一律に使う薬ではありません。",
+      "AHA 2025 表4の成人初回量は50〜150 mEq（ミリ当量）。投与の判断や追加は中毒情報センターと施設の手順を確認します。"
+    ],
+    requiresCause: true,
+    followup: {done: "炭酸水素ナトリウムを検討し、中毒情報センターへ相談を依頼",
+      pending: "炭酸水素ナトリウムの検討と中毒情報センターへの相談は未指示"},
+    steps: {
+      ...advancedStart("firstCheck", "床に倒れており、胸が規則的に動いていません。"),
+      firstCheck: assessNoShock("wideqrs", "vein"),
+      vein: vein("firstDrug", "wideqrs"),
+      firstDrug: adrenaline("cause", false, {rhythm: "wideqrs", early: true}),
+      cause: cause("wideqrs", "poison", false, {
+        situation: "圧迫を続けながら、空き袋と処方記録を確かめます。",
+        cue: "看護師「空き袋は三環系抗うつ薬です。飲んだ量と時刻はわかりません」",
+        order: "幅広いQRSと薬の袋から三環系中毒を疑う",
+        reply: "薬が心臓の電気の伝わり方を妨げた可能性を記録します。薬の袋は引き継ぎに使います。",
+        mistake: mistake("いつもの処方なので、服薬と関係なしと記録", "処方された薬でも多く飲むと中毒が起きます。袋と波形を合わせて判断します。")
+      }),
+      poison: scene("wideqrs", "三環系抗うつ薬で心臓の電気の通り道がふさがれた疑いがあります。圧迫は続いています。",
+        "看護師「救急カートに炭酸水素ナトリウムがあります。別の職員が電話できます」", [
+        instruction("炭酸水素ナトリウムを検討、中毒情報センターに相談",
+          "薬の名前、空き袋、波形を伝えます。炭酸水素ナトリウムの使い方を圧迫と並行して確認します。", "followup"),
+        mistake("血液ガスの結果が返るまで、中毒の相談は待って", "薬と心電図に手がかりがあるため、採血結果を待たずに相談します。"),
+        mistake("心停止で炭酸水素ナトリウムは使わないと決めて", "一律には使いませんが、三環系による重い心臓の中毒では例外として検討します。"),
+        mistake("薬の量がわかるまで圧迫を止めて、袋を数えて", "袋の確認は別の人に頼み、圧迫を続けます。", 5, "胸骨圧迫が中断しました。", true)
+      ], "team"),
+      team: team("wideqrs", "cycle"),
+      ...noShockCycle("wideqrs")
+    }
+  },
+  {
+    ...wardBLS, id: 6, start: "lower", firstRhythm: "asystole", person: "成人",
+    title: "首が締まった状態で見つかった",
+    preview: "巡回中、首が締まった状態の人（縊首）を見つけました。看護師が近くにいます。",
+    witness: "巡回中に首が締まった状態で発見。倒れた時刻は未確認",
+    possibleCause: "首が締まった状態で発見。酸素不足を疑う",
+    takeaway: "安全を確かめ、複数人で体を支えて下ろします。仰向けで反応と呼吸を確かめ、普段どおりの呼吸がなければすぐ胸骨圧迫に移ります。",
+    details: [
+      "首を無理に動かさないようにしながら、圧迫やAEDを遅らせず、使える人員で換気も手配します。",
+      "ほかの患者を別の場所へ案内するときは、救命処置の人員と救急隊の動線を確保します。"
+    ],
+    afterHandoff: "引き継ぎ後、発見した職員に声をかけます。必要なら別の職員が付き添い、師長に支援をつなぎます。",
+    steps: {
+      lower: scene("off", "首が締まった状態の患者を見つけました。近くの看護師2人に声をかけられます。",
+        "看護師「足元と周囲を見て、体を支えられます」", [
+        instruction("安全を確かめ、皆で支えて下ろして",
+          "周囲の安全を確認し、複数人で体を支えて静かに下ろし、床で仰向けにしました。"),
+        mistake("私一人で下ろすから、二人は詰所へ", "落下やけがを防ぐため、患者の体を複数人で支えます。"),
+        mistake("首の保護具が届くまで、この状態で待って", "周囲の安全を確かめて体を支えて下ろし、呼吸を確認します。"),
+        mistake("まずほかの患者を全員移してから近づいて", "目に触れない配慮を別の職員に頼み、救命を急ぎます。")
+      ], "response", {rescue: true}),
+      ...wardBLSStart("仰向けにしました。胸に規則的な動きは見えません。", "firstWait"),
+      firstCycle: waitScene("off", "privacy", {at: "cycle"}),
+      privacy: scene("off", "胸骨圧迫中です。廊下から様子を見ている患者がいます。",
+        "応援職員「私は手が空いています。何をしましょう？」", [
+        instruction("ほかの患者を案内。救急隊の通り道は空けて",
+          "ほかの患者を別の場所に案内し、救急隊の通り道を空けます。", "cause"),
+        mistake("圧迫の人も立って、患者さんを先に誘導して", "圧迫担当を残し、手の空いた職員に案内を頼みます。"),
+        mistake("廊下で見ている人に、ここで状況を説明して", "救命を続けながら、本人が人目に触れないよう場を整えます。"),
+        mistake("誰も入らないよう廊下の扉を全部施錠して", "ほかの患者の目に触れないようにしつつ、救急隊がすぐ入れるようにします。")
+      ], "secondCheck"),
+      ...aedCycle("secondCheck", "team"),
+      team: team("off", "cycle"),
+      cycle: waitScene("off", "cycleCheck", {at: "cycle"}),
+      ...aedCycle("cycleCheck", "cycle")
+    }
+  },
+  {
+    id: 8, level: "acls", place: "老健", title: "心肺蘇生について記録がある", person: "入所者",
+    ready: true, start: "response", firstRhythm: "pea", eta: 540, aedDelay: 22,
+    preview: "老健（介護老人保健施設）の食堂で入所者が倒れました。人生会議（今後の医療やケアについて話し合うこと）の記録があると聞きました。",
+    staff: "当直医として併設の老健にいます。看護職員と介護職員2人から始め、応援が来ます。",
+    crew: [...careStaff, {name: "中村", job: "介護職員", at: 0}],
+    gear: advancedGear, missing: "この施設の想定では、手動除細動器と医師が現場にいます。",
+    witnessed: true, witness: "食堂で倒れた瞬間を介護職員が目撃",
+    dn: "心肺蘇生を望まないという話はあったが、現在の意向を示す記録は未確認",
+    possibleCause: "心停止の原因は未確認。本人の意向を施設で確認中",
+    takeaway: "意向の記録がすぐ確認できない間は、胸骨圧迫を始めます。別の職員が記録を確かめ、本人の意向を中心に、家族・医療ケアチームと施設の手順に沿って判断します。",
+    details: [
+      "心肺蘇生を望まない意向（DNAR）があるという伝聞だけで判断しません。記録が本人のもので、今の状況に当てはまるかを確認します。",
+      "記録が曖昧なら蘇生を続けて確認します。意向と適用できることがチームで確認され、施設の手順に沿って判断できたら、この症例では看取りのケアに移ります。",
+      "引き継ぎでは、確認できた記録、家族・チームと共有した内容、行った処置と時刻を伝えます。"
+    ],
+    endOfLife: true,
+    steps: {
+      ...advancedStart("firstCheck", "看護職員「普段どおりの呼吸はなく、脈もはっきりしません。書類はまだ見ていません」"),
+      start: startPress("records", "普段どおりの呼吸も脈もありません。本人の意向はまだ確認できていません。", false, true),
+      records: scene("off", "胸骨圧迫を始めました。心肺蘇生を望まない意向の記録があると聞いています。",
+        "介護職員「別室から、本人の書類と連絡先を探せます」", [
+        instruction("圧迫は続けて。別の人が本人の記録を確認",
+          "圧迫はそのまま。別の職員が本人の最新の記録を取り寄せ、家族と施設のチームにも連絡します。", "requestRecords"),
+        mistake("書類があると聞いたので、まず圧迫を止めて", "本人の意向が今の状況に当てはまると確認できるまでは圧迫を続けます。"),
+        mistake("圧迫中の人がいったん記録を取りに行って", "救命を続けながら、圧迫を担当していない人に記録の確認を頼みます。"),
+        mistake("記録は確認せず、家族だけに決めてもらって", "本人の意向を示す記録を確かめ、その内容を軸に家族とチームで話し合います。")
+      ], "unclear"),
+      firstWait: waitScene("off", "pads", {at: "aed"}),
+      pads: pads("decision", true),
+      decision: scene("artifact", "本人の最新の記録に、今の状況で心肺蘇生を希望しない意向が記されています。",
+        "家族は本人から同じ希望を聞いています。担当医を含むチームで適用できることを確認し、施設の手順に沿って判断できます。", [
+        instruction("本人の意向を共有し、手順に沿って看取りへ",
+          "家族とチームで確認し、施設の手順に沿って圧迫を終えます。時刻と確認内容を記録し、そばで見守ります。", "comfort"),
+        mistake("書類があるので、共有を待たず一人で終了して", "意向が今の状況に当てはまることをチームで確認し、施設の手順に沿って共有します。"),
+        mistake("家族の返答だけで決めて、本人の書類は閉じて", "判断の軸は本人の意向です。記録の内容を家族とチームで共有します。"),
+        mistake("本人の意向とチームでの確認にかかわらず、必ず圧迫を続けて", "この場面では本人の意向とその適用を確認できています。施設の手順に沿って判断します。")
+      ], "comfortWait", {confirmedWishes: true, timeoutNext: "decision"}),
+      unclear: scene("off", "胸骨圧迫中です。前に話し合ったという伝聞しかなく、本人の意向を確かめられていません。",
+        "介護職員「手元には古い連絡メモだけです」", [
+        instruction("圧迫を続け、最新の記録が届いたら知らせて",
+          "圧迫を続けます。別の職員が最新の書類かどうかを確かめます。", "requestRecords"),
+        mistake("前に話し合ったなら、今は圧迫を止めて", "現在の意向とこの状況への適用が曖昧な間は、圧迫を続けます。"),
+        mistake("家族が来るまで、いったん圧迫を止めて", "家族への連絡や記録の確認と並行して、胸骨圧迫を続けます。"),
+        mistake("古いメモがあれば本人の意向として確定して", "メモだけでは判断できません。本人の最新の記録と現在の状況を確かめます。")
+      ], "firstWait", {timeoutNext: "unclearWait"}),
+      unclearWait: waitScene("off", "unclearPads", {at: "aed"}),
+      unclearPads: pads("firstCheck", true),
+      comfortWait: waitScene("off", "handoff", {at: "arrival",
+        situation: "本人が落ち着けるようそばにいます。家族への説明と記録を続けます。",
+        cue: "到着した救急隊に、本人の記録、確認した経緯、圧迫を終えた時刻を伝えます。"}),
+      firstCheck: assessNoShock("pea", "vein"),
+      vein: vein("firstDrug", "pea"),
+      firstDrug: adrenaline("team", false, {rhythm: "pea", early: true}),
+      team: team("pea", "cycle", "老健"),
+      ...noShockCycle("pea")
+    }
+  },
+  draftCase({id: 9, place: "老健", title: "夜に転倒し、頭を打った", person: "入所者",
+    preview: "血が固まりにくくなる薬を使っています。転倒してから返事が遅くなっています。", firstRhythm: "sinus"},
+    "off", "呼吸と脈はあります。受け答えがいつもより遅いです。", "介護職員が転倒を目撃しました。", "呼吸と意識を見て、救急要請を",
+    "救急隊に伝える情報を集めます。", "薬の一覧と転倒時刻を確認できます。", "意識の変化と薬、転倒の時刻を伝えて"),
+  {
+    ...wardBLS, id: 10, start: "entry", firstRhythm: "pea", person: "成人",
+    title: "保護室でうつぶせのまま動かない",
+    preview: "夜の保護室（安全を守るための個室）。観察窓から見ると、床でうつぶせのまま動いていません。",
+    witness: "保護室でうつぶせに倒れているところを観察窓から発見。倒れた瞬間の目撃なし",
+    takeaway: "保護室の鍵と応援を手配し、安全を確かめて複数人で入ります。安全に動かせるなら早く仰向けにし、反応と呼吸を確認して胸骨圧迫を始めます。",
+    details: [
+      "保護室では鍵を持った職員と声を合わせて入ります。応援を呼ぶ人と、患者のそばに残る人を決めます。",
+      "AHA 2025では、安全に仰向けにできるときは、速やかに仰向けにして圧迫する方法を示しています。安全に体を返せない場合は、うつぶせでの心肺蘇生も検討できます。",
+      "見つけたときの姿勢と時刻、反応・呼吸の変化、AEDの結果を引き継ぎます。姿勢だけで心停止の原因を決めつけません。"
+    ],
+    steps: {
+      entry: scene("off", "観察窓の外から声をかけても、床でうつぶせのまま動きません。",
+        "看護師「鍵は手元にあります。もう一人もすぐ入れます」", [
+        instruction("鍵で開け、安全を見て複数人で入って",
+          "周囲を確認し、職員が声をかけ合いながら一緒に入りました。"),
+        mistake("鍵を貸して。私だけ入るから外で待って", "鍵を持つ職員と複数で入り、安全と応援の動線を確保します。"),
+        mistake("次の巡回まで観察窓から様子を見て", "動かず返事もないので、すぐ応援を寄せて中で状態を確かめます。"),
+        mistake("先に別の保護室を空けてから鍵を開けて", "移動先の準備を待たず、その場で状態を確かめます。")
+      ], "turn", {rescue: true}),
+      turn: scene("off", "うつぶせで顔と胸の動きがよく見えません。周囲に安全に体を返せるスペースがあります。",
+        "看護師「一緒に体を支えられます」", [
+        instruction("一緒に支えて、すぐ床で仰向けにして",
+          "体を一緒に支えて仰向けにしました。反応と呼吸を確かめられます。"),
+        mistake("その姿勢のまま、呼吸が見えるまでしばらく待って", "安全に体を返せるので、早く仰向けにして反応と呼吸を確認します。"),
+        mistake("仰向けにする前に、まずベッドを取りに行って", "この床では安全に仰向けにできます。移動の準備を待つと救命が遅れます。"),
+        mistake("顔が見えるよう、首だけを先に大きくひねって", "体を支えながら仰向けにし、反応と呼吸を確かめます。")
+      ], "response", {rescue: true}),
+      ...wardBLSStart("仰向けにして見ると、普段どおりの胸の動きがありません。", "firstWait"),
+      firstCycle: waitScene("off", "secondCheck", {at: "cycle"}),
+      ...aedCycle("secondCheck", "secondCycle"),
+      secondCycle: waitScene("off", "pulse", {at: "cycle"}),
+      pulse: pulse("team", false),
+      team: team("sinus", "postWait", "保護室"),
+      postWait: waitScene("off", "handoff", {at: "arrival"})
+    }
+  }
+].sort((a, b) => a.id - b.id).map(c => {
+  // 指示を選ぶ場面と、時刻で進む待機を分ける。
+  const entries = Object.entries(c.steps);
+  return {level: c.id === 6 ? "bls" : c.id === 9 ? null : "acls", ...c,
+    steps: Object.fromEntries(entries.filter(([, step]) => !step.wait)),
+    waits: Object.fromEntries(entries.filter(([, step]) => step.wait))
+  };
+});
+</script>
+
+<script id="kyuhen-engine">
+"use strict";
+
+// 長い待機の症例時計は倍速。入力する圧迫の拍は実時間で進める。
+const WAIT_SPEED = 6;
+const TIMEOUT_DELAY = 12; // 練習上の中断。
+const PRESS_RATE = 110;
+const BEAT = 60 / PRESS_RATE;
+const TRAINING_GOALS = {press: 10, shock: 3, firstDose: 8};
+const EPSILON = .00001;
+const STORAGE_KEY = "kyuhen-v1";
+const LEVELS = {
+  bls: "初級（BLS・一次救命処置）",
+  acls: "上級（ACLS・二次救命処置）"
+};
+
+const ROLES = {
+  compress: "胸骨圧迫", standby: "圧迫の交代要員", device: "AED",
+  route: "119番・救急隊の案内", record: "記録係", airway: "気道と換気",
+  medicine: "静脈路と薬", family: "家族への連絡", watch: "呼吸の見守り"
+};
+
+function currentStep(run) {
+  return run.case.steps[run.step] ?? run.case.waits[run.step];
+}
+
+function advanced(run) { return run.case.level === "acls"; }
+function shockable(rhythm) { return ["vf", "pvt", "tdp"].includes(rhythm); }
+function cprEndedAt(run) { return run.roscAt ?? run.comfortAt; }
+function deviceName(run) { return advanced(run) ? "除細動器" : "AED"; }
+function roleName(run, role) {
+  return role === "device" ? (advanced(run) ? "心電図・除細動" : "AED") : ROLES[role];
+}
+function holder(run, role) {
+  return run.crew.find(person => person.role === role);
+}
+function freePeople(run) {
+  return run.crew.filter(person => !person.role && !person.pending);
+}
+
+function record(run, label, actor = "", {essential = false, key = ""} = {}) {
+  const recorder = holder(run, "record");
+  if (!recorder && !essential) {
+    run.logGaps += 1;
+    if (!run.log.at(-1)?.missing) run.log.push({at: null, label: "記録なし", missing: true});
+    return;
+  }
+  if (recorder && key) (run.documented[key] ??= []).push(run.now);
+  run.log.push({at: run.now, label: actor ? actor + "「" + label + "」" : label});
+}
+
+function createRun(caseData) {
+  if (!caseData?.ready) return null;
+  const run = {
+    case: caseData, phase: "run", now: 0, real: 0, step: caseData.start, stageSeq: 0, used: 0, log: [],
+    logGaps: 0, documented: {}, notice: null, noticeNumber: 0,
+    crew: caseData.crew.filter(person => person.at === 0).map(person => ({...person})),
+    incoming: caseData.crew.filter(person => person.at > 0).sort((a, b) => a.at - b.at),
+    calm: 82, calmTotal: 0, coveredTime: 0, excess: 0, rolesAt: {}, swaps: 0, timelySwaps: 0,
+    compressor: null, turnAt: null,
+    self: {held: false, last: null, next: Infinity, activeUntil: -1, rate: null, beats: 0,
+      pending: 0, missed: 0, down: 0, inRange: 0, samples: 0},
+    arrivalAt: Infinity, callAt: null, aedAt: Infinity, doctorAt: Infinity, doctorArrived: false,
+    monitor: false, pads: false, aedArrival: null, firstAnalysis: null, firstShockReady: null,
+    checkAt: Infinity, drugAt: Infinity, announcedCheck: null, announcedDrug: null, aedOutcome: null,
+    recognizedAt: null, arrestAt: caseData.start === "cough" ? null : 0,
+    pressAt: null, firstCompressionAt: null, roscAt: null, comfortAt: null, recordsReviewed: false,
+    hold: null, periods: [], pressSeconds: 0, qualitySeconds: 0, ventilationProgress: 0,
+    breaths: false, drugRoute: null, amio: false, shocks: [], doses: [], eligibleAt: null,
+    cause: false, followup: false, post: false, airway: false, reply: "", warning: false
+  };
+  record(run, caseData.witness, "", {essential: true});
+  return run;
+}
+
+function calmBy(run, amount) {
+  run.calm = Math.max(0, Math.min(100, run.calm + amount));
+}
+
+function disorder(run, reason, loss = 12) {
+  calmBy(run, -loss);
+  run.excess += 1;
+  run.reply = "職員「えっ、どっちですか？」 " + reason;
+  run.warning = true;
+  record(run, "指示を見直し。" + reason);
+}
+
+function setRole(run, person, role) {
+  if (!person) return;
+  person.role = role;
+  run.rolesAt[role] ??= run.now;
+}
+
+function letGo(run) {
+  run.self.held = false;
+  run.self.next = Infinity;
+}
+
+function stopSelf(run) {
+  letGo(run);
+  Object.assign(run.self, {activeUntil: -1, last: null, rate: null, pending: 0});
+}
+
+function setCompressor(run, person) {
+  const prior = holder(run, "compress");
+  if (prior) prior.role = null;
+  run.rolesAt.compress ??= run.now;
+  if (person === "self") run.compressor = "self";
+  else {
+    setRole(run, person, "compress");
+    run.compressor = person?.name ?? null;
+  }
+  run.turnAt = run.now;
+  run.ventilationProgress = 0;
+  if (run.compressor !== "self") {
+    stopSelf(run);
+    run.firstCompressionAt ??= run.now;
+  }
+}
+
+function beginCall(run, person) {
+  if (run.callAt !== null) return;
+  run.callAt = run.now;
+  run.arrivalAt = run.now + run.case.eta;
+  run.aedAt = run.now + run.case.aedDelay;
+  if (run.case.doctorDelay) run.doctorAt = run.now + run.case.doctorDelay;
+  setRole(run, person, "route");
+  if (person) person.fetching = true;
+  record(run, "119番通報・応援と" + deviceName(run) + "を手配", person?.name, {essential: true});
+}
+
+function endCompression(run) {
+  run.checkAt = run.drugAt = Infinity;
+  stopSelf(run);
+  for (const person of run.crew) {
+    if (person.role === "compress") setRole(run, person, "watch");
+    if (person.role === "standby") person.role = null;
+  }
+  run.compressor = null;
+}
+
+function applyEffect(run, effect, automatic) {
+  let person;
+  switch (effect) {
+    case "recognize":
+      run.recognizedAt = run.now;
+      record(run, "呼びかけと刺激に反応なし");
+      break;
+    case "call":
+    case "chokeCall":
+      beginCall(run, freePeople(run).at(-1) ?? holder(run, "route"));
+      if (effect === "chokeCall") {
+        run.arrestAt = run.recognizedAt = run.now;
+        record(run, "窒息の処置中に反応がなくなった", "", {essential: true});
+      }
+      break;
+    case "start":
+      run.pressAt = run.now;
+      run.checkAt = run.now + MEDICINE.cycle;
+      // 2026-12-02：プレイヤーは常にリーダー（自分で押さない）。手の空いた人がいなければ、その場にいる人に圧迫を頼む。
+      setCompressor(run, freePeople(run)[0] ?? run.crew.find(person => !person.pending) ?? "self");
+      if (run.compressor === "self") {
+        // その場に誰もいないときは、シミュレーションが圧迫を代行。
+        run.compressor = "automatic";
+        run.firstCompressionAt = run.now;
+      }
+      record(run, "胸骨圧迫開始の指示", holder(run, "compress")?.name, {essential: true});
+      break;
+    case "pads":
+      run.pads = true;
+      run.monitor = advanced(run);
+      setRole(run, holder(run, "device") ?? freePeople(run)[0], "device");
+      record(run, "パッドを装着", holder(run, "device")?.name);
+      break;
+    case "clear":
+      stopSelf(run);
+      record(run, "全員が離れ、AEDで解析", holder(run, "device")?.name);
+      break;
+    case "shockableFound":
+      run.firstAnalysis ??= run.now;
+      run.firstShockReady ??= run.now;
+      record(run, (rhythmOf(run) === "tdp" ? "無脈性のトルサード・ド・ポワント" : "心室細動") + "を確認",
+        holder(run, "device")?.name, {key: "rhythm"});
+      break;
+    case "noShockFound":
+      run.firstAnalysis ??= run.now;
+      run.eligibleAt ??= run.now;
+      run.checkAt = run.now + MEDICINE.cycle;
+      run.ventilationProgress = 0;
+      record(run, "PEAを確認。ショックせず胸骨圧迫を再開", holder(run, "device")?.name, {key: "rhythm"});
+      break;
+    case "failedShock":
+    case "shock":
+      run.shocks.push(run.now);
+      record(run, "電気ショック " + run.shocks.length + "回目", holder(run, "device")?.name, {key: "shock"});
+      if (effect === "failedShock") run.eligibleAt = run.now;
+      break;
+    case "resume":
+      run.checkAt = run.now + MEDICINE.cycle;
+      run.ventilationProgress = 0;
+      record(run, "胸骨圧迫を再開", holder(run, "compress")?.name);
+      break;
+    case "ivFailed":
+      setRole(run, holder(run, "medicine") ?? freePeople(run)[0], "medicine");
+      record(run, "腕の静脈路はすぐに確保できず", holder(run, "medicine")?.name);
+      break;
+    case "iv":
+    case "io":
+      run.drugRoute = effect === "iv" ? "静脈路" : "骨髄路";
+      setRole(run, holder(run, "medicine") ?? freePeople(run)[0], "medicine");
+      record(run, run.drugRoute + "を確保", holder(run, "medicine")?.name);
+      break;
+    case "epi":
+      run.doses.push(run.now);
+      run.drugAt = run.now + MEDICINE.epiTarget;
+      record(run, "アドレナリン1mgを" + run.drugRoute + "から投与", holder(run, "medicine")?.name, {key: "epi"});
+      break;
+    case "amio":
+      run.amio = true;
+      record(run, "アミオダロン300mgを静脈内に投与", holder(run, "medicine")?.name, {key: "amio"});
+      break;
+    case "airway":
+      run.breaths = run.airway = true;
+      record(run, "見える食べ物を除去。バッグマスクで胸が上がった", holder(run, "airway")?.name);
+      break;
+    case "cause":
+      run.cause = true;
+      record(run, run.case.possibleCause);
+      break;
+    case "followup":
+      run.followup = true;
+      record(run, run.case.followup.done);
+      break;
+    case "team":
+      person = holder(run, "route") ?? freePeople(run)[0];
+      setRole(run, person, "route");
+      record(run, "救急隊に現場までの道順を伝達", person?.name);
+      break;
+    case "rosc":
+      run.roscAt = run.now;
+      endCompression(run);
+      record(run, "普段どおりの呼吸が戻った。呼びかけへの反応なし", "", {essential: true});
+      break;
+    case "requestRecords":
+      record(run, "圧迫を続け、別の職員に本人の記録の確認と家族・チームへの連絡を依頼", "", {essential: true});
+      break;
+    case "comfort":
+      run.comfortAt = run.now;
+      endCompression(run);
+      record(run, "本人の意向とチームの判断を共有。施設の手順に沿って圧迫を終了し、看取りのケアに移行", "", {essential: true});
+      break;
+    case "post":
+      run.post = true;
+      record(run, "酸素と血圧を監視し、12誘導心電図を取り、発熱を予防");
+      break;
+  }
+}
+
+function rhythmOf(run) {
+  return run.monitor ? currentStep(run).rhythm : "off";
+}
+
+function enter(run, id) {
+  if (id === "handoff") {
+    arrive(run);
+    return;
+  }
+  run.step = id;
+  run.stageSeq += 1;
+  run.used = 0;
+  const step = currentStep(run);
+  if (step.confirmedWishes && !run.recordsReviewed) {
+    run.recordsReviewed = true;
+    record(run, "本人の最新の記録を確認。本人の意向と現在の状況への適用を家族・チームと共有", "", {essential: true});
+  }
+  if (step.pause) {
+    stopSelf(run);
+    run.ventilationProgress = 0;
+  }
+  if (!advanced(run) && (step.aedResult || (step.voice && step.pause))) {
+    const result = step.aedResult === "noShock" ? "noShock" : "shock";
+    if (run.firstAnalysis === null) {
+      run.firstAnalysis = run.now;
+      run.aedOutcome = result;
+    }
+    if (result === "shock") run.firstShockReady ??= run.now;
+    if (step.aedResult !== "shock") record(run, "AEDの解析：" + (result === "shock" ? "ショックが必要" : "ショック不要"), "", {key: "rhythm"});
+  }
+  // 担当者の声かけだけが、待機中に再投与の場面を開く。
+  if (step.drugNext && holder(run, "record") && run.announcedDrug === run.drugAt && run.drugAt <= run.now) {
+    enter(run, step.drugNext);
+  }
+}
+
+function interruptBeat(run) {
+  if (run.compressor === "self" && !currentStep(run).pause &&
+      (run.self.held || run.real < run.self.activeUntil)) run.self.pending += 1;
+}
+
+function completeChoice(run, choice, automatic = false) {
+  const step = currentStep(run);
+  applyEffect(run, choice.effect, automatic);
+  run.reply = (automatic ? "時間切れ。職員が対応しました。 " : "") + choice.say;
+  if (choice.effect === "start" && run.compressor === "automatic") {
+    run.reply = "時間切れ。圧迫を代行しています。応援が来たら交代を頼めます。";
+  }
+  run.warning = automatic;
+  enter(run, choice.next || step.next);
+}
+
+function advanceChoice(run, choice, automatic = false) {
+  const step = currentStep(run);
+  if (!automatic && choice.ok && step.clear && run.self.held) {
+    run.reply = "胸から手を離してから指示してください。";
+    run.warning = true;
+    return;
+  }
+  if (!automatic && !step.clear) interruptBeat(run);
+  if (!choice.ok) {
+    disorder(run, choice.why);
+    run.hold = {until: run.now + choice.cost, interrupt: choice.interrupt, fast: true};
+    return;
+  }
+  if (!automatic && run.calm < 65 && !["recognize", "start", "clear", "shock", "failedShock", "resume", "rosc"].includes(choice.effect)) {
+    run.reply = "職員「もう一度お願いします」";
+    run.warning = true;
+    run.hold = {until: run.now + responseDelay(run), choice};
+    return;
+  }
+  completeChoice(run, choice, automatic);
+}
+
+function timeOut(run) {
+  run.warning = true;
+  run.reply = "時間切れ。「次の指示をお願いします」";
+  record(run, "時間切れで指示が遅れた");
+  run.timeouts = (run.timeouts ?? 0) + 1;
+  run.hold = {until: run.now + TIMEOUT_DELAY, timeout: true, fast: true,
+    interrupt: run.pressAt !== null && cprEndedAt(run) === null};
+}
+
+function completeTimeout(run) {
+  const step = currentStep(run);
+  if (step.rescue) {
+    advanceChoice(run, step.choices.find(choice => choice.ok), true);
+    return;
+  }
+  if (step.epiPrompt) run.drugAt = run.now + 24; // 見送った薬を練習内で再提示する。
+  run.reply = step.epiPrompt ? "時間切れ。薬はまだ入っていません。" : "時間切れ。次の対応に進みます。";
+  enter(run, step.timeoutNext ?? step.next);
+}
+
+function responseDelay(run) { return .2 + (100 - run.calm) * .035; }
+
+function teamRoles(run) {
+  const roles = ["swap", "standby", "device", "route", "record"];
+  if (advanced(run)) roles.push("airway", "medicine", "family");
+  return [...roles, "readback", "plan", "unnecessary", "vague"];
+}
+
+function candidates(run, role) {
+  if (role === "readback") return run.crew.filter(person => person.instruction);
+  if (role === "plan") return run.crew;
+  if (!ROLES[role] && role !== "swap") return [];
+  const free = freePeople(run);
+  return role === "swap" ? [...run.crew.filter(person => person.role === "standby" && !person.pending), ...free] : free;
+}
+
+function teamProblem(run, role, person) {
+  if (role === "vague") return "名前と、何をするかを具体的に伝えます。";
+  if (role === "unnecessary") return run.comfortAt !== null ? "看取りのケアに移っています。" :
+    run.roscAt === null ? "血圧測定は心停止中の圧迫や除細動より後です。" : "呼吸と血圧の見守りはすでに始めています。";
+  if ((role === "swap" || role === "standby") && (run.pressAt === null || cprEndedAt(run) !== null)) return "いまは圧迫の交代を頼む場面ではありません。";
+  if (role === "plan" && (run.pressAt === null || cprEndedAt(run) !== null)) return "リズムの確認時刻は、胸骨圧迫を続けているときに共有します。";
+  if (role === "device" && run.callAt === null) return "まず応援と119番の指示で機器を手配します。";
+  if (role === "device" && run.crew.some(member => member.fetching)) return "すでに機器を取りに向かっています。";
+  if (role === "route" && run.callAt === null) return "まず119番と機器の手配をまとめて指示します。";
+  if (role === "family" && cprEndedAt(run) === null && !holder(run, "standby")) return "先に救命を続けられる人数と交代要員を確保します。";
+  if (role === "airway" && (run.pressAt === null || run.comfortAt !== null)) return "いまは蘇生のための換気を頼む場面ではありません。";
+  if (role === "medicine" && (run.pressAt === null || cprEndedAt(run) !== null)) return "心停止中に圧迫と並行して行う役割です。";
+  if (role === "readback") {
+    if (!person?.instruction) return "指示した相手に、頼んだ内容を復唱してもらいます。";
+    return person.confirmed ? "その指示はすでに復唱しました。" : "";
+  }
+  if (role === "plan") return run.plannedCheck === run.checkAt ? "次の確認時刻はすでに伝わっています。" : "";
+  if (person?.pending) return person.name + "さんは前の指示に応答中です。";
+  if (role === "swap" && run.compressor !== "self" && run.compressor !== "automatic" &&
+      run.now - run.turnAt < MEDICINE.cycle - MEDICINE.rhythmCheck) return "圧迫役を理由なく何度も替えると、圧迫が途切れます。";
+  if (person?.role && !(role === "swap" && person.role === "standby")) return person.name + "さんは「" + roleName(run, person.role) + "」の担当中です。";
+  if (role !== "swap" && (holder(run, role) || run.crew.some(member => member.pending?.role === role))) return "その役割はすでに割り振っています。";
+  if (role === "swap" && run.crew.some(member => member.pending?.role === role)) return "交代はすでに頼んでいます。";
+  if (!person) return "手が空いている人がいません。";
+  if (role === "medicine" && !/医師|看護/.test(person.job)) return "静脈路と薬は医師か看護職員に頼みます。";
+  return "";
+}
+
+function teamOrder(run, role, person) {
+  interruptBeat(run);
+  const problem = teamProblem(run, role, person);
+  if (problem) {
+    disorder(run, problem, role === "vague" ? 18 : 13);
+    return;
+  }
+  if (role === "readback") {
+    person.confirmed = true;
+    calmBy(run, 7);
+    run.reply = person.name + "「" + person.instruction + "。了解しました」";
+    run.warning = false;
+    record(run, person.instruction + "。了解しました", person.name);
+    return;
+  }
+  if (role === "plan") {
+    run.plannedCheck = run.checkAt;
+    calmBy(run, 5);
+    run.reply = person.name + "さんに次の確認時刻 " + clock(run.checkAt) + " を共有しました。";
+    run.warning = false;
+    record(run, "次の確認時刻 " + clock(run.checkAt) + " を共有");
+    return;
+  }
+  const instruction = role === "swap" ? "胸骨圧迫を交代" : roleName(run, role) + "を担当";
+  const delay = responseDelay(run);
+  calmBy(run, 5);
+  person.instruction = instruction;
+  person.confirmed = false;
+  person.pending = {role, until: run.now + delay};
+  run.reply = person.name + "さん、" + instruction + "してください。";
+  run.warning = false;
+}
+
+function finishOrder(run, person) {
+  const {role} = person.pending;
+  person.pending = null;
+  if (role === "swap") {
+    if (cprEndedAt(run) !== null) return;
+    const timely = Math.abs(run.now - run.turnAt - MEDICINE.cycle) <= MEDICINE.rhythmCheck;
+    run.swaps += 1;
+    if (timely) {
+      run.timelySwaps += 1;
+      calmBy(run, 6);
+    }
+    setCompressor(run, person);
+  } else {
+    setRole(run, person, role);
+    if (role === "airway") run.breaths = true;
+  }
+  run.reply = person.name + "「" + (role === "swap" ? "圧迫を引き継ぎます" : "担当に入ります") + "」";
+  run.warning = false;
+  record(run, person.instruction, person.name, {essential: role === "record"});
+}
+
+function selfAvailable(run) {
+  return run.phase === "run" && run.compressor === "self" &&
+    !currentStep(run).pause && !run.hold?.interrupt;
+}
+
+function simulatedRate(run) {
+  return PRESS_RATE - Math.max(0, 68 - run.calm) * .65;
+}
+
+function compressionBeat(run) {
+  const self = run.self;
+  self.next = self.held ? run.real + 60 / simulatedRate(run) : Infinity;
+  if (self.pending > 0) {
+    self.pending -= 1;
+    self.missed += 1;
+    self.activeUntil = run.real;
+    return;
+  }
+  const interval = self.last === null ? 0 : run.real - self.last;
+  if (interval > EPSILON && interval < 2) {
+    self.rate = 60 / interval;
+    self.samples += 1;
+    if (self.rate >= MEDICINE.rateMin && self.rate <= MEDICINE.rateMax) self.inRange += 1;
+  } else self.rate = null;
+  self.last = run.real;
+  self.activeUntil = Math.max(run.real + .62, self.held ? self.next + EPSILON : 0);
+  self.beats += 1;
+  if (run.firstCompressionAt === null) {
+    run.firstCompressionAt = run.now;
+    record(run, "最初の胸骨圧迫", "自分", {essential: true});
+  }
+}
+
+function holdChest(run) {
+  if (!selfAvailable(run) || run.self.held) return;
+  run.self.held = true;
+  if (run.self.last === null || run.real - run.self.last >= .18) compressionBeat(run);
+  else run.self.next = run.self.last + BEAT;
+}
+
+function addPeriod(run, start, end, on) {
+  if (end <= start) return;
+  if (on) {
+    run.pressSeconds += end - start;
+    const rate = run.compressor === "self" ? run.self.rate : simulatedRate(run);
+    if (rate === null || (rate >= MEDICINE.rateMin && rate <= MEDICINE.rateMax)) run.qualitySeconds += end - start;
+  } else if (run.compressor === "self") run.self.down += end - start;
+  const last = run.periods.at(-1);
+  if (last && last.on === on) last.end = end;
+  else run.periods.push({start, end, on});
+}
+
+function accountTime(run, start, end, speed) {
+  run.calmTotal += run.calm * (end - start);
+  if (holder(run, "record")) run.coveredTime += end - start;
+  if (cprEndedAt(run) !== null || run.arrestAt === null) return;
+  if (run.pressAt === null) return;
+  if (run.hold?.interrupt || currentStep(run).pause || !run.compressor) {
+    run.ventilationProgress = 0;
+    addPeriod(run, start, end, false);
+    return;
+  }
+  let until = end;
+  if (run.compressor === "self") until = Math.min(end, start + Math.max(0, run.self.activeUntil - run.real) * speed);
+  const pressing = 30 * 60 / PRESS_RATE;
+  const breathing = 2;
+  let cursor = start;
+  if (!run.breaths) {
+    addPeriod(run, cursor, until, true);
+    cursor = until;
+  } else {
+    // 圧迫30回ごとに、人工呼吸2回のための中断を模擬する。
+    while (until - cursor > EPSILON) {
+      const on = run.ventilationProgress < pressing;
+      const limit = on ? pressing : pressing + breathing;
+      const length = Math.min(limit - run.ventilationProgress, until - cursor);
+      addPeriod(run, cursor, cursor + length, on);
+      cursor += length;
+      run.ventilationProgress += length;
+      if (run.ventilationProgress >= pressing + breathing - EPSILON) run.ventilationProgress = 0;
+      else if (on && pressing - run.ventilationProgress < EPSILON) run.ventilationProgress = pressing;
+    }
+  }
+  addPeriod(run, cursor, end, false);
+}
+
+function waitDeparture(run, step) {
+  if (step.at === "aed") return run.aedArrival !== null ? run.now : run.aedAt;
+  if (step.at === "arrival") return run.arrivalAt;
+  if (step.at === "breath") return run.pressAt + 30 * BEAT;
+  return run.checkAt;
+}
+
+function announce(run, type) {
+  const recorder = holder(run, "record");
+  if (!recorder) return;
+  const message = type === "check"
+    ? advanced(run) ? "胸骨圧迫から約2分です。リズムを確認してください。" : "胸骨圧迫から約2分です。AEDの案内を聞いてください。"
+    : "アドレナリンの追加時刻です。前回は " + clock(run.doses.at(-1)) + " です。";
+  run.notice = {number: ++run.noticeNumber, at: run.now, name: recorder.name, message};
+  if (type === "check") run.announcedCheck = run.checkAt;
+  else run.announcedDrug = run.drugAt;
+  record(run, message, recorder.name);
+}
+
+function checkDrugClock(run) {
+  const step = currentStep(run);
+  if (!step.drugNext) return;
+  const due = Number.isFinite(run.drugAt) && (run.doses.length
+    ? run.now - run.doses.at(-1) >= MEDICINE.epiMin
+    : run.now >= run.drugAt);
+  if (due) enter(run, step.drugNext);
+  else {
+    run.reply = run.doses.length
+      ? "前回の投与は " + clock(run.doses.at(-1)) + "。追加は3〜5分間隔です。"
+      : "アドレナリンはまだ投与されていません。";
+    run.warning = false;
+  }
+}
+
+function arrive(run) {
+  if (run.phase !== "run") return;
+  run.lastRhythm = rhythmOf(run);
+  run.phase = "handoff";
+  run.hold = null;
+  stopSelf(run);
+  record(run, wishesText(run), "", {essential: true});
+  record(run, "救急隊到着。" + (run.comfortAt !== null ? "看取りに移った経緯と記録を共有" :
+    run.roscAt === null ? "隊員が胸骨圧迫を引き継いだ" : "呼吸と循環の見守りを引き継いだ"), "", {essential: true});
+  run.handoff = handoffCards(run);
+}
+
+function advance(run, seconds) {
+  while (seconds > EPSILON && run.phase === "run") {
+    const step = currentStep(run);
+    const speed = step.wait || run.hold?.fast ? WAIT_SPEED : 1;
+    const events = [
+      {at: run.arrivalAt, fire: () => arrive(run)},
+      {at: run.aedAt, fire: () => {
+        run.aedArrival = run.now;
+        run.aedAt = Infinity;
+        const fetcher = run.crew.find(person => person.fetching);
+        if (fetcher) {
+          fetcher.fetching = false;
+          fetcher.role = null;
+        }
+        record(run, deviceName(run) + "が到着", "", {essential: true});
+      }},
+      {at: run.doctorAt, fire: () => {
+        run.doctorAt = Infinity;
+        run.doctorArrived = true;
+        record(run, "当直医が老健に到着", "", {essential: true});
+      }}
+    ];
+    if (run.incoming.length && run.callAt !== null) {
+      events.push({at: run.callAt + run.incoming[0].at, fire: () => {
+        const person = {...run.incoming.shift(), joined: run.now};
+        run.crew.push(person);
+        record(run, person.job + "の" + person.name + "さんが到着");
+      }});
+    }
+    for (const person of run.crew) {
+      if (person.pending) events.push({at: person.pending.until, fire: () => finishOrder(run, person)});
+    }
+    if (holder(run, "record")) {
+      if (run.announcedCheck !== run.checkAt) events.push({at: run.checkAt, fire: () => announce(run, "check")});
+      if (run.announcedDrug !== run.drugAt && run.doses.length) events.push({at: run.drugAt, fire: () => {
+        announce(run, "drug");
+        if (step.drugNext && !run.hold) enter(run, step.drugNext);
+      }});
+    }
+    if (selfAvailable(run) && run.self.held) {
+      events.push({at: run.now + (run.self.next - run.real) * speed, fire: () => compressionBeat(run)});
+    }
+    if (run.hold) {
+      events.push({at: run.hold.until, fire: () => {
+        const {timeout, choice} = run.hold;
+        run.hold = null;
+        if (timeout) completeTimeout(run);
+        else if (choice) completeChoice(run, choice);
+      }});
+    } else if (step.wait) {
+      events.push({at: waitDeparture(run, step), fire: () => enter(run, step.next)});
+      if (step.drugNext && holder(run, "record")) {
+        events.push({at: run.drugAt, fire: () => enter(run, step.drugNext)});
+      }
+    } else {
+      events.push({at: run.now + Math.max(0, step.limit - run.used), fire: () => timeOut(run)});
+    }
+    const event = events.reduce((first, item) => item.at < first.at ? item : first);
+    const toEvent = Math.max(0, (event.at - run.now) / speed);
+    const delta = Math.min(seconds, toEvent);
+    const end = run.now + delta * speed;
+    accountTime(run, run.now, end, speed);
+    run.now = end;
+    run.real += delta;
+    if (!step.wait && !run.hold?.timeout && !run.hold?.choice) run.used += delta;
+    seconds -= delta;
+    if (toEvent <= delta + EPSILON) event.fire();
+  }
+}
+
+function shuffled(items) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function clock(seconds) {
+  const whole = Math.max(0, Math.floor(seconds + EPSILON));
+  const pad = number => String(number).padStart(2, "0");
+  return pad(Math.floor(whole / 60)) + ":" + pad(whole % 60);
+}
+
+function atTimes(times) {
+  return times.map(clock).join("、");
+}
+
+function recordedTimes(run, key, all) {
+  const times = run.documented[key] ?? [];
+  if (!times.length) return "（時刻の記録なし）";
+  return "（" + atTimes(times) + (times.length < all.length ? "。一部記録なし" : "") + "）";
+}
+
+function wishesText(run) {
+  return run.recordsReviewed
+    ? "心肺蘇生を望まない本人の最新の記録を確認し、家族・チームと共有した"
+    : run.case.dn;
+}
+
+function handoffCards(run) {
+  const c = run.case;
+  const first = advanced(run) ? run.firstAnalysis === null ? "最初のリズムは未確認" : "最初の波形は " + RHYTHMS[c.firstRhythm]
+    : run.aedOutcome === "shock" ? "最初のAED解析はショックが必要"
+      : run.aedOutcome === "noShock" ? "最初のAED解析はショック不要" : "AEDの解析結果は未確認";
+  const witnessed = c.start === "cough" || c.witnessed;
+  const onset = witnessed ? "倒れた時刻 " + clock(run.arrestAt) : "発見時刻 00:00。倒れた時刻は未確認";
+  const shock = run.shocks.length
+    ? "ショック " + run.shocks.length + "回" + recordedTimes(run, "shock", run.shocks)
+    : "ショックは行っていない";
+  const causeText = run.cause ? c.possibleCause :
+    run.airway ? "食べ物を除去した。原因の評価は途中" : "原因の候補は未確認";
+  const status = run.comfortAt !== null ? clock(run.comfortAt) + " に施設の手順に沿って圧迫を終了し、看取りのケアに移った"
+    : run.roscAt === null
+    ? "到着時も心停止。救急隊に胸骨圧迫を引き継ぐ"
+    : "普段どおりの呼吸が戻った時刻 " + clock(run.roscAt) + "。呼びかけへの反応なし";
+  const pairs = [
+    [onset + "。 " + c.witness, witnessed ? "倒れた瞬間を見た人はいない" : "倒れた瞬間を職員が目撃した"],
+    [first, advanced(run) ? "最初の波形は心静止だった" : run.aedOutcome === "shock" ? "最初のAED解析はショック不要だった" : "最初のAED解析はショックが必要だった"],
+    [shock, run.shocks.length ? "ショックは行っていない" : "電気ショックを1回行った"],
+    [causeText, "心停止の原因は薬の副作用だと確定した"],
+    [wishesText(run), run.recordsReviewed ? "本人の意向を書面で確認できなかった" : "心肺蘇生を望まないという本人の書類を確認した"],
+    [status, run.roscAt === null ? "普段どおりの呼吸が戻ったので圧迫は終了した" : "普段どおりの呼吸は戻らず胸を押し続けている"]
+  ];
+  if (advanced(run)) {
+    const drug = run.doses.length
+      ? "アドレナリン1mgを" + run.drugRoute + "から投与" + recordedTimes(run, "epi", run.doses)
+      : "アドレナリンは投与していない";
+    pairs.push([drug, run.doses.length ? "アドレナリンは投与していない" : "アドレナリン1mgを静脈内に投与した"]);
+    if (c.firstRhythm === "vf") {
+      pairs.push([run.amio ? "アミオダロン300mgを静脈内" + recordedTimes(run, "amio", [true]) : "アミオダロンは投与していない",
+        run.amio ? "アミオダロンは投与していない" : "アミオダロン300mgを静脈内に投与した"]);
+    }
+  }
+  if (c.followup) pairs.push(run.followup ? [c.followup.done, c.followup.pending] : [c.followup.pending, c.followup.done]);
+  return shuffled(pairs.flatMap(([correct, decoy], index) => [
+    {id: index + "-a", text: correct, ok: true},
+    {id: index + "-b", text: decoy, ok: false}
+  ]));
+}
+
+function measure(run, selected) {
+  const pressDelay = run.firstCompressionAt === null ? null : run.firstCompressionAt - run.recognizedAt;
+  const total = run.periods.reduce((sum, p) => sum + p.end - p.start, 0);
+  const fraction = total ? run.pressSeconds / total * 100 : 0;
+  const quality = run.pressSeconds ? 100 * run.qualitySeconds / run.pressSeconds : 0;
+  const longPauses = run.periods.filter(p => !p.on && p.end - p.start > MEDICINE.rhythmCheck + EPSILON).length;
+  const firstShock = run.shocks[0] ?? null;
+  const shockDelay = firstShock === null ? null : firstShock - run.firstShockReady;
+  const doseGaps = run.doses.slice(1).map((dose, i) => dose - run.doses[i]);
+  const endpoint = cprEndedAt(run) ?? run.arrivalAt;
+  const firstDoseDelay = run.doses.length && run.eligibleAt !== null ? run.doses[0] - run.eligibleAt : null;
+  const doseOK = firstDoseDelay !== null && firstDoseDelay <= TRAINING_GOALS.firstDose &&
+    doseGaps.every(gap => gap >= MEDICINE.epiMin && gap <= MEDICINE.epiMax) &&
+    endpoint - run.doses.at(-1) <= MEDICINE.epiMax;
+  const correctSent = run.handoff.filter(card => card.ok && selected.has(card.id)).length;
+  const wrongSent = run.handoff.filter(card => !card.ok && selected.has(card.id)).length;
+  const handoffTotal = run.handoff.filter(card => card.ok).length;
+  const calm = run.now ? run.calmTotal / run.now : run.calm;
+  const recorderAt = run.rolesAt.record ?? null;
+  const recordCoverage = run.now ? run.coveredTime / run.now : 0;
+  const vf = run.case.firstRhythm === "vf";
+  const treatmentOK = !advanced(run) || run.comfortAt !== null ||
+    (doseOK && run.drugRoute && (!vf || run.amio) && (!(vf || run.case.requiresCause) || run.cause) &&
+      (!run.case.followup || run.followup) && (run.roscAt === null || run.post));
+  // 星の条件はゲーム用。落ち着き・記録の割合は実際の臨床指標ではない。
+  const essentialRolesReady = run.rolesAt.route != null && run.rolesAt.device != null &&
+    run.rolesAt.device - run.aedArrival <= MEDICINE.rhythmCheck;
+  const stars = Number(pressDelay !== null && pressDelay <= TRAINING_GOALS.press &&
+    fraction >= MEDICINE.trainingFraction && quality >= MEDICINE.trainingFraction && longPauses === 0 &&
+    (!shockable(run.case.firstRhythm) || (shockDelay !== null && shockDelay <= TRAINING_GOALS.shock))) +
+    Number(treatmentOK && essentialRolesReady && calm >= 70 && run.excess <= 2 && (run.comfortAt !== null || run.timelySwaps > 0)) +
+    Number(correctSent === handoffTotal && wrongSent === 0 && recordCoverage >= .5);
+  return {pressDelay, fraction, quality, longPauses, firstShock, shockDelay, doseGaps, firstDoseDelay,
+    doseOK, correctSent, wrongSent, handoffTotal, calm, recorderAt, recordCoverage, stars};
+}
+
+function signal(rhythm, t) {
+  if (rhythm === "artifact") return .33 * Math.sin(t * 11.5) + .12 * Math.sin(t * 23 + 1);
+  if (rhythm === "asystole") return .015 * (Math.sin(t * 16) + Math.sin(t * 28));
+  if (rhythm === "vf") {
+    // VF は波の高さも間隔も不規則にする（同じ形がくり返すと VT に見える。12-01 Claude）。
+    // 高さは周期の合わない遅い波で増減させ、速さは位相を揺らして毎回ずらす。
+    const env = .58 + .3 * Math.sin(t * .9) * Math.sin(t * 1.7 + 1) + .14 * Math.sin(t * .37 + 2);
+    const ph = t * 29 + 3 * Math.sin(t * 2.3) + 2 * Math.sin(t * 3.7 + .5) + 1.5 * Math.sin(t * 6.1);
+    return env * (.38 * Math.sin(ph) + .15 * Math.sin(1.9 * ph + Math.sin(t * 4.4)) + .07 * Math.sin(t * 71 + Math.sin(t * 9)));
+  }
+  if (rhythm === "tdp") return .77 * Math.sin(t * 31) * Math.sin(t * 2.8);
+  if (rhythm === "pvt" || rhythm === "vt") return .67 * Math.sin(t * 26) + .11 * Math.sin(t * 52);
+  const cycle = rhythm === "pea" || rhythm === "wideqrs" ? 1.34 : .82;
+  const beat = ((t % cycle) + cycle) % cycle;
+  const peak = (center, width) => Math.exp(-((beat - center) ** 2) / width ** 2);
+  return .14 * peak(.11, .039) - .16 * peak(.234, .015) +
+    .79 * peak(.265, rhythm === "wideqrs" ? .07 : .013) - .27 * peak(.29, .018) + .22 * peak(.49, .065);
+}
+</script>
+
+<script id="kyuhen-view">
+"use strict";
+
+const byId = name => document.getElementById("ky-" + name);
+const show = (name, visible) => byId(name).toggleAttribute("hidden", !visible);
+function put(name, value) {
+  const node = byId(name);
+  if (node.textContent !== value) node.textContent = value;
+}
+
+function element(tag, content, className) {
+  const node = document.createElement(tag);
+  if (content) node.textContent = content;
+  if (className) node.className = className;
+  return node;
+}
+
+function button(content) {
+  const node = element("button", content);
+  node.type = "button";
+  return node;
+}
+
+let saved = {};
+try {
+  const previous = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  if (previous && typeof previous === "object" && !Array.isArray(previous)) saved = previous;
+} catch { /* 保存できない環境でも遊べる。 */ }
+if (!saved.bestByLevel) saved.bestByLevel = {bls: saved.best ?? {}, acls: {}};
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  } catch { /* 保存できない環境でも遊べる。 */ }
+}
+
+const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const color = window.matchMedia("(prefers-color-scheme: dark)");
+const speech = window.speechSynthesis || null;
+const AudioCtx = window.AudioContext || window.webkitAudioContext || null;
+const canSpeech = Boolean(speech && window.SpeechSynthesisUtterance);
+const canAudio = Boolean(AudioCtx);
+let run = null;
+let currentLevel = null;
+let currentCase = null;
+let lastFrame = 0;
+let frameId = 0;
+let renderedStep = null;
+let logCount = 0;
+let selectedPerson = null;
+let openOrder = null;
+let crewKey = "";
+let pickerKey = "";
+let voiceStep = null;
+let voiceNotice = null;
+let pointerOnChest = null;
+let spaceOnChest = false;
+const crewNodes = new Map();
+const roleNodes = new Map();
+const viewNames = ["home", "brief", "run", "results"];
+
+// 音声・効果音の管理（初期は入。saved.voice が false のときだけ切）
+const soundOn = () => saved.voice !== false;
+const voicePool = {base: null, female: null, male: null};
+let speakToken = 0;
+let speakTimer = 0;
+let audioCtx = null;
+let masterGain = null;
+let noiseBuffer = null;
+let sirenStopper = null;
+const activeNodes = new Set();
+const soundState = {
+  crewCount: 0, shockCount: 0, aedArrived: false, doctorArrived: false,
+  sirenPlayed: false, lastReply: "", lastExcess: 0, lastTimeouts: 0,
+  lastBeatIndex: null
+};
+
+// 話し手ごとの速さと高さ（rate は 1.15〜1.3 前後でテンポよく）
+const VOICE_PROFILES = {
+  aed:       {rate: 1.16, pitch: 1.00, gender: "base"},   // AED：機械らしく一定の高さ
+  nurse:     {rate: 1.24, pitch: 1.14, gender: "female"}, // 看護師・記録係：少し高めでテキパキ
+  doctor:    {rate: 1.20, pitch: 0.92, gender: "male"},   // 応援医師：落ち着いた低め
+  phone:     {rate: 1.28, pitch: 1.22, gender: "female"}, // 電話越し：やや高め・早口
+  ems:       {rate: 1.18, pitch: 0.88, gender: "male"},   // 救急隊：低くはっきり
+  staff:     {rate: 1.24, pitch: 1.04, gender: "base"},   // 介護・応援職員：少し速め
+  bystander: {rate: 1.15, pitch: 0.96, gender: "base"},   // 同室の人：少し控えめ
+  leader:    {rate: 1.26, pitch: 1.00, gender: "base"}    // 状況・自分の指示：簡潔に速め
+};
+
+function screen(name, heading) {
+  viewNames.forEach(id => show(id, id === name));
+  show("back", name !== "home");
+  if (heading) byId(heading).focus({preventScroll: true});
+  byId("app").scrollIntoView({block: "start"});
+}
+
+function theme() {
+  const dark = saved.dark ?? color.matches;
+  byId("app").toggleAttribute("data-dark", dark);
+  byId("theme").setAttribute("aria-pressed", String(dark));
+  put("theme", dark ? "明るい画面" : "暗い画面");
+}
+theme();
+color.addEventListener?.("change", theme);
+
+byId("theme").addEventListener("click", () => {
+  saved.dark = !byId("app").hasAttribute("data-dark");
+  theme();
+  save();
+});
+
+function motionSetting() { return motion.matches ? "still" : "normal"; }
+function updateMotion() { byId("motion").value = motionSetting(); }
+updateMotion();
+motion.addEventListener?.("change", updateMotion);
+byId("motion").addEventListener("change", event => {
+  saved.motion = event.target.value;
+  save();
+});
+
+// 端末の日本語音声から自然なものを選ぶ（Enhanced・Premium・拡張を優先）
+function scoreJaVoice(voice) {
+  const name = voice.name || "";
+  let score = 0;
+  if (/Premium|プレミアム/i.test(name)) score += 100;
+  if (/Enhanced|拡張/i.test(name)) score += 90;
+  if (/Siri/i.test(name)) score += 60;
+  if (/Natural|Neural|Google/i.test(name)) score += 45;
+  if (/Kyoko|O-Ren|Otoya|Hattori|Nanami|Haruka|Keita/i.test(name)) score += 20;
+  if (voice.localService) score += 10;
+  if (voice.default) score += 5;
+  return score;
+}
+
+function refreshVoices() {
+  if (!canSpeech) return;
+  try {
+    const ja = (speech.getVoices?.() || []).filter(v => /^ja([-_]|$)/i.test(v.lang || ""));
+    if (!ja.length) return;
+    ja.sort((a, b) => scoreJaVoice(b) - scoreJaVoice(a));
+    voicePool.base = ja[0] || null;
+    voicePool.male = ja.find(v => /Otoya|Hattori|Keita|Ichiro|Kenji|Daichi|Naoki|男性/i.test(v.name || "")) || null;
+    voicePool.female = ja.find(v => /Kyoko|O-Ren|Nanami|Haruka|Sayaka|Ayumi|女性/i.test(v.name || "")) || voicePool.base;
+  } catch { /* 音声一覧が取れない環境では既定を使う。 */ }
+}
+
+if (canSpeech) {
+  refreshVoices();
+  if (speech.addEventListener) speech.addEventListener("voiceschanged", refreshVoices);
+  else if ("onvoiceschanged" in speech) speech.onvoiceschanged = refreshVoices;
+}
+
+// ユーザー操作のタイミングで AudioContext を用意する（自動再生制限対策）
+function unlockAudio() {
+  if (!canAudio || !soundOn()) return null;
+  try {
+    if (!audioCtx) {
+      audioCtx = new AudioCtx();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.75;
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  } catch {
+    return null;
+  }
+}
+
+// 足音や扉の合成に使う短いノイズ波形を1回だけ作る
+function getNoiseBuffer(ctx) {
+  if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) return noiseBuffer;
+  const length = Math.floor(ctx.sampleRate * 0.25);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1;
+  noiseBuffer = buffer;
+  return buffer;
+}
+
+function trackNode(node, stopAt) {
+  activeNodes.add(node);
+  node.onended = () => {
+    activeNodes.delete(node);
+    try { node.disconnect(); } catch { /* 無視 */ }
+  };
+  if (typeof stopAt === "number") node.stop(stopAt);
+}
+
+function stopSiren() {
+  if (!sirenStopper) return;
+  const fn = sirenStopper;
+  sirenStopper = null;
+  fn();
+}
+
+// 読み上げと効果音をまとめて止める
+function stopAllSound() {
+  speakToken += 1;
+  if (speakTimer) {
+    clearTimeout(speakTimer);
+    speakTimer = 0;
+  }
+  try { speech?.cancel(); } catch { /* 無視 */ }
+  stopSiren();
+  for (const node of [...activeNodes]) {
+    try { node.stop(); } catch { /* すでに終了 */ }
+    try { node.disconnect(); } catch { /* 無視 */ }
+  }
+  activeNodes.clear();
+}
+
+// 短い電子音（心電図モニター音・AED案内の合図）
+function playTone(freq, duration, volume, type = "sine", delay = 0) {
+  if (!soundOn() || !audioCtx || audioCtx.state !== "running") return;
+  try {
+    const t0 = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(volume, t0 + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    osc.connect(gain);
+    gain.connect(masterGain);
+    osc.start(t0);
+    trackNode(osc, t0 + duration + 0.02);
+  } catch { /* 音が出ない端末でも止めない。 */ }
+}
+
+// 心拍再開時の心電図モニター音（規則的な短い電子音）
+function playMonitorBeep() {
+  playTone(920, 0.06, 0.055, "sine");
+}
+
+// AED 解析開始時の控えめな合図（ピ・ピッ）
+function playAnalyzeCue() {
+  playTone(880, 0.05, 0.036, "sine", 0);
+  playTone(880, 0.05, 0.036, "sine", 0.13);
+}
+
+// AED・除細動器の充電音（上がっていく音＋充電完了の短い合図）
+function playCharge() {
+  if (!soundOn() || !audioCtx || audioCtx.state !== "running") return;
+  try {
+    const t0 = audioCtx.currentTime + 0.02;
+    const sweepEnd = t0 + 0.85;
+    const holdEnd = sweepEnd + 0.18;
+    // 主音（サイン波）と薄い倍音（三角波）で充電の上昇感を作る
+    for (const [startF, endF, vol, type] of [[420, 1560, 0.055, "sine"], [840, 3120, 0.014, "triangle"]]) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(startF, t0);
+      osc.frequency.exponentialRampToValueAtTime(endF, sweepEnd);
+      osc.frequency.setValueAtTime(endF, holdEnd);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(vol, t0 + 0.06);
+      gain.gain.setValueAtTime(vol, sweepEnd);
+      gain.gain.exponentialRampToValueAtTime(0.0001, holdEnd);
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(t0);
+      trackNode(osc, holdEnd + 0.02);
+    }
+  } catch { /* 無視 */ }
+}
+
+// 電気ショックの合図（鋭い高音ビープ＋短い低音の衝撃感）
+function playShock() {
+  if (!soundOn() || !audioCtx || audioCtx.state !== "running") return;
+  try {
+    const t0 = audioCtx.currentTime;
+    // 高音ビープ
+    const hi = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    const hiGain = audioCtx.createGain();
+    hi.type = "square";
+    hi.frequency.setValueAtTime(1760, t0);
+    hi.frequency.exponentialRampToValueAtTime(1420, t0 + 0.14);
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(2800, t0);
+    hiGain.gain.setValueAtTime(0.0001, t0);
+    hiGain.gain.linearRampToValueAtTime(0.055, t0 + 0.006);
+    hiGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.15);
+    hi.connect(filter);
+    filter.connect(hiGain);
+    hiGain.connect(masterGain);
+    hi.start(t0);
+    trackNode(hi, t0 + 0.17);
+    // 通電の軽い低音
+    const lo = audioCtx.createOscillator();
+    const loGain = audioCtx.createGain();
+    lo.type = "sine";
+    lo.frequency.setValueAtTime(115, t0);
+    lo.frequency.exponentialRampToValueAtTime(42, t0 + 0.14);
+    loGain.gain.setValueAtTime(0.0001, t0);
+    loGain.gain.linearRampToValueAtTime(0.075, t0 + 0.006);
+    loGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.15);
+    lo.connect(loGain);
+    loGain.connect(masterGain);
+    lo.start(t0);
+    trackNode(lo, t0 + 0.17);
+  } catch { /* 無視 */ }
+}
+
+// 救急隊到着の少し前に遠くから近づくサイレン（ピー・ポー）
+function playSiren() {
+  if (!soundOn() || !audioCtx || audioCtx.state !== "running") return;
+  stopSiren();
+  try {
+    const t0 = audioCtx.currentTime + 0.02;
+    const stepLen = 0.65;
+    const count = 8; // 4往復（約5.2秒）
+    const total = stepLen * count;
+    const osc = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle";
+    for (let i = 0; i < count; i += 1) {
+      osc.frequency.setValueAtTime(i % 2 === 0 ? 960 : 770, t0 + i * stepLen);
+    }
+    // 遠くから窓越しに近づくようにフィルタと音量を少しずつ上げる
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(850, t0);
+    filter.frequency.linearRampToValueAtTime(2100, t0 + total - 0.5);
+    gain.gain.setValueAtTime(0.002, t0);
+    gain.gain.linearRampToValueAtTime(0.044, t0 + total - 0.55);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + total);
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(masterGain);
+    osc.start(t0);
+    const stopper = () => {
+      try {
+        const now = audioCtx.currentTime;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+        osc.stop(now + 0.1);
+      } catch { /* 無視 */ }
+    };
+    sirenStopper = stopper;
+    activeNodes.add(osc);
+    osc.onended = () => {
+      activeNodes.delete(osc);
+      if (sirenStopper === stopper) sirenStopper = null;
+      try { osc.disconnect(); } catch { /* 無視 */ }
+    };
+    osc.stop(t0 + total + 0.05);
+  } catch { /* 無視 */ }
+}
+
+// 応援や機器が駆けつけたときの短い足音と扉の音
+function playFootsteps() {
+  if (!soundOn() || !audioCtx || audioCtx.state !== "running") return;
+  try {
+    const buf = getNoiseBuffer(audioCtx);
+    const t0 = audioCtx.currentTime + 0.01;
+    // 駆け足の3歩（少しずつ近づく）
+    const steps = [[0, 0.032], [0.13, 0.045], [0.25, 0.058]];
+    for (const [offset, vol] of steps) {
+      const src = audioCtx.createBufferSource();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+      src.buffer = buf;
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(360, t0 + offset);
+      filter.Q.setValueAtTime(2.0, t0 + offset);
+      gain.gain.setValueAtTime(0.0001, t0 + offset);
+      gain.gain.linearRampToValueAtTime(vol, t0 + offset + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + offset + 0.05);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
+      src.start(t0 + offset);
+      trackNode(src, t0 + offset + 0.06);
+    }
+    // 扉が開く軽い「カチャッ・コトッ」
+    const doorAt = t0 + 0.34;
+    const click = audioCtx.createBufferSource();
+    const hp = audioCtx.createBiquadFilter();
+    const cGain = audioCtx.createGain();
+    click.buffer = buf;
+    hp.type = "highpass";
+    hp.frequency.setValueAtTime(1400, doorAt);
+    cGain.gain.setValueAtTime(0.0001, doorAt);
+    cGain.gain.linearRampToValueAtTime(0.025, doorAt + 0.004);
+    cGain.gain.exponentialRampToValueAtTime(0.0001, doorAt + 0.028);
+    click.connect(hp);
+    hp.connect(cGain);
+    cGain.connect(masterGain);
+    click.start(doorAt);
+    trackNode(click, doorAt + 0.04);
+
+    const thud = audioCtx.createBufferSource();
+    const lp = audioCtx.createBiquadFilter();
+    const tGain = audioCtx.createGain();
+    thud.buffer = buf;
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(240, doorAt + 0.02);
+    tGain.gain.setValueAtTime(0.0001, doorAt + 0.02);
+    tGain.gain.linearRampToValueAtTime(0.055, doorAt + 0.03);
+    tGain.gain.exponentialRampToValueAtTime(0.0001, doorAt + 0.095);
+    thud.connect(lp);
+    lp.connect(tGain);
+    tGain.connect(masterGain);
+    thud.start(doorAt + 0.02);
+    trackNode(thud, doorAt + 0.11);
+  } catch { /* 無視 */ }
+}
+
+// 話し手ラベルから役割と個人差のピッチ補正を決める
+function resolveSpeaker(label, fallbackRole) {
+  const clean = (label || "").trim();
+  if (!clean) return {role: fallbackRole, offset: 0};
+  if (/AED/i.test(clean)) return {role: "aed", offset: 0};
+  if (/救急隊/.test(clean)) return {role: "ems", offset: 0};
+  if (/電話|連絡係/.test(clean)) return {role: "phone", offset: 0};
+  if (/同室/.test(clean)) return {role: "bystander", offset: 0};
+  if (/医師/.test(clean)) return {role: "doctor", offset: 0};
+  if (/看護|記録係/.test(clean)) return {role: "nurse", offset: 0};
+  if (/時間切れ/.test(clean)) return {role: "staff", offset: 0};
+  // 現場メンバーの名前（佐藤・田中・渡辺など）なら職種で声を分ける
+  const member = run?.crew?.find(p => clean.startsWith(p.name));
+  if (member) {
+    const role = /医師/.test(member.job) ? "doctor" : /看護/.test(member.job) ? "nurse" : "staff";
+    const offset = ((member.name.charCodeAt(0) % 3) - 1) * 0.04;
+    return {role, offset};
+  }
+  if (/介護|応援|職員/.test(clean)) return {role: "staff", offset: 0};
+  return {role: fallbackRole, offset: 0};
+}
+
+// せりふの「話し手「本文」」を分け、読み上げ用に長いカッコ注釈を省く
+function parseSpeech(rawText, fallbackRole = "leader") {
+  const text = String(rawText || "").trim();
+  if (!text) return null;
+  const match = text.match(/^([^「『\n]{1,20})[「『]([^」』]+)[」』]/);
+  const {role, offset} = match ? resolveSpeaker(match[1], fallbackRole) : {role: fallbackRole, offset: 0};
+  const body = (match ? match[2] : text)
+    .replace(/（[^）]{6,}）/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!body) return null;
+  return {role, offset, body};
+}
+
+function speechSetting() {
+  show("speech", canSpeech || canAudio);
+  const on = soundOn();
+  byId("speech").setAttribute("aria-pressed", String(on));
+  put("speech", "音：" + (on ? "入" : "切"));
+}
+speechSetting();
+
+// 新しいせりふが来たら前の読み上げを打ち切り、話し手に合わせた声で読む
+function speak(words, fallbackRole = "leader") {
+  if (!soundOn() || !canSpeech || !words) return;
+  const parsed = parseSpeech(words, fallbackRole);
+  if (!parsed) return;
+  if (!voicePool.base) refreshVoices();
+  const profile = VOICE_PROFILES[parsed.role] || VOICE_PROFILES.leader;
+  // AED の案内直前は短い電子音を添えて機械らしさを出す
+  if (parsed.role === "aed") playTone(1046, 0.045, 0.032, "sine");
+  const token = ++speakToken;
+  if (speakTimer) {
+    clearTimeout(speakTimer);
+    speakTimer = 0;
+  }
+  const dispatch = () => {
+    if (token !== speakToken || !soundOn()) return;
+    try {
+      const line = new SpeechSynthesisUtterance(parsed.body);
+      line.lang = "ja-JP";
+      line.rate = profile.rate;
+      line.pitch = parsed.role === "aed"
+        ? 1.0
+        : Math.max(0.8, Math.min(1.35, profile.pitch + parsed.offset));
+      const picked = profile.gender === "male"
+        ? (voicePool.male || voicePool.base)
+        : profile.gender === "female"
+          ? (voicePool.female || voicePool.base)
+          : voicePool.base;
+      if (picked) line.voice = picked;
+      if (speech.paused) speech.resume();
+      speech.speak(line);
+    } catch { /* 読み上げできない端末でも画面を止めない。 */ }
+  };
+  try {
+    const busy = Boolean(speech.speaking || speech.pending);
+    speech.cancel();
+    // 発話中に割り込むときだけごく短く空けて cancel 競合を避ける
+    if (busy) speakTimer = setTimeout(dispatch, 35);
+    else dispatch();
+  } catch { /* 無視 */ }
+}
+
+byId("speech").addEventListener("click", () => {
+  saved.voice = !soundOn();
+  speechSetting();
+  save();
+  if (!soundOn()) stopAllSound();
+  else {
+    unlockAudio();
+    speak("音をオンにしました。", "leader");
+  }
+});
+
+const canFullscreen = Boolean(document.fullscreenEnabled && byId("app").requestFullscreen);
+show("full", canFullscreen);
+byId("full").addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await byId("app").requestFullscreen();
+  } catch { /* 全画面を許可しない端末では通常表示。 */ }
+});
+document.addEventListener("fullscreenchange", () => put("full", document.fullscreenElement ? "全画面を戻す" : "全画面"));
+
+function starsText(number) {
+  return "★".repeat(number) + "☆".repeat(3 - number);
+}
+
+function renderHome() {
+  const hasFinishedBLS = Object.values(saved.bestByLevel.bls ?? {}).some(Number.isInteger);
+  const summary = {
+    bls: "胸骨圧迫、AEDの案内、窒息・保護室・電話での対応",
+    acls: "心電図、除細動、原因に応じた治療、本人の意向の確認"
+  };
+  byId("levels").replaceChildren(...Object.entries(LEVELS).map(([level, label]) => {
+    const item = button("");
+    item.className = currentLevel === level ? "ky-primary" : "";
+    item.setAttribute("aria-pressed", String(currentLevel === level));
+    item.append(element("strong", label), element("span", summary[level], "ky-muted"));
+    if (level === "acls" && hasFinishedBLS) item.append(element("span", "おすすめ", "ky-card-status"));
+    item.addEventListener("click", () => {
+      currentLevel = level;
+      renderHome();
+      byId("case-list-title").focus();
+    });
+    return item;
+  }));
+  show("case-list-title", Boolean(currentLevel));
+  show("cases", Boolean(currentLevel));
+  if (!currentLevel) return;
+  put("case-list-title", LEVELS[currentLevel] + "の症例");
+  const best = saved.bestByLevel[currentLevel] ?? {};
+  byId("cases").replaceChildren(...CASES.filter(c => c.level === currentLevel && c.ready).map(c => {
+    const card = element("article", "", "ky-panel ky-card");
+    const title = element("h3", c.title);
+    const tag = element("p", c.place + " " + c.id + "・" + c.person, "ky-muted");
+    card.append(tag, title, element("p", c.preview, "ky-muted"));
+    if (Number.isInteger(best[c.id]) && best[c.id] >= 0 && best[c.id] <= 3) {
+      card.append(element("p", "最高 " + starsText(best[c.id]), "ky-card-status"));
+    }
+    const open = button("この症例を選ぶ");
+    open.setAttribute("aria-label", c.title + "を選ぶ");
+    open.className = "ky-primary";
+    open.addEventListener("click", () => brief(c));
+    card.append(open);
+    return card;
+  }));
+}
+
+function brief(c) {
+  if (!c.ready) return;
+  currentCase = c;
+  put("brief-title", c.title);
+  put("brief-info", c.person + "。 " + c.preview);
+  put("staff", c.staff);
+  put("missing", c.missing);
+  byId("gear").replaceChildren(...c.gear.map(name => element("li", name)));
+  screen("brief", "brief-title");
+}
+
+// 症例開始時に音・効果音の追跡状態を初期化する
+function resetSoundState(targetRun) {
+  soundState.crewCount = targetRun ? targetRun.crew.length : 0;
+  soundState.shockCount = 0;
+  soundState.aedArrived = false;
+  soundState.doctorArrived = false;
+  soundState.sirenPlayed = false;
+  soundState.lastReply = "";
+  soundState.lastExcess = 0;
+  soundState.lastTimeouts = 0;
+  soundState.lastBeatIndex = null;
+}
+
+function begin() {
+  cancelAnimationFrame(frameId);
+  stopAllSound();
+  run = createRun(currentCase);
+  if (!run) return;
+  unlockAudio();
+  resetSoundState(run);
+  pointerOnChest = null;
+  spaceOnChest = false;
+  selectedPerson = openOrder = null;
+  crewKey = pickerKey = "";
+  crewNodes.clear();
+  roleNodes.clear();
+  byId("crew").replaceChildren();
+  byId("role-buttons").replaceChildren();
+  byId("team-details").open = false;
+  put("run-level", LEVELS[run.case.level]);
+  byId("log").replaceChildren();
+  byId("live-record").open = true;
+  byId("live-details").insertBefore(byId("live-record"), byId("live-details").lastElementChild);
+  put("live-gear", run.case.gear.join("、") + "。" + run.case.missing);
+  put("notice", "");
+  logCount = 0;
+  renderedStep = voiceStep = voiceNotice = null;
+  show("monitor", advanced(run));
+  show("handoff", false);
+  show("options", true);
+  show("team", true);
+  screen("run");
+  renderRun();
+  byId("situation").focus({preventScroll: true});
+  lastFrame = performance.now();
+  frameId = requestAnimationFrame(frame);
+}
+
+function updateLog() {
+  const list = byId("log");
+  if (logCount === run.log.length) return;
+  while (logCount < run.log.length) {
+    list.append(logItem(run.log[logCount]));
+    logCount += 1;
+  }
+  if (byId("live-record").open) list.scrollTop = list.scrollHeight;
+}
+
+function logItem(entry) {
+  const li = element("li");
+  if (entry.missing) li.append(element("span", entry.label, "ky-muted"));
+  else li.append(element("time", clock(entry.at)), document.createTextNode(" " + entry.label));
+  return li;
+}
+
+function sync(timestamp = performance.now()) {
+  if (timestamp <= lastFrame) return;
+  if (!document.hidden) advance(run, (timestamp - lastFrame) / 1000);
+  lastFrame = timestamp;
+}
+
+function press(choice, stepId, expectedRun) {
+  if (run !== expectedRun || run.phase !== "run") return;
+  unlockAudio();
+  sync();
+  if (run.phase !== "run" || run.stageSeq !== stepId || run.hold) return;
+  advanceChoice(run, choice);
+  renderRun();
+  if (run.stageSeq !== stepId && run.phase === "run") byId("situation").focus({preventScroll: true});
+}
+
+function renderChoices() {
+  const step = currentStep(run);
+  if (renderedStep !== run.stageSeq) {
+    const stepId = run.stageSeq;
+    const expectedRun = run;
+    byId("options").replaceChildren(...shuffled(step.choices ?? []).map(choice => {
+      const item = button(choice.t);
+      item.addEventListener("click", () => press(choice, stepId, expectedRun));
+      return item;
+    }));
+    renderedStep = stepId;
+  }
+  for (const item of byId("options").children) item.disabled = Boolean(run.hold);
+}
+
+function setBar(name, value) {
+  byId(name + "-bar").value = Math.min(1, Math.max(0, value));
+}
+
+function renderTimers() {
+  put("clock", clock(run.now));
+  const isArrived = run.phase === "handoff";
+  const sent = run.callAt !== null;
+  const remaining = sent ? Math.max(0, run.arrivalAt - run.now) : 0;
+  put("arrival", isArrived ? "到着" : sent ? "あと " + clock(Math.ceil(remaining - EPSILON)) : "通報前");
+  setBar("arrival", sent ? remaining / run.case.eta : 0);
+  let label = "指示の残り";
+  let status = "";
+  let fraction = 0;
+  const step = currentStep(run);
+  const hasRecorder = Boolean(holder(run, "record"));
+  if (isArrived) {
+    label = "引き継ぎ";
+    status = "記録を確認";
+  } else if (run.hold) {
+    status = run.hold.timeout ? "時間切れ" : "指示を確認中";
+    fraction = run.hold.timeout ? 0 : 1 - (run.used / (step.limit ?? 1));
+  } else if (step.wait) {
+    const departure = waitDeparture(run, step);
+    const endsAt = Math.min(departure, run.arrivalAt, step.drugNext && hasRecorder ? run.drugAt : Infinity);
+    const next = Math.max(0, endsAt - run.now);
+    const span = step.at === "aed" ? run.case.aedDelay : step.at === "arrival" ? run.case.eta :
+      step.at === "breath" ? 30 * BEAT : MEDICINE.cycle;
+    label = step.at === "aed" ? deviceName(run) + "待ち" : step.at === "arrival" ? run.comfortAt !== null ? "看取り" : "見守り" :
+      step.at === "breath" ? "最初の胸骨圧迫" : "次の確認まで";
+    status = "▶▶ " + clock(Math.ceil(next - EPSILON));
+    fraction = next / span;
+    if (step.at === "cycle" && !hasRecorder) {
+      label = "圧迫の待機";
+      status = "▶▶ 倍速";
+      fraction = 0;
+    }
+  } else {
+    const left = Math.max(0, step.limit - run.used);
+    status = Math.ceil(left) + "秒";
+    fraction = left / step.limit;
+  }
+  put("deadline-label", label);
+  put("deadline", status);
+  setBar("deadline", fraction);
+  byId("deadline-block").classList.toggle("ky-urgent", !isArrived && !step.wait && fraction < .35);
+}
+
+function renderHandoff() {
+  if (!byId("handoff").hidden) return;
+  stopSiren();
+  soundState.lastBeatIndex = null;
+  speak("救急隊「到着しました。引き継ぎをお願いします」", "ems");
+  ["scene", "options", "team", "self", "wait-actions", "notice"].forEach(id => show(id, false));
+  show("handoff", true);
+  const recordPanel = byId("live-record");
+  recordPanel.open = true;
+  byId("handoff-record").append(recordPanel);
+  const fields = byId("handoff-options");
+  fields.replaceChildren(...run.handoff.map(card => {
+    const row = element("label", "", "ky-check-row");
+    const input = element("input");
+    input.type = "checkbox";
+    input.value = card.id;
+    row.append(input, element("span", card.text));
+    return row;
+  }));
+  byId("handoff-title").focus({preventScroll: true});
+}
+
+function orderLabel(role) {
+  const labels = {
+    swap: "交代して", readback: "復唱して", plan: "次の確認時刻を共有",
+    unnecessary: "いま血圧を測って", vague: "誰か何かして"
+  };
+  return labels[role] ?? roleName(run, role);
+}
+
+function giveOrder(role, name) {
+  if (!run || run.phase !== "run") return;
+  unlockAudio();
+  sync();
+  if (run.phase !== "run") return renderRun();
+  const person = run.crew.find(member => member.name === name);
+  teamOrder(run, role, person);
+  openOrder = null;
+  renderRun();
+}
+
+function chooseRole(role) {
+  if (!run || run.phase !== "run") return;
+  sync();
+  if (run.phase !== "run") return renderRun();
+  if (role === "vague" || role === "unnecessary" || selectedPerson) {
+    giveOrder(role, selectedPerson);
+  } else if (candidates(run, role).length) {
+    openOrder = openOrder === role ? null : role;
+    renderTeam();
+    if (openOrder) byId("order-picker").scrollIntoView({block: "nearest"});
+  }
+}
+
+function renderPicker() {
+  const people = openOrder ? candidates(run, openOrder) : [];
+  const key = JSON.stringify([openOrder, people.map(person => person.name)]);
+  if (key === pickerKey) return;
+  pickerKey = key;
+  show("order-picker", Boolean(openOrder));
+  if (!openOrder) return;
+  put("order-title", people.length ? "「" + orderLabel(openOrder) + "」を誰に頼みますか？" : "手が空いている人がいません。");
+  const role = openOrder;
+  byId("order-people").replaceChildren(...people.map(person => {
+    const item = button(person.name + "さん");
+    item.addEventListener("click", () => giveOrder(role, person.name));
+    return item;
+  }));
+}
+
+function renderTeam() {
+  const snapshot = JSON.stringify([selectedPerson, run.crew.map(person => [
+    person.name, person.role, person.pending?.role, person.fetching, person.joined !== undefined && run.now - person.joined < 18
+  ])]);
+  if (snapshot !== crewKey) {
+    crewKey = snapshot;
+    for (const person of run.crew) {
+      let card = crewNodes.get(person.name);
+      if (!card) {
+        card = button("");
+        card.className = "ky-person";
+        card.append(element("b", person.name + "・" + person.job), element("span"));
+        card.addEventListener("click", () => {
+          selectedPerson = selectedPerson === person.name ? null : person.name;
+          openOrder = null;
+          byId("team-details").open = Boolean(selectedPerson) || byId("team-details").open;
+          renderTeam();
+        });
+        crewNodes.set(person.name, card);
+        byId("crew").append(card);
+      }
+      card.setAttribute("aria-pressed", String(selectedPerson === person.name));
+      card.toggleAttribute("data-new", person.joined !== undefined && run.now - person.joined < 18);
+      const status = person.pending ? "応答待ち" : person.fetching ? "通報・機器の手配中" : roleName(run, person.role) ?? "手が空いています";
+      card.lastElementChild.textContent = status;
+    }
+  }
+  put("player", run.compressor === "self" ? "自分・リーダー／圧迫" : "自分・リーダー");
+  put("calm-value", Math.round(run.calm) + " / 100");
+  byId("calm").value = run.calm;
+  const help = !freePeople(run).length && !candidates(run, "swap").length
+    ? "手が空いている人がいません。"
+    : selectedPerson ? selectedPerson + "さんに頼む役割を選んでください。" : "人の札か役割を選んでください。";
+  put("team-help", help);
+  put("record-status", holder(run, "record") ? holder(run, "record").name + "さんが記録中" : "記録係なし");
+  for (const role of teamRoles(run)) {
+    let item = roleNodes.get(role);
+    if (!item) {
+      item = button(orderLabel(role));
+      item.addEventListener("click", () => chooseRole(role));
+      roleNodes.set(role, item);
+      byId("role-buttons").append(item);
+    }
+    const activeArrest = run.pressAt !== null && cprEndedAt(run) === null;
+    const needsArrest = ["swap", "standby", "plan"].includes(role);
+    const canPick = role === "vague" || role === "unnecessary" || candidates(run, role).length > 0;
+    item.disabled = !canPick || (needsArrest && !activeArrest);
+    if (!canPick && role !== "readback") item.title = "手が空いている人がいません";
+    else item.removeAttribute("title");
+  }
+  byId("quick-swap").disabled = !candidates(run, "swap").length;
+  renderPicker();
+}
+
+const tempoPosition = rate => Math.min(100, Math.max(0, (rate - 60) / 100 * 100));
+const zone = byId("tempo-zone").style;
+zone.left = tempoPosition(MEDICINE.rateMin) + "%";
+zone.width = tempoPosition(MEDICINE.rateMax) - tempoPosition(MEDICINE.rateMin) + "%";
+
+function renderSelf() {
+  const visible = run.compressor === "self";
+  show("self", visible);
+  if (!visible) return;
+  const self = run.self;
+  const enabled = selfAvailable(run);
+  byId("chest").setAttribute("aria-disabled", String(!enabled));
+  show("pads", run.pads);
+  const age = self.last === null ? Infinity : run.real - self.last;
+  const rate = enabled && age < 1.25 ? self.rate : null;
+  put("tempo-value", "目安 " + MEDICINE.rateMin + "〜" + MEDICINE.rateMax + "回/分" +
+    (rate === null ? "" : " ／ " + Math.round(rate) + "回/分"));
+  show("tempo-mark", rate !== null);
+  if (rate !== null) byId("tempo-mark").style.left = tempoPosition(rate) + "%";
+  put("self-help", enabled ? "胸かスペースキーを押し続ける。指示を出すたびに1拍抜けます。" :
+    "胸から手を離します。再開の指示が出たら、もう一度押します。");
+  const pulse = enabled && age < .38 ? Math.sin(Math.PI * age / .38) : 0;
+  const strength = {normal: .026, soft: .01, still: 0}[motionSetting()] ?? 0;
+  const scale = (1 - pulse * strength).toFixed(4);
+  for (const id of ["torso", "pads", "hands"]) byId(id).style.transform = "scale(" + scale + ")";
+  byId("beat-ring").style.opacity = (.36 + pulse * (strength === 0 ? .50 : .33)).toFixed(3);
+}
+
+function renderRun() {
+  renderTimers();
+  updateLog();
+  const rhythm = run.phase === "handoff" ? run.lastRhythm : rhythmOf(run);
+  put("monitor-label", rhythm === "off" ? "心電図 未接続" : "心電図");
+  if (run.phase === "handoff") {
+    renderHandoff();
+    return;
+  }
+  show("scene", true);
+  show("notice", Boolean(run.notice && run.now - run.notice.at < 30));
+  const step = currentStep(run);
+  const remote = run.case.doctorDelay && !run.doctorArrived;
+  const doctorETA = Number.isFinite(run.doctorAt) ? "・医師まで " + clock(Math.ceil(run.doctorAt - run.now - EPSILON)) : "";
+  put("context", remote ? "電話で指示" + doctorETA : run.case.place);
+  let status = "";
+  if (run.comfortAt !== null) status = "看取りのケア中";
+  else if (run.roscAt !== null) status = "普段どおりの呼吸あり";
+  else if (run.pressAt !== null) {
+    if (step.pause || run.hold?.interrupt || (run.compressor === "self" && run.real >= run.self.activeUntil)) status = "圧迫中断";
+    else status = "圧迫中" + (run.compressor === "self" ? "・自分" : run.compressor === "automatic" ? "・代行" : "・" + run.compressor + "さん");
+  }
+  put("press-status", status);
+  put("situation", step.situation ?? (step.at === "arrival" ? "呼吸を見守りながら救急隊を待ちます。" :
+    step.at === "aed" ? "胸骨圧迫を続けます。" + deviceName(run) + "が向かっています。" :
+    "胸骨圧迫を続けます。"));
+  put("cue", step.cue ?? (step.at === "arrival" ? "記録と本人の意向が分かる書類を手元に。" :
+    run.breaths ? "圧迫30回に人工呼吸を2回。" : ""));
+  put("reply", run.reply);
+  byId("reply").toggleAttribute("data-warning", run.warning);
+  show("wait-actions", Boolean(step.drugNext && !run.hold));
+  renderChoices();
+  renderTeam();
+  renderSelf();
+  syncSoundEvents(step, remote);
+}
+
+// 場面の変化・到着・充電・ショック・サイレン・せりふを音に同期する
+function syncSoundEvents(step, remote) {
+  let arrivedNow = false;
+  if (run.crew.length > soundState.crewCount) {
+    soundState.crewCount = run.crew.length;
+    arrivedNow = true;
+  }
+  if (run.doctorArrived && !soundState.doctorArrived) {
+    soundState.doctorArrived = true;
+    arrivedNow = true;
+  }
+  if (run.aedArrival !== null && !soundState.aedArrived) {
+    soundState.aedArrived = true;
+    arrivedNow = true;
+  }
+  if (arrivedNow) playFootsteps();
+
+  if (run.shocks.length > soundState.shockCount) {
+    soundState.shockCount = run.shocks.length;
+    playShock();
+  }
+
+  // 救急隊到着の少し前から、遠くから近づくサイレンを1回だけ鳴らす
+  if (!soundState.sirenPlayed && run.callAt !== null &&
+      Number.isFinite(run.arrivalAt) && run.arrivalAt - run.now <= 36) {
+    soundState.sirenPlayed = true;
+    playSiren();
+  }
+
+  const timeouts = run.timeouts ?? 0;
+  const replyChanged = Boolean(run.reply) &&
+    (run.reply !== soundState.lastReply || run.excess !== soundState.lastExcess || timeouts !== soundState.lastTimeouts);
+  soundState.lastReply = run.reply;
+  soundState.lastExcess = run.excess;
+  soundState.lastTimeouts = timeouts;
+
+  const defaultRole = remote ? "phone" : "nurse";
+  if (run.stageSeq !== voiceStep) {
+    voiceStep = run.stageSeq;
+    const isShockStep = Boolean(step.clear && step.choices?.some(c => c.effect === "shock" || c.effect === "failedShock"));
+    if (isShockStep) playCharge();
+    else if (!advanced(run) && step.clear) playAnalyzeCue();
+
+    if (step.voice) speak("AED「" + step.voice + "」", "aed");
+    else if (step.cue && /[「『]/.test(step.cue)) speak(step.cue, defaultRole);
+    else if (step.situation && /[「『]/.test(step.situation)) speak(step.situation, defaultRole);
+    else if (step.wait) {
+      if (replyChanged) speak(run.reply, defaultRole);
+    } else if (step.limit === MEDICINE.rhythmCheck && step.cue && /息|胸|呼吸/.test(step.cue)) {
+      speak(step.cue, defaultRole);
+    } else if (step.situation) {
+      speak(step.situation, "leader");
+    }
+  } else if (replyChanged) {
+    const role = /さん、/.test(run.reply) ? "leader" : (remote ? "phone" : "staff");
+    speak(run.reply, role);
+  }
+
+  if (run.notice && run.notice.number !== voiceNotice) {
+    voiceNotice = run.notice.number;
+    put("notice", run.notice.name + "・記録係「" + run.notice.message + "」");
+    speak(run.notice.name + "・記録係「" + run.notice.message + "」", "nurse");
+  }
+}
+
+// 心拍再開（sinus波形）中だけ、心電図モニターの規則的な電子音を波形の周期に合わせて鳴らす
+function tickMonitorBeep(timestamp) {
+  const activeSinus = Boolean(run && run.phase === "run" && advanced(run) &&
+    rhythmOf(run) === "sinus" && !document.hidden);
+  if (!activeSinus) {
+    soundState.lastBeatIndex = null;
+    return;
+  }
+  const beatIndex = Math.floor((timestamp / 1000 - 0.265) / 0.82);
+  if (soundState.lastBeatIndex === null) {
+    soundState.lastBeatIndex = beatIndex;
+    return;
+  }
+  if (beatIndex > soundState.lastBeatIndex) {
+    soundState.lastBeatIndex = beatIndex;
+    playMonitorBeep();
+  }
+}
+
+const chest = byId("chest");
+chest.addEventListener("pointerdown", event => {
+  if (!run || pointerOnChest !== null || event.button !== 0 || byId("self").hidden) return;
+  sync();
+  if (!selfAvailable(run)) return;
+  event.preventDefault();
+  pointerOnChest = event.pointerId;
+  chest.setPointerCapture(event.pointerId);
+  holdChest(run);
+  renderRun();
+});
+
+function releaseChest(event) {
+  if (event.pointerId !== pointerOnChest) return;
+  pointerOnChest = null;
+  if (run && !spaceOnChest) {
+    sync();
+    letGo(run);
+  }
+}
+for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) chest.addEventListener(event, releaseChest);
+
+window.addEventListener("keydown", event => {
+  if (event.code !== "Space" || !run || byId("self").hidden || event.target.closest?.("select,input,summary")) return;
+  event.preventDefault();
+  if (event.repeat || spaceOnChest) return;
+  sync();
+  if (!selfAvailable(run)) return;
+  spaceOnChest = true;
+  holdChest(run);
+  renderRun();
+});
+window.addEventListener("keyup", event => {
+  if (event.code !== "Space" || !spaceOnChest) return;
+  spaceOnChest = false;
+  if (run && pointerOnChest === null) {
+    sync();
+    letGo(run);
+  }
+});
+function clearInputs() {
+  pointerOnChest = null;
+  spaceOnChest = false;
+  if (document.hidden) stopAllSound();
+  if (!run) return;
+  letGo(run);
+  lastFrame = performance.now();
+}
+window.addEventListener("blur", clearInputs);
+window.addEventListener("pagehide", stopAllSound);
+document.addEventListener("visibilitychange", clearInputs);
+
+byId("quick-swap").addEventListener("click", () => {
+  selectedPerson = null;
+  chooseRole("swap");
+});
+byId("drug-clock").addEventListener("click", () => {
+  if (!run || run.phase !== "run") return;
+  unlockAudio();
+  sync();
+  if (run.phase !== "run") return renderRun();
+  checkDrugClock(run);
+  renderRun();
+});
+
+const wave = byId("wave");
+const ctx = wave.getContext("2d");
+
+function draw(timestamp) {
+  if (!ctx) return;
+  const rect = wave.getBoundingClientRect();
+  const ratio = Math.min(2, window.devicePixelRatio || 1);
+  const width = Math.round(rect.width * ratio);
+  const height = Math.round(rect.height * ratio);
+  if (!width || !height) return;
+  if (wave.width !== width) wave.width = width;
+  if (wave.height !== height) wave.height = height;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const w = width / ratio, h = height / ratio;
+  ctx.clearRect(0, 0, w, h);
+  ctx.beginPath();
+  ctx.strokeStyle = "#254048";
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= w; x += 14) {
+    ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, h);
+  }
+  for (let y = Math.round(h / 2) % 14; y < h; y += 14) {
+    ctx.moveTo(0, y + .5); ctx.lineTo(w, y + .5);
+  }
+  ctx.stroke();
+  const rhythm = (run.phase === "handoff" ? run.lastRhythm : rhythmOf(run)) ?? "off";
+  ctx.strokeStyle = rhythm === "off" ? "#789794" : "#92f0bb";
+  ctx.lineWidth = 1.8;
+  ctx.setLineDash(rhythm === "off" ? [4, 5] : []);
+  ctx.beginPath();
+  const offset = motionSetting() === "still" ? 2 : timestamp / 1000;
+  for (let x = 0; x <= w; x += 1) {
+    const value = rhythm === "off" ? 0 : signal(rhythm, offset + (x - w) / 85);
+    const y = h / 2 - value * h * .47;
+    if (x === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function frame(timestamp) {
+  if (!run || run.phase === "results") return;
+  sync(timestamp);
+  renderRun();
+  if (advanced(run)) {
+    draw(timestamp);
+    tickMonitorBeep(timestamp);
+  }
+  frameId = requestAnimationFrame(frame);
+}
+
+function resultCards(stats) {
+  const seconds = value => value === null ? "未実施" : Math.round(value) + "秒";
+  const shock = stats.firstShock !== null ? clock(stats.firstShock) + "（機器到着後 " +
+    seconds(stats.firstShock - run.aedArrival) + "）" : shockable(run.case.firstRhythm) ? "未実施" : "適応なし";
+  const onTime = value => value == null ? "未実施" : clock(value);
+  const roles = ["compress", "device", "route", "standby", "airway", "medicine", "family"]
+    .filter(role => run.rolesAt[role] != null)
+    .sort((a, b) => run.rolesAt[a] - run.rolesAt[b])
+    .map(role => roleName(run, role) + " " + clock(run.rolesAt[role]));
+  const cards = [
+    ["反応なしから圧迫", seconds(stats.pressDelay), "練習目標 10秒以内"],
+    ["最初のショック", shock, "発見からの経過"],
+    ["胸骨圧迫の割合", stats.fraction.toFixed(1) + "%", "練習目標 80%以上"],
+    ["圧迫のテンポ", stats.quality.toFixed(1) + "%", "100〜120回/分に入った圧迫の時間割合"],
+    ["10秒を超えた中断", stats.longPauses + "回", "中断をできるだけ短くする"],
+    ["圧迫の交代", run.swaps + "回", "約2分での交代 " + run.timelySwaps + "回"],
+    ["現場の落ち着き", Math.round(stats.calm) + " / 100", "対応中の平均・余計な指示 " + run.excess + "回"],
+    ["役割を決めた時刻", roles.length + "役", roles.length ? roles.join(" ／ ") : "初回の担当時刻を表示します"],
+    ["記録係を置いた時刻", onTime(stats.recorderAt), "担当がいた時間 " + Math.round(stats.recordCoverage * 100) + "%"],
+    ["救急隊への引き継ぎ", stats.correctSent + " / " + stats.handoffTotal + "項目", "誤って選んだ項目 " + stats.wrongSent + "件。星には記録係も反映"]
+  ];
+  if (run.case.self) {
+    const tempo = run.self.samples ? Math.round(100 * run.self.inRange / run.self.samples) + "%" : "測定なし";
+    cards.splice(4, 0,
+      ["自分で押したテンポ", tempo, "100〜120回/分に入った拍の割合"],
+      ["自分で押していた間の中断", seconds(run.self.down), "指示で抜けた拍 " + run.self.missed + "拍"]);
+  }
+  if (run.case.endOfLife) {
+    cards.push(["本人の意向", run.recordsReviewed ? "記録を確認" : "確認途中",
+      run.comfortAt === null ? "到着まで蘇生を継続" : clock(run.comfortAt) + " に看取りのケアに移行"]);
+  }
+  if (advanced(run) && run.comfortAt === null) {
+    cards.splice(6, 0,
+      ["アドレナリン初回", seconds(stats.firstDoseDelay),
+        shockable(run.case.firstRhythm) ? "ショックが効かないと分かってから" : "ショック非適応のリズム確認から"],
+      ["アドレナリンの間隔", stats.doseGaps.length ? atTimes(stats.doseGaps) : "追加なし", "目安 3〜5分" + (stats.doseOK ? "" : "。投与時期を見直す")],
+      ["薬を入れる経路", run.drugRoute ? run.drugRoute + "を確保" : "未確保",
+        run.amio ? "アミオダロンを投与" : "静脈路を優先"],
+      ["原因の見当", run.cause ? "確認した" : "未確認", run.case.possibleCause],
+      ["心拍再開後", run.roscAt === null ? "心拍再開なし" : run.post ? "発熱予防・12誘導・転院準備" : "再開後の指示なし", "呼吸と血圧を監視する"]);
+  }
+  return cards;
+}
+
+function resultTimeline(stats) {
+  const track = byId("track");
+  track.replaceChildren();
+  const total = (cprEndedAt(run) ?? run.arrivalAt) - run.pressAt;
+  if (run.pressAt !== null && total > 0) {
+    for (const span of run.periods) {
+      const block = element("span", "", span.on ? "ky-on" : "");
+      block.style.flexGrow = String(span.end - span.start);
+      track.append(block);
+    }
+    track.setAttribute("aria-label", "胸骨圧迫の割合 " + stats.fraction.toFixed(1) + "%");
+  }
+  put("track-caption", "緑は圧迫中。赤は人工呼吸やリズム確認、指示の遅れなどで圧迫が止まった時間です。");
+}
+
+function finish() {
+  if (run?.phase !== "handoff") return;
+  sync();
+  const selected = new Set([...byId("handoff-options").querySelectorAll("input:checked")].map(input => input.value));
+  const stats = measure(run, selected);
+  run.phase = "results";
+  cancelAnimationFrame(frameId);
+  stopAllSound();
+  const level = run.case.level;
+  const best = saved.bestByLevel[level] ?? {};
+  saved.bestByLevel[level] = {...best, [run.case.id]: Math.max(Number(best[run.case.id]) || 0, stats.stars)};
+  show("bls-guide", level === "bls");
+  show("acls-guide", level === "acls");
+  save();
+  put("stars", starsText(stats.stars));
+  byId("stars").setAttribute("aria-label", "星" + stats.stars + "つ");
+  byId("metrics").replaceChildren(...resultCards(stats).map(([label, value, goal]) => {
+    const item = element("article", "", "ky-panel");
+    item.append(element("h3", label), element("p", value, "ky-metric-value"), element("p", goal, "ky-muted"));
+    return item;
+  }));
+  resultTimeline(stats);
+  put("takeaway", run.case.takeaway);
+  const caseDetails = run.case.details ?? [];
+  byId("case-details").replaceChildren(...caseDetails.map(text => element("li", text)));
+  show("case-details", caseDetails.length > 0);
+  put("after-handoff", run.case.afterHandoff ?? "");
+  show("after-handoff", Boolean(run.case.afterHandoff));
+  byId("result-log").replaceChildren(...run.log.map(logItem));
+  byId("check-review").replaceChildren(...run.handoff.filter(card => card.ok || selected.has(card.id)).map(card => {
+    const status = card.ok ? selected.has(card.id) ? "伝えた" : "伝え忘れ" : "記録と違う";
+    return element("li", status + " ／ " + card.text);
+  }));
+  screen("results", "result-title");
+}
+
+byId("start").addEventListener("click", begin);
+byId("finish").addEventListener("click", finish);
+byId("retry").addEventListener("click", () => brief(currentCase));
+byId("back").addEventListener("click", () => {
+  if (run?.phase === "run" && !confirm("いまの対応を終えて、症例一覧に戻りますか？")) return;
+  cancelAnimationFrame(frameId);
+  stopAllSound();
+  run = null;
+  renderHome();
+  screen("home");
+});
+
+window.__feedbackWhere = () => currentCase ? currentCase.title : "症例一覧";
+renderHome();
+</script>
+
+</body>
+</html>

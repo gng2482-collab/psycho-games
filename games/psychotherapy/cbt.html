@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261129084708">
+<meta name="app-version" content="20261202082108">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -59,11 +59,16 @@ function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){
  if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
 function upd(){a.href=FB+encodeURIComponent(where());}
 upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>認知行動療法の道場</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
 <style>
-/* Layout: 見出し＋5つのモード。どのモードも1枚の「面接ノート」の上で進む。最大幅900px */
+/* Layout: 見出し＋入口カード＋5つのモード。全画面（html.is-max）時は1問分が1画面に収まる */
 :root{
   --paper:#eef3ef; --panel:#fbfdfb; --ink:#1b2620; --muted:#5a6a60; --line:#c8d6cc;
   --accent:#2c7a57; --accent-ink:#fff; --good:#2c7a57; --bad:#c0392b; --mid:#b07a12;
@@ -172,25 +177,155 @@ h3{margin:0;font-size:var(--fs-m)}
 .card[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .foot{margin-top:28px;font-size:var(--fs-xs);color:var(--muted);max-width:60em}
 
-/* === 見て分かる CBT 図解ラボ・スマホ押しやすさ改善（Gemini 担当） === */
-.chip,.card,.seg button{min-height:44px;touch-action:manipulation}
+/* === 見て分かる CBT 図解ラボ・挿絵・考えてから出す・全画面・短く楽しく（Gemini 担当） === */
+.chip,.card,.seg button,.mode,.opt,.btn{min-height:44px;touch-action:manipulation}
 @media (max-width:520px){.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.seg button{padding:0 4px;font-size:.76rem}}
-:root{--cbt-stage:#f1f6f3;--cbt-bad-soft:color-mix(in srgb,var(--bad) 10%,var(--panel));--cbt-good-soft:color-mix(in srgb,var(--good) 11%,var(--panel));--cbt-mid-soft:color-mix(in srgb,var(--mid) 12%,var(--panel));--cbt-water:#dcebf5;--cbt-ice:#ffffff;--cbt-deep:#bed7ea}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cbt-stage:#151e18;--cbt-water:#172734;--cbt-ice:#2c3d4d;--cbt-deep:#1e3447}}
+:root{
+  --cbt-stage:#f1f6f3;
+  --cbt-bad-soft:color-mix(in srgb,var(--bad) 10%,var(--panel));
+  --cbt-good-soft:color-mix(in srgb,var(--good) 11%,var(--panel));
+  --cbt-mid-soft:color-mix(in srgb,var(--mid) 12%,var(--panel));
+  --cbt-water:#dcebf5;--cbt-ice:#ffffff;--cbt-deep:#bed7ea;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--cbt-stage:#151e18;--cbt-water:#172734;--cbt-ice:#2c3d4d;--cbt-deep:#1e3447}
+}
 :root[data-theme="dark"]{--cbt-stage:#151e18;--cbt-water:#172734;--cbt-ice:#2c3d4d;--cbt-deep:#1e3447}
 
-.cbt-top-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.cbt-theme-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:0 11px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:var(--fs-xs);font-weight:700;cursor:pointer;white-space:nowrap;touch-action:manipulation}
-.cbt-theme-btn:hover{border-color:var(--accent)}
-.cbt-theme-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:420px){.cbt-theme-lbl{display:none}.cbt-theme-btn{padding:0;width:44px}}
+/* 上部ツールバー */
+.cbt-top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cbt-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cbt-tbtn,.cbt-theme-btn{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  min-width:44px;min-height:44px;padding:0 11px;border-radius:999px;
+  border:1.5px solid var(--line);background:var(--panel);color:var(--ink);
+  font:inherit;font-size:var(--fs-xs);font-weight:700;cursor:pointer;white-space:nowrap;touch-action:manipulation;
+}
+.cbt-tbtn:hover,.cbt-theme-btn:hover{border-color:var(--accent)}
+.cbt-tbtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.cbt-tbtn svg,.cbt-theme-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cbt-max-meta{display:none;font-family:var(--f-display);font-size:var(--fs-s);color:var(--accent)}
+@media (max-width:480px){.cbt-theme-lbl{display:none}.cbt-theme-btn{padding:0;width:44px}}
 
-.cbt-lab{margin-top:16px;background:var(--panel);border:1.5px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 2px 10px color-mix(in srgb,var(--ink) 7%,transparent)}
+/* 入口カード（短く・楽しく） */
+.cbt-entry-card{
+  background:var(--panel);border:2px solid var(--accent);border-radius:12px;
+  padding:12px 14px;display:grid;gap:10px;
+  box-shadow:0 6px 18px -10px color-mix(in srgb,var(--accent) 30%,transparent);
+}
+.cbt-entry-grid{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:12px;align-items:center}
+@media (max-width:640px){.cbt-entry-grid{grid-template-columns:1fr}}
+.cbt-entry-main{display:grid;gap:8px;align-content:start}
+.cbt-entry-badges{display:flex;flex-wrap:wrap;gap:6px}
+.cbt-ebadge{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;
+  font-size:var(--fs-xs);font-weight:700;background:var(--accent-soft);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));
+}
+.cbt-entry-lead{font-size:var(--fs-s);line-height:1.55;color:var(--ink);font-weight:700}
+.cbt-entry-acts{display:flex;flex-wrap:wrap;gap:8px}
+.cbt-entry-start{
+  font:inherit;font-weight:700;min-height:46px;padding:8px 16px;border-radius:8px;border:0;
+  background:var(--accent);color:var(--accent-ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 60%,#000);touch-action:manipulation;
+}
+.cbt-entry-start:hover{filter:brightness(1.05)}
+.cbt-entry-sub{
+  font:inherit;font-size:var(--fs-xs);font-weight:700;min-height:46px;padding:8px 13px;border-radius:8px;
+  border:1.5px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;touch-action:manipulation;
+}
+details.cbt-howto,details.cbt-more{
+  border:1px solid var(--line);border-radius:8px;background:var(--cbt-stage);padding:4px 10px;font-size:var(--fs-xs);
+}
+details.cbt-howto>summary,details.cbt-more>summary{
+  min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;color:var(--accent);
+  list-style:none;user-select:none;touch-action:manipulation;
+}
+details.cbt-howto>summary::-webkit-details-marker,details.cbt-more>summary::-webkit-details-marker{display:none}
+.cbt-howto-body,.cbt-more-body{padding:6px 0 8px;border-top:1px dashed var(--line);display:grid;gap:6px;color:var(--ink);line-height:1.55}
+
+/* 生成挿絵（window.IMG）と場面カード */
+.cbt-scene-card{
+  background:var(--cbt-stage);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;
+  display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:10px;align-items:center;
+}
+@media (max-width:560px){.cbt-scene-card{grid-template-columns:1fr}}
+.cbt-illust-wrap{
+  position:relative;width:100%;aspect-ratio:16/10;min-height:104px;max-height:146px;
+  border-radius:8px;border:1.5px solid var(--line);background:var(--panel);overflow:hidden;
+}
+.cbt-illust-img{width:100%;height:100%;object-fit:cover;display:block}
+/* 挿絵がまだ無い枠（仮の文字だけ）は出さない。場面の説明文は残す（11-29 Claude） */
+.cbt-illust-wrap:has(.cbt-illust-ph){display:none}
+.cbt-illust-ph{
+  width:100%;height:100%;padding:10px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--panel)),color-mix(in srgb,var(--line) 32%,var(--panel)));
+  display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:var(--fs-xs);color:var(--ink);
+}
+.cbt-illust-ov{
+  position:absolute;inset:auto 0 0 0;padding:4px 7px;
+  background:linear-gradient(to top,rgba(0,0,0,.62),transparent);
+  display:flex;align-items:center;justify-content:space-between;gap:4px;pointer-events:none;
+}
+.cbt-ov-tag{
+  font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:999px;
+  background:color-mix(in srgb,var(--panel) 94%,transparent);color:var(--ink);border:1px solid var(--accent);
+}
+.cbt-scene-info{display:grid;gap:4px;align-content:start;font-size:var(--fs-xs);line-height:1.45}
+.cbt-scene-info b{font-size:var(--fs-s);color:var(--accent)}
+
+/* 考えてから出す（選択肢を表示ボタン） */
+.reveal-box{
+  font:inherit;font-weight:700;width:100%;min-height:48px;padding:10px 14px;
+  border:2px dashed var(--accent);border-radius:8px;
+  background:var(--accent-soft);color:var(--accent);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;
+  touch-action:manipulation;
+}
+.reveal-box:hover{background:color-mix(in srgb,var(--accent) 18%,var(--panel))}
+.reveal-box small{font-weight:400;font-size:var(--fs-xs);color:var(--muted)}
+.cbt-opt-k{
+  display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;
+  margin-right:6px;border-radius:4px;background:var(--strip);border:1px solid var(--line);
+  font-family:var(--f-display);font-size:.74rem;color:var(--muted);vertical-align:middle;
+}
+/* 答え終わった問いは、正解とあなたの答え以外の選択肢（.opt.dim）をたたむ */
+.opts.is-answered .opt.dim{display:none}
+.cbt-show-dim-btn{
+  font:inherit;font-size:var(--fs-xs);font-weight:700;min-height:44px;padding:4px 10px;
+  border-radius:6px;border:1px dashed var(--line);background:var(--paper);color:var(--muted);
+  cursor:pointer;justify-self:start;touch-action:manipulation;
+}
+.opts.is-answered.show-all-dim .opt.dim{display:block}
+
+/* 要点・数字強調バッジと手応え演出 */
+.cbt-big-num{
+  display:inline-flex;align-items:center;padding:1px 7px;margin:0 2px;border-radius:5px;
+  background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);
+  font-weight:700;font-size:.86em;white-space:nowrap;
+}
+.cbt-big-num.bad{background:var(--cbt-bad-soft);border-color:var(--bad);color:var(--bad)}
+.cbt-big-num.good{background:var(--cbt-good-soft);border-color:var(--good);color:var(--good)}
+.cbt-big-num.mid{background:var(--cbt-mid-soft);border-color:var(--mid);color:var(--mid)}
+@keyframes cbtPop{0%{transform:scale(.97);opacity:.75}65%{transform:scale(1.015)}100%{transform:scale(1);opacity:1}}
+@keyframes cbtStamp{0%{transform:scale(1.35) rotate(-8deg);opacity:0}100%{transform:scale(1) rotate(-2deg);opacity:1}}
+.cbt-pop{animation:cbtPop .22s cubic-bezier(.2,.8,.3,1)}
+.cbt-stamp-badge{
+  display:inline-flex;align-items:center;gap:4px;padding:2px 8px;margin-right:6px;border-radius:999px;
+  font-family:var(--f-display);font-size:.76rem;font-weight:400;
+  border:1.5px solid currentColor;animation:cbtStamp .22s cubic-bezier(.2,.8,.3,1);
+}
+.cbt-stamp-badge.ok{color:var(--good);background:var(--cbt-good-soft)}
+.cbt-stamp-badge.mid{color:var(--mid);background:var(--cbt-mid-soft)}
+.cbt-stamp-badge.ng{color:var(--bad);background:var(--cbt-bad-soft)}
+
+/* 上部図解ラボ */
+.cbt-lab{margin-top:12px;background:var(--panel);border:1.5px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 2px 10px color-mix(in srgb,var(--ink) 7%,transparent)}
 .cbt-lab-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--accent-soft);border-bottom:1px solid var(--line)}
 .cbt-lab-title{flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0;font-family:var(--f-display);font-weight:400;font-size:.98rem;line-height:1.3;color:var(--ink)}
 .cbt-badge{font-family:var(--f-body);font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink);white-space:nowrap}
 .cbt-toggle{min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:var(--fs-xs);font-weight:700;cursor:pointer;white-space:nowrap;touch-action:manipulation}
-.cbt-lab-body{padding:14px;display:grid;gap:12px}
+.cbt-lab-body{padding:12px;display:grid;gap:10px}
 .cbt-lab-body[hidden]{display:none!important}
 
 .cbt-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px;background:var(--paper);border:1px solid var(--line);border-radius:9px}
@@ -204,14 +339,14 @@ h3{margin:0;font-size:var(--fs-m)}
 .cbt-btn.bad[aria-pressed="true"]{border-color:var(--bad);background:var(--cbt-bad-soft);color:var(--bad)}
 .cbt-btn.good[aria-pressed="true"]{border-color:var(--good);background:var(--cbt-good-soft);color:var(--good)}
 
-.cbt-stage{background:var(--cbt-stage);border:1px solid var(--line);border-radius:9px;padding:10px;overflow:hidden}
-.cbt-svg{display:block;width:100%;height:auto;max-width:640px;margin:0 auto}
+.cbt-stage{background:var(--cbt-stage);border:1px solid var(--line);border-radius:9px;padding:8px 10px;overflow:hidden}
+.cbt-svg{display:block;width:100%;height:auto;max-width:620px;margin:0 auto}
 .cbt-svg text{font-family:var(--f-body);fill:var(--ink)}
 .cbt-svg .sm{fill:var(--muted)} .cbt-svg .sa{fill:var(--accent)} .cbt-svg .sg{fill:var(--good)} .cbt-svg .sb{fill:var(--bad)} .cbt-svg .sw{fill:var(--mid)}
 @keyframes cbtFlow{to{stroke-dashoffset:-24}}
 .cbt-flow{stroke-dasharray:6 6;animation:cbtFlow 1.4s linear infinite}
 
-.cbt-msg{padding:9px 12px;border-radius:8px;font-size:var(--fs-s);font-weight:700;background:var(--cbt-good-soft);border-left:4px solid var(--good)}
+.cbt-msg{padding:8px 11px;border-radius:8px;font-size:var(--fs-s);font-weight:700;line-height:1.5;background:var(--cbt-good-soft);border-left:4px solid var(--good)}
 .cbt-msg.bad{background:var(--cbt-bad-soft);border-left-color:var(--bad)}
 .cbt-msg.mid{background:var(--cbt-mid-soft);border-left-color:var(--mid)}
 
@@ -219,7 +354,7 @@ h3{margin:0;font-size:var(--fs-m)}
 .cbt-dist-btn{min-height:44px;padding:6px 11px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:var(--fs-xs);font-weight:700;cursor:pointer;touch-action:manipulation}
 .cbt-dist-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 
-.cbt-mini-vis{background:var(--cbt-stage);border:1.5px solid var(--line);border-radius:9px;padding:10px 12px;display:grid;gap:8px;overflow:hidden}
+.cbt-mini-vis,.cbt-qvis{background:var(--cbt-stage);border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;margin-top:6px;display:grid;gap:6px;overflow:hidden}
 .cbt-mini-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:var(--fs-xs);font-weight:700;color:var(--muted)}
 .cbt-pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--accent);font-weight:700}
 
@@ -229,9 +364,62 @@ h3{margin:0;font-size:var(--fs-m)}
 .cbt-step.now{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .cbt-step.done{border-color:var(--good);background:var(--cbt-good-soft);color:var(--good)}
 
+.cbt-col-left,.cbt-col-right{display:grid;gap:10px;align-content:start;min-width:0}
+
+/* 全画面モード（html.is-max）：1問分がページ全体スクロールなしで1画面に収まる */
+html.is-max,html.is-max body{
+  height:100dvh;max-height:100dvh;overflow:hidden!important;padding-block:0!important;
+}
+html.is-max .wrap{
+  height:100dvh;max-height:100dvh;max-width:1180px;
+  padding:6px 0;display:flex;flex-direction:column;gap:6px;overflow:hidden;
+}
+html.is-max header.top{padding:0;gap:4px;flex:0 0 auto}
+html.is-max header.top h1,
+html.is-max header.top>p:not(.cbt-top-row),
+html.is-max .cbt-entry-card,
+html.is-max #cbtLab,
+html.is-max .foot{display:none!important}
+html.is-max .cbt-max-meta{display:inline-flex;align-items:center;gap:6px}
+html.is-max .modes{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:0}
+html.is-max .mode{min-height:44px;padding:4px 6px;text-align:center;justify-content:center}
+html.is-max .mode b{font-size:.82rem}
+html.is-max .mode small{display:none!important}
+html.is-max section.pane:not([hidden]){
+  flex:1;min-height:0;margin-top:0;display:flex;flex-direction:column;gap:6px;overflow:hidden;
+}
+html.is-max .chips{
+  flex:0 0 auto;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px;
+}
+html.is-max .chips .chip{flex:0 0 auto;min-height:44px;padding:4px 12px}
+html.is-max .sheet{
+  flex:1;min-height:0;padding:10px 12px;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:12px;align-items:stretch;
+}
+html.is-max .sheet.cbt-single-col{
+  grid-template-columns:minmax(0,1fr);overflow-y:auto;align-items:start;
+}
+html.is-max .cbt-col-left,html.is-max .cbt-col-right{
+  min-height:0;max-height:100%;overflow-y:auto;padding-right:4px;align-content:start;gap:8px;
+}
+html.is-max .cbt-illust-wrap{max-height:130px;min-height:92px}
+html.is-max .stmt{padding:10px 12px;font-size:var(--fs-m)}
+html.is-max .col>span:first-child,html.is-max .col>span:last-child{padding:5px 8px;font-size:var(--fs-xs)}
+html.is-max .box{min-height:68px;padding:6px 8px;font-size:var(--fs-xs)}
+@media (max-width:759px){
+  html.is-max .sheet{
+    display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:8px 10px;
+  }
+  html.is-max .cbt-col-left,html.is-max .cbt-col-right{
+    overflow-y:visible;max-height:none;padding-right:0;
+  }
+  html.is-max .cbt-scene-card{grid-template-columns:112px minmax(0,1fr);padding:6px 8px;gap:8px}
+  html.is-max .cbt-illust-wrap{min-height:72px;max-height:84px}
+}
+
 @media (prefers-reduced-motion:reduce){
-  .cbt-flow{animation:none!important}
-  .cbt-svg *,.cbt-btn,.cbt-tab,.cbt-theme-btn{transition:none!important;animation:none!important}
+  .cbt-flow,.cbt-pop,.cbt-stamp-badge{animation:none!important}
+  .cbt-svg *,.cbt-btn,.cbt-tab,.cbt-theme-btn,.cbt-tbtn{transition:none!important;animation:none!important}
 }
 </style>
 
@@ -311,14 +499,14 @@ h3{margin:0;font-size:var(--fs-m)}
   function kuseStart() { KS = { q: shuf(KQ).map(function (x) { var others = shuf(Object.keys(DIST).filter(function (k) { return k !== x[1]; })).slice(0, 3); return { t: x[0], a: x[1], o: shuf([x[1]].concat(others)), pick: null }; }), i: 0, ok: 0, combo: 0, best: 0 }; renderKuse(); }
   function renderKuse() {
     var el = document.getElementById('kusebox');
-    if (!KS) { el.innerHTML = '<h2>考えのクセさがし</h2><p>患者さんのことばに隠れた「考えのクセ（認知のゆがみ）」を4つから選びます。全20問。続けて当てるとコンボになります。</p>' + (ST.kuse ? '<p class="note">これまでの最高 ' + ST.kuse + ' / 20</p>' : '') + '<div class="row"><button type="button" class="btn" data-k="start">はじめる</button></div><h3>11のクセ</h3><ul class="dgrid">' + Object.keys(DIST).map(function (k) { return '<li><b>' + DIST[k][0] + '</b>' + DIST[k][1] + '</li>'; }).join('') + '</ul>'; return; }
+    if (!KS) { el.innerHTML = '<h2>考えのクセさがし</h2><p>患者さんのことばに隠れた「考えのクセ（認知のゆがみ）」を4つから選びます。全20問。</p><div class="row"><button type="button" class="btn" data-k="start">▶ クセさがしをはじめる（全20問）</button></div><details class="cbt-more"><summary>＋ 11の考えのクセ一覧（復習用）を見る</summary><ul class="dgrid">' + Object.keys(DIST).map(function (k) { return '<li><b>' + DIST[k][0] + '</b>' + DIST[k][1] + '</li>'; }).join('') + '</ul></details>'; return; }
     if (KS.i >= KS.q.length) {
       if (!ST.kuse || KS.ok > ST.kuse) { ST.kuse = KS.ok; save(); }
-      el.innerHTML = '<h2>おしまい</h2><p class="big">' + KS.ok + ' / ' + KS.q.length + '</p><p>最大コンボ ' + KS.best + '　これまでの最高 ' + ST.kuse + '</p><p class="note">クセは1つに決まらないことも多く、いくつも重なっていることがよくあります。大事なのは名前を当てることより、本人が「あ、またこのパターンだ」と気づけるようになることです。</p><div class="row"><button type="button" class="btn" data-k="start">もう一度</button></div>';
+      el.innerHTML = '<h2>おしまい</h2><p class="big">正解 ' + KS.ok + ' / ' + KS.q.length + '</p><p class="note">クセは1つに決まらないことも多く、いくつも重なっていることがよくあります。大事なのは名前を当てることより、本人が「あ、またこのパターンだ」と気づけるようになることです。</p><div class="row"><button type="button" class="btn" data-k="start">もう一度</button></div>';
       return;
     }
     var q = KS.q[KS.i];
-    el.innerHTML = '<p class="prog">' + (KS.i + 1) + ' / ' + KS.q.length + '　正解 ' + KS.ok + '</p><p class="stmt">「' + esc(q.t) + '」</p><p class="combo">' + (KS.combo >= 2 ? KS.combo + ' コンボ！' : '') + '</p>' +
+    el.innerHTML = '<p class="prog">' + (KS.i + 1) + ' / ' + KS.q.length + '　正解 ' + KS.ok + '</p><p class="stmt">「' + esc(q.t) + '」</p>' +
       '<div class="opts">' + q.o.map(function (k, j) { var c = 'opt'; if (q.pick != null) c += k === q.a ? ' ok' : (j === q.pick ? ' ng' : ' dim'); return '<button type="button" class="' + c + '" data-ko="' + j + '"' + (q.pick != null ? ' disabled' : '') + '>' + DIST[k][0] + '</button>'; }).join('') + '</div>' +
       (q.pick != null ? '<p class="why">' + (q.o[q.pick] === q.a ? '<b class="ok">正解。</b>' : '<b class="ng">ちがいます。</b>') + '<b>' + DIST[q.a][0] + '</b>：' + DIST[q.a][1] + '</p><div class="row"><button type="button" class="btn" data-k="next">' + (KS.i < KS.q.length - 1 ? '次へ' : '結果を見る') + '</button></div>' : '');
   }
@@ -529,7 +717,7 @@ h3{margin:0;font-size:var(--fs-m)}
     var el = document.getElementById('basebox');
     if (BS.i >= BS.q.length) {
       if (!ST.base || BS.ok > ST.base) { ST.base = BS.ok; save(); }
-      el.innerHTML = '<h2>おしまい</h2><p class="big">' + BS.ok + ' / ' + BS.q.length + '</p><p class="note">これまでの最高 ' + ST.base + '</p><p class="why">日本では、うつ病などの気分障害、強迫症、社交不安症、パニック症、PTSD、神経性過食症などへの認知療法・認知行動療法に保険の算定がある（回数や要件あり）。対象と要件は診療報酬の改定で変わるので、最新のものを確かめてください。</p><div class="row"><button type="button" class="btn" data-bx="again">もう一度</button></div>';
+      el.innerHTML = '<h2>おしまい</h2><p class="big">正解 ' + BS.ok + ' / ' + BS.q.length + '</p><p class="why">日本では、うつ病などの気分障害、強迫症、社交不安症、パニック症、PTSD、神経性過食症などへの認知療法・認知行動療法に保険の算定がある（回数や要件あり）。対象と要件は診療報酬の改定で変わるので、最新のものを確かめてください。</p><div class="row"><button type="button" class="btn" data-bx="again">もう一度</button></div>';
       return;
     }
     var q = BS.q[BS.i];
@@ -554,7 +742,7 @@ h3{margin:0;font-size:var(--fs-m)}
 })();
 </script>
 <script>
-/* 認知行動療法の道場：見て分かる CBTモデル図解ラボ・11のクセ絵図鑑・悪循環SVG補助（Gemini 担当） */
+/* 認知行動療法の道場：入口カード・挿絵・考えてから出す・全画面・チャッピー査読図解（Gemini 担当） */
 (function(){
   'use strict';
   if(window.__cbtVisInit) return;
@@ -565,20 +753,163 @@ h3{margin:0;font-size:var(--fs-m)}
   var kusePane = document.getElementById('kuse');
   if(!head || !kusePane) return;
 
-  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function esc(s){ return String(s || '').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
-  // --- 1. ヘッダー明暗切替ボタン ---
+  var OPT_KEY = 'cbt-dojo-show-opts-v1';
+  var THEME_KEY = 'cbt-dojo-theme-v1';
+  var alwaysShowOpts = false;
+  try { alwaysShowOpts = localStorage.getItem(OPT_KEY) === '1'; } catch(e){ alwaysShowOpts = false; }
+  try {
+    var savedTheme = localStorage.getItem(THEME_KEY);
+    if(savedTheme === 'dark' || savedTheme === 'light') root.setAttribute('data-theme', savedTheme);
+  } catch(e){}
+
+  var revealedSet = {};
+  function isRevealed(k){ return alwaysShowOpts || !!revealedSet[k]; }
+  function clearRevealedPrefix(prefix){
+    Object.keys(revealedSet).forEach(function(k){
+      if(k.indexOf(prefix) === 0) delete revealedSet[k];
+    });
+  }
+
+  // --- 0. 挿絵ヘルパー（window.IMG 参照、未生成でも16:10枠を保持） ---
+  var SCENE_META = {
+    'cbt-hero': {
+      title: '協働的経験主義（二人で確かめる面接）',
+      desc: '治療者が正解を教え込むのではなく、患者さんと1枚の面接ノートを一緒に見ながら「考え＝仮説」を確かめます。',
+      tag: '面接室 ・ アジェンダと協働'
+    },
+    'cbt-col-c1': {
+      title: '症例1：うつ病の会社員（月曜の会議後）',
+      desc: '自分の企画に課長が「もう少し練って」と言ったあと、席で落ち込み（80%）・恥ずかしさ（60%）を感じている場面。',
+      tag: '会議の指摘 ・ 落ち込み 80%'
+    },
+    'cbt-col-c2': {
+      title: '症例2：社交不安の大学生（ゼミ発表）',
+      desc: 'ゼミで発表している最中に声が震え、不安（85%）・恥ずかしさ（75%）が高まっている場面。',
+      tag: 'ゼミ発表 ・ 不安 85%'
+    },
+    'cbt-col-c3': {
+      title: '症例3：パニック症の会社員（計画した電車の練習）',
+      desc: '医師が身体面を評価し本人と計画した電車練習で、いつもと同じ動悸と息苦しさが出て恐怖（95%）を感じている場面。',
+      tag: '身体評価済の電車練習 ・ 恐怖 95%'
+    },
+    'cbt-soc-s1': {
+      title: 'うつ病の面接場面「何をやってもダメ」',
+      desc: '昨日も洗濯物をたたもうとして途中で手が止まり、以前と今の自分を比べて落ち込んでいる場面。',
+      tag: '家庭での活動 ・ 具体化と例外'
+    },
+    'cbt-cyc-y3': {
+      title: '強迫症の場面（ドアノブと手洗い）',
+      desc: 'ドアノブに触れたあと「ばい菌で家族が病気になる」と強い不安が出て、30分手を洗い続けている場面。',
+      tag: 'ドアノブへの接触 ・ 30分の手洗い'
+    }
+  };
+
+  function renderIllust(imgKey, customTag, customTitle, customDesc){
+    var meta = SCENE_META[imgKey] || SCENE_META['cbt-hero'];
+    var src = (window.IMG && window.IMG[imgKey]) ? window.IMG[imgKey] : '';
+    var tag = customTag || meta.tag;
+    var title = customTitle || meta.title;
+    var desc = customDesc || meta.desc;
+    var media = src
+      ? '<img class="cbt-illust-img" src="'+src+'" alt="'+esc(title+'：'+desc)+'" loading="eager">'
+      : '<div class="cbt-illust-ph" role="img" aria-label="'+esc(title)+'"><b>'+esc(title)+'</b><span>'+esc(desc)+'</span></div>';
+    return '<div class="cbt-scene-card" data-scene-key="'+esc(imgKey)+'">' +
+      '<div class="cbt-illust-wrap">' + media +
+        '<div class="cbt-illust-ov"><span class="cbt-ov-tag">'+esc(tag)+'</span></div>' +
+      '</div>' +
+      '<div class="cbt-scene-info"><b>'+esc(title)+'</b><span>'+esc(desc)+'</span></div>' +
+    '</div>';
+  }
+
+  // --- 1. ヘッダー上部ツールバー（選択肢設定・全画面・明暗）と入口カード ---
   var eyebrow = head.querySelector('.eyebrow');
   if(eyebrow && !document.getElementById('cbtThemeBtn')){
     var row = document.createElement('div');
     row.className = 'cbt-top-row';
     eyebrow.parentNode.insertBefore(row, eyebrow);
-    row.appendChild(eyebrow);
+    var leftWrap = document.createElement('div');
+    leftWrap.style.display = 'flex';
+    leftWrap.style.alignItems = 'center';
+    leftWrap.style.gap = '6px';
+    leftWrap.style.flexWrap = 'wrap';
+    leftWrap.appendChild(eyebrow);
+    var maxMeta = document.createElement('span');
+    maxMeta.className = 'cbt-max-meta';
+    maxMeta.textContent = '｜ 認知行動療法の道場';
+    leftWrap.appendChild(maxMeta);
+    row.appendChild(leftWrap);
+
+    var tools = document.createElement('div');
+    tools.className = 'cbt-tools';
+    row.appendChild(tools);
+
+    // 選択肢表示設定ボタン
+    var obtn = document.createElement('button');
+    obtn.type = 'button';
+    obtn.id = 'cbtOptModeBtn';
+    obtn.className = 'cbt-tbtn';
+    tools.appendChild(obtn);
+
+    function syncOptBtn(){
+      obtn.setAttribute('aria-pressed', alwaysShowOpts ? 'true' : 'false');
+      obtn.textContent = alwaysShowOpts ? '選択肢：最初から出す' : '選択肢：考えてから出す';
+      obtn.setAttribute('title', '選択肢を最初から表示するか、「選択肢を表示」ボタンで考えてから出すかを切り替えます');
+    }
+    obtn.addEventListener('click', function(){
+      alwaysShowOpts = !alwaysShowOpts;
+      try { localStorage.setItem(OPT_KEY, alwaysShowOpts ? '1' : '0'); } catch(e){}
+      syncOptBtn();
+      refreshAllPanes();
+    });
+    syncOptBtn();
+
+    // 全画面ボタン
+    var mbtn = document.createElement('button');
+    mbtn.type = 'button';
+    mbtn.id = 'cbtMaxBtn';
+    mbtn.className = 'cbt-tbtn';
+    tools.appendChild(mbtn);
+
+    function isMax(){ return root.classList.contains('is-max'); }
+    function syncMaxBtn(){
+      var m = isMax();
+      mbtn.setAttribute('aria-pressed', m ? 'true' : 'false');
+      mbtn.innerHTML = m ? '✕ 全画面を閉じる' : '⛶ 全画面';
+    }
+    function toggleMax(force){
+      var next = typeof force === 'boolean' ? force : !isMax();
+      root.classList.toggle('is-max', next);
+      if(next){
+        var req = root.requestFullscreen || root.webkitRequestFullscreen;
+        if(req){ try { var p = req.call(root); if(p && p.catch) p.catch(function(){}); } catch(e){} }
+      } else {
+        var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if(fsEl){
+          var ex = document.exitFullscreen || document.webkitExitFullscreen;
+          if(ex){ try { var p2 = ex.call(document); if(p2 && p2.catch) p2.catch(function(){}); } catch(e){} }
+        }
+      }
+      syncMaxBtn();
+    }
+    mbtn.addEventListener('click', function(){ toggleMax(); });
+    document.addEventListener('fullscreenchange', function(){
+      var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if(!fsEl && isMax()){ root.classList.remove('is-max'); syncMaxBtn(); }
+    });
+    document.addEventListener('webkitfullscreenchange', function(){
+      var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if(!fsEl && isMax()){ root.classList.remove('is-max'); syncMaxBtn(); }
+    });
+    syncMaxBtn();
+
+    // 明暗切替ボタン
     var tbtn = document.createElement('button');
     tbtn.type = 'button';
     tbtn.id = 'cbtThemeBtn';
     tbtn.className = 'cbt-theme-btn';
-    row.appendChild(tbtn);
+    tools.appendChild(tbtn);
 
     function isDark(){
       var t = root.getAttribute('data-theme');
@@ -594,7 +925,9 @@ h3{margin:0;font-size:var(--fs-m)}
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="cbt-theme-lbl">暗く</span>';
     }
     tbtn.addEventListener('click', function(){
-      root.setAttribute('data-theme', isDark() ? 'light' : 'dark');
+      var next = isDark() ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem(THEME_KEY, next); } catch(e){}
       syncTheme();
     });
     if(window.matchMedia){
@@ -604,42 +937,109 @@ h3{margin:0;font-size:var(--fs-m)}
     syncTheme();
   }
 
-  // --- 2. 認知モデル（5つの輪）SVGデータ ---
+  // --- 1-B. 入口カード（短く・楽しく）と長い前置きの折りたたみ ---
+  var introP = head.querySelector('h1 + p');
+  var modesEl = head.querySelector('.modes');
+  if(introP && modesEl && !document.getElementById('cbtEntryCard')){
+    var origIntroText = introP.textContent || '';
+    introP.hidden = true;
+    var entry = document.createElement('div');
+    entry.className = 'cbt-entry-card';
+    entry.id = 'cbtEntryCard';
+    var heroSrc = (window.IMG && window.IMG['cbt-hero']) ? window.IMG['cbt-hero'] : '';
+    var heroMedia = heroSrc
+      ? '<img class="cbt-illust-img" src="'+heroSrc+'" alt="面接室で患者と医師が1枚の面接ノートを一緒に見ながら穏やかに話し合っている挿絵">'
+      : '<div class="cbt-illust-ph"><b>協働的経験主義</b><span>患者と治療者が面接ノートを一緒に見ながら確かめる</span></div>';
+    entry.innerHTML =
+      '<div class="cbt-entry-grid">' +
+        '<div class="cbt-illust-wrap" id="cbtEntryHeroWrap">' + heroMedia +
+          '<div class="cbt-illust-ov"><span class="cbt-ov-tag">協働的経験主義 ・ 面接ノート</span></div>' +
+        '</div>' +
+        '<div class="cbt-entry-main">' +
+          '<div class="cbt-entry-badges">' +
+            '<span class="cbt-ebadge">⏱ 1場面 約1分</span>' +
+            '<span class="cbt-ebadge">📋 5モード・全56項目</span>' +
+            '<span class="cbt-ebadge">🧭 コラム法・行動実験・ERP</span>' +
+          '</div>' +
+          '<p class="cbt-entry-lead">出来事の受けとり方（認知）と行動を一緒に見直し、悪循環をほどく道場です。<br>考えのクセ・コラム法・ソクラテス式質問・悪循環の図・基本クイズを手を動かして体験します。</p>' +
+          '<div class="cbt-entry-acts">' +
+            '<button type="button" class="cbt-entry-start" id="cbtEntryStartBtn">▶ はじめる（1場面 約1分）</button>' +
+            '<button type="button" class="cbt-entry-sub" id="cbtEntryLabBtn">🧭 CBTの基本モデル図解を見る</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<details class="cbt-howto">' +
+        '<summary>＋ 遊び方・5つのモードの使い分けを見る</summary>' +
+        '<div class="cbt-howto-body">' +
+          '<p>'+esc(origIntroText)+'</p>' +
+          '<p><b>5つの練習モード：</b>①<b>クセさがし</b>（全20問：考えのクセ11種を見分ける） ②<b>コラム法</b>（3症例：ホットな思考・根拠と反証・適応的思考・気分の変化） ③<b>質問の練習</b>（3場面×3往復：ソクラテス式の問いかけ） ④<b>悪循環の図</b>（3症例：5つの枠と悪循環を断つ方法） ⑤<b>基本のクイズ</b>（全10問：3つ組・スキーマ・アジェンダ・行動活性化・ERP・CBT-I・安全行動・行動実験）。</p>' +
+        '</div>' +
+      '</details>';
+    head.insertBefore(entry, modesEl);
+
+    document.getElementById('cbtEntryStartBtn').addEventListener('click', function(){
+      var curMode = getActiveMode();
+      if(curMode === 'kuse'){
+        var startBtn = document.querySelector('#kusebox button[data-k="start"]');
+        if(startBtn) startBtn.click();
+      }
+      var pane = document.getElementById(curMode);
+      if(pane && pane.scrollIntoView) pane.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.getElementById('cbtEntryLabBtn').addEventListener('click', function(){
+      var b = document.getElementById('cbtLabBody');
+      var tb = document.getElementById('cbtLabToggle');
+      if(b && b.hidden){
+        b.hidden = false;
+        if(tb){ tb.setAttribute('aria-expanded', 'true'); tb.textContent = 'たたむ'; }
+      }
+      var labEl = document.getElementById('cbtLab');
+      if(labEl && labEl.scrollIntoView) labEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  // --- 2. 認知モデル（5つの輪）SVGデータ（チャッピー査読反映・1枠2行以内） ---
   var MODELS = [
     {
-      btn: '会議の指摘',
+      btn: '会議の指摘（うつ病）',
       trig: '課長「もう少し練って」',
       bad: {
         cog: '私には能力がない', emo: '落ち込み 80%', body: '頭が重い・だるい', beh: '引きこもる・避ける',
-        meter: 80, msg: '出来事そのものより「私には能力がない」という自動思考が、落ち込みと回避行動を強め、悪循環を回します。'
+        meter: 80, msg: '出来事そのものより「能力がない」という自動思考が、落ち込みと回避行動を強めます。',
+        more: '今回の企画に改善点があること（根拠）と、先月は別の企画が通った実績（反証）を分けて整理します。'
       },
       good: {
-        cog: '改善点の相談だ', emo: '落ち込み 40%', body: '少し肩の力が抜ける', beh: '課長に具体的に聞く',
-        meter: 40, msg: '根拠と反証を並べて見方を広げると、気分は0にならなくても和らぎ、次の一歩（行動）が選べるようになります。'
+        cog: '改善点の相談だ', emo: '落ち込み 40%', body: '少し肩の力が抜ける', beh: 'どこを練るか課長に聞く',
+        meter: 40, msg: '根拠と反証をふまえると気分が少し和らぎ、次の具体的な行動を選べるようになります。',
+        more: 'CBTは根拠のないポジティブ思考ではなく、事実に沿う見方を探して取れる行動の幅を広げます。'
       }
     },
     {
-      btn: '満員電車の動悸',
-      trig: '電車で急に動悸がした',
+      btn: '電車の動悸（パニック症）',
+      trig: '計画した電車練習で動悸（身体評価済）',
       bad: {
-        cog: '心臓発作で死ぬ！', emo: '強い恐怖 95%', body: 'さらに動悸・息苦しさ', beh: '次の駅で降りて回避',
-        meter: 95, msg: '体の感覚を破局的に解釈し「降りて助かった」と学習すると、次も電車が怖くなる悪循環が続きます。'
+        cog: '心臓発作で死ぬ！', emo: '強い恐怖 95%', body: '動悸・息苦しさ増強', beh: 'すぐ降りて電車を避ける',
+        meter: 95, msg: '体の感覚を破局的に解釈し「降りたから助かった」と考えると、恐怖が維持されます。',
+        more: '発作のたびに降りたり水・頓服に頼って危険を防げると考える安全行動は、予想を確かめる機会を減らします。'
       },
       good: {
-        cog: '不安反応。10分で収まる', emo: '恐怖 40%', body: '呼吸が徐々に落ち着く', beh: 'そのまま乗って確かめる',
-        meter: 40, msg: '解釈を見直し、安全行動（すぐ降りる）を手放してとどまることで「大丈夫だった」と体験で学び直せます。'
+        cog: '診察で相談した同じ症状', emo: '恐怖 40%', body: '新症状は身体面を再評価', beh: '合意した1駅で予想と比べる',
+        meter: 40, msg: '事前に身体面を評価し合意した練習では、予定の区間を乗って予想と実際の結果を比べます。',
+        more: '急な身体症状を一律にパニック症と決めつけず、新しい症状や普段と異なる症状があれば身体面の再評価を優先します。'
       }
     },
     {
-      btn: '発表で声が震えた',
-      trig: 'ゼミ発表で声が震えた',
+      btn: '発表の声の震え（社交不安）',
+      trig: 'ゼミ発表中に声が震えた',
       bad: {
-        cog: 'みんな変だと思った', emo: '強い不安 85%', body: '手汗・さらに震える', beh: '今後は発表を避ける',
-        meter: 85, msg: '「みんな笑っている」と決めつけて回避すると、本当の反応を確かめる機会がなくなり不安が残ります。'
+        cog: 'みんな変だと思った', emo: '強い不安 85%', body: '手汗・さらに震える', beh: '発表を避ける・忘れる',
+        meter: 85, msg: '聞き手の心の中を推測して発表を避けると、実際の反応を確かめる機会がなくなります。',
+        more: '自分の体感や相手の視線だけでは評価は分かりません。実際の発言（事実）と推測を区別します。'
       },
       good: {
-        cog: '内容は伝わったかも', emo: '不安 45%', body: '緊張が少しゆるむ', beh: '友だちに感想を聞く',
-        meter: 45, msg: '別の見方を持ち、友だちに聞くなどの小さな行動実験で確かめると、思い込みがゆるんでいきます。'
+        cog: '震えても要点は伝わるかも', emo: '不安 45%', body: '緊張が少しゆるむ', beh: '予想を立て聞き手に確かめる',
+        meter: 45, msg: '何が伝わらないと思うか先に予想を立て、短い発表で実際の聞き手の反応と比べます（行動実験）。',
+        more: '繰り返しの安心確認（「変じゃなかった？」）ではなく、観察できる具体的な予想を立てて結果を確かめます。'
       }
     }
   ];
@@ -649,64 +1049,55 @@ h3{margin:0;font-size:var(--fs-m)}
     var col = isGood ? 'var(--good)' : 'var(--bad)';
     var soft = isGood ? 'var(--cbt-good-soft)' : 'var(--cbt-bad-soft)';
     var barW = Math.round(300 * d.meter / 100);
-    return '<svg class="cbt-svg" viewBox="0 0 560 242" role="img" aria-label="'+esc(m.btn+'のCBTモデル図')+'">' +
-      '<rect x="6" y="6" width="548" height="230" rx="10" fill="var(--panel)" stroke="var(--line)"/>' +
-      // 出来事（上中央）
-      '<rect x="170" y="16" width="220" height="36" rx="18" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>' +
-      '<text x="280" y="31" text-anchor="middle" font-size="10" font-weight="700" class="sa">出来事（きっかけ）</text>' +
-      '<text x="280" y="45" text-anchor="middle" font-size="11.5" font-weight="700">'+esc(m.trig)+'</text>' +
-      // 矢印：出来事→考え
-      '<path d="M225,52 L162,72" fill="none" stroke="var(--accent)" stroke-width="2"/>' +
-      '<polygon points="158,74 168,75 164,66" fill="var(--accent)"/>' +
-      // 4要素の輪の矢印
+    return '<svg class="cbt-svg" viewBox="0 0 560 238" role="img" aria-label="'+esc(m.btn+'のCBTモデル図')+'">' +
+      '<rect x="6" y="6" width="548" height="226" rx="10" fill="var(--panel)" stroke="var(--line)"/>' +
+      '<rect x="150" y="14" width="260" height="36" rx="18" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>' +
+      '<text x="280" y="29" text-anchor="middle" font-size="10" font-weight="700" class="sa">出来事（きっかけ）</text>' +
+      '<text x="280" y="43" text-anchor="middle" font-size="11" font-weight="700">'+esc(m.trig)+'</text>' +
+      '<path d="M225,50 L162,70" fill="none" stroke="var(--accent)" stroke-width="2"/>' +
+      '<polygon points="158,72 168,73 164,64" fill="var(--accent)"/>' +
       '<path d="M214,96 L340,96" fill="none" stroke="'+col+'" stroke-width="2.4" class="cbt-flow"/>' +
       '<polygon points="344,96 335,91 335,101" fill="'+col+'"/>' +
-      '<path d="M432,126 L432,146" fill="none" stroke="'+col+'" stroke-width="2.4" class="cbt-flow"/>' +
-      '<polygon points="432,150 427,141 437,141" fill="'+col+'"/>' +
-      '<path d="M344,174 L218,174" fill="none" stroke="'+col+'" stroke-width="2.4" class="cbt-flow"/>' +
-      '<polygon points="214,174 223,169 223,179" fill="'+col+'"/>' +
-      '<path d="M128,148 L128,128" fill="none" stroke="'+col+'" stroke-width="2.4" class="cbt-flow"/>' +
-      '<polygon points="128,124 123,133 133,133" fill="'+col+'"/>' +
-      // 中央ラベル
-      '<rect x="228" y="118" width="104" height="32" rx="16" fill="'+soft+'" stroke="'+col+'" stroke-width="1.5"/>' +
-      '<text x="280" y="138" text-anchor="middle" font-size="11.5" font-weight="700" fill="'+col+'">'+(isGood ? '好循環へほどく' : '↻ 悪循環が加速')+'</text>' +
-      // 左上：考え
-      '<rect x="42" y="72" width="172" height="52" rx="9" fill="'+soft+'" stroke="'+col+'" stroke-width="1.8"/>' +
-      '<text x="128" y="90" text-anchor="middle" font-size="10.5" font-weight="700" fill="'+col+'">① 考え（認知）</text>' +
-      '<text x="128" y="110" text-anchor="middle" font-size="12" font-weight="700">'+esc(d.cog)+'</text>' +
-      // 右上：気分
-      '<rect x="346" y="72" width="172" height="52" rx="9" fill="var(--panel)" stroke="'+col+'" stroke-width="1.6"/>' +
-      '<text x="432" y="90" text-anchor="middle" font-size="10.5" font-weight="700" fill="'+col+'">② 気分（感情）</text>' +
-      '<text x="432" y="110" text-anchor="middle" font-size="12" font-weight="700">'+esc(d.emo)+'</text>' +
-      // 右下：からだ
-      '<rect x="346" y="150" width="172" height="46" rx="9" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/>' +
-      '<text x="432" y="167" text-anchor="middle" font-size="10" font-weight="700" class="sm">③ からだの反応</text>' +
-      '<text x="432" y="185" text-anchor="middle" font-size="11.5" font-weight="700">'+esc(d.body)+'</text>' +
-      // 左下：行動
-      '<rect x="42" y="150" width="172" height="46" rx="9" fill="var(--panel)" stroke="'+col+'" stroke-width="1.5"/>' +
-      '<text x="128" y="167" text-anchor="middle" font-size="10" font-weight="700" fill="'+col+'">④ 行動</text>' +
-      '<text x="128" y="185" text-anchor="middle" font-size="11.5" font-weight="700">'+esc(d.beh)+'</text>' +
-      // 下部メーター
-      '<text x="36" y="220" font-size="11" font-weight="700" class="sm">つらさの強さ</text>' +
-      '<rect x="126" y="209" width="300" height="14" rx="7" fill="var(--paper)" stroke="var(--line)"/>' +
-      '<rect x="126" y="209" width="'+barW+'" height="14" rx="7" fill="'+col+'"/>' +
-      '<text x="436" y="220" font-size="12" font-weight="700" fill="'+col+'">'+d.meter+'%</text>' +
+      '<path d="M432,124 L432,144" fill="none" stroke="'+col+'" stroke-width="2.4" class="cbt-flow"/>' +
+      '<polygon points="432,148 427,139 437,139" fill="'+col+'"/>' +
+      '<path d="M344,172 L218,172" fill="none" stroke="'+col+'" stroke-width="2.4" class="cbt-flow"/>' +
+      '<polygon points="214,172 223,167 223,177" fill="'+col+'"/>' +
+      '<path d="M128,146 L128,126" fill="none" stroke="'+col+'" stroke-width="2.4" class="cbt-flow"/>' +
+      '<polygon points="128,122 123,131 133,131" fill="'+col+'"/>' +
+      '<rect x="224" y="116" width="112" height="30" rx="15" fill="'+soft+'" stroke="'+col+'" stroke-width="1.5"/>' +
+      '<text x="280" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="'+col+'">'+(isGood ? '✂ 見方と行動で断つ' : '↻ 悪循環が維持')+'</text>' +
+      '<rect x="42" y="70" width="172" height="52" rx="9" fill="'+soft+'" stroke="'+col+'" stroke-width="1.8"/>' +
+      '<text x="128" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="'+col+'">① 考え（認知）</text>' +
+      '<text x="128" y="108" text-anchor="middle" font-size="11.5" font-weight="700">'+esc(d.cog)+'</text>' +
+      '<rect x="346" y="70" width="172" height="52" rx="9" fill="var(--panel)" stroke="'+col+'" stroke-width="1.6"/>' +
+      '<text x="432" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="'+col+'">② 気分（感情）</text>' +
+      '<text x="432" y="108" text-anchor="middle" font-size="11.5" font-weight="700">'+esc(d.emo)+'</text>' +
+      '<rect x="346" y="148" width="172" height="46" rx="9" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/>' +
+      '<text x="432" y="165" text-anchor="middle" font-size="10" font-weight="700" class="sm">③ からだの反応</text>' +
+      '<text x="432" y="183" text-anchor="middle" font-size="11" font-weight="700">'+esc(d.body)+'</text>' +
+      '<rect x="42" y="148" width="172" height="46" rx="9" fill="var(--panel)" stroke="'+col+'" stroke-width="1.5"/>' +
+      '<text x="128" y="165" text-anchor="middle" font-size="10" font-weight="700" fill="'+col+'">④ 行動</text>' +
+      '<text x="128" y="183" text-anchor="middle" font-size="11" font-weight="700">'+esc(d.beh)+'</text>' +
+      '<text x="36" y="217" font-size="10.5" font-weight="700" class="sm">つらさの強さ</text>' +
+      '<rect x="126" y="206" width="300" height="13" rx="6.5" fill="var(--paper)" stroke="var(--line)"/>' +
+      '<rect x="126" y="206" width="'+barW+'" height="13" rx="6.5" fill="'+col+'"/>' +
+      '<text x="436" y="217" font-size="11.5" font-weight="700" fill="'+col+'">'+d.meter+'%</text>' +
     '</svg>';
   }
 
-  // --- 3. 氷山モデル（3層＋認知の3つ組） ---
+  // --- 3. 氷山モデル（3層＋認知の3つ組：チャッピー査読反映） ---
   var ICE = [
     {
       id: 'auto', btn: '① 自動思考（水面の上）',
-      msg: '出来事の瞬間にパッと浮かぶ考え（例：「失敗した、もうダメだ」）。コラム法や質問で最初に見つけ、根拠と反証を確かめる層です。'
+      msg: 'その場でふと浮かぶ考え（例：「失敗した、もうダメだ」）。コラム法や質問で最初に扱い、根拠と反証を確かめます。'
     },
     {
-      id: 'inter', btn: '② 媒介信念（ルール）',
-      msg: '「〜すべき」「もし失敗したら価値がない」という自分なりのルール・前提。自動思考のすぐ下にあって反応を形づくります。'
+      id: 'inter', btn: '② 媒介信念（ルール・思い込み）',
+      msg: '「人に認められなければ価値がない」「〜すべき」という条件つきのルールや前提。自動思考のすぐ下にあります。'
     },
     {
-      id: 'core', btn: '③ 中核信念（スキーマ）',
-      msg: '「私は無能だ」「愛されない」といった最も深く根づいた根本的信念。時間をかけて少しずつ柔軟にしていきます。'
+      id: 'core', btn: '③ 中核信念（スキーマの根底）',
+      msg: '「私は愛されない」「私は無能だ」など、ものの見方の枠組み（スキーマ）の根底にある深く根本的な信念です。'
     }
   ];
 
@@ -714,191 +1105,185 @@ h3{margin:0;font-size:var(--fs-m)}
     var sA = sel === 'auto', sI = sel === 'inter', sC = sel === 'core';
     return '<svg class="cbt-svg" viewBox="0 0 560 202" role="img" aria-label="ベックの認知の3層氷山モデルと否定的な認知の3つ組">' +
       '<rect x="6" y="6" width="340" height="190" rx="9" fill="var(--panel)" stroke="var(--line)"/>' +
-      // 水面下背景
       '<rect x="7" y="72" width="338" height="123" fill="var(--cbt-water)"/>' +
       '<line x1="8" y1="72" x2="344" y2="72" stroke="var(--ev)" stroke-width="1.6" stroke-dasharray="5 3"/>' +
-      '<text x="18" y="66" font-size="9.5" font-weight="700" class="sm">水面（気づきやすい）</text>' +
-      // 氷山3層
+      '<text x="18" y="66" font-size="9.5" font-weight="700" class="sm">水面（その場で気づきやすい）</text>' +
       '<polygon points="176,14 106,72 246,72" fill="'+(sA?'var(--accent-soft)':'var(--cbt-ice)')+'" stroke="'+(sA?'var(--accent)':'var(--line)')+'" stroke-width="'+(sA?2.4:1.4)+'"/>' +
       '<polygon points="106,72 78,126 274,126 246,72" fill="'+(sI?'var(--cbt-mid-soft)':'var(--cbt-deep)')+'" stroke="'+(sI?'var(--mid)':'var(--line)')+'" stroke-width="'+(sI?2.4:1.4)+'"/>' +
       '<polygon points="78,126 48,182 304,182 274,126" fill="'+(sC?'var(--cbt-bad-soft)':'var(--cbt-deep)')+'" stroke="'+(sC?'var(--bad)':'var(--line)')+'" stroke-width="'+(sC?2.4:1.4)+'"/>' +
       '<text x="176" y="61" text-anchor="middle" font-size="11" font-weight="700" class="'+(sA?'sa':'')+'">① 自動思考</text>' +
-      '<text x="176" y="96" text-anchor="middle" font-size="11.5" font-weight="700" class="'+(sI?'sw':'')+'">② 媒介信念</text>' +
-      '<text x="176" y="112" text-anchor="middle" font-size="9.5" class="sm">「〜すべき」のルール</text>' +
-      '<text x="176" y="152" text-anchor="middle" font-size="11.5" font-weight="700" class="'+(sC?'sb':'')+'">③ 中核信念（スキーマ）</text>' +
-      '<text x="176" y="168" text-anchor="middle" font-size="9.5" class="sm">根っこの思い込み</text>' +
-      // 右側：ベックの否定的な認知の3つ組
+      '<text x="176" y="96" text-anchor="middle" font-size="11" font-weight="700" class="'+(sI?'sw':'')+'">② 媒介信念（思い込み・ルール）</text>' +
+      '<text x="176" y="112" text-anchor="middle" font-size="9.5" class="sm">条件つきルール「〜すべき」</text>' +
+      '<text x="176" y="150" text-anchor="middle" font-size="11" font-weight="700" class="'+(sC?'sb':'')+'">③ 中核信念（根本的な信念）</text>' +
+      '<text x="176" y="167" text-anchor="middle" font-size="9.5" class="sm">ものの見方の枠組み（スキーマ）の根底</text>' +
       '<rect x="356" y="6" width="198" height="190" rx="9" fill="var(--panel)" stroke="var(--line)"/>' +
-      '<text x="455" y="28" text-anchor="middle" font-size="11.5" font-weight="700" class="sa">うつ病の否定的な3つ組</text>' +
+      '<text x="455" y="28" text-anchor="middle" font-size="11" font-weight="700" class="sa">否定的な認知の3つ組</text>' +
       '<polygon points="455,54 398,146 512,146" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="1.5"/>' +
       '<rect x="415" y="42" width="80" height="24" rx="12" fill="var(--panel)" stroke="var(--bad)"/>' +
       '<text x="455" y="58" text-anchor="middle" font-size="10.5" font-weight="700">自分</text>' +
-      '<rect x="366" y="134" width="76" height="24" rx="12" fill="var(--panel)" stroke="var(--bad)"/>' +
-      '<text x="404" y="150" text-anchor="middle" font-size="10.5" font-weight="700">世界・周囲</text>' +
-      '<rect x="468" y="134" width="76" height="24" rx="12" fill="var(--panel)" stroke="var(--bad)"/>' +
+      '<rect x="364" y="134" width="80" height="24" rx="12" fill="var(--panel)" stroke="var(--bad)"/>' +
+      '<text x="404" y="150" text-anchor="middle" font-size="10" font-weight="700">周りの世界</text>' +
+      '<rect x="466" y="134" width="80" height="24" rx="12" fill="var(--panel)" stroke="var(--bad)"/>' +
       '<text x="506" y="150" text-anchor="middle" font-size="10.5" font-weight="700">将来</text>' +
-      '<rect x="403" y="96" width="104" height="22" rx="11" fill="var(--panel)" stroke="var(--bad)" stroke-width="1"/>' +
-      '<text x="455" y="111" text-anchor="middle" font-size="10" font-weight="700" class="sb">全部ダメに見える</text>' +
-      '<text x="455" y="180" text-anchor="middle" font-size="9.5" class="sm">ベックの認知モデル</text>' +
+      '<rect x="401" y="96" width="108" height="22" rx="11" fill="var(--panel)" stroke="var(--bad)" stroke-width="1"/>' +
+      '<text x="455" y="111" text-anchor="middle" font-size="9.5" font-weight="700" class="sb">3方向とも否定的に見る</text>' +
+      '<text x="455" y="180" text-anchor="middle" font-size="9.5" class="sm">ベックのうつ病モデル</text>' +
     '</svg>';
   }
 
-  // --- 4. 11の考えのクセ 絵でイメージ図鑑 SVG ---
+  // --- 4. 11の考えのクセ 絵でイメージ図鑑 SVG（チャッピー査読反映） ---
   var DIST_SVG = {
     zero: function(){
-      return '<svg class="cbt-svg" viewBox="0 0 420 116" role="img" aria-label="全か無か思考の図解">' +
-        '<rect x="4" y="4" width="412" height="108" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
-        '<rect x="24" y="24" width="110" height="58" rx="7" fill="var(--cbt-good-soft)" stroke="var(--good)" stroke-width="1.8"/>' +
-        '<text x="79" y="50" text-anchor="middle" font-size="15" font-weight="700" class="sg">100点</text>' +
-        '<text x="79" y="68" text-anchor="middle" font-size="10">完璧だけOK</text>' +
-        '<rect x="150" y="34" width="120" height="38" rx="6" fill="var(--paper)" stroke="var(--line)" stroke-dasharray="4 3"/>' +
-        '<text x="210" y="57" text-anchor="middle" font-size="10.5" class="sm">99〜1点が見えない</text>' +
-        '<rect x="286" y="24" width="110" height="58" rx="7" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="1.8"/>' +
-        '<text x="341" y="50" text-anchor="middle" font-size="15" font-weight="700" class="sb">0点</text>' +
-        '<text x="341" y="68" text-anchor="middle" font-size="10">1問ミス＝全部無意味</text>' +
-        '<text x="210" y="100" text-anchor="middle" font-size="10.5" class="sm">白か黒の2択だけで、間のグレーが消える</text>' +
+      return '<svg class="cbt-svg" viewBox="0 0 420 112" role="img" aria-label="全か無か思考の図解">' +
+        '<rect x="4" y="4" width="412" height="104" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+        '<rect x="22" y="20" width="112" height="54" rx="7" fill="var(--cbt-good-soft)" stroke="var(--good)" stroke-width="1.8"/>' +
+        '<text x="78" y="44" text-anchor="middle" font-size="14" font-weight="700" class="sg">100点（完璧）</text>' +
+        '<text x="78" y="62" text-anchor="middle" font-size="10">完璧だけOK</text>' +
+        '<rect x="148" y="28" width="124" height="38" rx="6" fill="var(--paper)" stroke="var(--line)" stroke-dasharray="4 3"/>' +
+        '<text x="210" y="51" text-anchor="middle" font-size="10" class="sm">間の99〜1点が消える</text>' +
+        '<rect x="286" y="20" width="112" height="54" rx="7" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="1.8"/>' +
+        '<text x="342" y="44" text-anchor="middle" font-size="14" font-weight="700" class="sb">0点（無意味）</text>' +
+        '<text x="342" y="62" text-anchor="middle" font-size="10">1問ミス＝全部台無し</text>' +
+        '<text x="210" y="96" text-anchor="middle" font-size="10" class="sm">白か黒か、100点か0点かの両極端だけで割り切る</text>' +
       '</svg>';
     },
     gen: function(){
-      return '<svg class="cbt-svg" viewBox="0 0 420 116" role="img" aria-label="一般化のしすぎの図解">' +
-        '<rect x="4" y="4" width="412" height="108" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
-        '<circle cx="70" cy="52" r="24" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="1.8"/>' +
-        '<text x="70" y="56" text-anchor="middle" font-size="11" font-weight="700" class="sb">1回の失敗</text>' +
-        '<path d="M100,52 h44" stroke="var(--bad)" stroke-width="2.4"/>' +
-        '<polygon points="150,52 141,47 141,57" fill="var(--bad)"/>' +
-        '<rect x="158" y="22" width="238" height="60" rx="8" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="1.6"/>' +
-        '<text x="277" y="47" text-anchor="middle" font-size="12.5" font-weight="700" class="sb">「いつも」「どこでも」「すべて」</text>' +
-        '<text x="277" y="68" text-anchor="middle" font-size="10.5">1つの点から全体へ無限に広げる</text>' +
-        '<text x="210" y="100" text-anchor="middle" font-size="10.5" class="sm">例外を忘れて、全部ダメと決めつける</text>' +
+      return '<svg class="cbt-svg" viewBox="0 0 420 112" role="img" aria-label="一般化のしすぎの図解">' +
+        '<rect x="4" y="4" width="412" height="104" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+        '<circle cx="70" cy="48" r="23" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="1.8"/>' +
+        '<text x="70" y="52" text-anchor="middle" font-size="10.5" font-weight="700" class="sb">1回の経験</text>' +
+        '<path d="M98,48 h46" stroke="var(--bad)" stroke-width="2.4"/>' +
+        '<polygon points="150,48 141,43 141,53" fill="var(--bad)"/>' +
+        '<rect x="158" y="20" width="238" height="56" rx="8" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="1.6"/>' +
+        '<text x="277" y="43" text-anchor="middle" font-size="12" font-weight="700" class="sb">「いつも」「すべて」繰り返す</text>' +
+        '<text x="277" y="63" text-anchor="middle" font-size="10">1回の出来事から普段全体へ広げる</text>' +
+        '<text x="210" y="96" text-anchor="middle" font-size="10" class="sm">1回のつまずきから「いつもまともに話せない」と決めつける</text>' +
       '</svg>';
     },
     filt: function(){
       var dots = '';
       for(var i=0;i<10;i++){
-        var cx = 54 + i*34;
-        var bad = (i === 7);
-        dots += '<circle cx="'+cx+'" cy="52" r="'+(bad?14:11)+'" fill="'+(bad?'var(--cbt-bad-soft)':'var(--cbt-good-soft)')+'" stroke="'+(bad?'var(--bad)':'var(--good)')+'" stroke-width="'+(bad?2.5:1.2)+'" opacity="'+(bad?1:.38)+'"/>' +
-                '<text x="'+cx+'" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="'+(bad?'var(--bad)':'var(--good)')+'" opacity="'+(bad?1:.45)+'">'+(bad?'×':'○')+'</text>';
+        var cx = 54 + i*34, bad = (i === 7);
+        dots += '<circle cx="'+cx+'" cy="48" r="'+(bad?14:11)+'" fill="'+(bad?'var(--cbt-bad-soft)':'var(--cbt-good-soft)')+'" stroke="'+(bad?'var(--bad)':'var(--good)')+'" stroke-width="'+(bad?2.5:1.2)+'" opacity="'+(bad?1:.38)+'"/>' +
+                '<text x="'+cx+'" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="'+(bad?'var(--bad)':'var(--good)')+'" opacity="'+(bad?1:.45)+'">'+(bad?'×':'○')+'</text>';
       }
-      return '<svg class="cbt-svg" viewBox="0 0 420 116" role="img" aria-label="心のフィルターの図解">' +
-        '<rect x="4" y="4" width="412" height="108" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
-        '<polygon points="292,10 264,78 320,78" fill="var(--bad)" opacity=".13"/>' +
-        dots +
-        '<text x="210" y="99" text-anchor="middle" font-size="10.5" class="sm">9つの○が薄れ、1つの×だけにスポットライトが当たる</text>' +
+      return '<svg class="cbt-svg" viewBox="0 0 420 112" role="img" aria-label="心のフィルターの図解">' +
+        '<rect x="4" y="4" width="412" height="104" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+        '<polygon points="292,8 264,74 320,74" fill="var(--bad)" opacity=".14"/>' + dots +
+        '<text x="210" y="96" text-anchor="middle" font-size="10" class="sm">9人のうなずき（○）が見えず、1人のあくび（×）だけに注目する</text>' +
       '</svg>';
     },
     disq: function(){
-      return '<svg class="cbt-svg" viewBox="0 0 420 116" role="img" aria-label="マイナス化思考の図解">' +
-        '<rect x="4" y="4" width="412" height="108" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
-        '<rect x="34" y="24" width="128" height="54" rx="8" fill="var(--cbt-good-soft)" stroke="var(--good)" stroke-width="1.6"/>' +
-        '<text x="98" y="47" text-anchor="middle" font-size="11.5" font-weight="700" class="sg">★ 良い出来事</text>' +
-        '<text x="98" y="65" text-anchor="middle" font-size="10">ほめられた・成功</text>' +
-        '<path d="M168,51 h68" stroke="var(--bad)" stroke-width="2.2" stroke-dasharray="5 3"/>' +
-        '<text x="202" y="43" text-anchor="middle" font-size="11" font-weight="700" class="sb">× 打ち消し</text>' +
-        '<rect x="242" y="24" width="144" height="54" rx="8" fill="var(--paper)" stroke="var(--bad)" stroke-width="1.5"/>' +
-        '<text x="314" y="47" text-anchor="middle" font-size="11" font-weight="700" class="sb">「たまたまだ」</text>' +
-        '<text x="314" y="65" text-anchor="middle" font-size="10">「誰でもできる」→ 0扱い</text>' +
-        '<text x="210" y="100" text-anchor="middle" font-size="10.5" class="sm">プラスの事実をわざわざマイナスやゼロに書き換える</text>' +
+      return '<svg class="cbt-svg" viewBox="0 0 420 112" role="img" aria-label="マイナス化思考の図解">' +
+        '<rect x="4" y="4" width="412" height="104" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+        '<rect x="30" y="20" width="130" height="52" rx="8" fill="var(--cbt-good-soft)" stroke="var(--good)" stroke-width="1.6"/>' +
+        '<text x="95" y="43" text-anchor="middle" font-size="11.5" font-weight="700" class="sg">★ ほめられた</text>' +
+        '<text x="95" y="60" text-anchor="middle" font-size="10">よい出来事・成果</text>' +
+        '<path d="M166,46 h68" stroke="var(--bad)" stroke-width="2.2" stroke-dasharray="5 3"/>' +
+        '<text x="200" y="38" text-anchor="middle" font-size="10.5" font-weight="700" class="sb">× 打ち消す</text>' +
+        '<rect x="240" y="20" width="150" height="52" rx="8" fill="var(--paper)" stroke="var(--bad)" stroke-width="1.5"/>' +
+        '<text x="315" y="43" text-anchor="middle" font-size="11" font-weight="700" class="sb">「たまたまだ」</text>' +
+        '<text x="315" y="60" text-anchor="middle" font-size="10">「誰にでもできる」</text>' +
+        '<text x="210" y="96" text-anchor="middle" font-size="10" class="sm">よい出来事を「たまたま」と打ち消して価値をゼロにする</text>' +
       '</svg>';
     },
     mind: function(){
-      return '<svg class="cbt-svg" viewBox="0 0 420 116" role="img" aria-label="心の読みすぎの図解">' +
-        '<rect x="4" y="4" width="412" height="108" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
-        '<circle cx="90" cy="48" r="20" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>' +
-        '<text x="90" y="53" text-anchor="middle" font-size="12" font-weight="700">相手</text>' +
-        '<text x="90" y="83" text-anchor="middle" font-size="10" class="sm">返信が遅いだけ</text>' +
-        '<path d="M122,48 h54" stroke="var(--bad)" stroke-width="2.2" stroke-dasharray="4 3"/>' +
-        '<text x="149" y="40" text-anchor="middle" font-size="10" font-weight="700" class="sb">根拠なし</text>' +
-        '<rect x="184" y="20" width="206" height="58" rx="12" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="1.6"/>' +
-        '<text x="287" y="45" text-anchor="middle" font-size="11.5" font-weight="700" class="sb">「きっと嫌われた！」</text>' +
-        '<text x="287" y="64" text-anchor="middle" font-size="10">相手の心の中を勝手に断定</text>' +
-        '<text x="210" y="101" text-anchor="middle" font-size="10.5" class="sm">確かめていないのに、相手の悪意を決めつける</text>' +
+      return '<svg class="cbt-svg" viewBox="0 0 420 112" role="img" aria-label="心の読みすぎの図解">' +
+        '<rect x="4" y="4" width="412" height="104" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+        '<circle cx="88" cy="44" r="19" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>' +
+        '<text x="88" y="48" text-anchor="middle" font-size="11" font-weight="700">相手</text>' +
+        '<text x="88" y="77" text-anchor="middle" font-size="9.5" class="sm">返信がない／目をそらした</text>' +
+        '<path d="M120,44 h54" stroke="var(--bad)" stroke-width="2.2" stroke-dasharray="4 3"/>' +
+        '<text x="147" y="36" text-anchor="middle" font-size="9.5" font-weight="700" class="sb">根拠なし</text>' +
+        '<rect x="182" y="18" width="210" height="54" rx="10" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="1.6"/>' +
+        '<text x="287" y="41" text-anchor="middle" font-size="11.5" font-weight="700" class="sb">「嫌われた・あきれている」</text>' +
+        '<text x="287" y="59" text-anchor="middle" font-size="10">相手の心の中を勝手に断定</text>' +
+        '<text x="210" y="96" text-anchor="middle" font-size="10" class="sm">確かめずに、相手が悪く思っていると決めつける</text>' +
       '</svg>';
     },
     fort: function(){
-      return '<svg class="cbt-svg" viewBox="0 0 420 116" role="img" aria-label="先読みの誤りの図解">' +
-        '<rect x="4" y="4" width="412" height="108" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
-        '<rect x="26" y="28" width="98" height="46" rx="8" fill="var(--paper)" stroke="var(--line)"/>' +
-        '<text x="75" y="55" text-anchor="middle" font-size="11.5" font-weight="700">まだ起きてない</text>' +
-        '<path d="M130,51 h44" stroke="var(--bad)" stroke-width="2.2"/>' +
-        '<polygon points="180,51 171,46 171,56" fill="var(--bad)"/>' +
-        '<circle cx="286" cy="50" r="34" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="1.8"/>' +
-        '<text x="286" y="47" text-anchor="middle" font-size="11" font-weight="700" class="sb">どうせ失敗</text>' +
-        '<text x="286" y="63" text-anchor="middle" font-size="9.5">水晶玉で決めつけ</text>' +
-        '<text x="210" y="101" text-anchor="middle" font-size="10.5" class="sm">未来を悪い結果と決めつけ、試す前にあきらめる</text>' +
+      return '<svg class="cbt-svg" viewBox="0 0 420 112" role="img" aria-label="先読みの誤りの図解">' +
+        '<rect x="4" y="4" width="412" height="104" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+        '<rect x="24" y="24" width="110" height="44" rx="8" fill="var(--paper)" stroke="var(--line)"/>' +
+        '<text x="79" y="50" text-anchor="middle" font-size="11" font-weight="700">明日の発表・治療</text>' +
+        '<path d="M140,46 h44" stroke="var(--bad)" stroke-width="2.2"/>' +
+        '<polygon points="190,46 181,41 181,51" fill="var(--bad)"/>' +
+        '<rect x="198" y="18" width="196" height="56" rx="10" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="1.8"/>' +
+        '<text x="296" y="42" text-anchor="middle" font-size="11.5" font-weight="700" class="sb">「どうせ失敗する・治らない」</text>' +
+        '<text x="296" y="60" text-anchor="middle" font-size="10">将来の悪い結果を根拠なく断定</text>' +
+        '<text x="210" y="96" text-anchor="middle" font-size="10" class="sm">まだ起きていない将来を「悪い結果になる」と決めつける</text>' +
       '</svg>';
     },
     mag: function(){
-      return '<svg class="cbt-svg" viewBox="0 0 420 116" role="img" aria-label="拡大解釈の図解">' +
-        '<rect x="4" y="4" width="412" height="108" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
-        '<circle cx="76" cy="52" r="10" fill="var(--mid)"/>' +
-        '<text x="76" y="79" text-anchor="middle" font-size="10" class="sm">小さなミス</text>' +
-        '<path d="M98,52 h52" stroke="var(--bad)" stroke-width="2.2"/>' +
-        '<polygon points="156,52 147,47 147,57" fill="var(--bad)"/>' +
-        '<circle cx="242" cy="50" r="34" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="2.4"/>' +
-        '<line x1="268" y1="73" x2="294" y2="92" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>' +
-        '<text x="242" y="47" text-anchor="middle" font-size="12" font-weight="700" class="sb">取り返しがつかない!</text>' +
-        '<text x="242" y="64" text-anchor="middle" font-size="9.5">虫眼鏡で破局視</text>' +
-        '<text x="352" y="55" text-anchor="middle" font-size="10" class="sm">良い点は縮小</text>' +
-        '<text x="210" y="102" text-anchor="middle" font-size="10.5" class="sm">失敗や危険を実物以上に巨大に見積もる</text>' +
+      return '<svg class="cbt-svg" viewBox="0 0 420 112" role="img" aria-label="拡大解釈と過小評価の図解">' +
+        '<rect x="4" y="4" width="412" height="104" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+        '<rect x="16" y="16" width="186" height="62" rx="7" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="1.5"/>' +
+        '<text x="109" y="36" text-anchor="middle" font-size="11" font-weight="700" class="sb">拡大視（破局視）</text>' +
+        '<text x="109" y="53" text-anchor="middle" font-size="10">小ミス →「取り返しがつかない」</text>' +
+        '<text x="109" y="68" text-anchor="middle" font-size="9.5" class="sm">失敗や危険を実際より大きく見る</text>' +
+        '<rect x="218" y="16" width="186" height="62" rx="7" fill="var(--cbt-mid-soft)" stroke="var(--mid)" stroke-width="1.5"/>' +
+        '<text x="311" y="36" text-anchor="middle" font-size="11" font-weight="700" class="sw">過小評価</text>' +
+        '<text x="311" y="53" text-anchor="middle" font-size="10">目標の2倍 →「ほんの少しだけ」</text>' +
+        '<text x="311" y="68" text-anchor="middle" font-size="9.5" class="sm">実際の成果を小さく見積もる</text>' +
+        '<text x="210" y="96" text-anchor="middle" font-size="10" class="sm">バーンズの分類では「拡大視」と「過小評価」を一組で扱う</text>' +
       '</svg>';
     },
     emo: function(){
-      return '<svg class="cbt-svg" viewBox="0 0 420 116" role="img" aria-label="感情的決めつけの図解">' +
-        '<rect x="4" y="4" width="412" height="108" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
-        '<rect x="28" y="24" width="144" height="52" rx="26" fill="var(--cbt-mid-soft)" stroke="var(--mid)" stroke-width="1.6"/>' +
-        '<text x="100" y="47" text-anchor="middle" font-size="11.5" font-weight="700" class="sw">強い不安・みじめさ</text>' +
-        '<text x="100" y="64" text-anchor="middle" font-size="10">（今の気分）</text>' +
-        '<text x="206" y="56" text-anchor="middle" font-size="18" font-weight="700" class="sb">＝</text>' +
-        '<rect x="240" y="24" width="152" height="52" rx="8" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="1.6"/>' +
-        '<text x="316" y="47" text-anchor="middle" font-size="11.5" font-weight="700" class="sb">本当に危険・ダメだ</text>' +
-        '<text x="316" y="64" text-anchor="middle" font-size="10">（事実の証拠と誤認）</text>' +
-        '<text x="210" y="100" text-anchor="middle" font-size="10.5" class="sm">「そう感じる」ことを、そのまま事実の証拠にしてしまう</text>' +
+      return '<svg class="cbt-svg" viewBox="0 0 420 112" role="img" aria-label="感情的決めつけの図解">' +
+        '<rect x="4" y="4" width="412" height="104" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+        '<rect x="24" y="20" width="150" height="52" rx="26" fill="var(--cbt-mid-soft)" stroke="var(--mid)" stroke-width="1.6"/>' +
+        '<text x="99" y="43" text-anchor="middle" font-size="11" font-weight="700" class="sw">不安・罪悪感がある</text>' +
+        '<text x="99" y="60" text-anchor="middle" font-size="9.5">（今の気分・感情）</text>' +
+        '<text x="206" y="52" text-anchor="middle" font-size="16" font-weight="700" class="sb">＝証拠</text>' +
+        '<rect x="238" y="20" width="158" height="52" rx="8" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="1.6"/>' +
+        '<text x="317" y="43" text-anchor="middle" font-size="11" font-weight="700" class="sb">悪いことが起きる／した</text>' +
+        '<text x="317" y="60" text-anchor="middle" font-size="9.5">（事実だと決めつける）</text>' +
+        '<text x="210" y="96" text-anchor="middle" font-size="10" class="sm">「そう感じるから、そうに違いない」と感情を事実の証拠にする</text>' +
       '</svg>';
     },
     should: function(){
-      return '<svg class="cbt-svg" viewBox="0 0 420 116" role="img" aria-label="すべき思考の図解">' +
-        '<rect x="4" y="4" width="412" height="108" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
-        '<rect x="34" y="22" width="166" height="56" rx="8" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="2"/>' +
-        '<text x="117" y="46" text-anchor="middle" font-size="12" font-weight="700" class="sb">「〜すべき」</text>' +
-        '<text x="117" y="65" text-anchor="middle" font-size="10.5">「〜ねばならない」</text>' +
-        '<path d="M206,50 h38" stroke="var(--bad)" stroke-width="2.4"/>' +
-        '<polygon points="250,50 241,45 241,55" fill="var(--bad)"/>' +
-        '<rect x="256" y="22" width="130" height="56" rx="8" fill="var(--paper)" stroke="var(--line)"/>' +
-        '<text x="321" y="46" text-anchor="middle" font-size="11" font-weight="700">自分へ → 罪悪感</text>' +
-        '<text x="321" y="65" text-anchor="middle" font-size="11" font-weight="700">他人へ → 怒り</text>' +
-        '<text x="210" y="100" text-anchor="middle" font-size="10.5" class="sm">硬いルールで自分や相手を縛り、苦しくなる</text>' +
+      return '<svg class="cbt-svg" viewBox="0 0 420 112" role="img" aria-label="すべき思考の図解">' +
+        '<rect x="4" y="4" width="412" height="104" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+        '<rect x="30" y="20" width="168" height="54" rx="8" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="1.8"/>' +
+        '<text x="114" y="43" text-anchor="middle" font-size="11.5" font-weight="700" class="sb">「〜すべき」</text>' +
+        '<text x="114" y="61" text-anchor="middle" font-size="10">「〜ねばならない」</text>' +
+        '<path d="M204,47 h38" stroke="var(--bad)" stroke-width="2.4"/>' +
+        '<polygon points="248,47 239,42 239,52" fill="var(--bad)"/>' +
+        '<rect x="254" y="20" width="136" height="54" rx="8" fill="var(--paper)" stroke="var(--line)"/>' +
+        '<text x="322" y="43" text-anchor="middle" font-size="10.5" font-weight="700">自分へ → 自責・罪悪感</text>' +
+        '<text x="322" y="61" text-anchor="middle" font-size="10.5" font-weight="700">他人へ → 怒り・不満</text>' +
+        '<text x="210" y="96" text-anchor="middle" font-size="10" class="sm">硬いルールで自分や周囲をしばり、苦しくなる</text>' +
       '</svg>';
     },
     label: function(){
-      return '<svg class="cbt-svg" viewBox="0 0 420 116" role="img" aria-label="レッテル貼りの図解">' +
-        '<rect x="4" y="4" width="412" height="108" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
-        '<rect x="28" y="28" width="128" height="44" rx="7" fill="var(--paper)" stroke="var(--line)"/>' +
-        '<text x="92" y="54" text-anchor="middle" font-size="11" font-weight="700">1つの行動のミス</text>' +
-        '<path d="M164,50 h42" stroke="var(--bad)" stroke-width="2.4"/>' +
-        '<polygon points="212,50 203,45 203,55" fill="var(--bad)"/>' +
-        '<rect x="220" y="20" width="168" height="60" rx="6" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 3"/>' +
-        '<text x="304" y="46" text-anchor="middle" font-size="12.5" font-weight="700" class="sb">【最低の人間】</text>' +
-        '<text x="304" y="66" text-anchor="middle" font-size="10">人格全体に大きな札を貼る</text>' +
-        '<text x="210" y="100" text-anchor="middle" font-size="10.5" class="sm">「行動の失敗」を「人間性そのもの」にすり替える</text>' +
+      return '<svg class="cbt-svg" viewBox="0 0 420 112" role="img" aria-label="レッテル貼りの図解">' +
+        '<rect x="4" y="4" width="412" height="104" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+        '<rect x="26" y="24" width="132" height="44" rx="7" fill="var(--paper)" stroke="var(--line)"/>' +
+        '<text x="92" y="50" text-anchor="middle" font-size="10.5" font-weight="700">1つの行動・判断ミス</text>' +
+        '<path d="M164,46 h42" stroke="var(--bad)" stroke-width="2.4"/>' +
+        '<polygon points="212,46 203,41 203,51" fill="var(--bad)"/>' +
+        '<rect x="220" y="18" width="170" height="56" rx="6" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 3"/>' +
+        '<text x="305" y="43" text-anchor="middle" font-size="12" font-weight="700" class="sb">【最低の人間・ダメな人】</text>' +
+        '<text x="305" y="61" text-anchor="middle" font-size="9.5">人間性全体のラベルを貼る</text>' +
+        '<text x="210" y="96" text-anchor="middle" font-size="10" class="sm">1つの行動から、自分や他人の人格全体にレッテルを貼る</text>' +
       '</svg>';
     },
     pers: function(){
-      return '<svg class="cbt-svg" viewBox="0 0 420 116" role="img" aria-label="個人化の図解">' +
-        '<rect x="4" y="4" width="412" height="108" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
-        '<rect x="24" y="18" width="96" height="24" rx="6" fill="var(--paper)" stroke="var(--line)"/><text x="72" y="34" text-anchor="middle" font-size="10">相手の機嫌</text>' +
-        '<rect x="24" y="46" width="96" height="24" rx="6" fill="var(--paper)" stroke="var(--line)"/><text x="72" y="62" text-anchor="middle" font-size="10">チームの敗戦</text>' +
-        '<rect x="24" y="74" width="96" height="24" rx="6" fill="var(--paper)" stroke="var(--line)"/><text x="72" y="90" text-anchor="middle" font-size="10">他人の不調</text>' +
-        '<path d="M126,30 L216,54 M126,58 L216,58 M126,86 L216,62" stroke="var(--bad)" stroke-width="2"/>' +
-        '<circle cx="268" cy="58" r="34" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="2"/>' +
-        '<text x="268" y="54" text-anchor="middle" font-size="11.5" font-weight="700" class="sb">全部</text>' +
-        '<text x="268" y="70" text-anchor="middle" font-size="11.5" font-weight="700" class="sb">私のせい</text>' +
-        '<text x="356" y="58" text-anchor="middle" font-size="10" class="sm">他の要因を忘れる</text>' +
+      return '<svg class="cbt-svg" viewBox="0 0 420 112" role="img" aria-label="個人化の図解">' +
+        '<rect x="4" y="4" width="412" height="104" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+        '<rect x="22" y="16" width="102" height="24" rx="6" fill="var(--paper)" stroke="var(--line)"/><text x="73" y="32" text-anchor="middle" font-size="9.5">子どもの成績変化</text>' +
+        '<rect x="22" y="44" width="102" height="24" rx="6" fill="var(--paper)" stroke="var(--line)"/><text x="73" y="60" text-anchor="middle" font-size="9.5">チームの試合結果</text>' +
+        '<rect x="22" y="72" width="102" height="24" rx="6" fill="var(--paper)" stroke="var(--line)"/><text x="73" y="88" text-anchor="middle" font-size="9.5">多くの要因が関与</text>' +
+        '<path d="M130,28 L216,52 M130,56 L216,56 M130,84 L216,60" stroke="var(--bad)" stroke-width="2"/>' +
+        '<circle cx="272" cy="56" r="33" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="2"/>' +
+        '<text x="272" y="52" text-anchor="middle" font-size="11" font-weight="700" class="sb">全部</text>' +
+        '<text x="272" y="68" text-anchor="middle" font-size="11" font-weight="700" class="sb">私のせい</text>' +
+        '<text x="358" y="58" text-anchor="middle" font-size="9.5" class="sm">他の要因を無視</text>' +
       '</svg>';
     }
   };
 
-  // --- 5. 上部ラボ設置 ---
+  // --- 5. 上部ラボ設置（ネタバレ防止のため初期折りたたみ） ---
   var DIST = (window.__cbt && window.__cbt.DIST) || {};
   var distKeys = Object.keys(DIST_SVG);
 
@@ -908,33 +1293,34 @@ h3{margin:0;font-size:var(--fs-m)}
   lab.setAttribute('aria-label', '見て分かる CBTモデル図解ラボ');
   lab.innerHTML =
     '<div class="cbt-lab-head">' +
-      '<h2 class="cbt-lab-title"><span class="cbt-badge">図解ラボ</span>見て分かる CBTの基本モデル</h2>' +
-      '<button type="button" class="cbt-toggle" id="cbtLabToggle" aria-expanded="true" aria-controls="cbtLabBody">たたむ</button>' +
+      '<h2 class="cbt-lab-title"><span class="cbt-badge">図解ラボ</span>見て分かる CBTの基本モデル（5つの輪・氷山・11のクセ）</h2>' +
+      '<button type="button" class="cbt-toggle" id="cbtLabToggle" aria-expanded="false" aria-controls="cbtLabBody">図解ラボをひらく</button>' +
     '</div>' +
-    '<div class="cbt-lab-body" id="cbtLabBody">' +
+    '<div class="cbt-lab-body" id="cbtLabBody" hidden>' +
       '<div class="cbt-tabs" role="tablist" aria-label="CBT図解の切り替え">' +
         '<button type="button" class="cbt-tab" role="tab" data-ct="model" aria-selected="true">5つの輪（悪循環とほどき方）</button>' +
         '<button type="button" class="cbt-tab" role="tab" data-ct="ice" aria-selected="false">心の3層（氷山）＋3つ組</button>' +
         '<button type="button" class="cbt-tab" role="tab" data-ct="dist" aria-selected="false">11のクセ 絵図鑑</button>' +
       '</div>' +
       '<div id="cbtPaneModel">' +
-        '<div class="cbt-row" id="cbtModelSc" style="margin-bottom:8px"></div>' +
-        '<div class="cbt-row" style="margin-bottom:10px">' +
+        '<div class="cbt-row" id="cbtModelSc" style="margin-bottom:6px"></div>' +
+        '<div class="cbt-row" style="margin-bottom:8px">' +
           '<button type="button" class="cbt-btn bad" data-cm="bad" aria-pressed="true">× 悪循環のまま</button>' +
           '<button type="button" class="cbt-btn good" data-cm="good" aria-pressed="false">○ CBTでほどく</button>' +
         '</div>' +
         '<div class="cbt-stage" id="cbtModelStage"></div>' +
-        '<p class="cbt-msg bad" id="cbtModelMsg" style="margin-top:8px"></p>' +
+        '<p class="cbt-msg bad" id="cbtModelMsg" style="margin-top:6px"></p>' +
+        '<details class="cbt-more" style="margin-top:6px"><summary>＋ くわしく（面接での注意点）</summary><div class="cbt-more-body" id="cbtModelMore"></div></details>' +
       '</div>' +
       '<div id="cbtPaneIce" hidden>' +
-        '<div class="cbt-row" id="cbtIceBtns" style="margin-bottom:10px"></div>' +
+        '<div class="cbt-row" id="cbtIceBtns" style="margin-bottom:8px"></div>' +
         '<div class="cbt-stage" id="cbtIceStage"></div>' +
-        '<p class="cbt-msg mid" id="cbtIceMsg" style="margin-top:8px"></p>' +
+        '<p class="cbt-msg mid" id="cbtIceMsg" style="margin-top:6px"></p>' +
       '</div>' +
       '<div id="cbtPaneDist" hidden>' +
-        '<div class="cbt-dist-btns" id="cbtDistBtns" style="margin-bottom:10px"></div>' +
+        '<div class="cbt-dist-btns" id="cbtDistBtns" style="margin-bottom:8px"></div>' +
         '<div class="cbt-stage" id="cbtDistStage"></div>' +
-        '<p class="cbt-msg" id="cbtDistMsg" style="margin-top:8px"></p>' +
+        '<p class="cbt-msg" id="cbtDistMsg" style="margin-top:6px"></p>' +
       '</div>' +
     '</div>';
 
@@ -953,6 +1339,8 @@ h3{margin:0;font-size:var(--fs-m)}
     var msg = document.getElementById('cbtModelMsg');
     msg.textContent = MODELS[mIdx][mMode].msg;
     msg.className = 'cbt-msg' + (mMode === 'bad' ? ' bad' : '');
+    var moreEl = document.getElementById('cbtModelMore');
+    if(moreEl) moreEl.textContent = MODELS[mIdx][mMode].more || '';
   }
 
   function renderIce(){
@@ -980,7 +1368,7 @@ h3{margin:0;font-size:var(--fs-m)}
       var open = !b.hidden;
       b.hidden = open;
       tb.setAttribute('aria-expanded', open ? 'false' : 'true');
-      tb.textContent = open ? 'ひらく' : 'たたむ';
+      tb.textContent = open ? '図解ラボをひらく' : 'たたむ';
       return;
     }
     var tab = e.target.closest('.cbt-tab');
@@ -1003,96 +1391,813 @@ h3{margin:0;font-size:var(--fs-m)}
   });
   renderModel(); renderIce(); renderDist();
 
-  // --- 6. 各モード内のライブ図解補助（元データ・ロジック無改変） ---
-  // (A) クセさがし：回答後に該当するクセのイメージ図を自動表示
+  // --- 6. チャッピー査読の絵の案2件＋全モード回答後専用SVG解説図 ---
+  // (1) コラム法：ステップ別・症例別の回答後解説図
+  function getColVisSvg(ci, step){
+    if(step === 0){
+      return '<div class="cbt-qvis"><div class="cbt-mini-h"><span>コラム法の第一歩：4つを分けて書く</span><span class="cbt-pill">③ ホットな思考</span></div>' +
+        '<svg class="cbt-svg" viewBox="0 0 460 94" role="img" aria-label="出来事・自動思考・気分・体の反応を分ける図">' +
+          '<rect x="4" y="4" width="452" height="86" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+          '<rect x="14" y="16" width="98" height="44" rx="6" fill="var(--paper)" stroke="var(--line)"/><text x="63" y="34" text-anchor="middle" font-size="10" class="sm">① 状況（事実）</text><text x="63" y="50" text-anchor="middle" font-size="10.5" font-weight="700">何が起きたか</text>' +
+          '<rect x="122" y="14" width="116" height="48" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text x="180" y="33" text-anchor="middle" font-size="10" font-weight="700" class="sa">③ 自動思考（考え）</text><text x="180" y="51" text-anchor="middle" font-size="10.5" font-weight="700">気分を動かす考え</text>' +
+          '<rect x="248" y="16" width="96" height="44" rx="6" fill="var(--cbt-mid-soft)" stroke="var(--mid)"/><text x="296" y="34" text-anchor="middle" font-size="10" font-weight="700" class="sw">② 気分（％）</text><text x="296" y="50" text-anchor="middle" font-size="10.5" font-weight="700">不安・落ち込み</text>' +
+          '<rect x="354" y="16" width="92" height="44" rx="6" fill="var(--paper)" stroke="var(--line)"/><text x="400" y="34" text-anchor="middle" font-size="10" class="sm">体の反応</text><text x="400" y="50" text-anchor="middle" font-size="10.5" font-weight="700">動悸・だるさ</text>' +
+          '<text x="230" y="80" text-anchor="middle" font-size="10" class="sm">事実や体の感覚と「そのとき浮かんだ考え」を切り分けると検討しやすくなる</text>' +
+        '</svg></div>';
+    }
+    if(step === 1){
+      return '<div class="cbt-qvis"><div class="cbt-mini-h"><span>事実（根拠・反証）と推測を分ける</span><span class="cbt-pill">④ 根拠 ・ ⑤ 反証</span></div>' +
+        '<svg class="cbt-svg" viewBox="0 0 460 100" role="img" aria-label="根拠と反証には事実だけを入れ推測を分ける図">' +
+          '<rect x="4" y="4" width="452" height="92" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+          '<rect x="14" y="16" width="136" height="52" rx="7" fill="color-mix(in srgb,var(--ev) 12%,var(--panel))" stroke="var(--ev)" stroke-width="1.6"/>' +
+          '<text x="82" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ev)">④ 根拠（事実）</text>' +
+          '<text x="82" y="54" text-anchor="middle" font-size="9.5">考えを支える事実のみ</text>' +
+          '<rect x="162" y="16" width="136" height="52" rx="7" fill="var(--cbt-good-soft)" stroke="var(--good)" stroke-width="1.6"/>' +
+          '<text x="230" y="36" text-anchor="middle" font-size="11" font-weight="700" class="sg">⑤ 反証（事実）</text>' +
+          '<text x="230" y="54" text-anchor="middle" font-size="9.5">考えと合わない事実・例外</text>' +
+          '<rect x="310" y="16" width="136" height="52" rx="7" fill="var(--paper)" stroke="var(--neu)" stroke-dasharray="4 3"/>' +
+          '<text x="378" y="36" text-anchor="middle" font-size="11" font-weight="700" class="sm">どちらでもない（推測）</text>' +
+          '<text x="378" y="54" text-anchor="middle" font-size="9.5">相手の心の推測は除外</text>' +
+          '<text x="230" y="85" text-anchor="middle" font-size="10" class="sm">相手の内心（「きっとあきれている」）や未確認の推測は根拠・反証に入れない</text>' +
+        '</svg></div>';
+    }
+    if(step === 2){
+      if(ci === 2){
+        // 【チャッピー査読の絵の案1】パニック症：いつもと同じ症状で合意した練習に進む道 vs 新しい症状や普段と異なる症状で身体面を再評価する道
+        return '<div class="cbt-qvis"><div class="cbt-mini-h"><span>計画した練習に進む道と、身体面を再評価する道</span><span class="cbt-pill">身体評価と段階的曝露</span></div>' +
+          '<svg class="cbt-svg" viewBox="0 0 500 132" role="img" aria-label="いつもと同じ症状で合意した練習に進む道と、新しい症状や普段と異なる症状で身体面を再評価する道を分ける図">' +
+            '<rect x="4" y="4" width="492" height="124" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+            '<rect x="14" y="38" width="118" height="54" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>' +
+            '<text x="73" y="61" text-anchor="middle" font-size="10.5" font-weight="700" class="sa">練習中の動悸</text>' +
+            '<text x="73" y="78" text-anchor="middle" font-size="9.5">どんな症状か確認</text>' +
+            '<path d="M132,54 L164,36" stroke="var(--good)" stroke-width="2.2"/><polygon points="168,34 158,34 162,42" fill="var(--good)"/>' +
+            '<path d="M132,76 L164,94" stroke="var(--bad)" stroke-width="2.2"/><polygon points="168,96 162,88 158,96" fill="var(--bad)"/>' +
+            '<rect x="172" y="14" width="312" height="46" rx="7" fill="var(--cbt-good-soft)" stroke="var(--good)" stroke-width="1.8"/>' +
+            '<text x="328" y="33" text-anchor="middle" font-size="11" font-weight="700" class="sg">○ いつもと同じ症状（事前に医師と身体面を評価済）</text>' +
+            '<text x="328" y="50" text-anchor="middle" font-size="10">→ 合意した練習に進む（予定どおり次の駅まで乗り、予想と実際を比べる）</text>' +
+            '<rect x="172" y="70" width="312" height="46" rx="7" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="1.8"/>' +
+            '<text x="328" y="89" text-anchor="middle" font-size="11" font-weight="700" class="sb">⚠ 新しい症状・普段と異なる症状がある</text>' +
+            '<text x="328" y="106" text-anchor="middle" font-size="10">→ パニック症と決めつけず、練習より身体面の再評価（診察）を優先する</text>' +
+          '</svg></div>';
+      }
+      if(ci === 1){
+        return '<div class="cbt-qvis"><div class="cbt-mini-h"><span>繰り返しの安心確認ではなく「行動実験」へ</span><span class="cbt-pill">予想と結果を比べる</span></div>' +
+          '<svg class="cbt-svg" viewBox="0 0 460 98" role="img" aria-label="具体的な予想を立てて実際の聞き手の反応と比べる行動実験の図">' +
+            '<rect x="4" y="4" width="452" height="90" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+            '<rect x="14" y="18" width="132" height="50" rx="7" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>' +
+            '<text x="80" y="38" text-anchor="middle" font-size="10.5" font-weight="700" class="sa">① 予想を具体化</text>' +
+            '<text x="80" y="55" text-anchor="middle" font-size="9.5">何が伝わらないと思うか</text>' +
+            '<path d="M150,43 h16" stroke="var(--accent)" stroke-width="2"/>' +
+            '<rect x="170" y="18" width="124" height="50" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>' +
+            '<text x="232" y="38" text-anchor="middle" font-size="10.5" font-weight="700" class="sa">② 短い発表で試す</text>' +
+            '<text x="232" y="55" text-anchor="middle" font-size="9.5">観察できる形で実行</text>' +
+            '<path d="M298,43 h16" stroke="var(--good)" stroke-width="2"/>' +
+            '<rect x="318" y="18" width="128" height="50" rx="7" fill="var(--cbt-good-soft)" stroke="var(--good)" stroke-width="1.8"/>' +
+            '<text x="382" y="38" text-anchor="middle" font-size="10.5" font-weight="700" class="sg">③ 聞き手の反応と照合</text>' +
+            '<text x="382" y="55" text-anchor="middle" font-size="9.5">震えた箇所と伝わった要点</text>' +
+            '<text x="230" y="84" text-anchor="middle" font-size="9.5" class="sm">「声は震えていなかった」と事実を打ち消すのではなく、実際に伝わったかを確かめる</text>' +
+          '</svg></div>';
+      }
+      return '<div class="cbt-qvis"><div class="cbt-mini-h"><span>根拠＋反証から「次の一歩」へ</span><span class="cbt-pill">⑥ 適応的思考</span></div>' +
+        '<svg class="cbt-svg" viewBox="0 0 460 96" role="img" aria-label="根拠と反証の両方をふまえて次の行動につなぐ図">' +
+          '<rect x="4" y="4" width="452" height="88" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+          '<rect x="16" y="16" width="130" height="48" rx="7" fill="var(--paper)" stroke="var(--line)"/><text x="81" y="36" text-anchor="middle" font-size="10" font-weight="700">根拠：企画の改善点</text><text x="81" y="52" text-anchor="middle" font-size="10" class="sg">＋反証：先月通った実績</text>' +
+          '<path d="M152,40 h24" stroke="var(--good)" stroke-width="2.2"/><polygon points="180,40 171,35 171,45" fill="var(--good)"/>' +
+          '<rect x="186" y="14" width="258" height="52" rx="7" fill="var(--cbt-good-soft)" stroke="var(--good)" stroke-width="1.8"/>' +
+          '<text x="315" y="35" text-anchor="middle" font-size="11" font-weight="700" class="sg">「改善点の指摘＝能力がないとは限らない」</text>' +
+          '<text x="315" y="53" text-anchor="middle" font-size="10">→ 次の一歩：どこを練るか課長に具体的に聞く</text>' +
+          '<text x="230" y="82" text-anchor="middle" font-size="9.5" class="sm">無理なポジティブ思考（「私は優秀だ」）や考えの押さえ込みではなく、現実的な行動へ</text>' +
+        '</svg></div>';
+    }
+    return '';
+  }
+
+  // (2) 悪循環の図：症例別の回答後解説図（チャッピー査読の絵の案2を含む）
+  function getCycVisSvg(yi){
+    if(yi === 2){
+      // 【チャッピー査読の絵の案2】強迫症：洗い続けた直後の安心と、追加の手洗いを控えて不安が残っても次の行動に移る練習を並べる
+      return '<div class="cbt-qvis"><div class="cbt-mini-h"><span>強迫行為の悪循環 vs 曝露反応妨害法（ERP）</span><span class="cbt-pill">通常の衛生習慣と強迫行為を分ける</span></div>' +
+        '<svg class="cbt-svg" viewBox="0 0 500 134" role="img" aria-label="洗い続けた直後の安心と、追加の手洗いを控えて不安が残っても次の行動に移る練習を並べる図">' +
+          '<rect x="4" y="4" width="492" height="126" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+          '<rect x="14" y="14" width="472" height="50" rx="7" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="1.6"/>' +
+          '<text x="250" y="33" text-anchor="middle" font-size="11" font-weight="700" class="sb">× 強迫的な手洗い：30分洗い続ける → 直後は一時的に安心 → 次はもっと洗いたくなる</text>' +
+          '<text x="250" y="51" text-anchor="middle" font-size="10">「洗ったから無事だった」と学習され、周囲が毎回「大丈夫」と保証しても確認が繰り返される</text>' +
+          '<rect x="14" y="70" width="472" height="50" rx="7" fill="var(--cbt-good-soft)" stroke="var(--good)" stroke-width="1.8"/>' +
+          '<text x="250" y="89" text-anchor="middle" font-size="11" font-weight="700" class="sg">○ 曝露反応妨害法：決めた範囲で追加の手洗いを控える → 不安が残っても次の行動に移る</text>' +
+          '<text x="250" y="107" text-anchor="middle" font-size="10">通常の衛生習慣は保ち、その場の不安低下だけで成否を決めず「不安があっても行動を選べる」練習をする</text>' +
+        '</svg></div>';
+    }
+    if(yi === 1){
+      return '<div class="cbt-qvis"><div class="cbt-mini-h"><span>うつ病の行動活性化：活動と気分の記録・小さな一歩</span><span class="cbt-pill">本人にとって意味のある活動</span></div>' +
+        '<svg class="cbt-svg" viewBox="0 0 460 98" role="img" aria-label="活動と気分の関係を記録し小さな一歩から試す行動活性化の図">' +
+          '<rect x="4" y="4" width="452" height="90" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+          '<rect x="16" y="16" width="200" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>' +
+          '<text x="116" y="36" text-anchor="middle" font-size="10.5" font-weight="700" class="sa">① 活動と気分の関係を記録</text>' +
+          '<text x="116" y="54" text-anchor="middle" font-size="9.5">どんな時間帯・行動で変化するか</text>' +
+          '<path d="M222,42 h18" stroke="var(--good)" stroke-width="2.2"/>' +
+          '<rect x="244" y="16" width="200" height="52" rx="7" fill="var(--cbt-good-soft)" stroke="var(--good)" stroke-width="1.8"/>' +
+          '<text x="344" y="36" text-anchor="middle" font-size="10.5" font-weight="700" class="sg">② 意味のある小さな活動を計画</text>' +
+          '<text x="344" y="54" text-anchor="middle" font-size="9.5">「必ず気分が上がる」と決めつけず試す</text>' +
+          '<text x="230" y="83" text-anchor="middle" font-size="9.5" class="sm">「元気が出るまでずっと休む」だけでも「楽しいはずと説得する」でもなく、小さな一歩を協働で試す</text>' +
+        '</svg></div>';
+    }
+    return '<div class="cbt-qvis"><div class="cbt-mini-h"><span>パニック症：身体評価後の合意した段階的練習</span><span class="cbt-pill">解釈の見直しと曝露</span></div>' +
+      '<svg class="cbt-svg" viewBox="0 0 460 98" role="img" aria-label="身体面を評価した上で動悸の解釈を見直し短い区間から練習する図">' +
+        '<rect x="4" y="4" width="452" height="90" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+        '<rect x="16" y="16" width="132" height="50" rx="7" fill="var(--paper)" stroke="var(--line)"/><text x="82" y="36" text-anchor="middle" font-size="10" font-weight="700">① 身体面の事前評価</text><text x="82" y="52" text-anchor="middle" font-size="9.5">動悸の解釈を見直す</text>' +
+        '<path d="M152,41 h14" stroke="var(--accent)" stroke-width="2"/>' +
+        '<rect x="170" y="16" width="132" height="50" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="236" y="36" text-anchor="middle" font-size="10" font-weight="700" class="sa">② 合意した短い区間</text><text x="236" y="52" text-anchor="middle" font-size="9.5">1駅など小さく計画</text>' +
+        '<path d="M306,41 h14" stroke="var(--good)" stroke-width="2"/>' +
+        '<rect x="324" y="16" width="122" height="50" rx="7" fill="var(--cbt-good-soft)" stroke="var(--good)" stroke-width="1.6"/><text x="385" y="36" text-anchor="middle" font-size="10" font-weight="700" class="sg">③ 予想と結果を照合</text><text x="385" y="52" text-anchor="middle" font-size="9.5">恐れた事が起きたか</text>' +
+        '<text x="230" y="83" text-anchor="middle" font-size="9.5" class="sm">回避や注意そらしではなく、本人と合意した練習で予想を確かめる</text>' +
+      '</svg></div>';
+  }
+
+  // (3) ソクラテス式質問：ターン別の回答後ミニ図解
+  var SOC_TIPS = [
+    ['① 具体化（場面を聞く）', '「何をやっても」→「この1週間でどんなことが？」と具体的な場面を聞く', '② 例外に目を向ける', '「途中までできた」事実に注目し、調子が悪い中でできた範囲を一緒に見る', '③ 別の視点（友だちなら？）', '「同じ状況の友だちにはどう声をかける？」と問い、自分への厳しさに気づいてもらう'],
+    ['① 過去の事実を確かめる', '一律に「絶対倒れない」と保証せず、これまで実際どうなったかを聞く', '② 未検証の予想と安全行動', 'すぐ降りることで「乗り続けたら倒れるか」が未検証だと気づき、確かめる方法を探る', '③ 気持ちを受けとめ小さく計画', 'こわさを自然に受けとめ、「各駅停車で1駅から」など段階的な曝露を一緒に組む'],
+    ['① 具体化（誰・どの場面）', '「みんな」→「どの場面の、誰のこと？」と確かめられる形にする', '② 別の説明を一緒に探す', '「ほかにどんな理由が考えられる？」と問い、本人の口から別の可能性を出してもらう', '③ 行動実験・ホームワークへ', '「食べるのに忙しかっただけかも」という新しい仮説を、次の昼休みに確かめる計画へつなぐ']
+  ];
+  function getSocVisSvg(si, turnIdx){
+    var arr = SOC_TIPS[si] || SOC_TIPS[0];
+    var title = arr[turnIdx * 2] || 'ソクラテス式の問いかけ';
+    var desc = arr[turnIdx * 2 + 1] || '答えを教え込むのではなく、本人が自分で気づける問いを選びます。';
+    return '<div class="cbt-qvis"><div class="cbt-mini-h"><span>ソクラテス式の質問のポイント</span><span class="cbt-pill">'+esc(title)+'</span></div>' +
+      '<div style="font-size:var(--fs-xs);color:var(--ink);line-height:1.45"><b>要点：</b>'+esc(desc)+'</div></div>';
+  }
+
+  // (4) 基本のクイズ：全10問の回答後専用SVG解説図
+  function getBaseVisSvg(qText){
+    if(qText.indexOf('3つ組') >= 0){
+      return '<div class="cbt-qvis"><div class="cbt-mini-h"><span>ベックの否定的な認知の3つ組</span><span class="cbt-pill">自分・周りの世界・将来</span></div>' +
+        '<svg class="cbt-svg" viewBox="0 0 420 88" role="img" aria-label="自分・周りの世界・将来の否定的な認知の3つ組">' +
+          '<rect x="4" y="4" width="412" height="80" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+          '<rect x="18" y="20" width="116" height="48" rx="8" fill="var(--cbt-bad-soft)" stroke="var(--bad)"/><text x="76" y="40" text-anchor="middle" font-size="11" font-weight="700" class="sb">① 自分</text><text x="76" y="57" text-anchor="middle" font-size="9.5">「私はダメだ」</text>' +
+          '<rect x="152" y="20" width="116" height="48" rx="8" fill="var(--cbt-bad-soft)" stroke="var(--bad)"/><text x="210" y="40" text-anchor="middle" font-size="11" font-weight="700" class="sb">② 周りの世界</text><text x="210" y="57" text-anchor="middle" font-size="9.5">「誰もわからない」</text>' +
+          '<rect x="286" y="20" width="116" height="48" rx="8" fill="var(--cbt-bad-soft)" stroke="var(--bad)"/><text x="344" y="40" text-anchor="middle" font-size="11" font-weight="700" class="sb">③ 将来</text><text x="344" y="57" text-anchor="middle" font-size="9.5">「よくならない」</text>' +
+        '</svg></div>';
+    }
+    if(qText.indexOf('根本的な信念') >= 0){
+      return '<div class="cbt-qvis"><div class="cbt-mini-h"><span>認知の3層構造（氷山モデル）</span><span class="cbt-pill">中核信念とスキーマ</span></div>' +
+        '<svg class="cbt-svg" viewBox="0 0 440 88" role="img" aria-label="自動思考・媒介信念・中核信念の3層">' +
+          '<rect x="4" y="4" width="432" height="80" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+          '<rect x="14" y="18" width="126" height="52" rx="7" fill="var(--paper)" stroke="var(--line)"/><text x="77" y="38" text-anchor="middle" font-size="10.5" font-weight="700">自動思考</text><text x="77" y="55" text-anchor="middle" font-size="9">その場で浮かぶ考え</text>' +
+          '<rect x="150" y="18" width="134" height="52" rx="7" fill="var(--cbt-mid-soft)" stroke="var(--mid)"/><text x="217" y="38" text-anchor="middle" font-size="10.5" font-weight="700" class="sw">媒介信念</text><text x="217" y="55" text-anchor="middle" font-size="9">条件つきルール・前提</text>' +
+          '<rect x="294" y="18" width="132" height="52" rx="7" fill="var(--cbt-bad-soft)" stroke="var(--bad)" stroke-width="1.8"/><text x="360" y="38" text-anchor="middle" font-size="10.5" font-weight="700" class="sb">中核信念（正解）</text><text x="360" y="55" text-anchor="middle" font-size="9">スキーマの根底の信念</text>' +
+        '</svg></div>';
+    }
+    if(qText.indexOf('アジェンダ') >= 0 || qText.indexOf('面接の進め方') >= 0){
+      return '<div class="cbt-qvis"><div class="cbt-mini-h"><span>CBT面接の基本の流れ（協働で決める）</span><span class="cbt-pill">アジェンダ設定</span></div>' +
+        '<svg class="cbt-svg" viewBox="0 0 460 88" role="img" aria-label="気分確認とアジェンダ設定からホームワーク相談までの流れ">' +
+          '<rect x="4" y="4" width="452" height="80" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+          '<rect x="14" y="18" width="136" height="52" rx="7" fill="var(--cbt-good-soft)" stroke="var(--good)" stroke-width="1.8"/><text x="82" y="38" text-anchor="middle" font-size="10" font-weight="700" class="sg">① 冒頭：気分確認＋</text><text x="82" y="54" text-anchor="middle" font-size="10" font-weight="700" class="sg">本人とアジェンダ設定</text>' +
+          '<rect x="162" y="18" width="136" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="230" y="38" text-anchor="middle" font-size="10" font-weight="700" class="sa">② 前回HW振り返り</text><text x="230" y="54" text-anchor="middle" font-size="9.5">＋今日の話題の検討</text>' +
+          '<rect x="310" y="18" width="136" height="52" rx="7" fill="var(--paper)" stroke="var(--line)"/><text x="378" y="38" text-anchor="middle" font-size="10" font-weight="700">③ 次のHWを相談</text><text x="378" y="54" text-anchor="middle" font-size="9.5">＋面接のまとめと感想</text>' +
+        '</svg></div>';
+    }
+    if(qText.indexOf('不眠症') >= 0 || qText.indexOf('CBT-I') >= 0){
+      return '<div class="cbt-qvis"><div class="cbt-mini-h"><span>CBT-I：睡眠制限法と刺激制御法</span><span class="cbt-pill">睡眠日誌と睡眠効率</span></div>' +
+        '<svg class="cbt-svg" viewBox="0 0 460 92" role="img" aria-label="睡眠制限法で床にいる時間を実際に眠れている時間に近づける図">' +
+          '<rect x="4" y="4" width="452" height="84" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+          '<rect x="16" y="16" width="210" height="56" rx="7" fill="var(--cbt-good-soft)" stroke="var(--good)" stroke-width="1.8"/>' +
+          '<text x="121" y="36" text-anchor="middle" font-size="10.5" font-weight="700" class="sg">睡眠制限法（正解）</text>' +
+          '<text x="121" y="53" text-anchor="middle" font-size="9.5">床にいる時間を実睡眠時間に近づけ</text>' +
+          '<text x="121" y="66" text-anchor="middle" font-size="9">睡眠効率と日中の眠気を見て調整</text>' +
+          '<rect x="238" y="16" width="206" height="56" rx="7" fill="var(--paper)" stroke="var(--line)"/>' +
+          '<text x="341" y="36" text-anchor="middle" font-size="10.5" font-weight="700">刺激制御法（比較）</text>' +
+          '<text x="341" y="53" text-anchor="middle" font-size="9.5">眠くなってから床に入り、</text>' +
+          '<text x="341" y="66" text-anchor="middle" font-size="9">眠れないときはいったん床を出る</text>' +
+        '</svg></div>';
+    }
+    return '<div class="cbt-qvis"><div class="cbt-mini-h"><span>CBTの重要ポイント</span><span class="cbt-pill">仮説と検証</span></div>' +
+      '<div style="font-size:var(--fs-xs);line-height:1.45">治療者と患者がチームになり（<b>協働的経験主義</b>）、考えを仮説として事実・行動実験で確かめ、取れる行動の幅を広げます。</div></div>';
+  }
+
+  // --- 7. 復習ノート（PG_NOTE）記録ヘルパー ---
+  function recordNote(isOk, id, qText, pickText, ansText, whyText){
+    if(!window.PG_NOTE) return;
+    try {
+      if(isOk && typeof window.PG_NOTE.hit === 'function'){
+        window.PG_NOTE.hit({ app: 'cbt', id: id });
+      } else if(!isOk && typeof window.PG_NOTE.miss === 'function'){
+        window.PG_NOTE.miss({ app: 'cbt', title: '認知行動療法の道場', id: id, q: qText, pick: pickText, ans: ansText, why: whyText });
+      }
+    } catch(e){}
+  }
+
+  // --- 8. 選択肢の初期非表示（「選択肢を表示」ボタン）・数字キーバッジ・回答後折りたたみ ---
+  function attachRevealAndKeys(box, revKey, optsEl, extraHideEls, labelHint){
+    if(!optsEl) return;
+    var answered = !!optsEl.querySelector('.opt:disabled') || !!optsEl.querySelector('.opt.ok, .opt.ng, .opt.mid');
+    // 数字キー 1〜4 バッジ付与
+    var btns = optsEl.querySelectorAll('.opt');
+    btns.forEach(function(b, idx){
+      if(!b.querySelector('.cbt-opt-k')){
+        var kspan = document.createElement('span');
+        kspan.className = 'cbt-opt-k';
+        kspan.textContent = String(idx + 1);
+        b.insertBefore(kspan, b.firstChild);
+      }
+    });
+    if(answered){
+      optsEl.hidden = false;
+      optsEl.classList.add('is-answered');
+      var dims = optsEl.querySelectorAll('.opt.dim');
+      if(dims.length > 0 && !optsEl.parentNode.querySelector('.cbt-show-dim-btn')){
+        var tbtn = document.createElement('button');
+        tbtn.type = 'button';
+        tbtn.className = 'cbt-show-dim-btn';
+        tbtn.textContent = '＋ ほかの選択肢（' + dims.length + '件）も見る';
+        tbtn.addEventListener('click', function(){
+          var show = !optsEl.classList.contains('show-all-dim');
+          optsEl.classList.toggle('show-all-dim', show);
+          tbtn.textContent = show ? '－ ほかの選択肢をたたむ' : '＋ ほかの選択肢（' + dims.length + '件）も見る';
+        });
+        optsEl.parentNode.insertBefore(tbtn, optsEl.nextSibling);
+      }
+      return;
+    }
+    if(isRevealed(revKey)){
+      optsEl.hidden = false;
+      if(extraHideEls) extraHideEls.forEach(function(el){ if(el) el.hidden = false; });
+      return;
+    }
+    optsEl.hidden = true;
+    if(extraHideEls) extraHideEls.forEach(function(el){ if(el) el.hidden = true; });
+    if(!box.querySelector('.reveal-box[data-cbt-rev="'+revKey+'"]')){
+      var rbtn = document.createElement('button');
+      rbtn.type = 'button';
+      rbtn.className = 'reveal-box';
+      rbtn.setAttribute('data-cbt-rev', revKey);
+      rbtn.innerHTML = '<span>選択肢を表示</span><small>（' + esc(labelHint || 'まず自分で考えてから押す ・ Enter / Space') + '）</small>';
+      rbtn.addEventListener('click', function(){
+        revealedSet[revKey] = true;
+        rbtn.remove();
+        optsEl.hidden = false;
+        if(extraHideEls) extraHideEls.forEach(function(el){ if(el) el.hidden = false; });
+        var firstBtn = optsEl.querySelector('button:not(:disabled)');
+        if(firstBtn && firstBtn.focus) firstBtn.focus();
+      });
+      optsEl.parentNode.insertBefore(rbtn, optsEl);
+    }
+  }
+
+  function decorateWhyStamp(whyEl){
+    if(!whyEl || whyEl.querySelector('.cbt-stamp-badge')) return;
+    var b = whyEl.querySelector('b.ok, b.mid, b.ng');
+    if(!b) return;
+    var cls = b.classList.contains('ok') ? 'ok' : (b.classList.contains('mid') ? 'mid' : 'ng');
+    var stamp = document.createElement('span');
+    stamp.className = 'cbt-stamp-badge ' + cls;
+    stamp.textContent = cls === 'ok' ? '✓ 適切' : (cls === 'mid' ? '△ おしい' : '× 要確認');
+    whyEl.classList.add('cbt-pop');
+    whyEl.insertBefore(stamp, whyEl.firstChild);
+  }
+
+  // --- 9. 各モードの2列レイアウト・挿絵・考えてから出す・解説図統合 ---
+  var busyKuse = false, busyCol = false, busySoc = false, busyCyc = false, busyBase = false;
+
+  // (A) クセさがし
   var kuseBox = document.getElementById('kusebox');
   function enhanceKuse(){
-    if(!kuseBox || kuseBox.querySelector('.cbt-mini-vis')) return;
-    var why = kuseBox.querySelector('p.why');
-    if(!why) return;
-    var txt = why.textContent || '';
-    var hit = null;
-    distKeys.forEach(function(k){
-      if(!hit && DIST[k] && txt.indexOf(DIST[k][0]) >= 0) hit = k;
-    });
-    if(!hit) return;
-    var wrap = document.createElement('div');
-    wrap.className = 'cbt-mini-vis';
-    wrap.innerHTML = '<div class="cbt-mini-h"><span>絵で見るこのクセ</span><span class="cbt-pill">'+esc(DIST[hit][0])+'</span></div>' + DIST_SVG[hit]();
-    why.parentNode.insertBefore(wrap, why);
+    if(busyKuse || !kuseBox) return;
+    busyKuse = true;
+    try {
+      var stmt = kuseBox.querySelector('.stmt');
+      var opts = kuseBox.querySelector('.opts');
+      if(!stmt || !opts){
+        kuseBox.classList.add('cbt-single-col');
+        busyKuse = false;
+        return;
+      }
+      kuseBox.classList.remove('cbt-single-col');
+      var prog = kuseBox.querySelector('.prog');
+      var why = kuseBox.querySelector('p.why');
+      var nextRow = why ? why.nextElementSibling : null;
+      var qKey = 'kuse:' + ((prog && prog.textContent) || '').split(/\s+/)[0] + ':' + (stmt.textContent || '').slice(0, 18);
+
+      // 回答後のクセ図解とスタンプ
+      if(why){
+        decorateWhyStamp(why);
+        if(!kuseBox.querySelector('.cbt-mini-vis')){
+          var txt = why.textContent || '';
+          var hit = null;
+          distKeys.forEach(function(k){
+            if(!hit && DIST[k] && txt.indexOf(DIST[k][0]) >= 0) hit = k;
+          });
+          if(hit){
+            var wrap = document.createElement('div');
+            wrap.className = 'cbt-mini-vis';
+            wrap.innerHTML = '<div class="cbt-mini-h"><span>絵で見るこの考えのクセ</span><span class="cbt-pill">'+esc(DIST[hit][0])+'</span></div>' + DIST_SVG[hit]();
+            why.appendChild(wrap);
+          }
+        }
+        // PG_NOTE 記録
+        if(!why.hasAttribute('data-noted')){
+          why.setAttribute('data-noted', '1');
+          var isOk = !!why.querySelector('b.ok');
+          var pickedBtn = opts.querySelector('.opt.ng, .opt.ok');
+          var okBtn = opts.querySelector('.opt.ok');
+          recordNote(isOk, qKey, stmt.textContent, pickedBtn ? pickedBtn.textContent : '', okBtn ? okBtn.textContent : '', why.textContent);
+        }
+      }
+
+      // 2列ラッパー構築
+      if(!kuseBox.querySelector('.cbt-col-left')){
+        var left = document.createElement('div');
+        left.className = 'cbt-col-left';
+        var right = document.createElement('div');
+        right.className = 'cbt-col-right';
+        if(prog) left.appendChild(prog);
+        left.appendChild(stmt);
+        var sceneDiv = document.createElement('div');
+        var stTxt = stmt.textContent || '';
+        var sKey = stTxt.indexOf('発表') >= 0 || stTxt.indexOf('面接') >= 0 ? 'cbt-col-c2'
+                 : stTxt.indexOf('電車') >= 0 || stTxt.indexOf('不安') >= 0 ? 'cbt-col-c3'
+                 : stTxt.indexOf('上司') >= 0 || stTxt.indexOf('会社') >= 0 || stTxt.indexOf('売上') >= 0 ? 'cbt-col-c1'
+                 : stTxt.indexOf('母親') >= 0 || stTxt.indexOf('子ども') >= 0 ? 'cbt-soc-s1' : 'cbt-hero';
+        sceneDiv.innerHTML = renderIllust(sKey, '患者さんのことば', 'どの「考えのクセ」が隠れている？', 'ことばを読んで、まず頭の中で考えてから選択肢を開きましょう。');
+        left.appendChild(sceneDiv.firstChild);
+
+        right.appendChild(opts);
+        if(why) right.appendChild(why);
+        if(nextRow) right.appendChild(nextRow);
+        kuseBox.innerHTML = '';
+        kuseBox.appendChild(left);
+        kuseBox.appendChild(right);
+      }
+      attachRevealAndKeys(kuseBox, qKey, opts, null, 'どんな考えのクセか思い浮かべてから押す ・ Enter / Space');
+    } finally {
+      busyKuse = false;
+    }
   }
   if(kuseBox){
+    kuseBox.addEventListener('click', function(e){
+      var b = e.target.closest('button[data-k="start"]');
+      if(b) clearRevealedPrefix('kuse:');
+    });
     new MutationObserver(enhanceKuse).observe(kuseBox, {childList:true});
     enhanceKuse();
   }
 
-  // (B) コラム法：4ステップ進捗バーを自動表示
+  // (B) コラム法
   var colBox = document.getElementById('colbox');
+  function getActiveColIdx(){
+    var b = document.querySelector('#collist button[aria-pressed="true"]');
+    return b ? (+b.getAttribute('data-ci') || 0) : 0;
+  }
   function enhanceCol(){
-    if(!colBox || colBox.querySelector('.cbt-steps')) return;
-    var h2 = colBox.querySelector('h2');
-    var h3 = colBox.querySelector('h3');
-    if(!h2 || !h3) return;
-    var t = h3.textContent || '';
-    var st = t.indexOf('③') >= 0 ? 0 : t.indexOf('④⑤') >= 0 ? 1 : t.indexOf('⑥') >= 0 ? 2 : 3;
-    var labels = ['Step 1 ホットな思考', 'Step 2 根拠と反証', 'Step 3 適応的思考', 'Step 4 気分の変化'];
-    var bar = document.createElement('div');
-    bar.className = 'cbt-steps';
-    bar.innerHTML = labels.map(function(lb, i){
-      var cls = i < st ? 'done' : i === st ? 'now' : '';
-      return '<div class="cbt-step '+cls+'">'+(i < st ? '✓ ' : '')+lb+'</div>';
-    }).join('');
-    h2.parentNode.insertBefore(bar, h2.nextSibling);
+    if(busyCol || !colBox) return;
+    busyCol = true;
+    try {
+      if(colBox.querySelector('.cbt-col-left')){ busyCol = false; return; }
+      var h2 = colBox.querySelector('h2');
+      var cols = colBox.querySelector('.cols');
+      var h3 = colBox.querySelector('h3');
+      if(!h2 || !cols || !h3){ busyCol = false; return; }
+      colBox.classList.remove('cbt-single-col');
+
+      var ci = getActiveColIdx();
+      var t = h3.textContent || '';
+      var st = t.indexOf('③') >= 0 ? 0 : t.indexOf('④⑤') >= 0 ? 1 : t.indexOf('⑥') >= 0 ? 2 : 3;
+      var labels = ['Step 1 ホットな思考', 'Step 2 根拠と反証', 'Step 3 適応的思考', 'Step 4 気分の変化'];
+      var bar = document.createElement('div');
+      bar.className = 'cbt-steps';
+      bar.innerHTML = labels.map(function(lb, i){
+        var cls = i < st ? 'done' : i === st ? 'now' : '';
+        return '<div class="cbt-step '+cls+'">'+(i < st ? '✓ ' : '')+lb+'</div>';
+      }).join('');
+
+      var sKey = ci === 0 ? 'cbt-col-c1' : (ci === 1 ? 'cbt-col-c2' : 'cbt-col-c3');
+      var sceneWrap = document.createElement('div');
+      sceneWrap.innerHTML = renderIllust(sKey);
+
+      var left = document.createElement('div');
+      left.className = 'cbt-col-left';
+      left.appendChild(h2);
+      left.appendChild(bar);
+      left.appendChild(sceneWrap.firstChild);
+      left.appendChild(cols);
+
+      var right = document.createElement('div');
+      right.className = 'cbt-col-right';
+      // 残りの要素（h3, opts/sortrow, why, row）をすべて right へ移動
+      while(colBox.firstChild){
+        right.appendChild(colBox.firstChild);
+      }
+
+      colBox.appendChild(left);
+      colBox.appendChild(right);
+
+      var why = right.querySelector('p.why');
+      if(why && st < 3){
+        decorateWhyStamp(why);
+        if(!right.querySelector('.cbt-qvis')){
+          var vhtml = getColVisSvg(ci, st);
+          if(vhtml){
+            var vd = document.createElement('div');
+            vd.innerHTML = vhtml;
+            why.appendChild(vd.firstChild);
+          }
+        }
+      }
+
+      var revKey = 'col:' + ci + ':s' + st;
+      if(st === 0 || st === 2){
+        var opts = right.querySelector('.opts');
+        attachRevealAndKeys(right, revKey, opts, null, '自分の言葉で考えてから選択肢を表示 ・ Enter / Space');
+      } else if(st === 1){
+        var sortChecked = !!right.querySelector('.mark');
+        var segs = Array.prototype.slice.call(right.querySelectorAll('.seg'));
+        var checkRow = right.querySelector('.row');
+        if(!sortChecked && !isRevealed(revKey)){
+          segs.forEach(function(sg){ sg.hidden = true; });
+          if(checkRow) checkRow.hidden = true;
+          var rbtn = document.createElement('button');
+          rbtn.type = 'button';
+          rbtn.className = 'reveal-box';
+          rbtn.setAttribute('data-cbt-rev', revKey);
+          rbtn.innerHTML = '<span>選択肢を表示（根拠・反証・推測に仕分ける）</span><small>（まず各文が事実か推測か考えてから押す ・ Enter / Space）</small>';
+          rbtn.addEventListener('click', function(){
+            revealedSet[revKey] = true;
+            rbtn.remove();
+            segs.forEach(function(sg){ sg.hidden = false; });
+            if(checkRow) checkRow.hidden = false;
+          });
+          right.insertBefore(rbtn, checkRow);
+        } else if(sortChecked && !right.querySelector('.cbt-qvis')){
+          var vd2 = document.createElement('div');
+          vd2.innerHTML = getColVisSvg(ci, 1);
+          if(checkRow) right.insertBefore(vd2.firstChild, checkRow);
+        }
+      }
+    } finally {
+      busyCol = false;
+    }
   }
   if(colBox){
+    colBox.addEventListener('click', function(e){
+      var b = e.target.closest('button[data-c="again"]');
+      if(b) clearRevealedPrefix('col:' + getActiveColIdx() + ':');
+    });
     new MutationObserver(enhanceCol).observe(colBox, {childList:true});
     enhanceCol();
   }
 
-  // (C) 悪循環の図：5枠の矢印サイクルSVGをライブ同期
-  var cycBox = document.getElementById('cycbox');
-  function enhanceCyc(){
-    if(!cycBox || cycBox.querySelector('.cbt-mini-vis')) return;
-    var cycEl = cycBox.querySelector('.cyc');
-    if(!cycEl) return;
-    var filled = {};
-    ['trig','cog','emo','body','beh'].forEach(function(k){
-      var bx = cycEl.querySelector('.b-'+k);
-      filled[k] = !!(bx && bx.querySelector('.placed'));
-    });
-    var checked = !!cycBox.querySelector('p.why');
-    function node(x, y, label, key){
-      var on = filled[key];
-      return '<rect x="'+(x-48)+'" y="'+(y-16)+'" width="96" height="32" rx="16" fill="'+(on?'var(--accent-soft)':'var(--panel)')+'" stroke="'+(on?'var(--accent)':'var(--line)')+'" stroke-width="'+(on?2:1.3)+'"/>' +
-             '<text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="11" font-weight="700" class="'+(on?'sa':'sm')+'">'+(on?'✓ ':'')+label+'</text>';
+  // (C) 質問の練習（ソクラテス式の問いかけ）
+  var socBox = document.getElementById('socbox');
+  function getActiveSocIdx(){
+    var b = document.querySelector('#soclist button[aria-pressed="true"]');
+    return b ? (+b.getAttribute('data-si2') || 0) : 0;
+  }
+  function enhanceSoc(){
+    if(busySoc || !socBox) return;
+    busySoc = true;
+    try {
+      if(socBox.querySelector('.cbt-col-left')){ busySoc = false; return; }
+      var h2 = socBox.querySelector('h2');
+      if(!h2){ busySoc = false; return; }
+      socBox.classList.remove('cbt-single-col');
+
+      var si = getActiveSocIdx();
+      var sKey = si === 0 ? 'cbt-soc-s1' : (si === 1 ? 'cbt-col-c3' : 'cbt-col-c2');
+      var noteP = socBox.querySelector('p.note');
+
+      var left = document.createElement('div');
+      left.className = 'cbt-col-left';
+      left.appendChild(h2);
+      if(noteP) left.appendChild(noteP);
+      var sceneWrap = document.createElement('div');
+      sceneWrap.innerHTML = renderIllust(sKey);
+      left.appendChild(sceneWrap.firstChild);
+
+      var right = document.createElement('div');
+      right.className = 'cbt-col-right';
+
+      // 残りの対話要素を整理：過去の完了ターンと現在のターン
+      var nodes = Array.prototype.slice.call(socBox.childNodes);
+      var pts = socBox.querySelectorAll('.say.pt');
+      var turnCount = pts.length;
+      var whyIdx = 0;
+      nodes.forEach(function(n){
+        if(n.nodeType === 1 && n.tagName === 'P' && n.classList.contains('why')){
+          if(n.querySelector('b.ok, b.mid, b.ng')){
+            decorateWhyStamp(n);
+            var vd = document.createElement('div');
+            vd.innerHTML = getSocVisSvg(si, whyIdx);
+            n.appendChild(vd.firstChild);
+            whyIdx++;
+          }
+        }
+        right.appendChild(n);
+      });
+
+      socBox.innerHTML = '';
+      socBox.appendChild(left);
+      socBox.appendChild(right);
+
+      var opts = right.querySelector('.opts');
+      if(opts){
+        var revKey = 'soc:' + si + ':t' + turnCount;
+        attachRevealAndKeys(right, revKey, opts, null, 'どんな問いかけなら本人が気づけるか考えてから押す ・ Enter / Space');
+      }
+    } finally {
+      busySoc = false;
     }
-    var col = checked ? 'var(--good)' : 'var(--bad)';
-    var vis = document.createElement('div');
-    vis.className = 'cbt-mini-vis';
-    vis.innerHTML =
-      '<div class="cbt-mini-h"><span>5つの枠のつながり図</span><span class="cbt-pill">'+(checked ? '断ち切る入口を探そう' : '枠を埋めると点灯')+'</span></div>' +
-      '<svg class="cbt-svg" viewBox="0 0 460 132" role="img" aria-label="きっかけ・考え・気分・からだ・行動のつながり図">' +
-        '<rect x="4" y="4" width="452" height="124" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
-        '<path d="M188,30 L124,46" stroke="var(--accent)" stroke-width="1.8"/>' +
-        '<path d="M142,58 L314,58" stroke="'+col+'" stroke-width="2" class="cbt-flow"/>' +
-        '<path d="M366,76 L366,90" stroke="'+col+'" stroke-width="2" class="cbt-flow"/>' +
-        '<path d="M314,104 L142,104" stroke="'+col+'" stroke-width="2" class="cbt-flow"/>' +
-        '<path d="M94,90 L94,76" stroke="'+col+'" stroke-width="2" class="cbt-flow"/>' +
-        '<text x="230" y="86" text-anchor="middle" font-size="11" font-weight="700" fill="'+col+'">'+(checked ? '✂ 考え・行動から断つ' : '↻ 互いに強め合う')+'</text>' +
-        node(230, 26, 'きっかけ', 'trig') +
-        node(94, 58, '考え', 'cog') +
-        node(366, 58, '気分', 'emo') +
-        node(366, 104, 'からだ', 'body') +
-        node(94, 104, '行動', 'beh') +
-      '</svg>';
-    cycEl.parentNode.insertBefore(vis, cycEl);
+  }
+  if(socBox){
+    socBox.addEventListener('click', function(e){
+      var b = e.target.closest('button[data-sx="again"]');
+      if(b) clearRevealedPrefix('soc:' + getActiveSocIdx() + ':');
+    });
+    new MutationObserver(enhanceSoc).observe(socBox, {childList:true});
+    enhanceSoc();
+  }
+
+  // (D) 悪循環の図
+  var cycBox = document.getElementById('cycbox');
+  function getActiveCycIdx(){
+    var b = document.querySelector('#cyclist button[aria-pressed="true"]');
+    return b ? (+b.getAttribute('data-yi') || 0) : 0;
+  }
+  function enhanceCyc(){
+    if(busyCyc || !cycBox) return;
+    busyCyc = true;
+    try {
+      if(cycBox.querySelector('.cbt-col-left')){ busyCyc = false; return; }
+      var cycEl = cycBox.querySelector('.cyc');
+      var h2 = cycBox.querySelector('h2');
+      if(!cycEl || !h2){ busyCyc = false; return; }
+      cycBox.classList.remove('cbt-single-col');
+
+      var yi = getActiveCycIdx();
+      var sKey = yi === 0 ? 'cbt-col-c3' : (yi === 1 ? 'cbt-soc-s1' : 'cbt-cyc-y3');
+      var noteP = cycBox.querySelector('p.note');
+      var handEl = cycBox.querySelector('.hand');
+
+      var filled = {};
+      ['trig','cog','emo','body','beh'].forEach(function(k){
+        var bx = cycEl.querySelector('.b-'+k);
+        filled[k] = !!(bx && bx.querySelector('.placed'));
+      });
+      var whys = cycBox.querySelectorAll('p.why');
+      var checked = whys.length >= 1;
+
+      var left = document.createElement('div');
+      left.className = 'cbt-col-left';
+      left.appendChild(h2);
+      if(noteP) left.appendChild(noteP);
+      var sceneWrap = document.createElement('div');
+      sceneWrap.innerHTML = renderIllust(sKey);
+      left.appendChild(sceneWrap.firstChild);
+      left.appendChild(cycEl);
+
+      var right = document.createElement('div');
+      right.className = 'cbt-col-right';
+      if(handEl) right.appendChild(handEl);
+
+      // 残りの要素（答え合わせボタン行、または回答後の解説・問い・選択肢）を right へ移動
+      while(cycBox.firstChild){
+        right.appendChild(cycBox.firstChild);
+      }
+
+      // 答え合わせ後に5つの枠のつながり図を表示
+      if(checked && !right.querySelector('.cbt-mini-vis')){
+        function node(x, y, label, key){
+          var on = filled[key];
+          return '<rect x="'+(x-48)+'" y="'+(y-16)+'" width="96" height="32" rx="16" fill="'+(on?'var(--accent-soft)':'var(--panel)')+'" stroke="'+(on?'var(--accent)':'var(--line)')+'" stroke-width="'+(on?2:1.3)+'"/>' +
+                 '<text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="11" font-weight="700" class="'+(on?'sa':'sm')+'">'+(on?'✓ ':'')+label+'</text>';
+        }
+        var vis = document.createElement('div');
+        vis.className = 'cbt-mini-vis';
+        vis.innerHTML =
+          '<div class="cbt-mini-h"><span>5つの枠のつながり図</span><span class="cbt-pill">✂ 考え・行動から悪循環を断つ</span></div>' +
+          '<svg class="cbt-svg" viewBox="0 0 460 128" role="img" aria-label="きっかけ・考え・気分・からだ・行動のつながり図">' +
+            '<rect x="4" y="4" width="452" height="120" rx="8" fill="var(--panel)" stroke="var(--line)"/>' +
+            '<path d="M188,28 L124,44" stroke="var(--accent)" stroke-width="1.8"/>' +
+            '<path d="M142,56 L314,56" stroke="var(--good)" stroke-width="2" class="cbt-flow"/>' +
+            '<path d="M366,74 L366,88" stroke="var(--good)" stroke-width="2" class="cbt-flow"/>' +
+            '<path d="M314,102 L142,102" stroke="var(--good)" stroke-width="2" class="cbt-flow"/>' +
+            '<path d="M94,88 L94,74" stroke="var(--good)" stroke-width="2" class="cbt-flow"/>' +
+            '<text x="230" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="var(--good)">✂ 考え・行動から断つ</text>' +
+            node(230, 24, 'きっかけ', 'trig') +
+            node(94, 56, '考え', 'cog') +
+            node(366, 56, '気分', 'emo') +
+            node(366, 102, 'からだ', 'body') +
+            node(94, 102, '行動', 'beh') +
+          '</svg>';
+        var firstWhy = right.querySelector('p.why');
+        if(firstWhy) firstWhy.appendChild(vis);
+      }
+
+      cycBox.appendChild(left);
+      cycBox.appendChild(right);
+
+      if(!checked){
+        // パズル段階：まだ1枚も置いておらず選択中でもなければ手札を隠す
+        var anyPlaced = !!cycEl.querySelector('.placed');
+        var anySelected = !!(handEl && handEl.querySelector('.card[aria-pressed="true"]'));
+        var handKey = 'cyc:' + yi + ':hand';
+        if(anyPlaced || anySelected) revealedSet[handKey] = true;
+        var checkRow = right.querySelector('.row');
+        if(handEl && !isRevealed(handKey)){
+          handEl.hidden = true;
+          if(checkRow) checkRow.hidden = true;
+          var rbtn = document.createElement('button');
+          rbtn.type = 'button';
+          rbtn.className = 'reveal-box';
+          rbtn.setAttribute('data-cbt-rev', handKey);
+          rbtn.innerHTML = '<span>選択肢（5枚のカード）を表示</span><small>（5つの枠に何が入るか考えてから押す ・ Enter / Space）</small>';
+          rbtn.addEventListener('click', function(){
+            revealedSet[handKey] = true;
+            rbtn.remove();
+            handEl.hidden = false;
+            if(checkRow) checkRow.hidden = false;
+          });
+          right.insertBefore(rbtn, handEl);
+        }
+      } else {
+        // 3択の問い段階
+        var opts = right.querySelector('.opts');
+        var qKey = 'cyc:' + yi + ':q';
+        if(whys.length >= 2){
+          var qWhy = whys[1];
+          decorateWhyStamp(qWhy);
+          if(!qWhy.querySelector('.cbt-qvis')){
+            var vd = document.createElement('div');
+            vd.innerHTML = getCycVisSvg(yi);
+            qWhy.appendChild(vd.firstChild);
+          }
+        }
+        attachRevealAndKeys(right, qKey, opts, null, '悪循環をどこから断つか考えてから押す ・ Enter / Space');
+      }
+    } finally {
+      busyCyc = false;
+    }
   }
   if(cycBox){
+    cycBox.addEventListener('click', function(e){
+      var b = e.target.closest('button[data-yx="again"]');
+      if(b) clearRevealedPrefix('cyc:' + getActiveCycIdx() + ':');
+    });
     new MutationObserver(enhanceCyc).observe(cycBox, {childList:true});
     enhanceCyc();
   }
+
+  // (E) 基本のクイズ
+  var baseBox = document.getElementById('basebox');
+  function enhanceBase(){
+    if(busyBase || !baseBox) return;
+    busyBase = true;
+    try {
+      if(baseBox.querySelector('.cbt-col-left')){ busyBase = false; return; }
+      var h3 = baseBox.querySelector('h3');
+      var opts = baseBox.querySelector('.opts');
+      if(!h3 || !opts){
+        baseBox.classList.add('cbt-single-col');
+        busyBase = false;
+        return;
+      }
+      baseBox.classList.remove('cbt-single-col');
+      var prog = baseBox.querySelector('.prog');
+      var why = baseBox.querySelector('p.why');
+      var nextRow = why ? why.nextElementSibling : null;
+      var qKey = 'base:' + ((prog && prog.textContent) || '').split(/\s+/)[0] + ':' + (h3.textContent || '').slice(0, 16);
+
+      if(why){
+        decorateWhyStamp(why);
+        if(!why.querySelector('.cbt-qvis')){
+          var vd = document.createElement('div');
+          vd.innerHTML = getBaseVisSvg(h3.textContent || '');
+          why.appendChild(vd.firstChild);
+        }
+        if(!why.hasAttribute('data-noted')){
+          why.setAttribute('data-noted', '1');
+          var isOk = !!why.querySelector('b.ok');
+          var pickedBtn = opts.querySelector('.opt.ng, .opt.ok');
+          var okBtn = opts.querySelector('.opt.ok');
+          recordNote(isOk, qKey, h3.textContent, pickedBtn ? pickedBtn.textContent : '', okBtn ? okBtn.textContent : '', why.textContent);
+        }
+      }
+
+      var left = document.createElement('div');
+      left.className = 'cbt-col-left';
+      if(prog) left.appendChild(prog);
+      left.appendChild(h3);
+      var sceneDiv = document.createElement('div');
+      sceneDiv.innerHTML = renderIllust('cbt-hero', '基本の構造・技法・用語', 'CBTの基本を確かめる', '面接の進め方・認知モデル・各疾患のCBT技法を整理します。');
+      left.appendChild(sceneDiv.firstChild);
+
+      var right = document.createElement('div');
+      right.className = 'cbt-col-right';
+      right.appendChild(opts);
+      if(why) right.appendChild(why);
+      if(nextRow) right.appendChild(nextRow);
+
+      baseBox.innerHTML = '';
+      baseBox.appendChild(left);
+      baseBox.appendChild(right);
+
+      attachRevealAndKeys(right, qKey, opts, null, '答えを思い浮かべてから選択肢を表示 ・ Enter / Space');
+    } finally {
+      busyBase = false;
+    }
+  }
+  if(baseBox){
+    baseBox.addEventListener('click', function(e){
+      var b = e.target.closest('button[data-bx="again"]');
+      if(b) clearRevealedPrefix('base:');
+    });
+    new MutationObserver(enhanceBase).observe(baseBox, {childList:true});
+    enhanceBase();
+  }
+
+  function getActiveMode(){
+    var b = document.querySelector('.modes .mode[aria-pressed="true"]');
+    return b ? b.getAttribute('data-m') : 'kuse';
+  }
+
+  function refreshAllPanes(){
+    // 再描画をトリガーするため既存のラッパーを戻して再適用
+    [
+      [kuseBox, enhanceKuse],
+      [colBox, enhanceCol],
+      [socBox, enhanceSoc],
+      [cycBox, enhanceCyc],
+      [baseBox, enhanceBase]
+    ].forEach(function(pair){
+      var box = pair[0], fn = pair[1];
+      if(!box) return;
+      var rbtns = box.querySelectorAll('.reveal-box');
+      if(alwaysShowOpts){
+        rbtns.forEach(function(rb){ rb.click(); });
+      } else {
+        fn();
+      }
+    });
+  }
+
+  // --- 10. キーボード操作（Enter / Space で選択肢を表示、表示後は 1〜4 キーで回答、Esc で全画面解除） ---
+  document.addEventListener('keydown', function(e){
+    if(e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if(tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+    if(e.key === 'Escape' && root.classList.contains('is-max')){
+      var mbtn = document.getElementById('cbtMaxBtn');
+      if(mbtn) mbtn.click();
+      return;
+    }
+
+    var mode = getActiveMode();
+    var pane = document.getElementById(mode);
+    if(!pane || pane.hidden) return;
+
+    var revBtn = pane.querySelector('.reveal-box');
+    if(revBtn){
+      if(e.key === 'Enter' || e.key === ' '){
+        if(e.target !== revBtn){
+          e.preventDefault();
+          revBtn.click();
+        }
+      }
+      // 選択肢が隠れている間は数字キーを効かせない
+      return;
+    }
+
+    if(/^[1-4]$/.test(e.key)){
+      var idx = parseInt(e.key, 10) - 1;
+      var visibleOpts = Array.prototype.slice.call(pane.querySelectorAll('.opts:not([hidden])'));
+      if(visibleOpts.length > 0){
+        var lastOpts = visibleOpts[visibleOpts.length - 1];
+        var btns = lastOpts.querySelectorAll('.opt:not(:disabled)');
+        if(btns[idx]){
+          e.preventDefault();
+          btns[idx].click();
+        }
+      }
+    }
+  });
+
+  // --- 11. 不具合・感想フォーム用の現在地通知（window.__feedbackWhere） ---
+  window.__feedbackWhere = function(){
+    var mode = getActiveMode();
+    var modeNames = { kuse:'クセさがし', col:'コラム法', soc:'質問の練習', cyc:'悪循環の図', base:'基本のクイズ' };
+    var label = '認知行動療法の道場 ／ ' + (modeNames[mode] || mode);
+    var pane = document.getElementById(mode);
+    if(pane){
+      var h2 = pane.querySelector('h2');
+      var prog = pane.querySelector('.prog');
+      if(h2 && h2.textContent) label += ' ／ ' + h2.textContent.trim();
+      if(prog && prog.textContent) label += '（' + prog.textContent.trim() + '）';
+    }
+    return label;
+  };
 })();
 </script>
+</body>
+</html>
 
 </body>
 </html>
