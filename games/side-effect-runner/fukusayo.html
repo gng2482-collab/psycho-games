@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261202091318">
+<meta name="app-version" content="20261204084649">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -264,6 +264,25 @@ kbd{font-family:var(--f-display);font-size:12px;border:1px solid var(--line);bor
 .rxhead.bad h2{color:var(--seal)}
 .ptline{font-size:14px;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:8px 12px;margin:0 0 12px}
 .cards{display:grid;gap:10px}
+.labseg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:0 0 12px}
+.labseg button{font:inherit;font-size:15px;min-height:44px;padding:4px 16px;border:0;border-right:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.labseg button:last-child{border-right:0}
+.labseg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.labgrp{margin:0 0 10px}
+.labgrp h3{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:400}
+.labgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px}
+.labdrug{font:inherit;text-align:left;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer;display:grid;line-height:1.35}
+.labdrug .c{font-size:11px;color:var(--muted)}
+.labdrug[aria-pressed="true"]{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--paper))}
+.labgo{margin-top:6px}
+.labtl{width:100%;border-collapse:collapse;font-size:13px;line-height:1.5}
+.labtl th,.labtl td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.labtl thead th{font-size:12px;color:var(--muted);font-weight:400}
+.labtl .fq{white-space:nowrap;font-weight:700}
+.labtl .fq.f3{color:var(--seal)} .labtl .fq.f1{color:var(--muted)}
+.labtl .when{white-space:nowrap;color:var(--muted)}
+.labtl .sv{color:var(--seal);font-size:11px;font-weight:700}
+.labwrap{overflow-x:auto}
 .card{position:relative;text-align:left;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px;min-height:44px;cursor:pointer;display:grid;gap:3px;line-height:1.5;align-content:start}
 .card:hover{border-color:var(--accent)}
 .card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -1042,6 +1061,161 @@ const STAGES=[
  resultNote(){return diagNote();}},
 ];
 /*@STAGES-END*/
+
+/* ---------- 薬を選んで走る（単剤・多剤） ----------
+   副作用は「よくあるもの」も「まれなもの」も1回の走りで全部出す。
+   出る順番は、飲み始めてから実際に出てくる時期の順（数日→数週→数か月→1年）。
+   画面の左端が飲み始め、旗が1年後。頻度（多い・ときどき・まれ）は、出たときの強さと表示に使う。 */
+const LABFX={
+  dystonia:{label:'急性ジストニア',game:'首や目がつっぱって、少し動けなくなる',why:'飲み始めや増量の数日以内に多い。首の反り・眼球上転・舌の突出。若い男性・高力価の薬で起こりやすい。抗コリン薬の注射で速やかに軽くなる。',freeze:1.1,pop:'首がつっぱる'},
+  td:{label:'遅発性ジスキネジア',game:'ときどき体が勝手に動いてよろける',why:'数か月〜年の単位で出る、口をもぐもぐさせる・舌を動かすなどの不随意運動。治りにくいので、早く気づくことが大切。定型薬・高齢者で多い。',stagger:.5,pop:'口がもぐもぐ'},
+  prl:{label:'高プロラクチン血症',game:'（見た目には出ない。月経の乱れや乳汁分泌で気づく）',why:'D2遮断で下垂体からのプロラクチンが増える。月経不順・乳汁分泌・性機能障害、長く続くと骨密度の低下。リスペリドン・定型薬で多く、アリピプラゾールでは少ない。'},
+  glucose:{label:'高血糖',game:'（検査で見つかる。体力が少し減る）',why:'体重増加とは別に起こることもある。口渇・多飲・多尿に注意し、血糖・HbA1c を定期的に測る。オランザピン・クエチアピンは糖尿病の人には使わない。',dmg:5},
+  salivation:{label:'流涎（よだれ）',game:'ときどきよだれが出る（夜に多い）',why:'クロザピンで多い。夜間の流涎で枕がぬれる。誤嚥の原因にもなる。',pop:'よだれ'},
+  constip:{label:'便秘',game:'（体力が少し減る）',why:'抗コリン作用などで腸の動きが落ちる。クロザピンでは腸閉塞まで進むことがあり、排便の確認が欠かせない。',dmg:4},
+  agran:{label:'無顆粒球症',game:'体力が大きく減る',why:'クロザピンの重い副作用（1%前後）。飲み始めの18週に多い。CPMS に沿って白血球数・好中球数を定期的に測り、発熱やのどの痛みがあればすぐ受診してもらう。',dmg:15,serious:true},
+  myocard:{label:'心筋炎',game:'体力が大きく減る',why:'クロザピンの飲み始め（多くは2か月以内）に起こりうる。発熱・頻脈・胸痛。CK・トロポニンを測る。',dmg:15,serious:true},
+  qt:{label:'QT延長',game:'（心電図で見つかる。体力が少し減る）',why:'三環系抗うつ薬や一部の抗精神病薬で起こる。重い不整脈（トルサード・ド・ポアント）につながる。低カリウム血症や併用薬で強まる。',dmg:6},
+  sexual:{label:'性機能障害',game:'（本人から言いにくい。聞かないと分からない）',why:'SSRI で多い（性欲低下・射精遅延・オーガズム障害）。服薬中断の理由になりやすいので、こちらから尋ねる。'},
+  diarrhea:{label:'下痢',game:'ときどき立ち止まる',why:'SSRI（特にセルトラリン）の飲み始めに多い。悪心と同じく、慣れて軽くなることが多い。',freeze:.5,pop:'おなかが…'},
+  insomnia:{label:'不眠',game:'（夜眠れず、昼の動きに響く）',why:'アリピプラゾールや SSRI・SNRI で出ることがある。朝に飲む、などの工夫をする。'},
+  hyponat:{label:'低ナトリウム血症（SIADH）',game:'体力が減る',why:'SSRI・SNRI で、とくに高齢者に起こりうる。だるさ・食欲低下・意識の変化。血清ナトリウムを測る。',dmg:8,serious:true},
+  bp:{label:'血圧上昇',game:'（測って見つかる）',why:'SNRI（デュロキセチンなど）のノルアドレナリン作用による。飲み始めと増量のときに血圧を測る。'},
+  hypothy:{label:'甲状腺機能低下症',game:'（検査で見つかる。抑うつと見分けにくい）',why:'リチウムで数か月〜年の単位で起こる。だるさ・体重増加・抑うつが、うつ病の再発と見分けにくい。TSH を定期的に測る。'},
+  renal:{label:'腎機能の低下',game:'（検査で見つかる。体力が少し減る）',why:'リチウムを長く飲むと起こりうる。血中濃度とあわせて、eGFR・クレアチニンを定期的に測る。',dmg:5},
+  hairloss:{label:'脱毛',game:'（見た目の変化。服薬中断の理由になりやすい）',why:'バルプロ酸で起こる。多くは一時的。'},
+  nh3:{label:'高アンモニア血症',game:'体力が減り、ぼんやりする',why:'バルプロ酸で、肝機能が正常でも起こりうる。意識がぼんやりしたらアンモニアを測る。',dmg:8,serious:true,freeze:.6,pop:'ぼんやり'},
+  hepat:{label:'肝障害',game:'体力が大きく減る',why:'バルプロ酸の重い副作用。飲み始めの半年に多い。肝機能を定期的に測る。',dmg:12,serious:true},
+  pancreat:{label:'膵炎',game:'体力が大きく減る',why:'バルプロ酸でまれに起こる。強い腹痛・嘔吐があればアミラーゼ・リパーゼを測る。',dmg:12,serious:true},
+  dependence:{label:'依存・耐性',game:'（やめにくくなる。やめると離脱症状）',why:'ベンゾジアゼピン系を長く飲むと、効きが落ち（耐性）、やめにくくなる（依存）。急にやめると反跳性不安・不眠・けいれん。少しずつ減らす。'},
+  gambling:{label:'衝動制御の障害',game:'（ギャンブル・買い物がやめられない。本人も気づきにくい）',why:'アリピプラゾールなどのドパミン部分作動薬でまれに起こる。病的賭博・買いあさり・過食。家族にも説明しておく。'},
+  nmsLab:{label:'悪性症候群',game:'体力が大きく減る（本編ではその場でゲームオーバー）',why:'高熱・筋強剛・意識障害・自律神経症状・CK 上昇。どの抗精神病薬でも起こりうる。原因薬を中止し、冷却・補液などの全身管理を急ぐ。脱水・急な増量・多剤併用が危険因子。',dmg:20,serious:true,freeze:1.2,pop:'高熱・こわばり'},
+  cyp2d6:{label:'相互作用（CYP2D6）',game:'もう1つの薬の副作用が強まる',why:'パロキセチンは CYP2D6 を強く阻害し、リスペリドン・アリピプラゾール・ハロペリドール・三環系抗うつ薬の血中濃度を上げる。錐体外路症状や QT 延長が強まりやすい。アリピプラゾールは併用時に減らす。'},
+};
+// [副作用, 頻度（3=多い 2=ときどき 1=まれ）, 出始める時期（週）]
+// 頻度は添付文書と主な教科書をもとにした大まかな分け方。
+const LAB={
+  halo:[['dystonia',2,.3],['akathisia',3,1],['parkinson',3,2],['sleepy',2,.1],['prl',3,4],['nmsLab',1,3],['td',2,40]],
+  ola:[['sleepy',3,.1],['anticho',2,1],['akathisia',1,2],['weight',3,4],['glucose',2,12],['nmsLab',1,5]],
+  ari:[['insomnia',3,.3],['nausea',2,.1],['akathisia',3,1],['parkinson',2,3],['gambling',1,16],['nmsLab',1,5]],
+  que:[['sleepy',3,.1],['ortho',3,.3],['anticho',2,1],['weight',2,8],['glucose',2,12],['nmsLab',1,5]],
+  ris:[['sleepy',2,.1],['ortho',2,.3],['akathisia',2,1],['parkinson',3,2],['prl',3,4],['weight',2,8],['nmsLab',1,4],['td',1,40]],
+  cloz:[['sleepy',3,.1],['ortho',2,.3],['salivation',3,1],['constip',3,2],['myocard',1,4],['weight',3,8],['seizure',1,10],['agran',1,12],['glucose',2,16]],
+  sert:[['nausea',3,.1],['diarrhea',3,.3],['activation',2,1],['insomnia',2,1],['sexual',2,6],['hyponat',1,4]],
+  parox:[['nausea',3,.1],['sleepy',2,.3],['anticho',2,1],['sexual',3,6],['weight',2,16]],
+  dul:[['nausea',3,.1],['sleepy',2,.3],['constip',2,1],['bp',2,3],['hyponat',1,4]],
+  mir:[['sleepy',3,.1],['constip',2,1],['weight',3,4]],
+  ami:[['sleepy',3,.1],['anticho',3,.3],['ortho',3,.5],['qt',2,2],['weight',2,12]],
+  li:[['nausea',2,.1],['tremor',3,.5],['polyuria',3,1],['weight',2,12],['hypothy',2,26],['renal',1,48]],
+  vpa:[['nausea',2,.1],['sleepy',2,.2],['tremor',2,2],['nh3',1,4],['hepat',1,8],['weight',2,10],['hairloss',2,14],['pancreat',1,20]],
+  alp:[['sleepy',3,.05],['ataxia',2,.1],['dependence',2,12]],
+  brot:[['sleepy',2,.1],['ataxia',2,.2],['dependence',2,12]],
+};
+const LABGRP=[['抗精神病薬',['halo','ris','ola','que','ari','cloz']],['抗うつ薬',['sert','parox','dul','mir','ami']],['気分安定薬',['li','vpa']],['ベンゾジアゼピン系',['alp','brot']]];
+const LABFQ=['','まれ','ときどき','多い'],LABI=[0,.5,.75,1];
+const LABPER={sleepy:8},LABDUR={nausea:16};
+const labP=w=>.04+.86*Math.log(1+w)/Math.log(53);
+const labW=p=>Math.exp(clamp((p-.04)/.86,0,1)*Math.log(53))-1;
+function labWhen(w){const d=Math.round(w*7);return d<1?'飲んだ日':d<7?`${d}日目`:w<7.5?`${Math.round(w)}週`:w<50?`${Math.round(w/4.33)}か月`:'1年';}
+function labInfo(k){return LABFX[k]||FX[k]||{label:k,why:'',game:''};}
+let LABPICK={multi:false,ids:[]};
+function labQueue(ids){
+  // 同じ副作用でも、出る時期が大きく違えば別々に出す（後のほうは「さらに強まる」）
+  const m={},items=[];
+  for(const id of ids)for(const [k,f,w] of LAB[id])items.push({id,k,f,w});
+  items.sort((a,b)=>a.w-b.w);
+  for(const it of items){
+    let o=Object.values(m).find(g=>g.k===it.k&&it.w<=g.w*2.5);
+    if(!o){const more=Object.values(m).some(g=>g.k===it.k);o=m[it.k+'@'+it.w]={k:it.k,f:0,w:it.w,ids:[],i:0,more};}
+    o.f=Math.max(o.f,it.f);o.ids.push(it.id);o.i+=LABI[it.f];
+  }
+  const has=x=>ids.includes(x),AP=['halo','ris','ari'].filter(has),SR=['sert','parox','dul','ami'].filter(has);
+  if(has('parox')&&(AP.length||has('ami'))){
+    const tg=AP.concat(has('ami')?['ami']:[]);
+    m.cyp2d6={k:'cyp2d6',f:0,w:2.5,ids:['parox'].concat(tg),i:0,boost:has('ami')?['qt']:['parkinson','akathisia']};
+  }
+  if(SR.length>=2)m.serotonin={k:'serotonin',f:1,w:1.5,ids:SR,i:1,mix:true};
+  return Object.values(m).map(o=>Object.assign(o,{p:labP(o.w),i:Math.min(1.8,o.i)})).sort((a,b)=>a.p-b.p);
+}
+function labFire(o){
+  const inf=labInfo(o.k),names=o.ids.map(nm).join('・'),multi=o.ids.length>1&&o.k!=='cyp2d6'&&o.k!=='serotonin';
+  G.labLog.push(o);see(o.k);
+  if(o.k==='serotonin'){G.ss=6;G.ssHit=1.5;}
+  else if(o.k==='seizure'){G.seizAt=G.t+.2;}
+  else if(o.k==='cyp2d6'){for(const b of o.boost){const c=G.fx[b];if(c)c.i=Math.min(1.8,c.i+.5);}}
+  else if(FX[o.k]&&!LABFX[o.k]){const c=G.fx[o.k];
+    if(c&&c.i>0)c.i=Math.min(1.8,c.i+o.i);else G.fx[o.k]={i:o.i,at:G.t,period:LABPER[o.k]||0,dur:LABDUR[o.k]||0,seen:true};}
+  else{
+    if(inf.freeze)G.freeze=Math.max(G.freeze,inf.freeze);
+    if(inf.stagger)G.labStg=Math.max(G.labStg||0,inf.stagger);
+    if(o.k==='salivation')G.labDrool=1;
+    if(inf.dmg){G.hearts=Math.max(1,G.hearts-inf.dmg);sfx('hurt');}
+    if(inf.pop)pop(P.x+P.w/2,P.y-12,inf.pop,'#bb3333');
+  }
+  if(o.k==='seizure')return; // けいれんは本編の仕組みが知らせる
+  const head=`${inf.label}（${o.k==='cyp2d6'?'併用で起こる':LABFQ[o.f]+(o.mix?'・併用で起こる':'')}）`;
+  const body=`${labWhen(o.w)}・${names}${multi?'（重なって強く出る）':o.more?'（さらに強まる）':''}。${inf.game?'ゲームでは：'+inf.game+'。':''}`;
+  toast(head,body,false,{fx:FX_IMG[o.k]?o.k:''});
+}
+function labTick(dt){
+  const p=clamp(P.x/FLAGX,0,1);
+  for(const o of G.labq)if(!o.done&&p>=o.p){o.done=true;labFire(o);}
+  if(G.labStg>0&&P.on&&Math.random()<.035*G.labStg){P.vx+=(Math.random()-.5)*2.4*G.labStg;if(Math.random()<.08)pop(P.x+P.w/2,P.y-6,'もぐもぐ','#6b5a2a');}
+  if(G.labDrool){G.labDrool-=dt;if(G.labDrool<=0){G.labDrool=6+Math.random()*3;pop(P.x+P.w/2+6,P.y+6,'よだれ','#2f7fc0');}}
+}
+function openLabPick(){
+  const L=LABPICK;
+  const draw=()=>{
+    const n=L.ids.length,ok=L.multi?n>=2&&n<=3:n===1;
+    openSheet(`<div class="rxhead"><h2>薬を選ぶ</h2><span>${L.multi?'2〜3剤':'1剤'}</span></div>
+      <div class="labseg" role="group" aria-label="単剤か多剤か"><button type="button" data-m="0" aria-pressed="${!L.multi}">単剤</button><button type="button" data-m="1" aria-pressed="${L.multi}">多剤（3剤まで）</button></div>
+      ${LABGRP.map(([g,ids])=>`<div class="labgrp"><h3>${g}</h3><div class="labgrid">${ids.map(id=>`<button type="button" class="labdrug" data-id="${id}" aria-pressed="${L.ids.includes(id)}"><span>${DRUGS[id].name}</span><span class="c">${DRUGS[id].cls}</span></button>`).join('')}</div></div>`).join('')}
+      <div class="actions labgo"><button type="button" class="btn" id="labgo" ${ok?'':'disabled'}>走る</button></div>`,true);
+    sheet.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{L.multi=b.dataset.m==='1';if(!L.multi)L.ids=L.ids.slice(0,1);draw();sheet.querySelector('[data-m="'+b.dataset.m+'"]').focus();}));
+    sheet.querySelectorAll('.labdrug').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.id,i=L.ids.indexOf(id);
+      if(i>=0)L.ids.splice(i,1);else if(!L.multi)L.ids=[id];else if(L.ids.length<3)L.ids.push(id);
+      draw();const f=sheet.querySelector('.labdrug[data-id="'+id+'"]');if(f)f.focus();}));
+    $('labgo').addEventListener('click',()=>{closeModal('intro');labBegin(L.ids.slice());});
+  };
+  draw();
+}
+function labBegin(ids){
+  G.main=ids[0];G.added=ids.slice(1);G.mg='';ids.forEach(unlockD);
+  const dl=Math.max(...ids.map(id=>DRUGS[id].delay||0));
+  G.effAt=dl?Math.min(dl,5):0;G.effToast=!dl;G.effLv=2;
+  if(ids.includes('li')){G.li=.6;G.liBase=.7;}
+  G.labq=labQueue(ids);G.labLog=[];G.labIds=ids;
+  start();
+}
+function openLabResult(){
+  const r=G.end,ids=G.labIds||[],multi=ids.length>1;
+  const title={clear:'1年たちました',dead:'ゲームオーバー',nms:'悪性症候群',litox:'リチウム中毒'}[r];
+  const sub={clear:'旗まで到達しました',dead:'ハートがなくなりました',nms:'抗精神病薬を飲んでいて脱水が進みました',litox:'リチウムの血中濃度が2.0 mEq/Lを超えました'}[r];
+  const rows=G.labq.map(o=>{const inf=labInfo(o.k);return `<tr><td class="when">${labWhen(o.w)}</td><th scope="row">${inf.label}${inf.serious?' <span class="sv">重い</span>':''}${o.done?'':' <span class="muted">（ここまで来なかった）</span>'}</th><td class="fq f${o.f}">${o.k==='cyp2d6'||o.mix?'併用':LABFQ[o.f]}</td><td>${o.ids.map(nm).join('・')}</td><td>${inf.why||''}</td></tr>`;}).join('');
+  const notes=[];
+  const AP=ids.filter(id=>LABGRP[0][1].includes(id)),AC=ids.filter(id=>['ami','parox','ola','que','cloz'].includes(id)),SD=ids.filter(id=>(LAB[id]||[]).some(x=>x[0]==='sleepy'));
+  if(AP.length>=2)notes.push('抗精神病薬を2剤以上重ねると、錐体外路症状・代謝の副作用・過鎮静が重なる。効果の上乗せは乏しい。単剤・十分量・十分期間が基本。');
+  if(AC.length>=2)notes.push(`${AC.map(nm).join('・')}は抗コリン作用が重なる。高齢者ではせん妄・便秘・尿閉・認知機能の低下につながる。`);
+  if(SD.length>=2)notes.push(`${SD.map(nm).join('・')}は眠気が重なる。転倒・誤嚥に注意。`);
+  if(G.labq.some(o=>o.k==='serotonin'))notes.push('セロトニンを増やす薬を2つ以上重ねると、セロトニン症候群が起こりうる。');
+  if(!multi)notes.push('多剤にすると、同じ副作用が重なって強く出る。');
+  openSheet(`<div class="rxhead${r==='clear'?'':' bad'}"><h2>${title}</h2><span>${multi?'多剤':'単剤'}　${sub}</span></div>
+    <h3>今回の処方</h3><p>${ids.map(nm).join('　＋　')}</p>
+    <h3>出てきた副作用（出た順）</h3>
+    <div class="labwrap"><table class="labtl"><thead><tr><th>時期</th><th>副作用</th><th>頻度</th><th>薬</th><th>ポイント</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="note">頻度は大まかな目安です。正確な頻度は添付文書で確かめてください。</p>
+    ${notes.length?`<h3>試験に出るポイント</h3><ul class="pts">${notes.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+    <div class="actions"><button type="button" class="btn sub" id="labsame">同じ薬でもう一度</button><button type="button" class="btn" id="labnew">薬を選び直す</button></div>`);
+  G.state='end';
+  const go=again=>{modal.hidden=true;sheet.innerHTML='';newGame(cur);if(again){G.labReady=true;labBegin(ids);}};
+  $('labsame').addEventListener('click',()=>go(true));
+  $('labnew').addEventListener('click',()=>go(false));
+}
+STAGES.push({id:'lab',no:0,lab:true,name:'薬を選んで走る',short:'薬を選んで走る',
+  sky:['#c6d6e4','#eef2f6'],bld:['#c0cbd8','#dde3ea'],cloud:'rgba(255,255,255,.75)',
+  walker:{skin:'blob',vx:.45,label:'症状'},floater:{skin:'cloud',speed:.9,amp:32,label:'症状',txt:[]},
+  L:Object.assign({},STAGES[0].L,{rx:[-9,0],adj:[-9,1],rx3:null}),
+  drugs:[],patients:[{who:'—',course:'',cc:'',hx:'',tags:[]}],points:()=>[]});
 /*@DXCFG-BEGIN*/
 const DXCFG={main7:{dx:{scz:'統合失調症',bpm:'双極症（躁病エピソード）',sub:'物質誘発性精神病性障害（覚醒剤）',enc:'自己免疫性脳炎（抗NMDA受容体脳炎）',
   mdd:'うつ病',hypo:'甲状腺機能低下症による抑うつ状態',ad:'アルツハイマー型認知症（アパシー）',bpd:'双極症（うつ病エピソード）'},
@@ -1132,7 +1306,7 @@ try{const s=localStorage.getItem(ZK);if(s){const o=JSON.parse(s);if(o&&Array.isA
 function saveZ(){try{localStorage.setItem(ZK,JSON.stringify(Z))}catch(e){}}
 function unlockD(id){if((id.startsWith('dx:')||DRUGS[id]||EXTRA[id])&&!Z.d.includes(id)){Z.d.push(id);saveZ();renderZukan();}}
 function unlockF(id){if(!Z.f.includes(id)){Z.f.push(id);saveZ();renderZukan();}}
-const allClear=(k,ids)=>(ids||STAGES.map(s=>s.id)).every(id=>Z[k].includes(id));
+const allClear=(k,ids)=>(ids||STAGES.filter(s=>!s.lab).map(s=>s.id)).every(id=>Z[k].includes(id));
 const CORE=['scz','mdd','bp','anx','dlr','alc'];
 function renderZukan(){
   const card=(on,b,t,lockT)=>on?`<div class="z"><b>${b}</b>${t}</div>`:`<div class="z lock"><b>？？？</b>${lockT}</div>`;
@@ -1149,7 +1323,7 @@ function renderTabs(){
   const open2=allClear('c',CORE),key=loop===2?'c2':'c';
   const loops=EDITION.loops?`<button type="button" class="tab loop" data-loop="1" aria-pressed="${loop===1}">1周目</button><button type="button" class="tab loop l2" data-loop="2" aria-pressed="${loop===2}" ${open2?'':'disabled'}>2周目</button>${open2?'':'<span class="lockmsg">第1〜6面をクリアすると2周目が開きます</span>'}`:'';
   $('tabs').innerHTML=`<div class="row">${loops}</div>
-    <div class="row">${STAGES.map((s,i)=>`<button type="button" class="tab" data-i="${i}" aria-pressed="${i===cur}">第${s.no}面 ${s.short}${Z[key].includes(s.id)?'<span class="ok">✓</span>':''}${Z.a.includes(s.id+':'+loop)?'<span class="ok">★</span>':''}</button>`).join('')}</div>`;
+    <div class="row">${STAGES.map((s,i)=>`<button type="button" class="tab${s.lab?' lab':''}" data-i="${i}" aria-pressed="${i===cur}">${s.lab?s.short:`第${s.no}面 ${s.short}`}${Z[key].includes(s.id)?'<span class="ok">✓</span>':''}${Z.a.includes(s.id+':'+loop)?'<span class="ok">★</span>':''}</button>`).join('')}</div>`;
   $('tabs').querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>{if(!modal.hidden)return;newGame(+b.dataset.i);}));
   $('tabs').querySelector('.row').insertAdjacentHTML('beforeend',`<button type="button" class="tab adv" id="advbtn" aria-pressed="${ADV}">上級者モード</button><button type="button" class="tab" id="showoptbtn" aria-pressed="${SHOW_OPT}">選択肢を最初から出す</button><span class="lockmsg">${ADV?'解説・その場の採点・副作用の名前を伏せる（★がつく）':''}</span>`);
   $('advbtn').addEventListener('click',()=>{if(!modal.hidden)return;ADV=!ADV;try{localStorage.setItem(AK,ADV?'on':'off');}catch(e){}newGame(cur);});
@@ -1213,13 +1387,13 @@ function newGame(si,retry){
   $('kWho').textContent=pt.who;$('kCourse').textContent=pt.course;$('kCc').textContent=pt.cc;$('kHx').textContent=pt.hx;
   const sh=(a,b,v)=>{$(a).hidden=$(b).hidden=!v;$(b).textContent=v||'';};
   sh('kHistT','kHist',pt.hist);sh('kGoalT','kGoal',l2?pt.goal:'');renderTests();
-  $('ovNo').textContent=`第${st.no}面${l2?'　2周目':''}`;$('ovName').textContent=st.name;
-  $('ovKarte').innerHTML=ptBlock(pt);
+  $('ovNo').textContent=st.lab?'単剤・多剤':`第${st.no}面${l2?'　2周目':''}`;$('ovName').textContent=st.name;
+  $('ovKarte').innerHTML=st.lab?'':ptBlock(pt);$('startbtn').textContent=st.lab?'薬を選ぶ':'はじめる';$('startov').querySelector('.hint').hidden=!!st.lab;
   $('startbtn').classList.toggle('night',l2);
   $('startov').hidden=false;
   renderTabs();renderHUD(true);
 }
-function start(){if(G.state!=='intro')return;G.state='play';audioInit();if(SND.ctx&&SND.ctx.state!=='running')SND.ctx.resume();musicStart();$('startov').hidden=true;last=performance.now();toast(`第${G.st.no}面${G.loop===2?'（2周目）':''} スタート`,G.st.diag?'金色のDxブロックを下から叩いて見立てを選ぼう':'金色のRxブロックを下から叩いて処方しよう',true,{brief:true});}
+function start(){if(G.state!=='intro')return;if(G.st.lab&&!G.labq){openLabPick();return;}G.state='play';audioInit();if(SND.ctx&&SND.ctx.state!=='running')SND.ctx.resume();musicStart();$('startov').hidden=true;last=performance.now();if(G.st.lab)toast('飲み始め','右へ進むほど時間がたつ。旗で1年',true,{brief:true});else toast(`第${G.st.no}面${G.loop===2?'（2周目）':''} スタート`,G.st.diag?'金色のDxブロックを下から叩いて見立てを選ぼう':'金色のRxブロックを下から叩いて処方しよう',true,{brief:true});}
 
 /* ========== 補助 ========== */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1439,6 +1613,7 @@ function update(dt){
     if(G.onSeiz){const f=G.onSeiz;G.onSeiz=null;f();}
   }
   if(G.flash>0)G.flash-=dt;
+  if(G.st.lab&&G.labq)labTick(dt);
   updPlayer(dt);if(G.state!=='play')return;
   updEnemies(dt);if(G.state!=='play')return;
   const WM=G.st.water,bal=WM==='balance';
@@ -1494,6 +1669,7 @@ function renderHUD(force){
   if(G.main){c.push(['drug',G.main==='assess'?'見立て：'+dxName(G.dxPick):DRUGS[G.main].name+(G.loop===2&&G.mg&&G.mg!=='—'?' '+G.mg:'')]);if(G.t<G.effAt)c.push(['wait',`効果まで あと${Math.ceil(G.effAt-G.t)}秒`]);else if(G.effLv<2&&!G.worse&&!G.relapse)c.push(['wait','効きが不十分']);}
   else c.push(['none',G.case?'見立て前（Dxへ）':'未治療']);
   for(const a of G.added)c.push(['adj','＋'+nm(a)]);
+  if(G.st.lab&&G.labq)c.push(['wait','飲み始めて '+labWhen(labW(clamp(P.x/FLAGX,0,1)))]);
   if(G.adjName)c.push(['adj',G.adjName]);
   const L=t=>ADV?'？':t;
   if(G.vpaDrop)c.push(['fx',L('躁症状が再燃')]);
@@ -1604,6 +1780,7 @@ function openDecision(kind){
   }));
 }
 function openResult(){
+  if(G.st.lab)return openLabResult();
   const r=G.end,t=G.t,mm=Math.floor(t/60),ss=Math.floor(t%60),l2=G.loop===2;
   const title={clear:'退院おめでとう',dead:'ゲームオーバー',nms:'悪性症候群',litox:'リチウム中毒'}[r];
   const sub={clear:'旗まで到達しました',dead:'ハートがなくなりました',nms:'ハロペリドール使用中に脱水が進みました',litox:'リチウムの血中濃度が2.0 mEq/Lを超えました'}[r];
