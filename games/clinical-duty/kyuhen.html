@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261204084649">
+<meta name="app-version" content="20261205193030">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -136,7 +136,11 @@ body { margin: 0 }
 .ky-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px }
 .ky-options button { display: flex; align-items: center; gap: 8px; line-height: 1.28; text-align: start; font-size: .96rem }
 .ky-choice-ico { flex: 0 0 auto; width: 40px; height: 40px; display: block }
+.ky-choice-ill { flex: 0 0 auto; width: 112px; height: 72px; display: block; border-radius: 6px }
 .ky-choice-text { min-width: 0; overflow-wrap: anywhere }
+.ky-options button.ky-photo { flex-direction: column; align-items: stretch; gap: 4px; padding: 4px }
+.ky-choice-photo { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 6px; display: block; background: #e6e9ee }
+.ky-photo .ky-choice-text { padding: 0 4px 3px }
 .ky-supplement { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px }
 .ky-supplement details { padding: 8px 10px }
 .ky-list { margin: 6px 0 0; padding-left: 1.35em }
@@ -175,9 +179,10 @@ body { margin: 0 }
 
 .ky-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 8px; font-size: .875rem }
 .ky-settings select { font: inherit; min-height: 44px; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding-inline: 8px }
-.ky-levels { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px }
+.ky-levels { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px }
 .ky-levels button { display: grid; gap: 4px; text-align: start; padding: 12px }
 .ky-levels strong { font-size: 1.05rem }
+@media (max-width: 610px) { .ky-levels { grid-template-columns: 1fr } }
 .ky-case-title { margin: 12px 0 8px }
 .ky-run-grid { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 275px); align-items: start }
 .ky-game, .ky-side { min-width: 0 }
@@ -2377,7 +2382,337 @@ function choiceIconKey(text) {
   return "talk";
 }
 
+// 写真:始
+const CHOICE_PHOTO = {
+ "肩をたたいて、声をかけて": "01-1",
+ "自分で立てるか試してみて": "01-2",
+ "まず血圧計を持ってきて": "01-3",
+ "ベッドまで運んで休ませて": "01-4",
+ "先に家族の電話番号を探して": "01-5",
+ "顔に水をかけて起こして": "01-6",
+ "応援！ 119番とAED、救急カート": "02-1",
+ "家族への電話を先にお願い": "02-2",
+ "まず病室のベッドへ運んで": "02-3",
+ "入院時の検査と今日の処方を先に持ってきて": "02-4",
+ "まず主治医に電話をつなぎ、搬送の相談をして": "02-5",
+ "血圧を測ってから電話して": "02-6",
+ "普段どおりの呼吸か確かめて": "03-1",
+ "血圧と体温を先に測って": "03-2",
+ "呼吸が落ち着くまで待って": "03-3",
+ "時計を見ながら長めに測って": "03-4",
+ "呼吸は後で、まず水を飲ませて": "03-5",
+ "座らせて呼吸の様子を見て": "03-6",
+ "佐藤さん、胸骨圧迫を始めて": "04-1",
+ "私が押すから、ほかは各自で動いて": "04-2",
+ "圧迫より先に血圧を測って": "04-3",
+ "人工呼吸だけを続けて": "04-4",
+ "ひとまず酸素だけ当てて": "04-5",
+ "もう一度ゆっくり呼吸を見て": "04-6",
+ "圧迫は続けて、パッドを貼って": "05-1",
+ "パッドを貼る間は圧迫を止めて": "05-2",
+ "服の上からパッドを貼って": "05-3",
+ "先に救急隊の到着を待って": "05-4",
+ "離れて！ AEDで解析して": "06-1",
+ "体を押さえたまま解析して": "06-2",
+ "パッドをはがしてから確認して": "06-3",
+ "先に脈を時間をかけて調べて": "06-4",
+ "全員離れて！ ショック": "07-1",
+ "体を支えたままショックして": "07-2",
+ "先にもう一度、長めに脈を見て": "07-3",
+ "救急隊が着いてからショックして": "07-4",
+ "すぐに胸骨圧迫を再開して": "08-1",
+ "圧迫はせず、ゆっくり脈を見て": "08-2",
+ "パッドをはがして様子を見て": "08-3",
+ "いったん休んで救急隊を待って": "08-4",
+ "圧迫を止めて、呼吸を見守って": "09-1",
+ "すぐに電気ショックを追加して": "09-2",
+ "目を開けるまで圧迫を続けて": "09-3",
+ "器具を全部外してから観察して": "09-4",
+ "付き添いを残さず全員で入口へ": "09-5",
+ "入口へ、救急隊を病棟に案内して": "10-1",
+ "患者を見ている人は入口へ行って": "10-2",
+ "到着するまで全員で休んで": "10-3",
+ "記録は全部あとで思い出して": "10-4",
+ "みんなで家族に電話をして": "10-5",
+ "パッドをしまって外で待って": "10-6",
+ "咳を続けて、そばで見ていて": "11-1",
+ "すぐ仰向けにして胸を押して": "11-2",
+ "水を多めに飲ませて流して": "11-3",
+ "指で口の奥まで探してみて": "11-4",
+ "119番！ 背中と腹を5回ずつ": "12-1",
+ "まだ反応があるから咳だけ促して": "12-2",
+ "AEDが来てから背中をたたいて": "12-3",
+ "119番のあと水を飲ませて": "12-4",
+ "見える物だけ取って、換気して": "13-1",
+ "見えない奥まで指で探って": "13-2",
+ "口に水を入れて流してみて": "13-3",
+ "反応がなくても背中をたたいて": "13-4",
+ "胸が上がるまで何度も吹いて": "13-5",
+ "AEDの電源を切ってから取って": "13-6",
+ "圧迫中の人は入口へ向かって": "14-1",
+ "安全を確かめ、皆で支えて下ろして": "15-1",
+ "私一人で下ろすから、二人は詰所へ": "15-2",
+ "首の保護具が届くまで、この状態で待って": "15-3",
+ "まずほかの患者を全員移してから近づいて": "15-4",
+ "ほかの患者を案内。救急隊の通り道は空けて": "16-1",
+ "圧迫の人も立って、患者さんを先に誘導して": "16-2",
+ "廊下で見ている人に、ここで状況を説明して": "16-3",
+ "誰も入らないよう廊下の扉を全部施錠して": "16-4",
+ "胸の真ん中をすぐ押して": "17-1",
+ "機器が着いてから始めて": "17-2",
+ "窒息による酸素不足を考えて": "17-3",
+ "圧迫を止めて原因を調べて": "17-4",
+ "薬が原因と決めて記録して": "17-5",
+ "原因は聞かずに記録を閉じて": "17-6",
+ "先に全員で検査室へ運んで": "18-1",
+ "見た人に帰ってもらって": "18-2",
+ "玄関へ、救急隊を食堂に案内して": "18-3",
+ "鍵で開け、安全を見て複数人で入って": "19-1",
+ "鍵を貸して。私だけ入るから外で待って": "19-2",
+ "次の巡回まで観察窓から様子を見て": "19-3",
+ "先に別の保護室を空けてから鍵を開けて": "19-4",
+ "一緒に支えて、すぐ床で仰向けにして": "20-1",
+ "その姿勢のまま、呼吸が見えるまでしばらく待って": "20-2",
+ "仰向けにする前に、まずベッドを取りに行って": "20-3",
+ "顔が見えるよう、首だけを先に大きくひねって": "20-4",
+ "玄関へ、救急隊を保護室に案内して": "21-1",
+ "応援！ 119番と除細動器、救急カート": "22-1",
+ "呼吸と脈を一緒に確かめて": "22-2",
+ "圧迫より先に点滴を取って": "22-3",
+ "圧迫は続けて、腕に点滴を取って": "22-4",
+ "先に骨の中へ薬の管を入れて": "22-5",
+ "圧迫を止めてから点滴を取って": "22-6",
+ "静脈より先に筋肉へ注射して": "23-1",
+ "先に太い首の静脈を取って": "23-2",
+ "救急隊が来るまで点滴は待って": "23-3",
+ "アドレナリン1mg、静脈路から": "23-4",
+ "投与は救急隊が着くまで待って": "23-5",
+ "まずアミオダロンを入れて": "23-6",
+ "腕の筋肉へ注射しておいて": "24-1",
+ "圧迫は一度止めてから薬を入れて": "24-2",
+ "薬は増やしてまとめて入れて": "24-3",
+ "追加は次のリズム確認まで待って": "24-4",
+ "アミオダロン300mg、静脈路から": "25-1",
+ "マグネシウムを一律に投与して": "25-2",
+ "炭酸水素ナトリウムを先に入れて": "25-3",
+ "圧迫を止めてアドレナリンを追加": "25-4",
+ "胸痛を記録、血栓も考えて": "26-1",
+ "脈が戻った、酸素と血圧を見て": "26-2",
+ "発熱を防ぎ、12誘導と転院準備": "26-3",
+ "冷たい点滴をすぐ大量に入れて": "26-4",
+ "酸素、血圧、体温は転院後に見て": "26-5",
+ "パッドとモニターを片づけて": "26-6",
+ "圧迫を続け、骨髄路を確保して": "27-1",
+ "静脈路が取れるまで腕だけで粘って": "27-2",
+ "圧迫を止めてから骨髄路を取って": "27-3",
+ "アドレナリンを筋肉に入れて待って": "27-4",
+ "アドレナリン1mg、骨髄路から": "27-5",
+ "臥床と片脚の腫れを記録。肺塞栓を疑う": "27-6",
+ "固定を解いた直後なので迷走神経反射と記録": "28-1",
+ "圧迫は続けて。肺塞栓疑いを両方に伝えて": "28-2",
+ "確定診断がつくまで受け入れ先への連絡を待って": "28-3",
+ "胸骨圧迫をいったん止め、先に検査室へ運んで": "28-4",
+ "院内で血栓を溶かす治療ができるまで待って": "28-5",
+ "全員離れて！ 非同期ショック": "29-1",
+ "薬の変更とQT延長を原因の手がかりに": "29-2",
+ "脈が消えたのでパッドの接触不良と記録": "29-3",
+ "原因薬を中止。電解質を確認し、硫酸Mgを検討": "29-4",
+ "薬はそのまま、硫酸マグネシウムだけ入れて": "30-1",
+ "心室頻拍なので、QTを見ずアミオダロンを追加": "30-2",
+ "ショックを済ませたので、採血も処方確認も転院後に": "30-3",
+ "幅広いQRSと薬の袋から三環系中毒を疑う": "31-1",
+ "いつもの処方なので、服薬と関係なしと記録": "31-2",
+ "炭酸水素ナトリウムを検討、中毒情報センターに相談": "31-3",
+ "血液ガスの結果が返るまで、中毒の相談は待って": "31-4",
+ "心停止で炭酸水素ナトリウムは使わないと決めて": "31-5",
+ "薬の量がわかるまで圧迫を止めて、袋を数えて": "31-6",
+ "圧迫は続けて。別の人が本人の記録を確認": "32-1",
+ "書類があると聞いたので、まず圧迫を止めて": "32-2",
+ "圧迫中の人がいったん記録を取りに行って": "32-3",
+ "記録は確認せず、家族だけに決めてもらって": "32-4",
+ "本人の意向を共有し、手順に沿って看取りへ": "33-1",
+ "書類があるので、共有を待たず一人で終了して": "33-2",
+ "家族の返答だけで決めて、本人の書類は閉じて": "33-3",
+ "本人の意向とチームでの確認にかかわらず、必ず圧迫を続けて": "33-4",
+ "圧迫を続け、最新の記録が届いたら知らせて": "34-1",
+ "前に話し合ったなら、今は圧迫を止めて": "34-2",
+ "家族が来るまで、いったん圧迫を止めて": "34-3",
+ "古いメモがあれば本人の意向として確定して": "34-4"
+};
+const CHOICE_PHOTO_SET = {
+ "まず主治医に電話をつなぎ、搬送の相談をして\nまず病室のベッドへ運んで\n入院時の検査と今日の処方を先に持ってきて\n家族への電話を先にお願い\n応援！ 119番と除細動器、救急カート\n血圧を測ってから電話して": {
+  "応援！ 119番と除細動器、救急カート": "35-1",
+  "家族への電話を先にお願い": "35-2",
+  "まず病室のベッドへ運んで": "35-3",
+  "入院時の検査と今日の処方を先に持ってきて": "35-4",
+  "まず主治医に電話をつなぎ、搬送の相談をして": "35-5",
+  "血圧を測ってから電話して": "35-6"
+ },
+ "呼吸が落ち着くまで待って\n呼吸と脈を一緒に確かめて\n呼吸は後で、まず水を飲ませて\n座らせて呼吸の様子を見て\n時計を見ながら長めに測って\n血圧と体温を先に測って": {
+  "呼吸と脈を一緒に確かめて": "36-1",
+  "血圧と体温を先に測って": "36-2",
+  "呼吸が落ち着くまで待って": "36-3",
+  "時計を見ながら長めに測って": "36-4",
+  "呼吸は後で、まず水を飲ませて": "36-5",
+  "座らせて呼吸の様子を見て": "36-6"
+ },
+ "ひとまず酸素だけ当てて\nもう一度ゆっくり呼吸を見て\n人工呼吸だけを続けて\n圧迫より先に点滴を取って\n機器が着いてから始めて\n胸の真ん中をすぐ押して": {
+  "胸の真ん中をすぐ押して": "37-1",
+  "機器が着いてから始めて": "37-2",
+  "圧迫より先に点滴を取って": "37-3",
+  "人工呼吸だけを続けて": "37-4",
+  "ひとまず酸素だけ当てて": "37-5",
+  "もう一度ゆっくり呼吸を見て": "37-6"
+ },
+ "先に太い首の静脈を取って\n先に骨の中へ薬の管を入れて\n圧迫は続けて、腕に点滴を取って\n圧迫を止めてから点滴を取って\n救急隊が来るまで点滴は待って\n静脈より先に筋肉へ注射して": {
+  "圧迫は続けて、腕に点滴を取って": "38-1",
+  "先に骨の中へ薬の管を入れて": "38-2",
+  "圧迫を止めてから点滴を取って": "38-3",
+  "静脈より先に筋肉へ注射して": "38-4",
+  "先に太い首の静脈を取って": "38-5",
+  "救急隊が来るまで点滴は待って": "38-6"
+ },
+ "まずアミオダロンを入れて\nアドレナリン1mg、静脈路から\n圧迫は一度止めてから薬を入れて\n投与は救急隊が着くまで待って\n腕の筋肉へ注射しておいて\n薬は増やしてまとめて入れて": {
+  "アドレナリン1mg、静脈路から": "39-1",
+  "投与は救急隊が着くまで待って": "39-2",
+  "まずアミオダロンを入れて": "39-3",
+  "腕の筋肉へ注射しておいて": "39-4",
+  "圧迫は一度止めてから薬を入れて": "39-5",
+  "薬は増やしてまとめて入れて": "39-6"
+ },
+ "まずアミオダロンを入れて\nアドレナリン1mg、静脈路から\n圧迫は一度止めてから薬を入れて\n投与は救急隊が着くまで待って\n腕の筋肉へ注射しておいて\n追加は次のリズム確認まで待って": {
+  "アドレナリン1mg、静脈路から": "40-1",
+  "投与は救急隊が着くまで待って": "40-2",
+  "まずアミオダロンを入れて": "40-3",
+  "腕の筋肉へ注射しておいて": "40-4",
+  "圧迫は一度止めてから薬を入れて": "40-5",
+  "追加は次のリズム確認まで待って": "40-6"
+ },
+ "まずアミオダロンを入れて\nアドレナリン1mg、骨髄路から\n圧迫は一度止めてから薬を入れて\n投与は救急隊が着くまで待って\n腕の筋肉へ注射しておいて\n薬は増やしてまとめて入れて": {
+  "アドレナリン1mg、骨髄路から": "41-1",
+  "投与は救急隊が着くまで待って": "41-2",
+  "まずアミオダロンを入れて": "41-3",
+  "腕の筋肉へ注射しておいて": "41-4",
+  "圧迫は一度止めてから薬を入れて": "41-5",
+  "薬は増やしてまとめて入れて": "41-6"
+ },
+ "まずアミオダロンを入れて\nアドレナリン1mg、骨髄路から\n圧迫は一度止めてから薬を入れて\n投与は救急隊が着くまで待って\n腕の筋肉へ注射しておいて\n追加は次のリズム確認まで待って": {
+  "アドレナリン1mg、骨髄路から": "42-1",
+  "投与は救急隊が着くまで待って": "42-2",
+  "まずアミオダロンを入れて": "42-3",
+  "腕の筋肉へ注射しておいて": "42-4",
+  "圧迫は一度止めてから薬を入れて": "42-5",
+  "追加は次のリズム確認まで待って": "42-6"
+ },
+ "先に全員で検査室へ運んで\n原因は聞かずに記録を閉じて\n圧迫を止めて原因を調べて\n胸痛を記録、血栓も考えて\n薬が原因と決めて記録して\n見た人に帰ってもらって": {
+  "胸痛を記録、血栓も考えて": "43-1",
+  "圧迫を止めて原因を調べて": "43-2",
+  "薬が原因と決めて記録して": "43-3",
+  "原因は聞かずに記録を閉じて": "43-4",
+  "先に全員で検査室へ運んで": "43-5",
+  "見た人に帰ってもらって": "43-6"
+ },
+ "先に全員で検査室へ運んで\n原因は聞かずに記録を閉じて\n固定を解いた直後なので迷走神経反射と記録\n圧迫を止めて原因を調べて\n臥床と片脚の腫れを記録。肺塞栓を疑う\n見た人に帰ってもらって": {
+  "臥床と片脚の腫れを記録。肺塞栓を疑う": "44-1",
+  "圧迫を止めて原因を調べて": "44-2",
+  "固定を解いた直後なので迷走神経反射と記録": "44-3",
+  "原因は聞かずに記録を閉じて": "44-4",
+  "先に全員で検査室へ運んで": "44-5",
+  "見た人に帰ってもらって": "44-6"
+ },
+ "先に全員で検査室へ運んで\n原因は聞かずに記録を閉じて\n圧迫を止めて原因を調べて\n脈が消えたのでパッドの接触不良と記録\n薬の変更とQT延長を原因の手がかりに\n見た人に帰ってもらって": {
+  "薬の変更とQT延長を原因の手がかりに": "45-1",
+  "圧迫を止めて原因を調べて": "45-2",
+  "脈が消えたのでパッドの接触不良と記録": "45-3",
+  "原因は聞かずに記録を閉じて": "45-4",
+  "先に全員で検査室へ運んで": "45-5",
+  "見た人に帰ってもらって": "45-6"
+ },
+ "いつもの処方なので、服薬と関係なしと記録\n先に全員で検査室へ運んで\n原因は聞かずに記録を閉じて\n圧迫を止めて原因を調べて\n幅広いQRSと薬の袋から三環系中毒を疑う\n見た人に帰ってもらって": {
+  "幅広いQRSと薬の袋から三環系中毒を疑う": "46-1",
+  "圧迫を止めて原因を調べて": "46-2",
+  "いつもの処方なので、服薬と関係なしと記録": "46-3",
+  "原因は聞かずに記録を閉じて": "46-4",
+  "先に全員で検査室へ運んで": "46-5",
+  "見た人に帰ってもらって": "46-6"
+ },
+ "先に全員で検査室へ運んで\n原因は聞かずに記録を閉じて\n圧迫を止めて原因を調べて\n窒息による酸素不足を考えて\n薬が原因と決めて記録して\n見た人に帰ってもらって": {
+  "窒息による酸素不足を考えて": "47-1",
+  "圧迫を止めて原因を調べて": "47-2",
+  "薬が原因と決めて記録して": "47-3",
+  "原因は聞かずに記録を閉じて": "47-4",
+  "先に全員で検査室へ運んで": "47-5",
+  "見た人に帰ってもらって": "47-6"
+ },
+ "すぐに電気ショックを追加して\n付き添いを残さず全員で入口へ\n器具を全部外してから観察して\n目を開けるまで圧迫を続けて\n脈が戻った、酸素と血圧を見て": {
+  "脈が戻った、酸素と血圧を見て": "48-1",
+  "すぐに電気ショックを追加して": "48-2",
+  "目を開けるまで圧迫を続けて": "48-3",
+  "器具を全部外してから観察して": "48-4",
+  "付き添いを残さず全員で入口へ": "48-5"
+ },
+ "体を支えたままショックして\n先にもう一度、長めに脈を見て\n全員離れて！ 非同期ショック\n救急隊が着いてからショックして": {
+  "全員離れて！ 非同期ショック": "49-1",
+  "体を支えたままショックして": "49-2",
+  "先にもう一度、長めに脈を見て": "49-3",
+  "救急隊が着いてからショックして": "49-4"
+ },
+ "ショックを済ませたので、採血も処方確認も転院後に\n原因薬を中止。電解質を確認し、硫酸Mgを検討\n心室頻拍なので、QTを見ずアミオダロンを追加\n薬はそのまま、硫酸マグネシウムだけ入れて": {
+  "原因薬を中止。電解質を確認し、硫酸Mgを検討": "50-1",
+  "薬はそのまま、硫酸マグネシウムだけ入れて": "50-2",
+  "心室頻拍なので、QTを見ずアミオダロンを追加": "50-3",
+  "ショックを済ませたので、採血も処方確認も転院後に": "50-4"
+ },
+ "みんなで家族に電話をして\nパッドをしまって外で待って\n入口へ、救急隊を病棟に案内して\n到着するまで全員で休んで\n圧迫中の人は入口へ向かって\n記録は全部あとで思い出して": {
+  "入口へ、救急隊を病棟に案内して": "51-1",
+  "圧迫中の人は入口へ向かって": "51-2",
+  "到着するまで全員で休んで": "51-3",
+  "記録は全部あとで思い出して": "51-4",
+  "みんなで家族に電話をして": "51-5",
+  "パッドをしまって外で待って": "51-6"
+ },
+ "みんなで家族に電話をして\nパッドをしまって外で待って\n到着するまで全員で休んで\n圧迫中の人は入口へ向かって\n玄関へ、救急隊を食堂に案内して\n記録は全部あとで思い出して": {
+  "玄関へ、救急隊を食堂に案内して": "52-1",
+  "圧迫中の人は入口へ向かって": "52-2",
+  "到着するまで全員で休んで": "52-3",
+  "記録は全部あとで思い出して": "52-4",
+  "みんなで家族に電話をして": "52-5",
+  "パッドをしまって外で待って": "52-6"
+ },
+ "みんなで家族に電話をして\nパッドをしまって外で待って\n到着するまで全員で休んで\n患者を見ている人は入口へ行って\n玄関へ、救急隊を保護室に案内して\n記録は全部あとで思い出して": {
+  "玄関へ、救急隊を保護室に案内して": "53-1",
+  "患者を見ている人は入口へ行って": "53-2",
+  "到着するまで全員で休んで": "53-3",
+  "記録は全部あとで思い出して": "53-4",
+  "みんなで家族に電話をして": "53-5",
+  "パッドをしまって外で待って": "53-6"
+ },
+ "ひとまず酸素だけ当てて\nもう一度ゆっくり呼吸を見て\n人工呼吸だけを続けて\n圧迫より先に血圧を測って\n機器が着いてから始めて\n胸の真ん中をすぐ押して": {
+  "胸の真ん中をすぐ押して": "54-1",
+  "機器が着いてから始めて": "54-2",
+  "圧迫より先に血圧を測って": "54-3",
+  "人工呼吸だけを続けて": "54-4",
+  "ひとまず酸素だけ当てて": "54-5",
+  "もう一度ゆっくり呼吸を見て": "54-6"
+ }
+};
+// 写真:終
+
+// イラスト:始（作り方/kyuhen/イラスト_作り方.js で作る。色付きの場面の絵。ある動作はこちらを優先）
+const CHOICE_ILLUST = {
+ "cpr": "<rect width=\"140\" height=\"90\" rx=\"8\" fill=\"#eef2f6\"/><path d=\"M4 82H136\" fill=\"none\" stroke=\"#c3c9d1\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M73 52L76 74\" stroke=\"#2b2f36\" stroke-width=\"11.4\" stroke-linecap=\"round\"/><path d=\"M73 52L76 74\" stroke=\"#5b8fc7\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M73 52L54 31\" stroke=\"#2b2f36\" stroke-width=\"16.4\" stroke-linecap=\"round\"/><path d=\"M73 52L54 31\" stroke=\"#5b8fc7\" stroke-width=\"14\" stroke-linecap=\"round\"/><path d=\"M45 15A8 8 0 0 1 59 18Q53 13 45 15Z\" fill=\"#3b302a\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"21\" r=\"7\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M43 20.5A7 7 0 0 1 57 20.5Q50 17.15 43 20.5Z\" fill=\"#3b302a\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"22.5\" cy=\"66.5\" r=\"7\" fill=\"#3b302a\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><circle cx=\"26\" cy=\"66\" r=\"6.8\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><rect x=\"32\" y=\"59.5\" width=\"86\" height=\"13\" rx=\"6\" fill=\"#e9e1c8\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><circle cx=\"120\" cy=\"65\" r=\"3.2\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M54 32L51.5 45\" stroke=\"#2b2f36\" stroke-width=\"8.4\" stroke-linecap=\"round\"/><path d=\"M54 32L51.5 45\" stroke=\"#5b8fc7\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M51.5 45L49.5 58\" stroke=\"#2b2f36\" stroke-width=\"7.4\" stroke-linecap=\"round\"/><path d=\"M51.5 45L49.5 58\" stroke=\"#f4cfa6\" stroke-width=\"5\" stroke-linecap=\"round\"/><ellipse cx=\"49\" cy=\"60\" rx=\"6.5\" ry=\"3\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><ellipse cx=\"49.5\" cy=\"57.6\" rx=\"5.6\" ry=\"2.8\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M34 40l3.5 4 3.5-4M34 47l3.5 4 3.5-4\" fill=\"none\" stroke=\"#2b2f36\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+ "clear": "<rect width=\"140\" height=\"90\" rx=\"8\" fill=\"#eef2f6\"/><path d=\"M4 86H136\" fill=\"none\" stroke=\"#c3c9d1\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"30\" y=\"57\" width=\"100\" height=\"27\" rx=\"9\" fill=\"none\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\" stroke=\"#7d8794\"/><circle cx=\"40.5\" cy=\"71.5\" r=\"7\" fill=\"#3b302a\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><circle cx=\"44\" cy=\"71\" r=\"6.8\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><rect x=\"50\" y=\"64.5\" width=\"70\" height=\"13\" rx=\"6\" fill=\"#e9e1c8\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><circle cx=\"122\" cy=\"70\" r=\"3.2\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><rect x=\"6\" y=\"64\" width=\"18\" height=\"15\" rx=\"3\" fill=\"#f2b134\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><rect x=\"9\" y=\"67\" width=\"12\" height=\"4.5\" rx=\"1\" fill=\"#3c4450\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M16 72.5l-3 3.6h2.6l-1.6 2.8 3.6-4h-2.6z\" fill=\"#2b2f36\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M24 70Q36 84 58 70\" fill=\"none\" stroke=\"#444\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M45 39L45 53\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M45 39L45 53\" stroke=\"#5b8fc7\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M51 39L51 53\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M51 39L51 53\" stroke=\"#5b8fc7\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M42 22L35 7\" stroke=\"#2b2f36\" stroke-width=\"5.8\" stroke-linecap=\"round\"/><path d=\"M42 22L35 7\" stroke=\"#f4cfa6\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><path d=\"M54 22L61 7\" stroke=\"#2b2f36\" stroke-width=\"5.8\" stroke-linecap=\"round\"/><path d=\"M54 22L61 7\" stroke=\"#f4cfa6\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><rect x=\"40.5\" y=\"19\" width=\"15\" height=\"23\" rx=\"4\" fill=\"#5b8fc7\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M41 22L39 16\" stroke=\"#2b2f36\" stroke-width=\"6.8\" stroke-linecap=\"round\"/><path d=\"M41 22L39 16\" stroke=\"#5b8fc7\" stroke-width=\"4.4\" stroke-linecap=\"round\"/><path d=\"M55 22L57 16\" stroke=\"#2b2f36\" stroke-width=\"6.8\" stroke-linecap=\"round\"/><path d=\"M55 22L57 16\" stroke=\"#5b8fc7\" stroke-width=\"4.4\" stroke-linecap=\"round\"/><circle cx=\"48\" cy=\"12\" r=\"6.2\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M41.8 11.5A6.2 6.2 0 0 1 54.2 11.5Q48 8.59 41.8 11.5Z\" fill=\"#3b302a\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M75 39L75 53\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M75 39L75 53\" stroke=\"#8a78c2\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M81 39L81 53\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M81 39L81 53\" stroke=\"#8a78c2\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M72 22L65 7\" stroke=\"#2b2f36\" stroke-width=\"5.8\" stroke-linecap=\"round\"/><path d=\"M72 22L65 7\" stroke=\"#f4cfa6\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><path d=\"M84 22L91 7\" stroke=\"#2b2f36\" stroke-width=\"5.8\" stroke-linecap=\"round\"/><path d=\"M84 22L91 7\" stroke=\"#f4cfa6\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><rect x=\"70.5\" y=\"19\" width=\"15\" height=\"23\" rx=\"4\" fill=\"#8a78c2\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M71 22L69 16\" stroke=\"#2b2f36\" stroke-width=\"6.8\" stroke-linecap=\"round\"/><path d=\"M71 22L69 16\" stroke=\"#8a78c2\" stroke-width=\"4.4\" stroke-linecap=\"round\"/><path d=\"M85 22L87 16\" stroke=\"#2b2f36\" stroke-width=\"6.8\" stroke-linecap=\"round\"/><path d=\"M85 22L87 16\" stroke=\"#8a78c2\" stroke-width=\"4.4\" stroke-linecap=\"round\"/><circle cx=\"78\" cy=\"12\" r=\"6.2\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M71.8 11.5A6.2 6.2 0 0 1 84.2 11.5Q78 8.59 71.8 11.5Z\" fill=\"#3b302a\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M105 39L105 53\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M105 39L105 53\" stroke=\"#8f98a3\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M111 39L111 53\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M111 39L111 53\" stroke=\"#8f98a3\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M102 22L95 7\" stroke=\"#2b2f36\" stroke-width=\"5.8\" stroke-linecap=\"round\"/><path d=\"M102 22L95 7\" stroke=\"#f4cfa6\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><path d=\"M114 22L121 7\" stroke=\"#2b2f36\" stroke-width=\"5.8\" stroke-linecap=\"round\"/><path d=\"M114 22L121 7\" stroke=\"#f4cfa6\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><rect x=\"100.5\" y=\"19\" width=\"15\" height=\"23\" rx=\"4\" fill=\"#ffffff\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M108 20V41M104 19L108 25L112 19\" fill=\"none\" stroke=\"#2b2f36\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M101 22L99 16\" stroke=\"#2b2f36\" stroke-width=\"6.8\" stroke-linecap=\"round\"/><path d=\"M101 22L99 16\" stroke=\"#ffffff\" stroke-width=\"4.4\" stroke-linecap=\"round\"/><path d=\"M115 22L117 16\" stroke=\"#2b2f36\" stroke-width=\"6.8\" stroke-linecap=\"round\"/><path d=\"M115 22L117 16\" stroke=\"#ffffff\" stroke-width=\"4.4\" stroke-linecap=\"round\"/><circle cx=\"108\" cy=\"12\" r=\"6.2\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M101.8 11.5A6.2 6.2 0 0 1 114.2 11.5Q108 8.59 101.8 11.5Z\" fill=\"#3b302a\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M121 8l4-3M123 13h5M121 18l4 3\" fill=\"none\" stroke=\"#2b2f36\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+ "pads": "<rect width=\"140\" height=\"90\" rx=\"8\" fill=\"#eef2f6\"/><path d=\"M34 31Q22 34 23 50L25 92H38Z\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M106 31Q118 34 117 50L115 92H102Z\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M36 30Q70 21 104 30L103 92H37Z\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><rect x=\"63\" y=\"14\" width=\"14\" height=\"12\" rx=\"3\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><circle cx=\"70\" cy=\"6\" r=\"11\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M59 4A11 11 0 0 1 81 4Q70 -2 59 4Z\" fill=\"#3b302a\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M47 32Q57 35 67 31M73 31Q83 35 93 32\" fill=\"none\" stroke=\"#b88a66\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M70 36V70\" fill=\"none\" stroke=\"#d3a780\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"43\" y=\"37\" width=\"21\" height=\"14\" rx=\"3\" fill=\"#ffffff\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><rect x=\"47\" y=\"40\" width=\"13\" height=\"8\" rx=\"2\" fill=\"#dfe5ec\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><rect x=\"90\" y=\"58\" width=\"15\" height=\"21\" rx=\"3\" fill=\"#ffffff\" stroke=\"#2b2f36\" stroke-width=\"1.2\" transform=\"rotate(-10 97.5 68.5)\"/><rect x=\"93\" y=\"61.5\" width=\"9\" height=\"14\" rx=\"2\" fill=\"#dfe5ec\" stroke=\"#2b2f36\" stroke-width=\"1.2\" transform=\"rotate(-10 97.5 68.5)\"/><path d=\"M53 51C55 82 96 88 120 79M95 77Q104 84 120 80\" fill=\"none\" stroke=\"#444\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"118\" y=\"70\" width=\"20\" height=\"16\" rx=\"3\" fill=\"#f2b134\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><rect x=\"121\" y=\"73\" width=\"14\" height=\"4.5\" rx=\"1\" fill=\"#3c4450\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M129 78.5l-3 3.6h2.6l-1.6 2.8 3.6-4h-2.6z\" fill=\"#2b2f36\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M140 34L112 54\" stroke=\"#2b2f36\" stroke-width=\"11.4\" stroke-linecap=\"round\"/><path d=\"M140 34L112 54\" stroke=\"#5b8fc7\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M112 54L104 59\" stroke=\"#2b2f36\" stroke-width=\"8.4\" stroke-linecap=\"round\"/><path d=\"M112 54L104 59\" stroke=\"#f4cfa6\" stroke-width=\"6\" stroke-linecap=\"round\"/><ellipse cx=\"102\" cy=\"59.5\" rx=\"5.5\" ry=\"3.4\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\" transform=\"rotate(-35 102 59.5)\"/>",
+ "pulse": "<rect width=\"140\" height=\"90\" rx=\"8\" fill=\"#eef2f6\"/><rect x=\"58\" y=\"50\" width=\"92\" height=\"44\" rx=\"10\" fill=\"#e9e1c8\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><rect x=\"40\" y=\"54\" width=\"24\" height=\"16\" rx=\"4\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><circle cx=\"23\" cy=\"61\" r=\"14.5\" fill=\"#3b302a\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><circle cx=\"29\" cy=\"57\" r=\"14\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M33 43.4q4-4.2 6.2 0.6\" fill=\"none\" stroke=\"#2b2f36\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M26 47q2.5 1.6 5 0\" fill=\"none\" stroke=\"#2b2f36\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M74 -4L63 25\" stroke=\"#2b2f36\" stroke-width=\"12.4\" stroke-linecap=\"round\"/><path d=\"M74 -4L63 25\" stroke=\"#5b8fc7\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M63 25L55 45\" stroke=\"#2b2f36\" stroke-width=\"9.4\" stroke-linecap=\"round\"/><path d=\"M63 25L55 45\" stroke=\"#f4cfa6\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M55 45L50.5 57\" stroke=\"#2b2f36\" stroke-width=\"5.6\" stroke-linecap=\"round\"/><path d=\"M55 45L50.5 57\" stroke=\"#f4cfa6\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><path d=\"M58.5 46L55 58.5\" stroke=\"#2b2f36\" stroke-width=\"5.6\" stroke-linecap=\"round\"/><path d=\"M58.5 46L55 58.5\" stroke=\"#f4cfa6\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><path d=\"M45.5 60q-2.6 3 0 6.2M42 59q-3.8 4.6 0 9.4\" fill=\"none\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"116\" cy=\"26\" r=\"13\" fill=\"#ffffff\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><rect x=\"113\" y=\"9\" width=\"6\" height=\"4\" rx=\"1\" fill=\"#dfe5ec\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M116 26L116 13A13 13 0 0 1 127.3 19.5Z\" fill=\"#9fb3c8\"/><path d=\"M116 26L127.3 19.5\" fill=\"none\" stroke=\"#2b2f36\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"116\" cy=\"26\" r=\"1.4\" fill=\"#2b2f36\"/>",
+ "supine": "<rect width=\"140\" height=\"90\" rx=\"8\" fill=\"#eef2f6\"/><path d=\"M4 86H136\" fill=\"none\" stroke=\"#c3c9d1\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M40 56L42 78\" stroke=\"#2b2f36\" stroke-width=\"10.4\" stroke-linecap=\"round\"/><path d=\"M40 56L42 78\" stroke=\"#5b8fc7\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M40 56L33 34\" stroke=\"#2b2f36\" stroke-width=\"15.4\" stroke-linecap=\"round\"/><path d=\"M40 56L33 34\" stroke=\"#5b8fc7\" stroke-width=\"13\" stroke-linecap=\"round\"/><path d=\"M25 20A7 7 0 0 1 38 22Q33 17 25 20Z\" fill=\"#3b302a\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"31\" cy=\"24\" r=\"6.6\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M24.4 23.5A6.6 6.6 0 0 1 37.6 23.5Q31 20.37 24.4 23.5Z\" fill=\"#3b302a\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M98 56L100 78\" stroke=\"#2b2f36\" stroke-width=\"10.4\" stroke-linecap=\"round\"/><path d=\"M98 56L100 78\" stroke=\"#8a78c2\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M98 56L91 34\" stroke=\"#2b2f36\" stroke-width=\"15.4\" stroke-linecap=\"round\"/><path d=\"M98 56L91 34\" stroke=\"#8a78c2\" stroke-width=\"13\" stroke-linecap=\"round\"/><path d=\"M83 20A7 7 0 0 1 96 22Q91 17 83 20Z\" fill=\"#3b302a\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"89\" cy=\"24\" r=\"6.6\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M82.4 23.5A6.6 6.6 0 0 1 95.6 23.5Q89 20.37 82.4 23.5Z\" fill=\"#3b302a\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"20\" cy=\"70\" r=\"7.4\" fill=\"#3b302a\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><circle cx=\"24\" cy=\"69\" r=\"7\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><rect x=\"30\" y=\"59\" width=\"86\" height=\"21\" rx=\"9\" fill=\"#e9e1c8\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><circle cx=\"121\" cy=\"71\" r=\"3.4\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M40 66Q60 62 80 66\" fill=\"none\" stroke=\"#b9ae8e\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M31 37L22 60\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M31 37L22 60\" stroke=\"#f4cfa6\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M36 39L41 60\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M36 39L41 60\" stroke=\"#f4cfa6\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"21.5\" cy=\"61.5\" r=\"3\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><circle cx=\"41.5\" cy=\"61.5\" r=\"3\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M89 37L83 60\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M89 37L83 60\" stroke=\"#f4cfa6\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M94 39L100 61\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M94 39L100 61\" stroke=\"#f4cfa6\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"83\" cy=\"61.5\" r=\"3\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><circle cx=\"100\" cy=\"62.5\" r=\"3\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M62 88C52 80 52 62 64 52\" fill=\"none\" stroke=\"#2b2f36\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M64 47l3.6 7.4-7.4-0.6Z\" fill=\"#2b2f36\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/>",
+ "backblow": "<rect width=\"140\" height=\"90\" rx=\"8\" fill=\"#eef2f6\"/><path d=\"M4 86H136\" fill=\"none\" stroke=\"#c3c9d1\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M70 8V82\" fill=\"none\" stroke=\"#c3c9d1\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M17 62L17 84\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M17 62L17 84\" stroke=\"#5b8fc7\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M23 62L23 84\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M23 62L23 84\" stroke=\"#5b8fc7\" stroke-width=\"4\" stroke-linecap=\"round\"/><rect x=\"12\" y=\"34\" width=\"16\" height=\"30\" rx=\"4\" fill=\"#5b8fc7\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><circle cx=\"20\" cy=\"27\" r=\"6.6\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M13.4 26.5A6.6 6.6 0 0 1 26.6 26.5Q20 23.37 13.4 26.5Z\" fill=\"#3b302a\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M44 62L41 84\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M44 62L41 84\" stroke=\"#8f98a3\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M46 62L49 84\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M46 62L49 84\" stroke=\"#8f98a3\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M44 62L54 41\" stroke=\"#2b2f36\" stroke-width=\"14.4\" stroke-linecap=\"round\"/><path d=\"M44 62L54 41\" stroke=\"#e9e1c8\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"59.5\" cy=\"35\" r=\"6.4\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M53.4 33A6.4 6.4 0 0 1 63 29.6Q57 30 53.4 33Z\" fill=\"#3b302a\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M55 44L60 40.5\" stroke=\"#2b2f36\" stroke-width=\"5.4\" stroke-linecap=\"round\"/><path d=\"M55 44L60 40.5\" stroke=\"#f4cfa6\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M27 38L36 42\" stroke=\"#2b2f36\" stroke-width=\"7.4\" stroke-linecap=\"round\"/><path d=\"M27 38L36 42\" stroke=\"#5b8fc7\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M36 42L45 45\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M36 42L45 45\" stroke=\"#f4cfa6\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"47\" cy=\"45.5\" r=\"3\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M50 37l3-3M52.5 44h4.5M50 52l3 3\" fill=\"none\" stroke=\"#2b2f36\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M92 64L92 84\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M92 64L92 84\" stroke=\"#5b8fc7\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M100 64L100 84\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M100 64L100 84\" stroke=\"#5b8fc7\" stroke-width=\"4\" stroke-linecap=\"round\"/><rect x=\"88\" y=\"31\" width=\"16\" height=\"35\" rx=\"4\" fill=\"#5b8fc7\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><circle cx=\"96\" cy=\"23\" r=\"6.6\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M89.4 22.5A6.6 6.6 0 0 1 102.6 22.5Q96 19.37 89.4 22.5Z\" fill=\"#3b302a\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M107 64L107 84\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M107 64L107 84\" stroke=\"#8f98a3\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M113 64L113 84\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M113 64L113 84\" stroke=\"#8f98a3\" stroke-width=\"4\" stroke-linecap=\"round\"/><rect x=\"103\" y=\"36\" width=\"14\" height=\"30\" rx=\"5\" fill=\"#e9e1c8\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><circle cx=\"112\" cy=\"28\" r=\"6.2\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M105.8 26.5A6.2 6.2 0 0 1 117 24Q111 23.5 105.8 26.5Z\" fill=\"#3b302a\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"113.5\" cy=\"37\" r=\"2.4\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M103 40L112 52\" stroke=\"#2b2f36\" stroke-width=\"7.4\" stroke-linecap=\"round\"/><path d=\"M103 40L112 52\" stroke=\"#5b8fc7\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M112 52L116 53\" stroke=\"#2b2f36\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M112 52L116 53\" stroke=\"#f4cfa6\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"118.5\" cy=\"52.5\" r=\"3.6\" fill=\"#f4cfa6\" stroke=\"#2b2f36\" stroke-width=\"1.2\"/><path d=\"M128 64Q130 55 123 49\" fill=\"none\" stroke=\"#2b2f36\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M121 46.5l5.6 1.6-3.6 3.6Z\" fill=\"#2b2f36\" stroke=\"#2b2f36\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/>"
+};
+// イラスト:終
+
 function choiceIconSvg(key) {
+  if (Object.prototype.hasOwnProperty.call(CHOICE_ILLUST, key)) {
+    return '<svg class="ky-choice-ill" viewBox="0 0 140 90" aria-hidden="true" focusable="false">' + CHOICE_ILLUST[key] + "</svg>";
+  }
   const icon = CHOICE_ICONS[key] ?? CHOICE_ICONS.talk;
   return '<svg class="ky-choice-ico" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + icon.svg + "</svg>";
 }
@@ -2919,7 +3254,13 @@ function renderHome() {
     bls: "胸骨圧迫、AEDの案内、窒息・保護室・電話での対応",
     acls: "心電図、除細動、原因に応じた治療、本人の意向の確認"
   };
-  byId("levels").replaceChildren(...Object.entries(LEVELS).map(([level, label]) => {
+  const manga = button("");
+  manga.append(element("strong", "超初心者（まんが）"));
+  manga.addEventListener("click", () => {
+    location.href = location.pathname.endsWith("/kyuhen.html")
+      ? "kyuhen-manga.html" : "当直の急変対応_まんが.html";
+  });
+  byId("levels").replaceChildren(manga, ...Object.entries(LEVELS).map(([level, label]) => {
     const item = button("");
     item.className = currentLevel === level ? "ky-primary" : "";
     item.setAttribute("aria-pressed", String(currentLevel === level));
@@ -3051,9 +3392,25 @@ function renderChoices() {
   if (renderedStep !== run.stageSeq) {
     const stepId = run.stageSeq;
     const expectedRun = run;
+    // 場面ごとに描いた絵があればそれを使う。なければ、選択肢が全部そろい同じ1枚から切ったときだけ出す（1つだけ絵柄が違うと正解が分かるため）
+    const setPhotos = CHOICE_PHOTO_SET[(step.choices ?? []).map(choice => choice.t).sort().join("\n")];
+    const photoOf = text => setPhotos ? setPhotos[text] : CHOICE_PHOTO[text];
+    const photos = Boolean(setPhotos) || ((step.choices ?? []).length > 0 && step.choices.every(choice => Object.hasOwn(CHOICE_PHOTO, choice.t))
+      && new Set(step.choices.map(choice => CHOICE_PHOTO[choice.t].split("-")[0])).size === 1);
     byId("options").replaceChildren(...shuffled(step.choices ?? []).map(choice => {
       const item = button("");
-      item.append(choiceIconElement(choice.t), element("span", choice.t, "ky-choice-text"));
+      if (photos) {
+        // 2026-12-02：場面の絵（Gemini）。その場面の選択肢が全部そろっているときだけ使い、絵の有無で正誤が分からないようにする。
+        const img = document.createElement("img");
+        img.className = "ky-choice-photo";
+        img.src = "kyuhen-img/" + photoOf(choice.t) + ".webp";
+        img.alt = "";
+        img.decoding = "async";
+        item.classList.add("ky-photo");
+        item.append(img, element("span", choice.t, "ky-choice-text"));
+      } else {
+        item.append(choiceIconElement(choice.t), element("span", choice.t, "ky-choice-text"));
+      }
       item.addEventListener("click", () => press(choice, stepId, expectedRun));
       return item;
     }));
