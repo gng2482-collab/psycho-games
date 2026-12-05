@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261205193030">
+<meta name="app-version" content="20261205205007">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -98,15 +98,23 @@ h1{font-family:var(--f-display);font-weight:400;margin:0;font-size:clamp(2rem,7.
 .desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
 @media (max-width:860px){.desk{grid-template-columns:minmax(0,1fr)}}
 .view-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.view-prefs{display:flex;flex-wrap:wrap;gap:6px}
+.view-prefs label{display:inline-flex;align-items:center;gap:6px}
+.view-prefs input{margin:0;accent-color:var(--accent)}
 .viewer{display:grid;gap:8px;position:sticky;top:8px}
 @media (max-width:860px){.viewer{position:static}}
+.scan-view{display:grid;gap:8px;min-width:0}
 .film{background:var(--film);border-radius:6px;padding:6px;display:grid;gap:4px}
 .film-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;color:var(--film-ink);font-size:var(--fs-xs);padding:0 4px;font-family:ui-monospace,Menlo,monospace}
 .film-h #filmT{text-align:center}
-.film canvas{width:100%;aspect-ratio:1/1;display:block}
-.film.tall canvas{aspect-ratio:5/6;max-height:70vh;object-fit:contain}
+.scan{position:relative;min-width:0}
+.film.tall .scan{width:min(100%, 58.33vh);margin-inline:auto}
+.film canvas{width:100%;height:auto;display:block}
 .film .svgv svg{display:block;width:100%;height:auto}
-.film .blank{aspect-ratio:1/1;display:grid;place-items:center;color:var(--film-ink);opacity:.5;font-family:var(--f-display)}
+.scan-marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:#ff6258}
+.scan-marks text{fill:currentColor;stroke:var(--film);stroke-width:.28em;paint-order:stroke;stroke-linejoin:round;font-family:var(--f-body);font-weight:700;text-anchor:middle}
+.scan-marks :is(ellipse,rect,path){fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 1px var(--film))}
+.case-scan:empty{display:none}
 .film .vals{color:var(--film-ink);font-size:var(--fs-s);font-family:ui-monospace,Menlo,monospace;padding:2px 6px;text-align:center}
 .ctl{display:grid;gap:6px}
 .ctl-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -138,6 +146,8 @@ h1{font-family:var(--f-display);font-weight:400;margin:0;font-size:clamp(2rem,7.
 .why{border-left:3px solid var(--accent);padding:2px 0 2px 10px;font-size:var(--fs-s);line-height:1.65}
 .result{border-left:3px solid var(--ok);padding:2px 0 2px 10px;font-size:var(--fs-s);line-height:1.65}
 .btn{font:inherit;font-weight:700;min-height:44px;padding:6px 18px;border:0;border-radius:var(--r);background:var(--accent);color:var(--accent-ink);cursor:pointer;justify-self:start}
+.reveal-box{display:flex;align-items:center;padding:8px 10px;border:2px dashed var(--accent);border-radius:var(--r);background:var(--accent-soft)}
+.reveal-box [aria-expanded="true"]{background:var(--panel);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .question-nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between}
 .case-picker summary{min-height:44px;align-content:center;cursor:pointer}
 .cases{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
@@ -179,20 +189,30 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
   <div class="desk">
     <section class="viewer" aria-label="核医学の画像">
       <div class="view-actions">
+        <div class="view-prefs" id="viewPrefs" hidden>
+          <label class="act"><input type="checkbox" id="autoOpts">選択肢を最初から表示</label>
+          <label class="act"><input type="checkbox" id="autoImage">画像を最初から表示</label>
+        </div>
         <button type="button" class="act" id="nmFsBtn" aria-pressed="false">⛶ 全画面</button>
       </div>
-      <div class="film" id="film">
-        <div class="film-h"><span id="filmL">R</span><span id="filmT">—</span><span id="filmR">L</span></div>
-        <canvas id="nm" width="720" height="720" role="img" aria-label="核医学の画像"></canvas>
-        <div class="svgv" id="svgv" hidden></div>
-        <div class="blank" id="blank" hidden>?</div>
-        <p class="vals" id="vals" hidden></p>
-      </div>
-      <div class="ctl">
-        <div class="ctl-row" id="rowTest"><span class="lb">検査</span><span class="seg" id="testSeg"></span></div>
-        <div class="ctl-row" id="rowPat"><span class="lb">所見</span><span class="seg" id="patSeg"></span></div>
-        <div class="ctl-row" id="rowPhase"><span class="lb">MIBG</span><span class="seg" id="phaseSeg"></span>
-          <button type="button" class="act" id="roiBtn" aria-pressed="false">ROI</button></div>
+      <div id="scanHome">
+        <div class="scan-view" id="scanView">
+          <div class="film" id="film">
+            <div class="film-h"><span id="filmL">R</span><span id="filmT">—</span><span id="filmR">L</span></div>
+            <div class="scan">
+              <canvas id="nm" width="720" height="720" role="img" aria-label="核医学の画像"></canvas>
+              <div class="svgv" id="svgv" hidden></div>
+              <div id="scanMarks" hidden></div>
+            </div>
+            <p class="vals" id="vals" hidden></p>
+          </div>
+          <div class="ctl">
+            <div class="ctl-row" id="rowTest"><span class="lb">検査</span><span class="seg" id="testSeg"></span></div>
+            <div class="ctl-row" id="rowPat"><span class="lb">所見</span><span class="seg" id="patSeg"></span></div>
+            <div class="ctl-row" id="rowPhase"><span class="lb">MIBG</span><span class="seg" id="phaseSeg"></span>
+              <button type="button" class="act" id="roiBtn" aria-pressed="false">ROI</button></div>
+          </div>
+        </div>
       </div>
     </section>
     <section class="panel" id="panel" aria-live="polite"></section>
@@ -336,14 +356,20 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
       inner + '<g clip-path="url(#' + id + 'c)"><defs>' + '</defs>' + blobs + '</g></g>' +
       '<text x="105" y="146" text-anchor="middle" font-size="11" fill="#d6dce8">' + label + '</text>';
   }
+  var PERF_PANELS = [
+    { x: 0, y: 0, kind: 'lat', flip: true, side: 'R', label: '右外側' },
+    { x: 215, y: 0, kind: 'lat', flip: false, side: 'L', label: '左外側' },
+    { x: 0, y: 152, kind: 'med', flip: false, side: 'R', label: '右内側' },
+    { x: 215, y: 152, kind: 'med', flip: true, side: 'L', label: '左内側' }
+  ];
   function perfSVG(pat) {
-    var Z = PERF[pat].z, R = Z.R || Z, L = Z.L || Z;
-    var cell = function (x, y, kind, flip, z, lab) { return '<g transform="translate(' + x + ',' + y + ')">' + brainPanel(kind, flip, z, lab) + '</g>'; };
+    var Z = PERF[pat].z;
+    var cells = PERF_PANELS.map(function (p) {
+      return '<g transform="translate(' + p.x + ',' + p.y + ')">' + brainPanel(p.kind, p.flip, Z[p.side] || Z, p.label) + '</g>';
+    });
     var lg = '<g transform="translate(130,312)" font-size="10" fill="#d6dce8"><text x="-8" y="9" text-anchor="end">Z</text>' +
       [2, 3, 4, 5].map(function (z, i) { return '<rect x="' + i * 40 + '" y="0" width="40" height="10" fill="' + zcol(z) + '"/><text x="' + i * 40 + '" y="22">' + z + '</text>'; }).join('') + '</g>';
-    return '<svg viewBox="0 0 430 340" role="img" aria-label="脳血流SPECTの統計画像">' +
-      cell(0, 0, 'lat', true, R, '右外側') + cell(215, 0, 'lat', false, L, '左外側') +
-      cell(0, 152, 'med', false, R, '右内側') + cell(215, 152, 'med', true, L, '左内側') + lg + '</svg>';
+    return '<svg viewBox="0 0 430 340" role="img" aria-label="脳血流SPECTの統計画像">' + cells.join('') + lg + '</svg>';
   }
 
   /* ====================== 3. 検査と所見 ====================== */
@@ -396,59 +422,59 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
   // a[0] が正解。表示の順番は毎回まぜる。
   var READ = [
     { id: 'r-dat-pd', test: 'dat', pat: 'pdEarly', cn: '右手のふるえ', cs: '68歳・ダットスキャン',
-      story: '68歳の方。1年前から右手のふるえ。右手の動きもゆっくりになった。',
+      story: '68歳の方。1年前から右手のふるえ。右手の動きもゆっくりになった。ダットスキャンを行った。',
       q: '低下しているのはどこ？',
-      a: ['左の被殻の後ろ（症状と反対側）', '右の被殻の後ろ（症状と同じ側）', '両側の尾状核だけ', '低下していない（正常）'],
+      a: ['患者の左被殻の後部', '患者の右被殻の後部', '両側の尾状核に限局', '線条体に低下はない'],
       why: '画像の右が患者の左です。右手の症状は左の大脳から出ます。パーキンソン病の取り込みの低下は、被殻の後ろ側から始まり、症状と反対側で強く出ます。尾状核は比較的保たれるので、左は「勾玉」から「丸」に近い形になります。' },
     { id: 'r-dat-drug', test: 'dat', pat: 'normal', cn: '抗精神病薬とふるえ', cs: '55歳・ダットスキャン',
-      story: '統合失調症でリスペリドンを飲んでいる55歳の方。半年前から手のふるえと動作の遅さが出た。',
+      story: '統合失調症でリスペリドンを飲んでいる55歳の方。半年前から手のふるえと動作の遅さが出た。ダットスキャンを行った。',
       q: 'この結果から考えるのは？',
       a: ['薬剤性パーキンソニズム', 'パーキンソン病の合併', 'レビー小体型認知症の合併', '多系統萎縮症の合併'],
       why: '線条体は左右とも勾玉の形で、正常です。抗精神病薬はドパミンの受け手（D2受容体）をふさぎますが、送り手の終末は減らないので、ダットスキャンは正常のままです。正常なら薬の調整（減量・切り替え）を進めます。低下していれば、変性疾患の合併を考えます。' },
     { id: 'r-dat-dlb', test: 'dat', pat: 'dlb', cn: '物忘れと幻視', cs: '78歳・ダットスキャン',
-      story: '78歳の方。2年前からの物忘れに加え、「部屋に子どもが座っている」というはっきりした幻視がある。ほかの中核的特徴はない。',
+      story: '78歳の方。2年前からの物忘れに加え、「部屋に子どもが座っている」というはっきりした幻視がある。ほかの中核的特徴はない。ダットスキャンを行った。',
       q: '画像所見と、診断の考え方は？',
-      a: ['両側で低下。中核的特徴1つと指標的バイオマーカー1つで、レビー小体型認知症（probable）', '両側で低下。アルツハイマー型認知症に典型的', '正常。レビー小体型認知症は否定できる', '左右差が大きく、パーキンソン病に典型的'],
+      a: ['両側で低下。レビー小体型認知症（probable）', '両側で低下。アルツハイマー型認知症に典型的', '両側で正常。レビー小体型認知症を否定', '左右差が強い低下。パーキンソン病に典型的'],
       why: 'ダットスキャンの低下は、レビー小体型認知症の臨床診断基準（2017年）の「指標的バイオマーカー」です。中核的特徴（幻視・認知の変動・レム睡眠行動異常症・パーキンソニズム）が1つでも、指標的バイオマーカーが1つあれば probable になります。アルツハイマー型では、線条体はふつう保たれます。' },
     { id: 'r-mibg-rbd', test: 'mibg', pat: 'low', cn: '夢の行動化と物忘れ', cs: '74歳・MIBG',
-      story: '74歳の方。睡眠ポリグラフ検査でレム睡眠行動異常症が確かめられている。最近、物忘れが出てきた。心臓病と糖尿病はない。',
+      story: '74歳の方。睡眠ポリグラフ検査でレム睡眠行動異常症が確かめられている。最近、物忘れが出てきた。心臓病と糖尿病はない。MIBG心筋シンチを行った。',
       q: 'この結果は？',
-      a: ['心臓への取り込みが低い。レビー小体病を支持する', '正常範囲', '心筋梗塞を示す', 'アルツハイマー型認知症を支持する'],
+      a: ['心筋への取り込みが低い。レビー小体病を支持', '心筋への取り込みは早期像・後期像とも正常', '心筋への取り込みが低い。心筋梗塞と判定', '心筋への取り込みが低い。アルツハイマー型を支持'],
       why: 'H/M（心臓÷縦隔）が早期から低く、後期像でさらに下がっています（洗い出し率が高い）。レビー小体病では、早い時期から心臓の交感神経が傷みます。MIBG の低下も、レビー小体型認知症の指標的バイオマーカーです。レム睡眠行動異常症は、レビー小体病の前ぶれのことが多い病気です。' },
     { id: 'r-mibg-msa', test: 'mibg', pat: 'normal', cn: '早くからの立ちくらみ', cs: '63歳・MIBG',
-      story: '63歳の方。動作の遅さに加え、立ちくらみと尿失禁が早くから目立つ。ダットスキャンでは両側の線条体が低下していた。',
+      story: '63歳の方。動作の遅さに加え、立ちくらみと尿失禁が早くから目立つ。ダットスキャンを行った。両側の線条体で取り込みが低下していた。MIBG心筋シンチを行った。',
       q: '次に考えるのは？',
-      a: ['多系統萎縮症など、パーキンソン病以外の変性疾患', 'パーキンソン病で確定', '薬剤性パーキンソニズム', '正常圧水頭症'],
+      a: ['多系統萎縮症などの変性疾患を疑う', 'パーキンソン病と確定診断する', '薬剤性パーキンソニズムを疑う', '正常圧水頭症による症状を疑う'],
       why: 'ダットスキャンは、パーキンソン病と多系統萎縮症・進行性核上性麻痺を区別できません（どれも低下します）。MIBG はパーキンソン病では下がり、多系統萎縮症・進行性核上性麻痺ではふつう保たれます。早くからの自律神経の症状と合わせると、多系統萎縮症を考えます。' },
     { id: 'r-mibg-dm', test: 'mibg', pat: 'low', cn: '糖尿病と心不全', cs: '80歳・MIBG',
-      story: '80歳の方。糖尿病で手足のしびれ（神経障害）があり、心不全で入院したこともある。最近、幻視が出てきた。',
+      story: '80歳の方。糖尿病で手足のしびれ（神経障害）があり、心不全で入院したこともある。最近、幻視が出てきた。MIBG心筋シンチを行った。',
       q: 'この結果の読み方は？',
-      a: ['糖尿病の神経障害や心不全でも下がるので、レビー小体病の根拠としては弱い', '低下しているので、レビー小体型認知症で確定', '心不全は結果に関係しない', '年齢が高いので正常値に入る'],
+      a: ['併存症を考慮し、レビー小体病の根拠は弱いとみる', '集積低下からレビー小体型認知症と確定する', '心不全による検査値への影響はないとみる', '年齢を考慮し、検査値は正常範囲とみる'],
       why: 'MIBG は、心臓病（心筋梗塞・心不全）、糖尿病の自律神経障害、一部の薬（三環系抗うつ薬・レセルピン・ラベタロールなど）でも下がります。こうした人では、ダットスキャンのほうが判断に使いやすくなります。' },
     { id: 'r-perf-ad', test: 'perf', pat: 'ad', cn: '道に迷う', cs: '72歳・脳血流SPECT',
-      story: '72歳の方。物忘れが2年かけて少しずつ進み、最近は慣れた道で迷う。',
+      story: '72歳の方。物忘れが2年かけて少しずつ進み、最近は慣れた道で迷う。脳血流SPECTを行った。',
       q: '低下が目立つのは？',
-      a: ['後部帯状回・楔前部と、頭頂・側頭の連合野', '前頭葉と側頭葉の前方', '後頭葉だけ', '小脳'],
+      a: ['後部帯状回・楔前部と頭頂・側頭連合野', '前頭葉の内側面と側頭葉の前方', '両側の後頭葉（視覚野）に限局', '両側の小脳半球と虫部に限局'],
       why: 'アルツハイマー型では、早い時期から後部帯状回・楔前部（内側面の後ろ寄り）が下がり、進むと頭頂葉・側頭葉の外側に広がります。内側面の画像を必ず見ます。' },
     { id: 'r-perf-dlb', test: 'perf', pat: 'dlb', cn: '幻視とパーキンソニズム', cs: '76歳・脳血流SPECT',
-      story: '76歳の方。物忘れ、人や虫の幻視、歩きにくさがある。',
+      story: '76歳の方。物忘れ、人や虫の幻視、歩きにくさがある。脳血流SPECTを行った。',
       q: 'アルツハイマー型と比べて目立つのは？',
-      a: ['後頭葉の低下', '前頭葉だけの低下', '海馬だけの低下', '左右差の強い側頭葉前方の低下'],
+      a: ['後頭葉（視覚野）の低下', '前頭葉に限局する低下', '海馬に限局する低下', '側頭葉前方の非対称な低下'],
       why: 'レビー小体型では、頭頂葉に加えて後頭葉（視覚に関わる場所）が下がりやすく、幻視とつながります。後部帯状回が比較的保たれる「cingulate island sign」も手がかりになります。後頭葉の低下は診断基準の「支持的バイオマーカー」で、ダットスキャンや MIBG（指標的バイオマーカー）ほどの重みはありません。' },
     { id: 'r-perf-ftd', test: 'perf', pat: 'ftd', cn: '万引きと甘いもの', cs: '58歳・脳血流SPECT',
-      story: '58歳の方。この1年で、万引き、甘いものへのこだわり、毎日同じ道を歩く行動が出た。物忘れは目立たない。',
+      story: '58歳の方。この1年で、万引き、甘いものへのこだわり、毎日同じ道を歩く行動が出た。物忘れは目立たない。脳血流SPECTを行った。',
       q: '低下が目立つのは？',
-      a: ['前頭葉と側頭葉の前方（内側面の前方も）', '後部帯状回・楔前部', '後頭葉', '小脳'],
+      a: ['前頭葉（内側面も）と側頭葉の前方', '後部帯状回と頭頂葉の内側面', '後頭葉の内側面と外側面に限局', '両側の小脳半球と小脳虫部に限局'],
       why: '行動障害型前頭側頭型認知症では、前頭葉（とくに内側面・眼窩面）と側頭葉の前方が下がります。初めは MRI の萎縮がはっきりしないことがあり、脳血流 SPECT が役に立ちます。脱抑制や常同行動を、躁状態や「性格が変わった」で片づけないことが大切です。' },
     { id: 'r-amy-neg', test: 'amy', pat: 'neg', cn: 'レカネマブを希望', cs: '70歳・アミロイドPET',
-      story: '軽度認知障害（MCI）の70歳の方。本人と家族が抗アミロイド抗体薬を希望し、アミロイドPET を撮った。',
+      story: '軽度認知障害（MCI）の70歳の方。本人と家族が抗アミロイド抗体薬を希望している。アミロイドPETを行った。',
       q: 'この結果は？',
-      a: ['陰性。抗アミロイド抗体薬の対象にならない', '陽性。抗アミロイド抗体薬の対象になる', '陰性だが、念のため抗アミロイド抗体薬を始める', '判定できないので、すぐ撮り直す'],
+      a: ['陰性。抗アミロイド抗体薬の対象外とする', '陽性。抗アミロイド抗体薬の対象とする', '陰性。抗アミロイド抗体薬の投与を始める', '判定不能。アミロイドPETをすぐ再検する'],
       why: '白質だけが白く、皮質は暗く、皮質と白質の境目がくっきりしています（陰性）。抗アミロイド抗体薬は、アミロイドがたまっていることを確かめた人が対象です。陰性なら、アルツハイマー病以外の原因（うつ病・睡眠・薬・ほかの認知症など）を考え直します。' },
     { id: 'r-amy-pos', test: 'amy', pat: 'pos', cn: '陽性で不安', cs: '79歳・アミロイドPET',
-      story: '研究に参加してアミロイドPET を撮った79歳の方。認知機能検査は正常で、生活にも困っていない。「自分は認知症ですか」と不安がっている。',
+      story: '研究に参加した79歳の方。アミロイドPETを行った。認知機能検査は正常で、生活にも困っていない。「自分は認知症ですか」と不安がっている。',
       q: 'どう説明する？',
-      a: ['陽性は脳にアミロイドがたまっていることを示すだけで、それだけでは認知症の診断にならない', '陽性なので、アルツハイマー型認知症と診断する', 'すぐに抗アミロイド抗体薬を始める', '画像の誤りなので、気にしなくてよい'],
+      a: ['アミロイドの蓄積を示す。画像だけでは認知症と診断できない', 'アミロイドの蓄積を示す。アルツハイマー型認知症と診断する', '抗アミロイド抗体薬の適応がある。すぐ治療を始める', '認知機能が正常なので、画像の判定は誤りと考える'],
       why: '皮質まで白く、境目が消えています（陽性）。ただし、認知機能が正常な高齢者でも、年齢とともにアミロイド陽性の人が増えます。認知症は「生活に支障が出るほどの認知機能の低下」で診断するもので、画像だけでは決めません。不安の強さにも目を向け、経過を一緒に見ていく約束をします。' }
   ];
   var ORDER = [
@@ -458,8 +484,8 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
       why: '薬剤性パーキンソニズムでは、ドパミン神経の終末は保たれるので、ダットスキャンは正常です。パーキンソン病などの変性疾患では低下します。メチルフェニデートなどの中枢刺激薬や、一部の抗うつ薬は結果に影響することがあるので、飲んでいる薬を検査の前に確かめます。',
       result: '線条体は左右とも勾玉の形で正常。薬剤性として、抗精神病薬の減量・切り替えを進めます。' },
     { id: 'o-msa', cn: 'パーキンソン病か多系統萎縮症か', show: ['mibg', 'low'],
-      story: 'ダットスキャンで両側の線条体が低下していた68歳の方。パーキンソン病か、多系統萎縮症かで迷っている。心臓病と糖尿病はない。',
-      a: ['MIBG心筋シンチ', 'ダットスキャンをもう一度', 'アミロイドPET', '頭部CT'],
+      story: '68歳の方。ダットスキャンを行った。両側の線条体で取り込みが低下していた。パーキンソン病か、多系統萎縮症かで迷っている。心臓病と糖尿病はない。',
+      a: ['MIBG心筋シンチ', 'ダットスキャンの再検', 'アミロイドPET', '頭部CTで再評価'],
       why: 'ダットスキャンは、パーキンソン病と多系統萎縮症のどちらでも低下します。MIBG はパーキンソン病で下がり、多系統萎縮症ではふつう保たれるので、区別の手がかりになります。',
       result: 'H/M は早期・後期とも低く、洗い出し率が高い。パーキンソン病を支持します。' },
     { id: 'o-dm', cn: '幻視・糖尿病・心不全', show: ['dat', 'dlb'],
@@ -468,31 +494,93 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
       why: 'どちらもレビー小体型認知症の指標的バイオマーカーですが、MIBG は糖尿病の神経障害や心不全でも下がるので、この方では当てになりません。ダットスキャンを選びます。',
       result: '両側の線条体で低下。幻視（中核的特徴）と合わせて、レビー小体型認知症（probable）と考えます。' },
     { id: 'o-mab', cn: 'レカネマブを希望', show: ['amy', 'pos'],
-      story: '軽度認知障害（MCI）の72歳の方。MRI では微小出血は見つからなかった。本人と家族が抗アミロイド抗体薬（レカネマブ）を希望している。',
-      a: ['アミロイドPET（または髄液検査）', 'FDG-PET', 'ダットスキャン', '検査はせずに治療を始める'],
+      story: '軽度認知障害（MCI）の72歳の方。頭部MRIを行った。微小出血は見つからなかった。本人と家族が抗アミロイド抗体薬（レカネマブ）を希望している。',
+      a: ['アミロイドPETか髄液検査を行う', 'FDG-PETで脳の糖代謝を調べる', 'ダットスキャンで線条体を調べる', '追加検査をせずに治療を始める'],
       why: '抗アミロイド抗体薬は、脳にアミロイドがたまっていることを、アミロイドPET か髄液検査で確かめた人が対象です。アミロイドPET は、この目的に限って保険で使えます。FDG-PET は、日本では認知症の診断に保険が使えません。',
       result: '皮質まで白く、皮質と白質の境目が消えている（陽性）。重症度・MRI・合併症などのほかの条件と合わせて、治療を検討します。' },
     { id: 'o-ftd', cn: '万引きと甘いもの', show: ['perf', 'ftd'],
-      story: '58歳の方。この1年で、万引き、甘いものへのこだわり、毎日同じ道を歩く行動が出た。MRI では萎縮がはっきりしない。',
+      story: '58歳の方。この1年で、万引き、甘いものへのこだわり、毎日同じ道を歩く行動が出た。頭部MRIを行った。萎縮ははっきりしない。',
       a: ['脳血流SPECT', 'MIBG心筋シンチ', 'ダットスキャン', 'アミロイドPET'],
       why: '前頭側頭型認知症では、萎縮が目立つ前に、前頭葉と側頭葉の前方の血流低下が出ることがあります。脳血流 SPECT は保険で使えます。アミロイドPET は、抗アミロイド抗体薬の対象を決めるとき以外は保険が使えません。',
       result: '前頭葉（内側面も）と側頭葉の前方で低下。行動障害型前頭側頭型認知症を考えます。' },
     { id: 'o-ad', cn: '物忘れ・薬は希望しない', show: ['perf', 'ad'],
-      story: '物忘れが2年かけて進んだ74歳の方。MRI で海馬の萎縮は軽く、アルツハイマー型か迷う。抗アミロイド抗体薬は希望していない。',
+      story: '物忘れが2年かけて進んだ74歳の方。頭部MRIを行った。海馬の萎縮は軽く、アルツハイマー型か迷う。抗アミロイド抗体薬は希望していない。',
       a: ['脳血流SPECT', 'アミロイドPET', 'MIBG心筋シンチ', 'FDG-PET'],
       why: 'アミロイドPET が保険で使えるのは、抗アミロイド抗体薬の対象かを決めるときです。治療を希望しない方の鑑別には、脳血流 SPECT を使います。',
       result: '後部帯状回・楔前部と頭頂・側頭の連合野で低下。アルツハイマー型を支持します。' },
     { id: 'o-rbd', cn: '夢のとおりに叫ぶ', show: null,
       story: '「夜中に夢の内容どおりに叫んで、腕を振り回す」と妻が話す67歳の方。物忘れや手のふるえはない。',
-      a: ['睡眠ポリグラフ検査（PSG）', 'アミロイドPET', '脳血流SPECT', 'ダットスキャン'],
+      a: ['睡眠ポリグラフ検査', 'アミロイドPET', '脳血流SPECT', 'ダットスキャン'],
       why: 'レム睡眠行動異常症は、睡眠ポリグラフ検査で「レム睡眠なのに筋肉がゆるまない」ことを確かめて診断します。睡眠時無呼吸や夜間のせん妄・てんかんでも似た行動が出るので、まずここから。レム睡眠行動異常症は、何年もたってからパーキンソン病やレビー小体型認知症が出てくることが多く、経過を見ていきます。',
       result: '筋電図のレム睡眠中の緩みの無さは、睡眠よみ道場で読めます。' }
   ];
 
-  /* ====================== 5. 画面 ====================== */
-  var V = { mode: 'atlas', test: 'dat', pat: 'normal', phase: 'late', roi: false };
+  /* ====================== 5. 解説の赤ペン ====================== */
+  // 各行は [部位名, 中心X, 中心Y, 横半径, 縦半径, ラベルX, ラベルY]。位置は模式図の座標。
+  var DAT_MARKS = [
+    ['右尾状核', 95, 82, 11, 13, 66, 60], ['左尾状核', 145, 82, 11, 13, 174, 60],
+    ['右被殻', 71, 113, 13, 25, 45, 154], ['左被殻', 169, 113, 13, 25, 195, 154]
+  ];
+  var DAT_EARLY_MARKS = [
+    ['左尾状核', 145, 82, 11, 13, 160, 54], ['左被殻後部', 173, 128, 10, 16, 185, 166]
+  ];
+  var MIBG_MARKS = [
+    ['縦隔（M）', 100, 63, 9, 15, 55, 44, 'rect'], ['心臓（H）', 126, 144, 34, 34, 151, 197]
+  ];
+  var AMY_MARKS = [
+    ['皮質', 39, 92, 5, 9, 41, 60], ['白質', 83, 91, 10, 9, 83, 126]
+  ];
+  var PCC_MARK = ['後部帯状回', 126, 53, 15, 8, 80, 90];
+  var PARIETAL_MARK = ['頭頂葉', 140, 46, 18, 13, 140, 18];
+  var PERF_MARKS = {
+    ad: {
+      lat: [PARIETAL_MARK, ['側頭葉', 116, 100, 19, 9, 117, 131]],
+      med: [PCC_MARK, ['楔前部', 138, 30, 14, 9, 139, 13]]
+    },
+    dlb: {
+      lat: [PARIETAL_MARK, ['後頭葉', 174, 78, 13, 14, 162, 120]],
+      med: [PCC_MARK, ['後頭葉', 173, 70, 12, 14, 169, 107]]
+    },
+    ftd: {
+      lat: [['前頭葉', 52, 52, 20, 14, 57, 19], ['側頭葉の前方', 62, 105, 17, 10, 60, 134]],
+      med: [['前頭葉（内側）', 62, 58, 21, 15, 63, 21]]
+    }
+  };
+  function redMark(m, x0, y0, flip) {
+    var x = flip ? 210 - m[1] : m[1], lx = flip ? 210 - m[5] : m[5];
+    var y = m[2], rx = m[3], ry = m[4], ly = m[6];
+    var dx = lx - x, dy = ly - y + (ly < y ? 3 : -12);
+    var rim = 1 / Math.hypot(dx / rx, dy / ry);
+    var shape = m[7] === 'rect'
+      ? '<rect x="' + (x - rx) + '" y="' + (y - ry) + '" width="' + (2 * rx) + '" height="' + (2 * ry) + '"/>'
+      : '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '"/>';
+    return '<g transform="translate(' + x0 + ',' + y0 + ')">' + shape +
+      '<path d="M' + (x + dx * rim) + ',' + (y + dy * rim) + ' L' + lx + ',' + (y + dy) + '"/>' +
+      '<text x="' + lx + '" y="' + ly + '">' + esc(m[0]) + '</text></g>';
+  }
+  function marksSVG(test, pat) {
+    var w = 240, h = 240, size = 11, markup = '', names = new Set();
+    function add(m, x, y, flip) { names.add(m[0]); markup += redMark(m, x, y, flip); }
+    if (test === 'perf') {
+      var p = PERF_MARKS[pat]; if (!p) return '';
+      w = 430; h = 340; size = 14;
+      PERF_PANELS.forEach(function (cell) {
+        p[cell.kind].forEach(function (m) { add(m, cell.x, cell.y, cell.flip); });
+      });
+    } else {
+      var marks = test === 'dat' ? (pat === 'pdEarly' ? DAT_EARLY_MARKS : DAT_MARKS) : test === 'mibg' ? MIBG_MARKS : AMY_MARKS;
+      if (test === 'mibg') w = 200;
+      marks.forEach(function (m) { add(m, 0, 0, false); });
+    }
+    return '<svg class="scan-marks" viewBox="0 0 ' + w + ' ' + h + '" font-size="' + size + '" role="img" aria-label="図の印：' + esc(Array.from(names).join('、')) + '">' + markup + '</svg>';
+  }
+
+  /* ====================== 6. 画面 ====================== */
+  var V = { mode: 'atlas', test: 'dat', pat: 'normal', phase: 'late', roi: false, annotate: false };
   var cv = document.getElementById('nm'), cx = cv.getContext('2d'), off = document.createElement('canvas');
-  var svgv = document.getElementById('svgv'), blank = document.getElementById('blank'), vals = document.getElementById('vals'), film = document.getElementById('film');
+  var svgv = document.getElementById('svgv'), vals = document.getElementById('vals'), film = document.getElementById('film');
+  var scanView = document.getElementById('scanView'), scanHome = document.getElementById('scanHome'), scanMarks = document.getElementById('scanMarks');
+  var narrow = window.matchMedia('(max-width: 860px)');
   var cache = {};
   function data(test, pat, phase) {
     var k = test + ':' + pat + ':' + (test === 'mibg' ? phase : '');
@@ -502,14 +590,15 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
   }
   function draw() {
     var T = V.test ? TESTS[V.test] : null;
-    var none = !T;
-    blank.hidden = !none;
-    document.getElementById('filmT').textContent = none ? '—' : T.title;
-    document.getElementById('filmL').textContent = none ? '' : T.lr[0];
-    document.getElementById('filmR').textContent = none ? '' : T.lr[1];
+    scanView.hidden = !T;
+    scanMarks.innerHTML = T && V.annotate ? marksSVG(V.test, V.pat) : '';
+    scanMarks.hidden = !scanMarks.innerHTML;
+    if (!T) return;
+    document.getElementById('filmT').textContent = T.title;
+    document.getElementById('filmL').textContent = T.lr[0];
+    document.getElementById('filmR').textContent = T.lr[1];
     vals.hidden = V.test !== 'mibg';
     film.classList.toggle('tall', V.test === 'mibg');
-    if (none) { cv.hidden = true; svgv.hidden = true; return; }
     if (V.test === 'perf') { cv.hidden = true; svgv.hidden = false; svgv.innerHTML = perfSVG(V.pat); return; }
     svgv.hidden = true; cv.hidden = false;
     var d = data(V.test, V.pat, V.phase), w = d.w, h = d.h;
@@ -539,23 +628,31 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
   }
   function syncCtl() {
     var atlas = V.mode === 'atlas';
+    ctl.hidden = !atlas && V.test !== 'mibg';
     document.getElementById('rowTest').hidden = !atlas;
     document.getElementById('rowPat').hidden = !atlas;
     document.getElementById('rowPhase').hidden = V.test !== 'mibg';
-    segButtons(document.getElementById('testSeg'), Object.keys(TESTS).map(function (k) { return [k, TESTS[k].name]; }), V.test, 'test');
-    if (V.test) {
+    if (atlas && V.test) {
+      segButtons(document.getElementById('testSeg'), Object.keys(TESTS).map(function (k) { return [k, TESTS[k].name]; }), V.test, 'test');
       var P = TESTS[V.test].pats;
       segButtons(document.getElementById('patSeg'), Object.keys(P).map(function (k) { return [k, P[k].name]; }), V.pat, 'pat');
     }
-    segButtons(document.getElementById('phaseSeg'), [['early', '早期像'], ['late', '後期像']], V.phase, 'phase');
-    document.getElementById('roiBtn').setAttribute('aria-pressed', String(V.roi));
+    if (V.test === 'mibg') segButtons(document.getElementById('phaseSeg'), [['early', '早期像'], ['late', '後期像']], V.phase, 'phase');
+    var roiBtn = document.getElementById('roiBtn');
+    roiBtn.hidden = !atlas;
+    roiBtn.setAttribute('aria-pressed', String(V.roi));
   }
   function setView(o) { for (var k in o) V[k] = o[k]; syncCtl(); draw(); }
-  document.querySelector('.ctl').addEventListener('click', function (e) {
+  var ctl = document.querySelector('.ctl');
+  ctl.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.test) { setView({ test: b.dataset.test, pat: Object.keys(TESTS[b.dataset.test].pats)[0] }); renderAtlas(); }
     else if (b.dataset.pat) { setView({ pat: b.dataset.pat }); renderAtlas(); }
-    else if (b.dataset.phase) setView({ phase: b.dataset.phase });
+    else if (b.dataset.phase) {
+      if (ST[V.mode]) ST[V.mode].phase = b.dataset.phase;
+      setView({ phase: b.dataset.phase });
+      document.querySelector('[data-phase="' + V.phase + '"]').focus({ preventScroll: true });
+    }
     else if (b.id === 'roiBtn') setView({ roi: !V.roi });
   });
 
@@ -563,6 +660,15 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var PREF_KEY = 'kaku-view-v1', prefs = { options: false, image: false };
+  try {
+    var saved = JSON.parse(lsGet(PREF_KEY) || '{}') || {};
+    prefs.options = saved.options === true;
+    prefs.image = saved.image === true;
+  } catch (e) {}
+  var autoOpts = document.getElementById('autoOpts'), autoImage = document.getElementById('autoImage');
+  autoOpts.checked = prefs.options;
+  autoImage.checked = prefs.image;
   function shuffled(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); for (var j = n - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)); var t = a[j]; a[j] = a[r]; a[r] = t; } return a; }
   var DONE = {}; try { DONE = JSON.parse(lsGet('kaku-done-v1') || '{}') || {}; } catch (e) { DONE = {}; }
   function markDone(id, ok) { DONE[id] = ok ? 1 : (DONE[id] || 0); lsSet('kaku-done-v1', JSON.stringify(DONE)); }
@@ -575,9 +681,19 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
     }
   }
   function setPanel(html, actions) {
+    if (scanView.parentNode !== scanHome) scanHome.appendChild(scanView);
     panel.innerHTML = '<div class="panel-content">' + html + '</div>' + (actions ? '<div class="question-nav">' + actions + '</div>' : '');
+    placeScan();
   }
   function focusH() { var h = panel.querySelector('h2'); if (h) h.focus({ preventScroll: true }); }
+  function placeScan() {
+    var slot = panel.querySelector('.case-scan');
+    var host = slot && narrow.matches && !document.documentElement.classList.contains('is-max') ? slot : scanHome;
+    if (scanView.parentNode !== host) host.appendChild(scanView);
+    scanHome.hidden = host !== scanHome || scanView.hidden;
+    if (slot) slot.hidden = host !== slot || scanView.hidden;
+  }
+  narrow.addEventListener('change', placeScan);
 
   // 見比べる
   function renderAtlas() {
@@ -594,26 +710,56 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
 
   // 症例で読む・追加で頼む
   var ST = { read: { i: 0, pick: null, order: null }, order: { i: 0, pick: null, order: null } };
+  var ORDER_QUESTION = '次に頼む検査は？';
   function list() { return V.mode === 'read' ? READ : ORDER; }
   function optsHTML(c, s) {
-    return '<ol class="opts">' + s.order.map(function (ai, pos) {
+    return '<ol class="opts" id="caseOpts">' + s.order.map(function (ai, pos) {
       var cls = '', tag = '';
       if (s.pick != null) { if (ai === 0) { cls = ' right'; tag = '正解'; } else if (ai === s.pick) { cls = ' wrong'; tag = 'あなた'; } else cls = ' dim'; }
       return '<li><button type="button" class="opt' + cls + '" data-ai="' + ai + '"' + (s.pick != null ? ' disabled' : '') + '><span class="k">' + (pos + 1) + '</span><span>' + esc(c.a[ai]) + '</span><span class="v">' + tag + '</span></button></li>';
     }).join('') + '</ol>';
   }
+  function revealHTML(kind, target) {
+    return '<div class="reveal-box"><button type="button" class="btn" data-reveal="' + kind + '" aria-controls="' + target + '"></button></div>';
+  }
+  function syncReveal(kind, open, label) {
+    var button = panel.querySelector('[data-reveal="' + kind + '"]');
+    button.textContent = label;
+    button.setAttribute('aria-expanded', String(open));
+  }
+  function syncCaseOptions(s) {
+    panel.querySelector('.opts').hidden = !s.options;
+    syncReveal('options', s.options, s.options ? '選択肢を隠す' : '選択肢を表示');
+  }
+  function syncCaseImage(c, s) {
+    var scan = c.test ? [c.test, c.pat] : s.pick !== null && c.show;
+    var open = !!scan && s.image;
+    setView({ test: open ? scan[0] : null, pat: open ? scan[1] : null, phase: s.phase, roi: false, annotate: s.pick !== null });
+    if (scan) syncReveal('image', open, open ? '画像を隠す' : '検査をオーダー');
+    if (!c.test && scan) {
+      panel.querySelector('#orderedTest').hidden = !open;
+      panel.querySelector('.result').hidden = !open;
+    }
+    placeScan();
+  }
   function showCase(i, keep) {
     var L = list(), s = ST[V.mode];
-    if (!keep || s.i !== i || !s.order) { s.i = i; s.pick = null; s.order = shuffled(L[i].a.length); }
+    if (!keep || s.i !== i || !s.order) {
+      s.i = i; s.pick = null; s.order = shuffled(L[i].a.length);
+      s.options = prefs.options; s.image = prefs.image; s.phase = 'late';
+    }
     var c = L[i], rd = V.mode === 'read';
-    if (rd) setView({ test: c.test, pat: c.pat, phase: 'late', roi: false });
-    else if (s.pick == null) setView({ test: null, roi: false });
+    var orderScan = !rd && s.pick !== null && c.show;
+    var imageControls = revealHTML('image', 'scanView') + '<div class="case-scan"></div>';
     var html = '<h2 tabindex="-1">' + (rd ? '症例で読む' : '追加で頼む検査') + '　' + (i + 1) + ' / ' + L.length + '</h2>' +
-      '<p class="story">' + esc(c.story) + '</p>' +
-      '<p class="qh"><span class="qn">問</span><span>' + esc(rd ? c.q : '次に頼む検査は？') + '</span></p>' + optsHTML(c, s);
+      '<p class="story">' + esc(c.story) + (orderScan ? '<span id="orderedTest" hidden>' + esc(TESTS[c.show[0]].name) + 'を行った。</span>' : '') + '</p>' +
+      (rd && s.pick === null ? imageControls : '') +
+      '<p class="qh"><span class="qn">問</span><span>' + esc(rd ? c.q : ORDER_QUESTION) + '</span></p>' +
+      revealHTML('options', 'caseOpts') + optsHTML(c, s);
     if (s.pick != null) {
       html += '<p class="why">' + esc(c.why) + '</p>';
-      if (!rd) html += '<p class="result">' + esc(c.result) + '</p>';
+      if (rd || orderScan) html += imageControls;
+      if (!rd) html += '<p class="result"' + (orderScan ? ' hidden' : '') + '>' + esc(c.result) + '</p>';
     }
     html += '<details class="case-picker"><summary>症例を選ぶ</summary><ul class="cases">' + L.map(function (x, k) {
       return '<li><button type="button" class="case" data-ci="' + k + '"' + (k === i ? ' aria-current="true"' : '') + '><span class="cn">' + esc(x.cn) + '</span>' +
@@ -621,15 +767,37 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
     }).join('') + '</ul></details>';
     var nav = s.pick != null ? '<button type="button" class="btn" data-next="1">' + (i + 1 < L.length ? '次へ' : '最初から') + '</button>' : '';
     setPanel(html, nav);
+    syncCaseOptions(s);
+    syncCaseImage(c, s);
   }
+  document.getElementById('viewPrefs').addEventListener('change', function (e) {
+    var s = ST[V.mode];
+    if (e.target === autoOpts) {
+      prefs.options = s.options = autoOpts.checked;
+      syncCaseOptions(s);
+    } else if (e.target === autoImage) {
+      prefs.image = s.image = autoImage.checked;
+      syncCaseImage(list()[s.i], s);
+    }
+    lsSet(PREF_KEY, JSON.stringify(prefs));
+  });
   panel.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    var s = ST[V.mode];
-    if (b.dataset.ai != null && s && s.pick == null) {
-      var L = list(), c = L[s.i], ai = +b.dataset.ai;
+    var s = ST[V.mode]; if (!s) return;
+    var c = list()[s.i];
+    if (b.dataset.reveal === 'options') {
+      s.options = !s.options;
+      syncCaseOptions(s);
+      var first = panel.querySelector('.opts:not([hidden]) .opt:not(:disabled)');
+      if (first) first.focus();
+    } else if (b.dataset.reveal === 'image') {
+      s.image = !s.image;
+      syncCaseImage(c, s);
+      if (s.image) film.scrollIntoView({ block: 'nearest' });
+    } else if (b.dataset.ai != null && s.options && s.pick == null) {
+      var ai = +b.dataset.ai;
       s.pick = ai; markDone(c.id, ai === 0);
-      miss(c.id, V.mode === 'read' ? c.q : '次に頼む検査は？', c.a[ai], c.a[0], c.why, c.a.slice(), c.story);
-      if (V.mode === 'order') { if (c.show) setView({ test: c.show[0], pat: c.show[1], phase: 'late' }); else setView({ test: null }); }
+      miss(c.id, V.mode === 'read' ? c.q : ORDER_QUESTION, c.a[ai], c.a[0], c.why, c.a.slice(), c.story);
       showCase(s.i, true);
       var w = panel.querySelector('.why'); if (w) { w.tabIndex = -1; w.focus({ preventScroll: false }); }
     } else if (b.dataset.next) { var n = (s.i + 1) % list().length; showCase(n); focusH(); }
@@ -637,13 +805,13 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
   });
   document.addEventListener('keydown', function (e) {
     if (e.target.closest && e.target.closest('input,textarea,select')) return;
-    if (/^[1-4]$/.test(e.key)) { var b = panel.querySelectorAll('.opt:not(:disabled)')[+e.key - 1]; if (b) { e.preventDefault(); b.click(); } }
-    else if (e.key === 'Enter') { var n = panel.querySelector('[data-next]'); if (n && document.activeElement && !document.activeElement.closest('.case,.mode')) { e.preventDefault(); n.click(); } }
+    if (/^[1-4]$/.test(e.key)) { var b = panel.querySelectorAll('.opts:not([hidden]) .opt:not(:disabled)')[+e.key - 1]; if (b) { e.preventDefault(); b.click(); } }
+    else if (e.key === 'Enter') { var n = panel.querySelector('[data-next]'); if (n && !(e.target.closest && e.target.closest('button,a,summary'))) { e.preventDefault(); n.click(); } }
   });
 
   var root = document.documentElement, fs = document.getElementById('nmFsBtn');
   function fullElement() { return document.fullscreenElement || document.webkitFullscreenElement; }
-  function setMax(on) { root.classList.toggle('is-max', on); fs.setAttribute('aria-pressed', String(on)); fs.textContent = on ? '全画面を終了' : '⛶ 全画面'; }
+  function setMax(on) { root.classList.toggle('is-max', on); fs.setAttribute('aria-pressed', String(on)); fs.textContent = on ? '全画面を終了' : '⛶ 全画面'; placeScan(); }
   function toggleFullscreen(on) {
     setMax(on);
     var target = on ? root : document;
@@ -658,8 +826,9 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
   function setMode() {
     var m = (location.hash || '#atlas').slice(1); if (['atlas', 'read', 'order'].indexOf(m) === -1) m = 'atlas';
     V.mode = m;
+    document.getElementById('viewPrefs').hidden = m === 'atlas';
     document.querySelectorAll('.mode').forEach(function (a) { if (a.getAttribute('data-mode') === m) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    if (m === 'atlas') { if (!V.test) V.test = 'dat'; if (!TESTS[V.test].pats[V.pat]) V.pat = Object.keys(TESTS[V.test].pats)[0]; setView({}); renderAtlas(); }
+    if (m === 'atlas') { if (!V.test) V.test = 'dat'; if (!TESTS[V.test].pats[V.pat]) V.pat = Object.keys(TESTS[V.test].pats)[0]; setView({ annotate: false }); renderAtlas(); }
     else showCase(ST[m].i, true);
   }
   window.addEventListener('hashchange', setMode);
