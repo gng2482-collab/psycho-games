@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261205221519">
+<meta name="app-version" content="20261206212229">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1490,7 +1490,7 @@ var CASES = [
       if (pick !== null) {
         var pt = pointOf(q);
         html += verdictHTML(q, pick) + '<p class="point">' + esc(pt.point) + '</p>' +
-          '<details class="more"><summary>くわしい解説・根拠・図</summary>' +
+          '<details class="more" open><summary>くわしい解説・根拠・図</summary>' +
           '<p class="why">' + esc(pt.rest) +
           (q.law ? '<span class="law">ポイント ' + esc(q.law) + '</span>' : '') + '</p>';
         html += '</details>';
@@ -1585,10 +1585,15 @@ var CASES = [
     S.picks[i][qi] = ai;
     var finished = curQ(i) === -1;
     if (finished) awardHanko(i);
+    // 描き直しで画面が次の問いへ飛ばないよう、答えた問いの見出しを同じ高さに戻す
+    var h0 = document.getElementById('q' + qi), top0 = h0 ? h0.getBoundingClientRect().top : null;
     render({ press: finished, activeQ: qi });
     // 解説を読めるように、答えた問いの見出しへフォーカスを戻す
     var h = document.getElementById('q' + qi);
-    if (h) h.focus({ preventScroll: true });
+    if (h) {
+      h.focus({ preventScroll: true });
+      if (top0 !== null) window.scrollBy(0, h.getBoundingClientRect().top - top0);
+    }
   }
 
   function nextCase() {
@@ -1926,7 +1931,7 @@ IMG["ds-case8"] = "data:image/webp;base64,UklGRsqtAABXRUJQVlA4IL6tAACQJQOdASrAAx
           '<text x="340" y="57" font-size="9.6">生い立ちや家族関係の深掘り・緊急性のない長期方針の総見直し</text>' +
         '</svg>' +
         '<p class="ds-guide-note ds-2line"><b>柱1（どこまで聞くか）：</b>「死にたい気持ち」や急な身体症状・副作用はその場で直接確かめ、長期の相談は受け止めて主治医へ引き継ぎます。</p>' +
-        '<details class="ds-more"><summary>くわしく（今日確かめる具体項目）</summary><div class="ds-more-body">' +
+        '<details class="ds-more" open><summary>くわしく（今日確かめる具体項目）</summary><div class="ds-more-body">' +
           '・自殺の危険（意思・具体的な計画・手段に近づけるか・過去の企図）は率直に直接尋ねます。<br>' +
           '・抗うつ薬開始後の落ち着かなさ（アカシジア等）、脱水時の手指振戦・ふらつき（リチウム中毒）、急な注意の揺れ（せん妄）、胸痛や失神、実際の服薬量・残薬・飲酒・翌日の眠気を確かめます。' +
         '</div></details>'
@@ -1950,7 +1955,7 @@ IMG["ds-case8"] = "data:image/webp;base64,UklGRsqtAABXRUJQVlA4IL6tAACQJQOdASrAAx
           '<text x="440" y="57" font-size="9.2" font-weight="700">当日に休薬・減量・救急や身体科へ</text>' +
         '</svg>' +
         '<p class="ds-guide-note ds-2line"><b>柱2（処方をどうするか）：</b>基本は「次の主治医の受診まで最小限・短期」ですが、中毒や重い副作用・自殺の危険では当日の見直しと連携を優先します。</p>' +
-        '<details class="ds-more"><summary>くわしく（3つの分岐の判断基準）</summary><div class="ds-more-body">' +
+        '<details class="ds-more" open><summary>くわしく（3つの分岐の判断基準）</summary><div class="ds-more-body">' +
           '・安定時の休薬は再発の危険があるため、お薬手帳とカルテを照合して次回予約日までの必要日数をつなぎます。<br>' +
           '・睡眠薬の安易な増量・上乗せや連用薬の急な中止は避け、頓服も既存指示の範囲で再診までに絞ります。<br>' +
           '・リチウム中毒疑い、抗うつ薬開始後の強い焦燥と希死念慮、認知症の急な夜間変化（せん妄疑い）では先送りせず当日に対応します。' +
@@ -1971,7 +1976,7 @@ IMG["ds-case8"] = "data:image/webp;base64,UklGRsqtAABXRUJQVlA4IL6tAACQJQOdASrAAx
         '<text x="340" y="57" font-size="9.4">確認した所見・最終服薬時刻・言葉どおりの希望を記録し共有</text>' +
       '</svg>' +
       '<p class="ds-guide-note ds-2line"><b>柱3（どう引き継ぐか）：</b>次回の処方や担当変更をその場で約束せず、確かめた所見と本人の希望を具体的に残して次の診察へつなぎます。</p>' +
-      '<details class="ds-more"><summary>くわしく（申し送りで抜かさないポイント）</summary><div class="ds-more-body">' +
+      '<details class="ds-more" open><summary>くわしく（申し送りで抜かさないポイント）</summary><div class="ds-more-body">' +
         '・薬名や病名だけでなく「なぜ今日その判断にしたか」「いつ誰が次に診るか」「その前に悪化したらどこへ連絡するか」を本人と主治医の両方に残します。<br>' +
         '・自殺の危険やリチウム中毒疑いなど急ぐ場面では、検査結果や次回予約を待たずに当日中に救急・主治医へ直接引き継ぎます。' +
       '</div></details>'
@@ -2756,7 +2761,7 @@ IMG["ds-case8"] = "data:image/webp;base64,UklGRsqtAABXRUJQVlA4IL6tAACQJQOdASrAAx
         v.svg +
         '<p class="ds-qvis-cap">' + esc(v.shortCap || v.cap) + '</p>' +
         (v.moreCap
-          ? '<details class="ds-more"><summary>くわしく（判断の根拠・注意点）</summary><div class="ds-more-body">' + esc(v.moreCap) + '</div></details>'
+          ? '<details class="ds-more" open><summary>くわしく（判断の根拠・注意点）</summary><div class="ds-more-body">' + esc(v.moreCap) + '</div></details>'
           : '');
       if (why.nextSibling) why.parentNode.insertBefore(box, why.nextSibling);
       else why.parentNode.appendChild(box);
