@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261206212229">
+<meta name="app-version" content="20261208201738">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -228,6 +228,9 @@ body.ectfs #panel{grid-area:panel;margin:0;overflow:auto;align-content:start}
 #ectFsBar{display:flex;justify-content:flex-end;margin-top:10px}
 body.ectfs #panel .opts{grid-template-columns:minmax(0,1fr)}
 @media (pointer:coarse){ body.ectfs.natfs #ectFsBar{min-height:66px;align-items:flex-start} }
+.option-setting{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;justify-self:start}
+.option-setting input{width:20px;height:20px;accent-color:var(--accent)}
+.option-reveal{width:100%;border:1px dashed var(--accent);min-height:44px}
 </style>
 
 <div class="wrap">
@@ -236,6 +239,7 @@ body.ectfs #panel .opts{grid-template-columns:minmax(0,1fr)}
     <h1>ECT当番</h1>
     <p class="lead">今朝の ECT はあなたの担当です。患者さんを1人受け持ち、6回のコースを進めます。毎回、前の確認をして、刺激の強さを決め、感熱紙に出た脳波・筋電図・心拍を読んで、次の一手を決めます。</p>
     <p class="rule">刺激の強さは、サーマトロンのような装置の目盛り（%）で決めます。閾値（発作が出るぎりぎりの強さ）の何倍にするかで、効き目と副作用が変わります。数字キー1〜4で選べます。</p>
+    <label class="option-setting"><input type="checkbox" id="autoOpts"> 選択肢を最初から表示</label>
   </header>
 
   <nav class="pts" id="pts" aria-label="受け持つ患者さん"></nav>
@@ -466,12 +470,18 @@ body.ectfs #panel .opts{grid-template-columns:minmax(0,1fr)}
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function shuffled(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); for (var j = n - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)); var t = a[j]; a[j] = a[r]; a[r] = t; } return a; }
   var COLKEY = 'ect-collection-v1', BESTKEY = 'ect-best-v1';
+  var OPTKEY = 'ect-options-v1', autoOpts = document.getElementById('autoOpts');
+  autoOpts.checked = lsGet(OPTKEY) === 'true';
+  autoOpts.addEventListener('change', function () {
+    lsSet(OPTKEY, String(autoOpts.checked));
+    syncOptions();
+  });
   var CO = {}; try { CO = JSON.parse(lsGet(COLKEY) || '{}') || {}; } catch (e) { CO = {}; }
 
   function newState(ci) {
     var c = CASES[ci];
     return { ci: ci, si: 0, step: 0, ham: c.ham, cog: 10, rul: false, st: c.st, stR: c.stR, pts: 0, max: 0, log: [], res: c.sessions.map(function () { return null; }),
-      picks: {}, opt: {}, last: null, dose: 50 };
+      picks: {}, opt: {}, revealed: {}, last: null, dose: 50 };
   }
 
   /* ---------- 刺激の結果 ---------- */
@@ -623,11 +633,21 @@ body.ectfs #panel .opts{grid-template-columns:minmax(0,1fr)}
   }
   function optsHTML(key, a, pick) {
     if (!S.opt[key]) S.opt[key] = shuffled(a.length);
-    return '<ol class="opts">' + S.opt[key].map(function (ai, pos) {
+    var gate = pick == null ? '<button type="button" class="ghost option-reveal" aria-expanded="false" aria-controls="opts-' + key + '" hidden>選択肢を表示</button>' : '';
+    return gate + '<ol class="opts" id="opts-' + key + '"' + (gate ? ' hidden' : '') + '>' + S.opt[key].map(function (ai, pos) {
       var cls = '', tag = '';
       if (pick != null) { if (ai === 0) { cls = ' right'; tag = '正解'; } else if (ai === pick) { cls = ' wrong'; tag = 'あなたの答え'; } else cls = ' dim'; }
       return '<li><button type="button" class="opt' + cls + '" data-key="' + key + '" data-a="' + ai + '"' + (pick != null ? ' disabled' : '') + '><span class="k">' + (pos + 1) + '</span><span>' + esc(a[ai]) + '</span><span class="v">' + tag + '</span></button></li>';
     }).join('') + '</ol>';
+  }
+  function syncOptions() {
+    var gate = panel.querySelector('.option-reveal');
+    if (!gate) return;
+    var id = gate.getAttribute('aria-controls');
+    var open = autoOpts.checked || !!S.revealed[id];
+    gate.hidden = open;
+    gate.setAttribute('aria-expanded', String(open));
+    document.getElementById(id).hidden = !open;
   }
   // 査読：発作が短い場合と終わりが不明瞭な場合を区別し、正解の長さが手がかりにならないようにする。
   var EVAL_A = { good: '十分な脳波発作', short: '短く振幅が小さい', missed: '脳波発作を認めない', prolonged: '発作が長引いている', fade: '発作の終わりが不明瞭' };
@@ -689,6 +709,7 @@ body.ectfs #panel .opts{grid-template-columns:minmax(0,1fr)}
     }
     if (!waiting) h += '<button type="button" class="btn" id="nextBtn">' + (S.si === c.sessions.length - 1 ? 'コースを終える' : '次の回へ') + '</button>';
     panel.innerHTML = h;
+    syncOptions();
     var dose = document.getElementById('dose');
     if (dose) dose.addEventListener('input', function () { S.dose = +dose.value; document.getElementById('doseOut').textContent = S.dose + '%'; });
     drawStrip();
@@ -778,16 +799,25 @@ body.ectfs #panel .opts{grid-template-columns:minmax(0,1fr)}
   document.getElementById('pts').addEventListener('click', function (e) { var b = e.target.closest('.pt'); if (b) start(+b.getAttribute('data-ci')); });
   panel.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.classList.contains('opt')) answer(b.getAttribute('data-key'), +b.getAttribute('data-a'));
+    if (b.classList.contains('option-reveal')) {
+      var id = b.getAttribute('aria-controls');
+      S.revealed[id] = true;
+      syncOptions();
+      document.getElementById(id).querySelector('.opt').focus();
+    } else if (b.classList.contains('opt')) answer(b.getAttribute('data-key'), +b.getAttribute('data-a'));
     else if (b.id === 'stimBtn') stim();
     else if (b.id === 'nextBtn') nextSession();
     else if (b.id === 'againBtn') start(S.ci);
     else if (b.id === 'otherBtn') start((S.ci + 1) % CASES.length);
   });
   document.addEventListener('keydown', function (e) {
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target.closest && e.target.closest('input, select, textarea')) return;
-    if (/^[1-4]$/.test(e.key)) { var bs = panel.querySelectorAll('.opt:not(:disabled)'), b = bs[+e.key - 1]; if (b) { e.preventDefault(); b.click(); } }
+    if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('input, textarea, select, button, a, summary, [contenteditable]')) {
+      var gate = panel.querySelector('.option-reveal:not([hidden])');
+      if (gate) { e.preventDefault(); gate.click(); return; }
+    }
+    if (/^[1-4]$/.test(e.key)) { var bs = panel.querySelectorAll('.opts:not([hidden]) .opt:not(:disabled)'), b = bs[+e.key - 1]; if (b) { e.preventDefault(); b.click(); } }
   });
   var rt = 0; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { drawStrip(); renderCards(); }, 100); });
 

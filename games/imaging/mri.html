@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261206212229">
+<meta name="app-version" content="20261208201738">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -281,6 +281,33 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
     return t * t * (3 - 2 * t);
   }
 
+  function medialTemporalLoss(map, grade) {
+    var w = map.w, h = map.h, pixels = map.pixels, stride = w * h * 4;
+    var loss = new Float32Array(w * h);
+    // 冠状断 y = −14 mm の海馬と下角。MTA 1 では内上側の脈絡裂から広がる。
+    var fissureWidth = [0, 1.7, 2.6, 3.7, 4.8][grade];
+    var hornWidth = [0, 0, 2.4, 3.8, 5.3][grade];
+    var heightLoss = [0, 0, 2.1, 4.1, 6.5][grade];
+    for (var row = 208; row < 266; row++) for (var col = 0; col < w; col++) {
+      var x = Math.abs(col - 180.5);
+      if (x < 25 || x > 91) continue;
+      var i = row * w + col, p = i * 4;
+      var hippo = pixels[p + stride * 2 + 2] > 127;
+      var ventDist = pixels[p + stride * 3 + 1] / 10;
+      var hippoDist = pixels[p + stride * 3 + 2] / 10;
+      var hippoDepth = pixels[p + stride * 4] / 10;
+      var aboveBase = smooth((258 - row) / 14);
+      var towardFissure = smooth((53 - x) / 17);
+      var nearby = smooth((5.9 - hippoDist) / 3);
+      var fissure = fissureWidth * towardFissure * smooth((249 - row) / 12);
+      var horn = hornWidth * smooth((x - 41) / 15) * aboveBase;
+      var atrophy = hippo ? smooth((heightLoss * aboveBase + 0.6 - hippoDepth) / 1.5) * aboveBase : 0;
+      var widening = smooth((Math.max(fissure, horn) - ventDist + 0.42) / 1.2) * nearby;
+      loss[i] = Math.max(atrophy, widening);
+    }
+    return blurMask(loss, w, h, [0.06, 0.24, 0.40, 0.24, 0.06]);
+  }
+
   // 血腫の外縁は標準脳の円蓋に沿わせ、押された脳表を血腫の内縁に合わせる。
   function subdural(map, hematoma, lv) {
     var w = map.w, h = map.h, size = w * h, mid = w / 2;
@@ -333,34 +360,75 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
     return { alpha: depths, columns: columns };
   }
 
-  function whiteMatter(pixels, p, stride) {
+  function whiteMatter(pixels, p, stride, nearVentricle) {
     if (pixels[p + 4 * stride + 1]) return 0;
-    return smooth((pixels[p + 1] / 255 - 0.61) / 0.29);
+    var wm = pixels[p + 1] / 255;
+    return nearVentricle ? smooth((wm - 0.45) / 0.42) : smooth((wm - 0.61) / 0.29);
   }
 
   function whiteMatterSpots(map, vol, lv) {
     if (lv < 2 || lv === 5) return [];
     var grade = vol.fz == null ? 0 : vol.fz;
-    var count = vol.fz == null ? Math.round((vol.wml || 0) * 24) : [0, 9, 15, 18][grade];
+    var count = vol.fz == null ? Math.round((vol.wml || 0) * 24) : [0, 11, 16, 9][grade];
     if (!count) return [];
     var w = map.w, h = map.h, centerX = w / 2, centerY = h / 2, stride = w * h * 4;
     var R = rng((vol.seed || 1) * 31 + lv * 7);
-    var spots = [], selected = [];
+    var spots = [], centers = [], selected = [];
     for (var row = 30; row < h - 30; row += 3) for (var col = 5; col < w - 5; col += 3) {
       var x = (col - centerX) / PX, y = (row - centerY) / PX, p = (row * w + col) * 4;
       if (Math.abs(x) < 12 || Math.abs(x) > 52 || whiteMatter(map.pixels, p, stride) < 0.75) continue;
-      if (map.pixels[p + 3 * stride] < 50 || map.pixels[p + 3 * stride + 1] < 27) continue;
+      if (map.pixels[p + 3 * stride] < 43 || map.pixels[p + 3 * stride + 1] < 58) continue;
+      if (map.pixels[p + 4 * stride + 2] < 24) continue;
       selected.push([x, y, R()]);
     }
     selected.sort(function (a, b) { return a[2] - b[2]; });
-    for (var j = 0; j < selected.length && spots.length < count; j++) {
+    function add(point, radius, angle) {
+      spots.push({ x: point[0], y: point[1], a: radius, b: radius * (0.64 + R() * 0.29),
+        sin: Math.sin(angle), cos: Math.cos(angle) });
+    }
+    for (var j = 0; j < selected.length && centers.length < count; j++) {
       var point = selected[j];
-      var spacing = grade >= 2 ? 6.5 : 9;
-      if (spots.some(function (spot) { return Math.hypot(spot.x - point[0], spot.y - point[1]) < spacing; })) continue;
-      var radius = grade === 3 ? 6 + R() * 4 : grade === 2 ? 3.5 + R() * 2.7 : 1.5 + R() * 1.7;
-      spots.push({ x: point[0], y: point[1], a: radius, b: radius * (0.95 + R() * 0.65) });
+      var spacing = grade === 3 ? 14 : grade === 2 ? 11 : 9;
+      if (centers.some(function (center) { return Math.hypot(center[0] - point[0], center[1] - point[1]) < spacing; })) continue;
+      centers.push(point);
+      var angle = grade === 3 ? Math.PI * (0.30 + 0.40 * R()) : R() * Math.PI;
+      var radius = grade === 3 ? 6.7 + R() * 2.8 : grade === 2 ? 3.1 + R() * 1.4 : 1.7 + R() * 1.2;
+      add(point, radius, angle);
+      // 2 は近くの点がつながり始め、3 は白質内を複数の点が連なって広がる。
+      var branches = grade === 3 ? 3 : grade === 2 && centers.length % 3 === 1 ? 1 : 0;
+      for (var b = 0; b < branches; b++) {
+        var direction = angle + b * (grade === 3 ? 1.56 : 0);
+        var reach = grade === 2 ? radius * 1.45 : radius;
+        var tx = point[0] + reach * Math.cos(direction), ty = point[1] + reach * Math.sin(direction);
+        var nearest = grade === 3 ? 16 : 9, companion = null;
+        for (var k = 0; k < selected.length; k++) {
+          var q = selected[k], d = (q[0] - tx) ** 2 + (q[1] - ty) ** 2;
+          var gap = Math.hypot(q[0] - point[0], q[1] - point[1]);
+          if (d >= nearest || q[0] * point[0] <= 0 || gap < radius * 0.55) continue;
+          if (grade === 2 && (gap < radius || gap > radius * 1.8)) continue;
+          nearest = d; companion = q;
+        }
+        if (!companion) continue;
+        add(companion, radius * (0.75 + R() * 0.24), direction);
+        if (grade === 2) {
+          // 点を結ぶ細い橋を置き、両端のふくらみを残す。
+          var dx = companion[0] - point[0], dy = companion[1] - point[1];
+          var length = Math.hypot(dx, dy);
+          spots.push({ x: point[0] + dx / 2, y: point[1] + dy / 2,
+            a: length * 0.54, b: 1.65, sin: dy / length, cos: dx / length });
+        }
+      }
     }
     return spots;
+  }
+
+  function periventricularBand(pixels, p, stride, grade, unevenness) {
+    var cap = pixels[p + 5 * stride] / 255;
+    var distance = pixels[p + 3 * stride + 1] / 10;
+    var tip = smooth((cap - 0.28) / 0.45);
+    var width = grade === 1 ? 3.4 * tip : grade === 2 ? 4.0 + 0.65 * tip :
+      4.0 + 1.1 * tip + unevenness * 3.0;
+    return smooth((width - distance) / 1.35);
   }
 
   function superficialFoci(map, foci, lv) {
@@ -407,7 +475,8 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
     var foci = vol.microbleeds ? superficialFoci(map, vol.microbleeds, lv) : [];
     var wernicke = (vol.wernicke || []).filter(function (q) { return q.lv.indexOf(lv) !== -1; });
     var grade = vol.fz == null ? 0 : vol.fz;
-    var caps = grade >= 2 ? (grade === 3 ? 1 : 0.67) : 0;
+    var caps = grade && (lv === 2 || lv === 3);
+    var merge = grade === 3 ? 0.38 : grade === 2 ? 0.15 : 0;
     var wml = spots.length || caps ? new Float32Array(size) : null;
     var acute = vol.acute && vol.acute.indexOf(lv) !== -1 ? new Float32Array(size) : null;
     var encephalitis = vol.encephalitis && vol.encephalitis.indexOf(lv) !== -1 ? new Float32Array(size) : null;
@@ -422,16 +491,23 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
       var parenchyma = smooth((gm + wm - 0.22) / 0.69);
       var blocked = pixels[p + 4 * stride + 1];
       var wobble = vn(x / 12, y / 12, seed) - 0.5;
-      if (wml && whiteMatter(pixels, p, stride)) {
-        var patch = 0;
+      var nearVentricle = caps && Math.abs(x) > 5 && pixels[p + 3 * stride + 1] < 59;
+      if (wml && whiteMatter(pixels, p, stride, nearVentricle)) {
+        var patch = 0, second = 0;
         for (var j = 0; j < spots.length; j++) {
           var s = spots[j];
           if (Math.abs(x - s.x) > s.a * 2 || Math.abs(y - s.y) > s.b * 2) continue;
-          var d = ((x - s.x) / s.a) ** 2 + ((y - s.y) / s.b) ** 2;
-          patch += Math.exp(-d * 2.2);
+          var dx = x - s.x, dy = y - s.y;
+          var d = ((dx * s.cos + dy * s.sin) / s.a) ** 2 + ((dy * s.cos - dx * s.sin) / s.b) ** 2;
+          var strength = Math.exp(-d * 1.15);
+          second = Math.max(second, Math.min(patch, strength));
+          patch = Math.max(patch, strength);
         }
-        var cap = pixels[p + 5 * stride] / 255 * smooth((Math.abs(x) - 4) / 5);
-        wml[i] = smooth((patch + caps * smooth((cap + wobble * 0.12 - 0.36) / 0.49) - 0.16 + wobble * 0.16) / 0.44);
+        var band = nearVentricle ? periventricularBand(pixels, p, stride, grade, wobble) : 0;
+        var fine = vn(x / 4.5, y / 4.5, seed + 31) - 0.5;
+        var deep = smooth((patch + merge * second - 0.35 + patch * fine * 0.38) / 0.55);
+        var bandStrength = grade === 2 ? 0.77 : 0.72 + 0.23 * fine;
+        wml[i] = Math.max(deep * (0.80 + 0.20 * fine), band * bandStrength);
       }
       if (acute && x > 0 && !blocked) {
         var territory = pixels[p + 5 * stride + 1] / 255;
@@ -462,8 +538,12 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
     var kernel = [0.045, 0.11, 0.21, 0.27, 0.21, 0.11, 0.045];
     var layers = [];
     if (wml) {
-      var alpha = blurMask(wml, w, h, kernel);
-      for (var i = 0; i < size; i++) alpha[i] *= whiteMatter(pixels, i * 4, stride);
+      var alpha = blurMask(wml, w, h, [0.06, 0.24, 0.40, 0.24, 0.06]);
+      for (var i = 0; i < size; i++) {
+        var p = i * 4;
+        var adjacent = caps && Math.abs(i % w - w / 2) > 5 * PX && pixels[p + 3 * stride + 1] < 59;
+        alpha[i] *= whiteMatter(pixels, p, stride, adjacent);
+      }
       layers.push({ tissue: T.WML, alpha: alpha });
     }
     if (acute) layers.push({ tissue: T.ACUTE, alpha: blurMask(acute, w, h, kernel) });
@@ -519,6 +599,7 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
     var map = anatomy[lv], w = map.w, h = map.h, size = w * h, pixels = map.pixels;
     var ti = new Uint8Array(size), weights = new Uint8Array(size * SIGNAL_TISSUES.length);
     var broad = vol.A || 0, m = lv === 5 ? vol.mta || 0 : 0;
+    var mta = m ? medialTemporalLoss(map, m) : null;
     var blood = vol.csdh && lv > 0 && lv < 5 ? subdural(map, vol.csdh, lv) : null;
     var layers = lesionLayers(map, vol, lv, blood);
     var stride = size * 4;
@@ -537,18 +618,13 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
       var deep = pixels[p + stride * 2] / 255, gp = pixels[p + stride * 2 + 1] / 255;
       var hippo = pixels[p + stride * 2 + 2] > 127;
       var surfaceDist = pixels[p + stride * 3] / 10, ventDist = pixels[p + stride * 3 + 1] / 10;
-      var hippoDist = pixels[p + stride * 3 + 2] / 10, hippoDepth = pixels[p + stride * 4] / 10;
       var originalGM = gm;
       // 萎縮では脳溝に接する皮質と脳室のふちを髄液に寄せる。
       var cortexLoss = broad ? ramp((2.2 * broad - surfaceDist) * 1.4) * (1 - deep) * (1 - gp) : 0;
       var ventLoss = broad ? ramp((2.8 * broad - ventDist) * 1.4) : 0;
       gm *= 1 - cortexLoss;
       csf += originalGM - gm;
-      // 海馬の外周から縮め、周囲の髄液のすきまを広げる。
-      var alongHeight = ramp((260 - row) / 38); // この冠状断の海馬底側（260画素付近）で変化を弱める
-      var hippoLoss = m && hippo ? ramp((0.88 * m * alongHeight - hippoDepth + 0.15) * 1.15) : 0;
-      var aroundHippo = m && !hippo ? ramp((0.62 * m * alongHeight - hippoDist) * 0.9) : 0;
-      var loss = Math.max(ventLoss, hippoLoss, aroundHippo);
+      var loss = Math.max(ventLoss, mta ? mta[i] : 0);
       csf = Math.min(255, csf + (gm + wm) * loss);
       gm *= 1 - loss; wm *= 1 - loss;
       var gpSignal = gm * gp, deepSignal = (gm - gpSignal) * deep;
@@ -569,8 +645,8 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
         if (weight > strongest) { strongest = weight; ti[i] = SIGNAL_TISSUES[j]; }
       }
       if (hippo) {
-        if (hippoDepth > 1.05 * m * alongHeight) ti[i] = T.HIPPO;
-        else if (ti[i] === T.HIPPO) ti[i] = T.GM;
+        if (!mta || mta[i] < 0.5) ti[i] = T.HIPPO;
+        else if (ti[i] === T.HIPPO) ti[i] = T.CSF;
       }
     }
     return remember(sliceCache, k, { ti: ti, weights: weights, layers: layers, columns: blood && blood.columns, w: w, h: h }, 12);
