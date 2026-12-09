@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261208201738">
+<meta name="app-version" content="20261209090008">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -2869,7 +2869,7 @@ IMG["eeg-syncope"] = "data:image/webp;base64,UklGRvSeAABXRUJQVlA4IOieAABwZwOdASr
     }
     var it = DOJO[S.ord[S.i]], pick = S.picks[S.i];
     if (focus === 'new') { setPage(it.spec); }
-    var html = '<div class="ph"><h2 id="panelH" tabindex="-1">' + esc(it.title) + '</h2><span class="prog">波形道場 ' + S.ord.length + '問中 ' + (S.i + 1) + '問目 ・ ' + S.picks.filter(function (p) { return p === 0; }).length + '問正解</span><span class="prog-note">導出や感度は切り替えてOK</span></div>' +
+    var html = '<div class="ph"><h2 id="panelH" tabindex="-1">' + esc(caseTitle(it, pick !== null)) + '</h2><span class="prog">波形道場 ' + S.ord.length + '問中 ' + (S.i + 1) + '問目 ・ ' + S.picks.filter(function (p) { return p === 0; }).length + '問正解</span><span class="prog-note">導出や感度は切り替えてOK</span></div>' +
       '<h3 class="qh" id="qh" tabindex="-1"><span class="qn">問</span><span>' + esc(it.q) + '</span></h3>' +
       gate('dojo' + S.i, pick, optsHTML(it.a, S.opt[S.i], pick));
     if (pick !== null) {
@@ -3285,14 +3285,16 @@ IMG["eeg-syncope"] = "data:image/webp;base64,UklGRvSeAABXRUJQVlA4IOieAABwZwOdASr
   function reversalText(x) {
     var up = [], down = [];
     BIP.forEach(function (c) { if (c[0] === x) up.push(chLabel(c)); if (c[1] === x) down.push(chLabel(c)); });
-    if (up.length && down.length) return down.join('・') + ' が下向き、' + up.join('・') + ' が上向き。' + x + ' をはさむ2本が向かい合っています（位相逆転）。マイナスの波は、' + x + ' を「引かれる側」に持つ線で下向き、「引く側」に持つ線で上向きに振れるからです。';
+    // 根拠：双極導出は「前の電極−後ろの電極」。元の「引かれる側で下向き」は逆だったので、並びの順で書き直した（IFCN 脳波用語集）。
+    if (up.length && down.length) return down.join('・') + ' が下向き、' + up.join('・') + ' が上向き。' + x + ' をはさむ2本が向かい合っています（位相逆転）。この例では ' + x + ' の電位が周りより低く、電極の並びが「' + x + '−隣」か「隣−' + x + '」かで振れる向きが逆になるからです。';
     if (up.length) return x + ' は鎖のいちばん前の端です。' + up.join('・') + ' が上向きに大きく振れますが、向かい合う相手の線がありません。鎖の端では位相逆転が見えないので、いちばん大きく振れる端の電極を疑い、基準導出に切り替えて確かめます。';
     return x + ' は鎖のいちばん後ろの端です。' + down.join('・') + ' が下向きに大きく振れますが、向かい合う相手の線がありません。鎖の端では位相逆転が見えないので、いちばん大きく振れる端の電極を疑い、基準導出に切り替えて確かめます。';
   }
   var HUNTER_KINDS = { spike: 'てんかん性の棘波（脳の波）', pop: '電極の接触不良（ポップ）' };
   function hunterWhy(rd) {
     return rd.kind === 'pop'
-      ? rd.e + ' を含む2本だけが振れ、となりの鎖には少しも広がっていません。急に立ち上がってゆっくり戻り、後ろに徐波も続きません。'
+      // 根拠：電極ポップでも位相逆転は起こる。広がりと後続徐波で見分ける（IFCN 脳波用語集）。
+      ? rd.e + ' を含む2本だけが振れ、となりの鎖には少しも広がっていません。急に立ち上がってゆっくり戻り、後ろに徐波も続きません。位相逆転があっても、広がらない波は電極の接触を疑います。'
       : rd.e + ' のまわりの線にも小さく波が出ていて、広がり（電場）があります。鋭い波のあとに、ゆっくりした波が続いています。';
   }
   function renderHunter(focus) {
@@ -3393,7 +3395,7 @@ IMG["eeg-syncope"] = "data:image/webp;base64,UklGRvSeAABXRUJQVlA4IOieAABwZwOdASr
     }
   });
   document.addEventListener('keydown', function (e) {
-    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
     var isControl = e.target.closest && e.target.closest('button, a, summary, [role="button"]');
     if (e.target.closest && e.target.closest('select, input, textarea, [contenteditable]')) return;
     function visible(selector) {
@@ -4205,8 +4207,10 @@ IMG["eeg-syncope"] = "data:image/webp;base64,UklGRvSeAABXRUJQVlA4IOieAABwZwOdASr
     return '<details class="eeg-case-details"' + (open ? ' open' : '') +
       '><summary>症例を読む</summary><p class="story">' + esc(casePrompt(c, answered)) + '</p></details>';
   }
+  // 答えにつながる題は、答えるまで別の題にする
+  var PRE_TITLE = { '遅い棘徐波': '幼児期から続く発作', '内側側頭葉てんかんの頭皮上脳波': '上腹部から始まる発作', '左側頭部の鋭い波': '鋭い波' };
   function caseTitle(c, answered) {
-    return !answered && c.title === '遅い棘徐波' ? '幼児期から続く発作' : c.title;
+    return !answered && PRE_TITLE[c.title] ? PRE_TITLE[c.title] : c.title;
   }
   function vigCtx() {
     if (V.mode === 'story' && SQ.ph === 'eeg') { var c = stCase(); return { key: (SQ.daily ? 'd-' + SQ.dkey : SQ.ch + '-' + SQ.ci) + ':' + (SQ.picks[0] !== null), title: c.title, html: vigHTML(c) + '<p class="st-eegnote">' + esc(caseEegNote(c)) + '</p>', anim: c.anim, scene: stKey(), showNotes: SQ.qi > 0 && (SQ.daily || SQ.qi >= c.qs.length) }; }
@@ -4355,8 +4359,8 @@ IMG["eeg-syncope"] = "data:image/webp;base64,UklGRvSeAABXRUJQVlA4IOieAABwZwOdASr
     { id: 'triphasic', cat: '脳症・脳炎', name: '三相波', feat: '向きが交互に変わる3つの成分をもつ波。この例では前頭部で大きく、後ろにいくほど少し遅れる。', hint: '肝性脳症', spec: { seed: 223, preset: 'hepatic' }, ch: [['Fp1','A1'], ['C3','A1'], ['O1','A1']] },
     // 査読：約1秒の間隔はこの例の値で、CJDの診断には他の所見も確認する（CDC 診断基準、ACNS 2021）。
     { id: 'psd', cat: '脳症・脳炎', name: '周期性同期性放電（PSD）', feat: 'この例では約1秒ごとに全体で鋭い波が反復する。クロイツフェルト・ヤコブ病を疑う手がかりの一つ。', hint: 'CJD', spec: { seed: 224, preset: 'cjd' }, ch: [['F3','A1'], ['C4','A2'], ['O1','A1'], 'ECG'] },
-    // 査読：extreme delta brush は抗NMDA受容体脳炎の診断を支持する所見（Schmittら、Grausら）。
-    { id: 'brush', cat: '脳症・脳炎', name: 'extreme delta brush', feat: '律動的なδ波に速い波が重なる。抗NMDA受容体脳炎を疑う手がかりの一つ。', hint: '抗NMDA受容体脳炎', spec: { seed: 225, preset: 'normal', auto: false, bg: { alpha: 4, beta: 4, theta: 10, delta: 6 }, ev: [['brush', -0.5, { dur: 4, f: 1.6, amp: 110, beta: 30 }]] }, ch: [['F3','A1'], ['F4','A2'], ['Cz','LE']] },
+    // 根拠：δ波の一波ごとにβ速波が乗る（Schmitt ら 2012）。名前は国内の精度管理資料の表記で、5秒チャレンジで正解だけ長くならない長さ。
+    { id: 'brush', cat: '脳症・脳炎', name: 'extreme δ brush', feat: '律動的なδ波の一波ごとに、短いβ速波が重なる。抗NMDA受容体脳炎を疑う手がかりの一つ。', hint: '抗NMDA受容体脳炎', spec: { seed: 225, preset: 'normal', auto: false, bg: { alpha: 4, beta: 4, theta: 10, delta: 6 }, ev: [['brush', -0.5, { dur: 4, f: 1.6, amp: 110, beta: 30 }]] }, ch: [['F3','A1'], ['F4','A2'], ['Cz','LE']] },
     { id: 'beta_benzo', cat: '薬', name: '薬による速波', feat: '前頭〜中心に広く出る20Hz前後の速波。ベンゾジアゼピンなど。', hint: 'ベンゾジアゼピン', spec: { seed: 226, preset: 'benzo' }, ch: [['F3','A1'], ['F4','A2'], ['Cz','LE']] },
     // 査読：クロザピン投与中の脳波変化の一例で、発作の有無は症状も含めて確認する（電子添文、Güntherら）。
     { id: 'cloz', cat: '薬', name: 'クロザピンの突発波', feat: 'この例では背景がやや遅く、全般性の突発波がときどき出る。発作の有無は症状と合わせて判断する。', hint: 'クロザピン', spec: { seed: 227, preset: 'clozapine', auto: false, ev: [['sw', 0.7, { f0: 4.6, f1: 3.9, dur: 1.4, amp: 230, spike: 0.9 }]] }, ch: [['F3','C3'], ['F4','C4'], ['Fz','Cz']] },
@@ -4664,7 +4668,7 @@ IMG["eeg-syncope"] = "data:image/webp;base64,UklGRvSeAABXRUJQVlA4IOieAABwZwOdASr
     var c, q;
     if (it.m === 'story') { c = ST_CASES[it.k]; if (!c) return null; q = c.qs[it.qi]; return { title: c.title, text: vigHTML(c), context: c.vig.map(function (row) { return row.join('：'); }).join('\n'), spec: c.spec, q: q, hl: qMark(c, q, it.qi) }; }
     if (it.m === 'conf' || it.m === 'sen') { c = (it.m === 'conf' ? CONF : SENMON)[it.k]; if (!c) return null; q = c.qs[it.qi]; return { title: caseTitle(c, it.qi > 0), text: '<p class="story">' + esc(casePrompt(c, it.qi > 0)) + '</p>', context: casePrompt(c, it.qi > 0), spec: c.spec, q: q, hl: qMark(c, q, it.qi) }; }
-    if (it.m === 'dojo') { c = DOJO[it.k]; if (!c) return null; return { title: c.title, text: '', spec: c.spec, q: { q: c.q, a: c.a, why: c.why }, hl: c.hl }; }
+    if (it.m === 'dojo') { c = DOJO[it.k]; if (!c) return null; return { title: caseTitle(c, false), text: '', spec: c.spec, q: { q: c.q, a: c.a, why: c.why }, hl: c.hl }; }
     return null;
   }
   var RV = { cur: null, opt: null, pick: null, sel: [] };
@@ -4863,10 +4867,33 @@ IMG["eeg-syncope"] = "data:image/webp;base64,UklGRvSeAABXRUJQVlA4IOieAABwZwOdASr
 
 
   /* ====================== 5秒チャレンジ：5秒だけ見て、何の波か当てる ====================== */
-  var FL_POOL = ['alpha', 'alpha_block', 'blink', 'look', 'emg', 'ecg', 'pop', 'hum', 'vertex', 'spindle_kc', 'spike', 'sw3', 'polysw', 'ncse', 'lpd', 'diffuse_slow', 'triphasic', 'psd', 'brush', 'beta_benzo', 'wicket'];
+  // 根拠：重積は持続時間で決まる（ACNS 2021）ので5秒では出さない。誤答は見分ける相手を決め、同じ記録に出る所見と正解だけ長い組を避ける。
+  var FL_DISTRACTORS = {
+    alpha: ['beta_benzo', 'wicket', 'hum', 'spindle_kc'],
+    alpha_block: ['look', 'emg', 'pop', 'diffuse_slow'],
+    blink: ['look', 'pop', 'vertex', 'spike'],
+    look: ['blink', 'pop', 'vertex', 'ecg'],
+    emg: ['beta_benzo', 'hum', 'spindle_kc', 'brush'],
+    ecg: ['pop', 'spike', 'lpd', 'psd'],
+    pop: ['spike', 'vertex', 'blink', 'look'],
+    hum: ['emg', 'beta_benzo', 'ecg', 'spindle_kc'],
+    vertex: ['spike', 'pop', 'wicket', 'spindle_kc'],
+    spindle_kc: ['vertex', 'wicket', 'alpha', 'brush'],
+    spike: ['pop', 'vertex', 'wicket', 'lpd'],
+    sw3: ['polysw', 'lpd', 'psd', 'triphasic'],
+    polysw: ['sw3', 'lpd', 'psd', 'triphasic'],
+    lpd: ['psd', 'brush', 'spike', 'triphasic'],
+    diffuse_slow: ['alpha', 'wicket', 'sw3', 'triphasic'],
+    triphasic: ['sw3', 'lpd', 'brush', 'polysw'],
+    psd: ['lpd', 'brush', 'sw3', 'ecg'],
+    brush: ['lpd', 'psd', 'spindle_kc', 'sw3'],
+    beta_benzo: ['emg', 'hum', 'spindle_kc', 'wicket'],
+    wicket: ['spike', 'vertex', 'alpha', 'spindle_kc']
+  };
+  var FL_POOL = Object.keys(FL_DISTRACTORS);
   var FL = null, flT = 0;
   function flStop() { clearInterval(flT); flT = 0; }
-  function newFlash() { forgetReveal('flash'); var o = shuffled(FL_POOL.length).slice(0, 8).map(function (i) { return FL_POOL[i]; }).filter(function (id) { return CARD_BY[id]; }); return { list: o, i: 0, pick: o.map(function () { return null; }), opt: o.map(function (id) { var others = shuffled(FL_POOL.length).map(function (i) { return FL_POOL[i]; }).filter(function (x) { return x !== id && CARD_BY[x]; }).slice(0, 3); return shuffled(4).map(function (j) { return j === 0 ? id : others[j - 1]; }); }), hide: false, left: 5 }; }
+  function newFlash() { forgetReveal('flash'); var o = shuffled(FL_POOL.length).slice(0, 8).map(function (i) { return FL_POOL[i]; }).filter(function (id) { return CARD_BY[id]; }); return { list: o, i: 0, pick: o.map(function () { return null; }), opt: o.map(function (id) { var d = FL_DISTRACTORS[id], others = shuffled(d.length).slice(0, 3).map(function (i) { return d[i]; }); return shuffled(4).map(function (j) { return j === 0 ? id : others[j - 1]; }); }), hide: false, left: 5 }; }
   function flStart() {
     flStop(); var id = FL.list[FL.i], c = CARD_BY[id];
     setPage(Object.assign({}, c.spec, { mont: c.spec.mont || 'ref' })); V.hl = null;

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261208201738">
+<meta name="app-version" content="20261209090008">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -279,7 +279,8 @@ body.ectfs #panel .opts{grid-template-columns:minmax(0,1fr)}
         <!-- 査読：薬剤・麻酔・閾値変化を検討する。過換気の強化は一律の対処にしない。 -->
         <tr><th scope="row">発作を出にくくするもの</th><td>ベンゾジアゼピン系薬、抗てんかん薬、プロポフォールなどの麻酔薬の影響や、コース中に発作の閾値が上がることを考える。</td></tr>
         <tr><th scope="row">前の確認</th><td>絶食、義歯、内服（リチウムはせん妄・遷延発作の危険、ベンゾは発作が出にくくなる）、血圧、同意。長く寝たきりの人はスキサメトニウムで高カリウム血症の危険。</td></tr>
-        <tr><th scope="row">カフ法</th><td>片足に血圧計のカフを巻いて筋弛緩薬が届かないようにし、その足のけいれんで運動発作を確かめる。</td></tr>
+        <!-- 根拠：カフは筋弛緩薬を入れる前に収縮期血圧より高く加圧する（ECT の標準的な手順）。加圧の時点を書き足した。 -->
+        <tr><th scope="row">カフ法</th><td>筋弛緩薬を入れる前に片足のカフを収縮期血圧より高く加圧し、薬が届かないようにする。その足のけいれんで運動発作を確かめる。</td></tr>
       </tbody>
     </table></div>
     <p class="foot">登場する患者と記録はすべて架空で、波形はこのページの中で合成したものです。数値や手順は学習用に単純化しており、実際の ECT は、各施設の手順と日本精神神経学会などの指針、麻酔科との協議に従って行ってください。</p>
@@ -366,7 +367,8 @@ body.ectfs #panel .opts{grid-template-columns:minmax(0,1fr)}
               why: 'ロラゼパムなどのベンゾジアゼピン系薬は、発作が起きにくくなったり、発作が短くなったりすることがあります。投与の目的や時刻、これまでの発作を確認し、病棟と麻酔科で休薬や投与時刻の調整を検討します。', card: null },
             { stim: { choose: true, mod: 1.15, hv: true } },
             { evalq: true },
-            { q: '脳波で見た発作の長さは、およそ何秒？（刺激の終わりから、発作が終わって平らになるまで）', durq: true, card: null }
+            // 根拠：徐々に弱まる発作では平らにならないこともあるため、終点を「発作波が終わるまで」にした。
+            { q: '脳波で見た発作の長さは、およそ何秒？（刺激の終わりから、発作波が終わるまで）', durq: true, card: null }
           ] },
         { title: '第3回', memo: [['前の確認', '問題なし'], ['経過', '少しずつ食事がとれ始めた'], ['血圧', '138/80']],
           steps: [
@@ -665,8 +667,9 @@ body.ectfs #panel .opts{grid-template-columns:minmax(0,1fr)}
     return { q: 'この記録の発作の評価は？', a: [right].concat(wrong), why: why, card: o.kind };
   }
   function durQ(o) {
-    var D = Math.round(o.sz ? o.sz.D : 0), c = [D, Math.round(D * 0.5), Math.round(D * 1.6), Math.round(D + 30)];
-    return { q: '脳波で見た発作の長さは、およそ何秒？（刺激の終わりから、発作が終わって平らになるまで）', a: c.map(function (x, i) { return 'およそ ' + x + ' 秒'; }), why: '記録紙の上の秒の数字を使って、刺激の帯の右端から、大きな波が急に終わって平らになるところまでを数えます。この回は約 ' + D + ' 秒でした。以前は脳波で25秒以上が目安とされましたが、今は長さに加えて質も見ます。', card: null };
+    // 根拠：発作が50秒のとき「×1.6」と「＋30」がどちらも80秒になり、同じ選択肢が2つ出ていた。
+    var D = Math.round(o.sz ? o.sz.D : 0), c = [D, Math.round(D * 0.5), Math.round(D * 1.6), D + 5];
+    return { q: '脳波で見た発作の長さは、およそ何秒？（刺激の終わりから、発作波が終わるまで）', a: c.map(function (x, i) { return 'およそ ' + x + ' 秒'; }), why: '記録紙の上の秒の数字を使って、刺激の帯の右端から、発作波が終わるところまでを数えます（急に終わって平らになることも、徐々に弱まることもあります）。この回は約 ' + D + ' 秒でした。以前は脳波で25秒以上が目安とされましたが、今は長さに加えて質も見ます。', card: null };
   }
 
   function render(focus) {

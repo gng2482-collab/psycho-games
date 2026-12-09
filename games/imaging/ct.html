@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261208201738">
+<meta name="app-version" content="20261209090008">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1769,6 +1769,8 @@ html.is-max .ipad-bar{display:none}
     tbtn.className = 'ct-theme-btn';
     row.appendChild(tbtn);
 
+    /* 明暗の選択を保存（12-08 Gemini の枝から） */
+    try { var savedTheme = localStorage.getItem('ct-theme-v1'); if(savedTheme === 'dark' || savedTheme === 'light') root.setAttribute('data-theme', savedTheme); } catch(e){}
     function isDark(){
       var t = root.getAttribute('data-theme');
       if(t === 'dark') return true;
@@ -1783,7 +1785,9 @@ html.is-max .ipad-bar{display:none}
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="ct-theme-lbl">暗く</span>';
     }
     tbtn.addEventListener('click', function(){
-      root.setAttribute('data-theme', isDark() ? 'light' : 'dark');
+      var nextTheme = isDark() ? 'light' : 'dark';
+      root.setAttribute('data-theme', nextTheme);
+      try { localStorage.setItem('ct-theme-v1', nextTheme); } catch(e){}
       syncTheme();
     });
     if(window.matchMedia){

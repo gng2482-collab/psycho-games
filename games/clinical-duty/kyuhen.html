@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261208201738">
+<meta name="app-version" content="20261209090008">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -465,7 +465,8 @@ function adrenaline(next, repeat = false, {rhythm = "vf", via = "iv", early = fa
 }
 
 function cause(rhythm, next, airway = false, clues = null) {
-  return scene(rhythm, clues?.situation ?? (airway ? "口から食べ物のかけらを取りました。まだ脈はありません。"
+  // 根拠：初級（市民の一次救命処置）では脈を確かめないので、見て分かる呼吸の所見で伝える（JRC蘇生ガイドライン BLS）。
+  return scene(rhythm, clues?.situation ?? (airway ? "口から食べ物のかけらを取りました。普段どおりの呼吸は戻っていません。"
       : "圧迫を続けています。倒れる前のことを同室の人に聞けます。"),
     clues?.cue ?? (airway ? "マスクで空気を送ると胸が上がります。" : "同室の人「少し前に胸が痛いと言っていました」"), [
     instruction(clues?.order ?? (airway ? "窒息による酸素不足を考えて" : "胸痛を記録、血栓も考えて"),
@@ -496,12 +497,14 @@ function team(rhythm, next, place = "病棟") {
 function visibleObject(next, remote = false) {
   return scene("off", "圧迫から人工呼吸に移るところです。口の手前に食べ物が見えます。",
     remote ? "電話「見えるところにあります。指で届きそうです」" : "看護師「手前にあって取れそうです」", [
-    instruction("見える物だけ取って、換気して", "見える物を取りました。バッグで空気を送ると胸が上がります。", "airway"),
+    // 根拠：人工呼吸は2回で、胸が上がっても圧迫の中断を短くしてすぐ戻る（30対2）。
+    instruction("見える物だけ取って、換気して", "見える物を取りました。バッグで人工呼吸を2回行うと胸が上がります。すぐに圧迫に戻ります。", "airway"),
     mistake("見えない奥まで指で探って", "見えない物を指で探ると、奥に押し込むおそれがあります。"),
     mistake("口に水を入れて流してみて", "水を入れると、気道に入り状態を悪化させるおそれがあります。"),
     mistake("反応がなくても背中をたたいて", "反応がなくなったら、胸骨圧迫から心肺蘇生を続けます。"),
     mistake("胸が上がるまで何度も吹いて", "胸が上がらなくても、換気を繰り返して圧迫を長く中断しません。"),
-    mistake("AEDの電源を切ってから取って", "AEDは付けたまま、換気のために気道を開いた時に見える物だけ取ります。")
+    // 根拠：解説が「電源を切る」誤りに答えていなかったため、先頭で否定する。
+    mistake("AEDの電源を切ってから取って", "AEDの電源は切りません。付けたまま、換気のために気道を開いた時に見える物だけ取ります。")
   ], next, {rescue: true, pause: true});
 }
 
@@ -685,7 +688,8 @@ var CASES = [
     missing: "", ready: true, start: "cough", eta: 480, aedDelay: 20, firstRhythm: "pea",
     witness: "食事中にせき込み、目の前で反応がなくなった", dn: "心肺蘇生を望まないという書類は未確認",
     possibleCause: "食べ物が詰まった窒息による酸素不足",
-    takeaway: "強い咳ができる間は咳を促します。声や有効な咳が出なければ、背中をたたく処置と腹部突き上げを交互に行います。反応がなくなったら胸骨圧迫から心肺蘇生を始めます。",
+    // 根拠：声や有効な咳が出ない窒息では、処置と並行して119番通報とAEDを頼む（JRC蘇生ガイドライン BLS）。
+    takeaway: "強い咳ができる間は咳を促します。声や有効な咳が出なければ、119番通報とAEDを頼み、背部叩打（背中をたたく処置）と腹部突き上げを交互に行います。反応がなくなったら胸骨圧迫から心肺蘇生を始めます。",
     steps: {
       cough: scene("off", "食事の途中で、強い咳が何回も出ています。返事はできます。", "看護師「まだ自分で息ができています」", [
         instruction("咳を続けて、そばで見ていて", "咳が弱くなり、声が出なくなりました。"),
@@ -694,10 +698,12 @@ var CASES = [
         mistake("指で口の奥まで探してみて", "見えない物を指で探ると、奥に押し込むおそれがあります。")
       ], "choking", {rescue: true}),
       choking: scene("off", "声が出ず、有効な咳もできません。", "本人にはまだ反応があります。", [
-        instruction("119番！ 背中と腹を5回ずつ", "応援とAEDを呼びます。背中を5回たたき、腹を5回突き上げます。交互に続けましたが、反応がなくなりました。", "chokeCall"),
+        // 根拠：選んだ指示（119番）どおり、誰が通報とAEDの手配をしたかを結果に書く。
+        instruction("119番！ 背中と腹を5回ずつ", "田中が119番通報とAEDの手配をします。背中を5回たたき、腹を5回突き上げます。交互に続けましたが、反応がなくなりました。", "chokeCall"),
         mistake("まだ反応があるから咳だけ促して", "声や有効な咳が出ない窒息では、すぐに処置を始めます。"),
         mistake("AEDが来てから背中をたたいて", "通報とAEDの手配を頼みながら、背中をたたき腹を突き上げます。"),
-        mistake("119番のあと水を飲ませて", "背部叩打5回と腹部突き上げ5回を交互に行います。")
+        // 根拠：解説が「水を飲ませる」誤りに答えていなかったため、先頭で否定する。
+        mistake("119番のあと水を飲ませて", "水は気道に入るおそれがあり飲ませません。背部叩打5回と腹部突き上げ5回を交互に行います。")
       ], "start", {rescue: true}),
       start: startPress("beforeMouth", "反応がなくなり、普段どおりの呼吸もありません。患者を床に寝かせました。", true),
       beforeMouth: waitScene("off", "mouth", {at: "breath"}),
@@ -720,7 +726,8 @@ var CASES = [
     missing: "", ready: true, start: "response", eta: 600, aedDelay: 34, doctorDelay: 168, firstRhythm: "asystole",
     witness: "食後に発見。倒れた瞬間の目撃なし", dn: "本人の意向を示す書類は到着時点で未確認",
     possibleCause: "食後に食べ物を取り除いた。窒息による酸素不足を疑う",
-    takeaway: "電話では返事を確かめながら、反応、119番とAED、普段どおりの呼吸、胸骨圧迫を短い文で指示します。",
+    // 根拠：食後の窒息を疑うときは、人工呼吸で口を開けた際に見えて取れる異物だけを除く（JRC蘇生ガイドライン BLS）。
+    takeaway: "電話では返事を確かめながら、反応、119番とAED、普段どおりの呼吸、胸骨圧迫を短い文で指示します。食べ物が詰まった疑いがあるときは、人工呼吸のために口を開けた際、見えて取れる異物を除きます。",
     steps: {
       response: response("call"), call: emergencyCall("breathing"),
       breathing: breathing("start", "電話「胸が動くか、まだはっきりしません」"),

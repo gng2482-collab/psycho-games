@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261208201738">
+<meta name="app-version" content="20261209090008">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -697,7 +697,8 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
     'T1': '髄液が黒、白質が灰白質より白い。解剖と萎縮（海馬など）を見る系列。脂肪と、亜急性期の血腫は白い。',
     'T2': '髄液が白。多くの病変（むくみ・梗塞・脱髄・白質病変）も白くなる。白質は灰白質より暗い。',
     'FLAIR': 'T2 から髄液の信号だけを消した系列（髄液は黒）。脳室のそばの白質病変、脳表の病変（脳炎）、慢性硬膜下血腫が見つけやすい。',
-    'DWI': '拡散強調。水の動きが制限されたところが白い。急性期の脳梗塞が、発症からいちばん早く白くなる。脳炎・クロイツフェルト・ヤコブ病でも白くなる。',
+    // 根拠：DWI の高信号には T2 の影響（T2 shine-through）も入るので ADC と見比べる（Burdette ら 1999）。
+    'DWI': '拡散強調。水の動きが制限されたところが白い。急性期の脳梗塞が、発症からいちばん早く白くなる。脳炎・クロイツフェルト・ヤコブ病でも白くなる。T2 の影響でも白く見えるので ADC と見比べる。',
     'ADC': 'DWI から計算した地図。本当に水の動きが制限されたところは黒い（急性期梗塞）。髄液は白。DWI で白く ADC で黒なら「拡散制限あり」。',
     'T2*': '血液の分解産物（ヘモジデリン）・石灰化・鉄が黒く抜ける。微小出血や古い出血を見る（SWI はさらに鋭い）。'
   };
@@ -1007,7 +1008,8 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
       optionsStart('grade-' + GR.run + '-' + GR.i, it.pick, 'div', 'grades') + Array.apply(null, Array(n)).map(function (_, g) { var cls = ''; if (it.pick != null) cls = g === it.g ? 'right' : g === it.pick ? 'wrong' : ''; return '<button type="button" class="' + cls + '" data-gr="' + g + '"' + (it.pick != null ? ' disabled' : '') + '>' + g + '</button>'; }).join('') + '</div>';
     var actions = GR.i > 0 ? '<button type="button" class="act" id="grPrev">前の問いへ</button>' : '';
     if (it.pick != null) {
-      h += '<p class="why"><b>' + (it.pick === it.g ? '正解。' : '正解は ' + it.g + '。') + '</b>' + esc((mta ? MTA_EX : FZ_EX)[it.g]) + (mta ? '。この人は ' + it.age + '歳なので、' + (it.age < 75 ? '2以上' : '3以上') + 'が異常の目安。→ ' + ((it.age < 75 ? it.g >= 2 : it.g >= 3) ? '年齢に比べて萎縮が強い。' : '年齢の範囲内。') : '') + '</p>' +
+      // 根拠：MTA の年齢別の目安は左右のまとめ方や文献で違う（Claus ら 2017、Velickaite ら 2018）。
+      h += '<p class="why"><b>' + (it.pick === it.g ? '正解。' : '正解は ' + it.g + '。') + '</b>' + esc((mta ? MTA_EX : FZ_EX)[it.g]) + (mta ? '。この人は ' + it.age + '歳なので、' + (it.age < 75 ? '2以上' : '3以上') + 'が異常の目安。→ ' + ((it.age < 75 ? it.g >= 2 : it.g >= 3) ? '年齢に比べて萎縮が強い。' : '年齢の範囲内。') + '（目安は文献で違う。診療では左右それぞれに点をつけ、症状と合わせて見る）' : '') + '</p>' +
         '<ul class="sub" style="margin:0;padding-left:1.2em">' + (mta ? MTA_EX : FZ_EX).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
       actions += '<button type="button" class="btn" id="grNext">' + (GR.i + 1 >= GR.items.length ? '結果を見る' : '次へ') + '</button>';
     }
@@ -1158,6 +1160,8 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
     tbtn.className = 'mr-theme-btn';
     row.appendChild(tbtn);
 
+    /* 明暗の選択を保存（12-08 Gemini の枝から） */
+    try { var savedTheme = localStorage.getItem('mri-theme-v1'); if(savedTheme === 'dark' || savedTheme === 'light') root.setAttribute('data-theme', savedTheme); } catch(e){}
     function isDark(){
       var t = root.getAttribute('data-theme');
       if(t === 'dark') return true;
@@ -1172,7 +1176,9 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="mr-theme-lbl">暗く</span>';
     }
     tbtn.addEventListener('click', function(){
-      root.setAttribute('data-theme', isDark() ? 'light' : 'dark');
+      var nextTheme = isDark() ? 'light' : 'dark';
+      root.setAttribute('data-theme', nextTheme);
+      try { localStorage.setItem('mri-theme-v1', nextTheme); } catch(e){}
       syncTheme();
     });
     if(window.matchMedia){
@@ -1195,7 +1201,8 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
   var ROWS = [
     ['脳脊髄液（水）', [['#181c22','黒','#eef'], ['#f2f5fa','白','#111'], ['#14171c','黒(消)','#eef'], ['#14171c','黒','#eef'], ['#edf1f7','白','#111'], ['#dce2ec','白','#111']]],
     ['白質 / 灰白質', [['#b9c1cc','白質白','#111'], ['#606873','白質暗','#fff'], ['#6a727d','白質暗','#fff'], ['#6c737d','灰','#fff'], ['#6c737d','灰','#fff'], ['#636b76','暗め','#fff']]],
-    ['急性期脳梗塞', [['#707782','やや暗','#fff'], ['#a8b0bc','やや白','#111'], ['#aeb6c2','白','#111'], ['#ffffff','強白!','#111'], ['#1a1e24','強黒!','#fff'], ['#8a929e','灰','#111']]],
+    // 根拠：発症早期の梗塞は T2・FLAIR でまだ目立たないことがある（DWI-FLAIR ミスマッチ、Thomalla ら 2011）。
+    ['急性期脳梗塞', [['#707782','やや暗','#fff'], ['#a8b0bc','同〜高','#111'], ['#aeb6c2','同〜高','#111'], ['#ffffff','強白!','#111'], ['#1a1e24','強黒!','#fff'], ['#8a929e','灰','#111']]],
     ['白質病変・脳炎', [['#7f8792','暗〜灰','#fff'], ['#dde3ec','白','#111'], ['#f3f6fb','くっきり','#111'], ['#9aa2ae','灰〜白','#111'], ['#9ea6b2','灰〜白','#111'], ['#bcc4cf','やや白','#111']]],
     ['微小出血・石灰化', [['#7d8590','灰','#fff'], ['#3d444e','暗','#fff'], ['#4a525d','暗','#fff'], ['#48505b','暗','#fff'], ['#555d68','暗','#fff'], ['#080a0d','真っ黒!','#ffdf7e']]]
   ];

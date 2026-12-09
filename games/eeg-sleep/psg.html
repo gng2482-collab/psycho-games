@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261208201738">
+<meta name="app-version" content="20261209090008">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -300,6 +300,10 @@ h1{font-family:var(--f-display);font-weight:400;margin:0;font-size:clamp(2.1rem,
 .sl-card-body{padding:12px;display:grid;gap:8px}
 .sl-card-body[hidden]{display:none!important}
 .sl-svg{display:block;width:100%;height:auto;max-width:760px;margin:0 auto}
+/* 呼吸の見比べ図（12-04 Gemini の枝から。答え合わせのあとの「判定の目安」に出す） */
+.sl-resp-mini{display:block;width:100%;height:auto;max-width:560px;margin:6px auto 2px;background:var(--sheet);border:1px solid var(--line);border-radius:6px}
+.sl-resp-mini text{font-family:var(--f-body);fill:var(--ink)}
+.sl-resp-mini .sm{fill:var(--muted)}
 .sl-svg text{font-family:var(--f-body);fill:var(--ink)}
 .sl-svg .sm{fill:var(--muted)} .sl-svg .sa{fill:var(--accent)} .sl-svg .sr{fill:var(--rem)}
 @media (prefers-reduced-motion:reduce){
@@ -1458,7 +1462,7 @@ IMG["sleep-normal"] = "data:image/webp;base64,UklGRnqnAABXRUJQVlA4IG6nAABwaQOdAS
     else {
       h += '<ul class="ev-res">' + EV.res.map(function (r) { return '<li class="' + r.cls + '"><b>' + esc(r.h) + '（' + fmtT(r.tr.t0) + '〜）</b>' + esc(r.why) + '</li>'; }).join('') + '</ul>' +
         '<p class="ev-rule">記録の上：実線の枠が本当の出来事、点線の枠は数えないもの。色の帯があなたの付けた範囲です。</p>' +
-        '<details><summary>判定の目安</summary><p class="ev-rule">' + KIND_RULE[sc.tpl.kind] + '</p></details>';
+        '<details><summary>判定の目安</summary><p class="ev-rule">' + KIND_RULE[sc.tpl.kind] + '</p>' + (sc.tpl.kind === 'resp' && window.__slRespSvg ? window.__slRespSvg() : '') + '</details>';
       actions = '<button type="button" class="btn" data-ev2="next">' + (EV.i + 1 >= SCENES.length ? '練習を終える' : '次の場面へ ▶') + '</button>';
     }
     renderPanel(ex, h, actions);
@@ -2033,6 +2037,8 @@ IMG["sleep-normal"] = "data:image/webp;base64,UklGRnqnAABXRUJQVlA4IG6nAABwaQOdAS
 
   var root = document.documentElement;
   var themeBtns = [];
+  /* 明暗の選択を保存（12-08 Gemini の枝から） */
+  try { var savedTheme = localStorage.getItem('psg-theme-v1'); if(savedTheme === 'dark' || savedTheme === 'light') root.setAttribute('data-theme', savedTheme); } catch(e){}
   function isDark(){
     var t = root.getAttribute('data-theme');
     if(t === 'dark') return true;
@@ -2054,7 +2060,9 @@ IMG["sleep-normal"] = "data:image/webp;base64,UklGRnqnAABXRUJQVlA4IG6nAABwaQOdAS
     b.type = 'button';
     b.className = 'sl-theme-btn';
     b.addEventListener('click', function(){
-      root.setAttribute('data-theme', isDark() ? 'light' : 'dark');
+      var nextTheme = isDark() ? 'light' : 'dark';
+      root.setAttribute('data-theme', nextTheme);
+      try { localStorage.setItem('psg-theme-v1', nextTheme); } catch(e){}
       syncThemes();
     });
     themeBtns.push(b);
@@ -2069,6 +2077,35 @@ IMG["sleep-normal"] = "data:image/webp;base64,UklGRnqnAABXRUJQVlA4IG6nAABwaQOdAS
     if(mq.addEventListener) mq.addEventListener('change', syncThemes);
   }
   syncThemes();
+
+  function buildRespCompareSvg(){
+    return '<svg class="sl-resp-mini" viewBox="0 0 560 154" role="img" aria-label="閉塞性無呼吸・中枢性無呼吸・低呼吸の気流・胸腹・SpO2見比べ図">' +
+      '<rect x="6" y="8" width="176" height="138" rx="6" fill="var(--panel)" stroke="var(--line)"/>' +
+      '<text x="16" y="25" font-size="11" font-weight="700" fill="var(--hot)">閉塞性無呼吸（10秒以上）</text>' +
+      '<text x="16" y="46" font-size="9.5" class="sm">気流</text><path d="M46,43 q6,-6 12,0 t12,0 L126,43 q6,-7 12,0 t12,0 t12,0" fill="none" stroke="var(--resp)" stroke-width="1.6"/>' +
+      '<text x="16" y="72" font-size="9.5" class="sm">胸</text><path d="M46,69 q7,-7 14,0 t14,0 t14,0 t14,0 t14,0 t14,0 t14,0 t14,0" fill="none" stroke="var(--resp)" stroke-width="1.5"/>' +
+      '<text x="16" y="96" font-size="9.5" class="sm">腹</text><path d="M46,93 q7,-7 14,0 q7,8 14,0 t14,0 t14,0 t14,0 t14,0 q7,-7 14,0 t14,0" fill="none" stroke="var(--resp)" stroke-width="1.5"/>' +
+      '<text x="16" y="118" font-size="9.5" class="sm">SpO2</text><path d="M46,112 L104,112 Q122,126 140,124 L168,112" fill="none" stroke="var(--hot)" stroke-width="1.6"/>' +
+      '<text x="16" y="138" font-size="9.5" class="sm">気流90%↓・胸腹の努力あり</text>' +
+
+      '<rect x="192" y="8" width="176" height="138" rx="6" fill="var(--panel)" stroke="var(--line)"/>' +
+      '<text x="202" y="25" font-size="11" font-weight="700" fill="var(--leg)">中枢性無呼吸（10秒以上）</text>' +
+      '<text x="202" y="46" font-size="9.5" class="sm">気流</text><path d="M232,43 q6,-6 12,0 t12,0 L312,43 q6,-7 12,0 t12,0 t12,0" fill="none" stroke="var(--resp)" stroke-width="1.6"/>' +
+      '<text x="202" y="72" font-size="9.5" class="sm">胸</text><path d="M232,69 q6,-6 12,0 t12,0 L312,69 q6,-7 12,0 t12,0 t12,0" fill="none" stroke="var(--resp)" stroke-width="1.5"/>' +
+      '<text x="202" y="96" font-size="9.5" class="sm">腹</text><path d="M232,93 q6,-6 12,0 t12,0 L312,93 q6,-7 12,0 t12,0 t12,0" fill="none" stroke="var(--resp)" stroke-width="1.5"/>' +
+      '<text x="202" y="118" font-size="9.5" class="sm">SpO2</text><path d="M232,112 L292,112 Q310,124 328,122 L354,112" fill="none" stroke="var(--hot)" stroke-width="1.6"/>' +
+      '<text x="202" y="138" font-size="9.5" class="sm">気流90%↓・胸腹も全区間なし</text>' +
+
+      '<rect x="378" y="8" width="176" height="138" rx="6" fill="var(--panel)" stroke="var(--line)"/>' +
+      '<text x="388" y="25" font-size="10.5" font-weight="700" fill="var(--resp)">低呼吸（推奨・10秒以上）</text>' +
+      '<text x="388" y="46" font-size="9.5" class="sm">鼻圧</text><path d="M418,43 q6,-7 12,0 t12,0 q6,-3 12,0 t12,0 t12,0 t12,0 t12,0 q6,-7 12,0 t12,0" fill="none" stroke="var(--resp)" stroke-width="1.6"/>' +
+      '<text x="388" y="72" font-size="9.5" class="sm">胸</text><path d="M418,69 q7,-6 14,0 t14,0 q7,-4 14,0 t14,0 t14,0 t14,0 q7,-6 14,0" fill="none" stroke="var(--resp)" stroke-width="1.5"/>' +
+      '<text x="388" y="96" font-size="9.5" class="sm">腹</text><path d="M418,93 q7,-6 14,0 t14,0 q7,-4 14,0 t14,0 t14,0 t14,0 q7,-6 14,0" fill="none" stroke="var(--resp)" stroke-width="1.5"/>' +
+      '<text x="388" y="118" font-size="9.5" class="sm">SpO2</text><path d="M418,112 L478,112 Q496,121 514,120 L542,112" fill="none" stroke="var(--hot)" stroke-width="1.6"/>' +
+      '<text x="388" y="138" font-size="9.2" class="sm">鼻圧30%↓＋SpO2 3%↓か覚醒</text>' +
+    '</svg>';
+  }
+  window.__slRespSvg = buildRespCompareSvg;
 
   // --- STEP 1 下に「睡眠5段階（W/N1/N2/N3/R）波形ひと目早見図」を追加 ---
   var rules = document.querySelector('#home .rules');
