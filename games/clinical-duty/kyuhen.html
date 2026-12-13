@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261209154411">
+<meta name="app-version" content="20261213155616">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -382,7 +382,7 @@ function startPress(next, situation, self = false, advanced = false) {
 function pads(next, advanced = false) {
   return scene("off", advanced ? "手動除細動器が到着しました。" : "AEDが到着しました。",
     advanced ? "心電図も表示できる除細動器です。" : "AED「胸をはだけて、図のとおりにパッドを貼ってください」", [
-    instruction("圧迫は続けて、パッドを貼って", "右胸の上と左の脇腹にパッドを貼りました。", "pads"),
+    instruction("圧迫は続けて、パッドを貼って", "右の鎖骨の下と、左の脇の下（胸の横）にパッドを貼りました。", "pads"),
     mistake("パッドを貼る間は圧迫を止めて", "パッドはできるだけ圧迫を続けながら貼ります。", 4, "圧迫が一時中断しました。", true),
     mistake("服の上からパッドを貼って", "パッドは服を開いて皮膚に貼ります。"),
     mistake("先に救急隊の到着を待って", "使える除細動器を先に準備します。")
@@ -450,13 +450,15 @@ function vein(next, rhythm = "vf", difficult = false) {
 function adrenaline(next, repeat = false, {rhythm = "vf", via = "iv", early = false} = {}) {
   const route = via === "io" ? "骨髄路" : "静脈路";
   return scene(rhythm,
-    repeat ? "胸骨圧迫は続いています。前回の投与時刻と現在の時刻を確認してください。"
+    repeat ? "胸骨圧迫は続いています。前回のアドレナリンから約4分たちました。"
       : early ? "ショック適応のない心停止です。胸骨圧迫を続けています。"
         : "最初のショックで不整脈が抑えられず、再度ショックを行いました。圧迫を再開しています。",
     route + "とアドレナリンを使えます。", [
     instruction("アドレナリン1mg、" + route + "から", route + "から入れました。時刻を記録します。", "epi"),
     mistake("投与は救急隊が着くまで待って", "投与できる状態になったら、圧迫しながらすみやかに入れます。"),
-    mistake("まずアミオダロンを入れて", "この場面ではアドレナリンを優先します。抗不整脈薬はショック抵抗性のVFなどで考えます。", 4, "この場面ではアドレナリンを先に使います。"),
+    mistake("まずアミオダロンを入れて", rhythm === "artifact"
+      ? "QT延長によるトルサードでは、QTをさらに延ばすアミオダロンは避けます。まずアドレナリンを入れ、硫酸マグネシウムを準備します。"
+      : "この場面ではアドレナリンを優先します。抗不整脈薬はショック抵抗性のVFなどで考えます。", 4, "この場面ではアドレナリンを先に使います。"),
     mistake("腕の筋肉へ注射しておいて", "確保した" + route + "から入れます。"),
     mistake("圧迫は一度止めてから薬を入れて", "血流を保つため、圧迫を続けながら投与します。", 5, "圧迫が一時中断しました。", true),
     mistake(repeat ? "追加は次のリズム確認まで待って" : "薬は増やしてまとめて入れて",
@@ -469,8 +471,8 @@ function cause(rhythm, next, airway = false, clues = null) {
   return scene(rhythm, clues?.situation ?? (airway ? "口から食べ物のかけらを取りました。普段どおりの呼吸は戻っていません。"
       : "圧迫を続けています。倒れる前のことを同室の人に聞けます。"),
     clues?.cue ?? (airway ? "マスクで空気を送ると胸が上がります。" : "同室の人「少し前に胸が痛いと言っていました」"), [
-    instruction(clues?.order ?? (airway ? "窒息による酸素不足を考えて" : "胸痛を記録、血栓も考えて"),
-      clues?.reply ?? (airway ? "窒息と酸素不足を原因の候補に記録します。" : "胸痛と心臓の血栓の疑いを記録します。"), "cause"),
+    instruction(clues?.order ?? (airway ? "窒息による酸素不足を考えて" : "胸痛から急性冠症候群を疑って"),
+      clues?.reply ?? (airway ? "窒息と酸素不足を原因の候補に記録します。" : "倒れる前の胸痛を記録し、急性冠症候群（心臓の血管が急に詰まる病気）を疑います。心拍が戻ったら12誘導心電図をとります。"), "cause"),
     mistake("圧迫を止めて原因を調べて", "原因は質の高い圧迫を続けながら調べます。", 5, "圧迫が一時中断しました。", true),
     clues?.mistake ?? mistake("薬が原因と決めて記録して", "目の前の経過や所見を手がかりに候補を考えます。"),
     mistake("原因は聞かずに記録を閉じて", "原因の候補は、救急隊の次の判断に役立ちます。"),
@@ -484,7 +486,7 @@ function team(rhythm, next, place = "病棟") {
   return scene(rhythm, afterRosc ? "心拍が戻り、呼吸と血圧を見ています。" : "救急隊が到着するまで救命処置を続けます。", "手の空いた職員が一人来ました。", [
     instruction(place === "病棟" ? "入口へ、救急隊を病棟に案内して" :
       place === "老健" ? "玄関へ、救急隊を食堂に案内して" : "玄関へ、救急隊を" + place + "に案内して",
-      "入口で救急隊を待ちます。先に記録と書類をまとめます。", "team"),
+      "手の空いた職員が入口で救急隊を待ち、現場まで案内します。患者のそばの人数は減らしません。", "team"),
     mistake(afterRosc ? "患者を見ている人は入口へ行って" : "圧迫中の人は入口へ向かって",
       afterRosc ? "呼吸と血圧を見る人を残し、別の職員に案内を頼みます。" : "圧迫と人工呼吸の担当を残し、別の職員に案内を頼みます。"),
     mistake("到着するまで全員で休んで", "救急隊が引き継ぐまで、必要な救命処置を続けます。"),
@@ -573,11 +575,11 @@ function assessNoShock(rhythm, next, repeated = false) {
   return scene(rhythm,
     repeated ? "約2分が経ち、短くリズムを確認します。波形は続きますが、脈はありません。"
       : "モニターに規則的な波形が出ています。普段どおりの呼吸も、はっきりした脈もありません。",
-    wide ? "看護師「QRS（心室が電気的に活動する波）の幅が広いです」"
+    wide ? "看護師「1分に40回ほどの、幅の広いQRS（心室が電気的に活動する波）が規則正しく出ています。首で脈は触れません」"
       : "看護師「モニターには波があります。首で脈は触れません」", [
-    instruction("PEA。ショックせず圧迫を再開", "波形があっても脈がないPEAです。すぐ圧迫に戻ります。", "noShockFound"),
+    instruction("PEA。ショックせず圧迫を再開", "規則的な電気活動があるのに脈が触れないPEAです。すぐ圧迫に戻ります。", "noShockFound"),
     mistake(wide ? "幅が広く無脈なので、すぐ除細動" : "脈が触れないので、すぐ除細動",
-      wide ? "波形の幅だけで無脈性心室頻拍とは判断しません。ここでは速い心室頻拍ではなくPEAです。"
+      wide ? "遅く規則的な幅広いQRSで脈がなければPEAです。無脈性心室頻拍は速い波形です。"
         : "PEA（無脈性電気活動）は電気ショックの適応がありません。"),
     mistake("波形が整っているので圧迫を終了", "モニター上の波形だけでは血液が流れているとは判断できません。"),
     mistake("血圧が測れるまで圧迫を待って", "脈がはっきり触れなければ、圧迫の中断を短くします。")
@@ -875,10 +877,10 @@ var CASES = [
         reply: "薬の変更とQT延長を記録し、トルサードの再発を疑います。",
         mistake: mistake("脈が消えたのでパッドの接触不良と記録", "薬の調整後のQT延長と、向きが変わる速い波形が判断の手がかりです。")
       }),
-      qtCare: scene("artifact", "除細動後の確認でトルサードの再発がありました。圧迫と並行して再発対策を考えます。",
-        "看護師「薬の記録と血液検査を確認できます」", [
-        instruction("原因薬を中止。電解質を確認し、硫酸Mgを検討",
-          "カリウムとマグネシウムを確認します。硫酸マグネシウムの量は施設の手順・薬剤部で確認します。", "followup"),
+      qtCare: scene("artifact", "2回目のショックのあと、圧迫を続けています。直前の確認は無脈性のトルサードでした。",
+        "看護師「硫酸マグネシウムが救急カートにあります」", [
+        instruction("硫酸Mgを静注。QTを延ばす薬は中止、K・Mgを採血",
+          "QT延長に伴うトルサードには硫酸マグネシウムを使います（量は施設の手順で確認）。QTを延ばす薬を止め、カリウムとマグネシウムを確かめます。次の確認でも無脈のトルサードなら、すぐ非同期ショックです。", "followup"),
         mistake("薬はそのまま、硫酸マグネシウムだけ入れて", "QTを延ばす原因薬を中止し、電解質の異常も確認します。"),
         mistake("心室頻拍なので、QTを見ずアミオダロンを追加", "QT延長に伴うトルサードでは、QTを延ばす薬で悪化するおそれがあります。"),
         mistake("ショックを済ませたので、採血も処方確認も転院後に", "除細動後も再発し得ます。薬と電解質を圧迫と並行して見直します。")
@@ -902,7 +904,7 @@ var CASES = [
       "AHA 2025 表4の成人初回量は50〜150 mEq（ミリ当量）。投与の判断や追加は中毒情報センターと施設の手順を確認します。"
     ],
     requiresCause: true,
-    followup: {done: "炭酸水素ナトリウムを検討し、中毒情報センターへ相談を依頼",
+    followup: {done: "炭酸水素ナトリウムを投与し、中毒情報センターと搬送先へ連絡を依頼",
       pending: "炭酸水素ナトリウムの検討と中毒情報センターへの相談は未指示"},
     steps: {
       ...advancedStart("firstCheck", "床に倒れており、胸が規則的に動いていません。"),
@@ -918,8 +920,8 @@ var CASES = [
       }),
       poison: scene("wideqrs", "三環系抗うつ薬で心臓の電気の通り道がふさがれた疑いがあります。圧迫は続いています。",
         "看護師「救急カートに炭酸水素ナトリウムがあります。別の職員が電話できます」", [
-        instruction("炭酸水素ナトリウムを検討、中毒情報センターに相談",
-          "薬の名前、空き袋、波形を伝えます。炭酸水素ナトリウムの使い方を圧迫と並行して確認します。", "followup"),
+        instruction("炭酸水素ナトリウムを静注。中毒の相談と搬送先へ連絡",
+          "三環系による重い心臓の中毒が強く疑われるので、蘇生と並行して炭酸水素ナトリウムを入れます（量は施設の手順で確認）。別の職員が中毒110番と搬送先に、薬の名前・空き袋・波形を伝えます。", "followup"),
         mistake("血液ガスの結果が返るまで、中毒の相談は待って", "薬と心電図に手がかりがあるため、採血結果を待たずに相談します。"),
         mistake("心停止で炭酸水素ナトリウムは使わないと決めて", "一律には使いませんが、三環系による重い心臓の中毒では例外として検討します。"),
         mistake("薬の量がわかるまで圧迫を止めて、袋を数えて", "袋の確認は別の人に頼み、圧迫を続けます。", 5, "胸骨圧迫が中断しました。", true)
@@ -943,8 +945,8 @@ var CASES = [
     steps: {
       lower: scene("off", "首が締まった状態の患者を見つけました。近くの看護師2人に声をかけられます。",
         "看護師「足元と周囲を見て、体を支えられます」", [
-        instruction("安全を確かめ、皆で支えて下ろして",
-          "周囲の安全を確認し、複数人で体を支えて静かに下ろし、床で仰向けにしました。"),
+        instruction("安全を確かめ、皆で支えて首の圧迫を解き、下ろして",
+          "周囲の安全を確かめ、体を支えながら首の圧迫を解いて静かに下ろし、床で仰向けにしました。"),
         mistake("私一人で下ろすから、二人は詰所へ", "落下やけがを防ぐため、患者の体を複数人で支えます。"),
         mistake("首の保護具が届くまで、この状態で待って", "周囲の安全を確かめて体を支えて下ろし、呼吸を確認します。"),
         mistake("まずほかの患者を全員移してから近づいて", "目に触れない配慮を別の職員に頼み、救命を急ぎます。")
@@ -998,7 +1000,7 @@ var CASES = [
       decision: scene("artifact", "本人の最新の記録に、今の状況で心肺蘇生を希望しない意向が記されています。",
         "家族は本人から同じ希望を聞いています。担当医を含むチームで適用できることを確認し、施設の手順に沿って判断できます。", [
         instruction("本人の意向を共有し、手順に沿って看取りへ",
-          "家族とチームで確認し、施設の手順に沿って圧迫を終えます。時刻と確認内容を記録し、そばで見守ります。", "comfort"),
+          "家族とチームで確認し、施設の手順に沿って圧迫を終えます。すでに呼んだ救急隊にも意向の記録と判断の経緯を伝え、時刻と確認内容を記録して、そばで見守ります。", "comfort"),
         mistake("書類があるので、共有を待たず一人で終了して", "意向が今の状況に当てはまることをチームで確認し、施設の手順に沿って共有します。"),
         mistake("家族の返答だけで決めて、本人の書類は閉じて", "判断の軸は本人の意向です。記録の内容を家族とチームで共有します。"),
         mistake("本人の意向とチームでの確認にかかわらず、必ず圧迫を続けて", "この場面では本人の意向とその適用を確認できています。施設の手順に沿って判断します。")
@@ -1023,10 +1025,61 @@ var CASES = [
       ...noShockCycle("pea")
     }
   },
-  draftCase({id: 9, place: "老健", title: "夜に転倒し、頭を打った", person: "入所者",
-    preview: "血が固まりにくくなる薬を使っています。転倒してから返事が遅くなっています。", firstRhythm: "sinus"},
-    "off", "呼吸と脈はあります。受け答えがいつもより遅いです。", "介護職員が転倒を目撃しました。", "呼吸と意識を見て、救急要請を",
-    "救急隊に伝える情報を集めます。", "薬の一覧と転倒時刻を確認できます。", "意識の変化と薬、転倒の時刻を伝えて"),
+  {
+    // 12-10 書き直し：当直医がその場にいるので、まず診察してから搬送を決める流れにした。
+    id: 9, level: "bls", place: "老健", title: "夜に転倒し、頭を打った", person: "84歳・入所者",
+    ready: true, start: "exam", firstRhythm: "sinus", eta: 600, aedDelay: 0,
+    preview: "併設の老健で、入所者が転んで頭を打ったと呼ばれました。血が固まりにくくなる薬を飲んでいます。",
+    staff: "当直医として併設の老健にいます。看護職員と介護職員がそばにいます。",
+    crew: careStaff, gear: ["血圧計", "パルスオキシメーター", "血糖測定器", "ペンライト"],
+    missing: "この施設では頭部CTは撮れません。", witnessed: true,
+    witness: "居室の前で、後ろ向きに転んで後頭部を床に打つのを介護職員が目撃",
+    dn: "心肺蘇生についての意向は今回の判断に関係しない",
+    possibleCause: "頭を打ったあとの頭の中の出血（頭蓋内出血）を否定できていない",
+    takeaway: "頭を打ったら、当直医がその場で意識・瞳孔・手足の動き・バイタルを診ます。血が固まりにくくなる薬を飲んでいて意識の変化があれば、頭部CTのできる病院へ急いで搬送し、待つ間も時刻つきで経過を見ます。",
+    details: [
+      "まず診察：意識の程度（JCS）、瞳孔の大きさと左右差、手足の麻痺、血圧・脈・酸素の値、血糖。首の痛みがあれば首を動かさずに扱います。",
+      "抗凝固薬（血が固まりにくくなる薬）を飲んでいる高齢者の頭部打撲で、意識がいつもと違うときは、頭部CTで出血を確かめます。麻痺がなくても様子見にしません。",
+      "搬送を待つ間に悪くなることがあります。意識・瞳孔・血圧を時刻つきで記録し、受傷時刻・薬の名前と最後に飲んだ時刻と一緒に引き継ぎます。"
+    ],
+    steps: {
+      exam: scene("sinus", "床に座り込んでいます。呼吸と脈はあり、受け答えがいつもより遅いです。",
+        "山田「2時10分ごろ、後ろに転んで頭の後ろを床に打ったそうです」", [
+        instruction("山田さん、血圧と酸素と血糖を。私は意識と瞳孔、手足を診る",
+          "名前は言えますが、日付があいまいです（JCS 1桁）。瞳孔の左右差と手足の麻痺はありません。首の痛みはありませんが、首は大きく動かさずに扱います。血圧162/88、脈76、酸素97%、血糖128。後頭部に小さなこぶがあります。"),
+        mistake("伊藤さん、すぐ119番を。診察は救急隊に任せて",
+          "当直医がその場にいます。まず自分で診察して、どれだけ急ぐかと搬送先を判断します。"),
+        mistake("山田さん、歩いて居室のベッドに戻ってもらって",
+          "頭を打って受け答えが変わった人を、診察の前に歩かせません。首の痛みも確かめてから動かします。")
+      ], "decide"),
+      decide: scene("sinus", "意識はJCS 1桁。瞳孔の左右差と麻痺はありません。血圧162/88、酸素97%、血糖128です。",
+        "山田「薬の一覧では、アピキサバン（血が固まりにくくなる薬）を朝夕に飲んでいます」", [
+        instruction("頭部CTが要る。伊藤さん119番を、私は受け入れ先に連絡する",
+          "血が固まりにくくなる薬を飲んでいる高齢者が頭を打ち、意識がいつもと違います。頭の中の出血を確かめるため、CTのできる病院へ急いで搬送します。"),
+        mistake("麻痺がないので、朝まで2時間ごとに様子を見て",
+          "麻痺がなくても、この薬を飲んでいて意識の変化があれば、出血があとから広がることがあります。朝まで待たずにCTを受けられる所へ送ります。"),
+        mistake("アピキサバンを今夜から止めて、様子を見て",
+          "薬を止めても、今起きているかもしれない出血は分かりません。まず頭部CTで出血の有無を確かめます。")
+      ], "watch"),
+      watch: scene("sinus", "救急隊を待っています。受け入れ先は決まりました。",
+        "山田「さっきより、返事が少し遅い気がします」", [
+        instruction("私がすぐ診直す。悪化なら救急隊と受け入れ先に伝えて",
+          "医師がすぐ意識・瞳孔・手足・呼吸を診直します。悪くなっていれば救急隊と受け入れ先に知らせ、その後も時刻つきで見続けます。吐いたときは首に気をつけて横向きにします。"),
+        mistake("数分ごとの記録を続けて、救急隊が来たら伝えて",
+          "返事が遅くなったのは悪化のしるしかもしれません。記録を待たず、医師がすぐ診直します。"),
+        mistake("眠そうなので、救急隊が来るまで寝かせておいて",
+          "眠気そのものが意識の悪化のことがあります。すぐ診直し、声をかけて意識を確かめ続けます。")
+      ], "report"),
+      report: scene("sinus", "救急隊が到着しました。", "救急隊「経過を教えてください」", [
+        instruction("2時10分に転倒、後頭部を打撲。返事が遅く、アピキサバンは夜8時に内服",
+          "分かりました。受傷の時刻、意識の推移、アピキサバンを最後に飲んだ時刻を搬送先に伝えます。"),
+        mistake("頭を打ちました。詳しいことは病院で聞いてください",
+          "受傷時刻・意識の推移・血が固まりにくくなる薬は、搬送先がCTと治療を急ぐかを決める情報です。"),
+        mistake("薬のことは、病院で調べてもらってください",
+          "血が固まりにくくなる薬の名前と最後に飲んだ時刻は、出血の治療に直結します。その場で伝えます。")
+      ], "handoff")
+    }
+  },
   {
     ...wardBLS, id: 10, start: "entry", firstRhythm: "pea", person: "成人",
     title: "保護室でうつぶせのまま動かない",
@@ -1067,7 +1120,7 @@ var CASES = [
 ].sort((a, b) => a.id - b.id).map(c => {
   // 指示を選ぶ場面と、時刻で進む待機を分ける。
   const entries = Object.entries(c.steps);
-  return {level: c.id === 6 ? "bls" : c.id === 9 ? null : "acls", ...c,
+  return {level: c.id === 6 ? "bls" : "acls", ...c,
     steps: Object.fromEntries(entries.filter(([, step]) => !step.wait)),
     waits: Object.fromEntries(entries.filter(([, step]) => step.wait))
   };
@@ -1767,7 +1820,7 @@ const MANGA = {
   "_用語": "「胸骨圧迫」は最初だけ「心臓マッサージ（心マ・胸骨圧迫）」、以降は「心マ（胸骨圧迫）」。「圧迫」だけでは使わない（圧迫止血と紛れる）。AEDの音声の引用（「胸骨圧迫を始めてください」）は機械の言葉なのでそのまま。しゃくり上げる呼吸は「下顎呼吸」。2026-12-03 利用者の指定"
 };
 
-const AVAILABLE_ART = new Set(["01-1", "01-2", "01-3", "01-4", "01-5", "01-6", "02-1", "02-2", "02-3", "02-4", "02-5", "02-6", "03-1", "03-2", "03-3", "03-4", "03-5", "03-6", "04-1", "04-2", "04-3", "04-4", "04-5", "04-6", "05-1", "05-2", "05-3", "05-4", "06-1", "06-2", "06-3", "06-4", "07-1", "07-2", "07-3", "07-4", "08-1", "08-2", "08-3", "08-4", "09-1", "09-2", "09-3", "09-4", "09-5", "10-1", "10-2", "10-3", "10-4", "10-5", "10-6", "11-1", "11-2", "11-3", "11-4", "12-1", "12-2", "12-3", "12-4", "13-1", "13-2", "13-3", "13-4", "13-5", "13-6", "14-1", "15-1", "15-2", "15-3", "15-4", "16-1", "16-2", "16-3", "16-4", "17-1", "17-2", "17-3", "17-4", "17-5", "17-6", "18-1", "18-2", "18-3", "19-1", "19-2", "19-3", "19-4", "20-1", "20-2", "20-3", "20-4", "21-1", "22-1", "22-2", "22-3", "22-4", "22-5", "22-6", "23-1", "23-2", "23-3", "23-4", "23-5", "23-6", "24-1", "24-2", "24-3", "24-4", "25-1", "25-2", "25-3", "25-4", "26-1", "26-2", "26-3", "26-4", "26-5", "26-6", "27-1", "27-2", "27-3", "27-4", "27-5", "27-6", "28-1", "28-2", "28-3", "28-4", "28-5", "29-1", "29-2", "29-3", "29-4", "30-1", "30-2", "30-3", "31-1", "31-2", "31-3", "31-4", "31-5", "31-6", "32-1", "32-2", "32-3", "32-4", "33-1", "33-2", "33-3", "33-4", "34-1", "34-2", "34-3", "34-4", "35-1", "35-2", "35-3", "35-4", "35-5", "35-6", "36-1", "36-2", "36-3", "36-4", "36-5", "36-6", "37-1", "37-2", "37-3", "37-4", "37-5", "37-6", "38-1", "38-2", "38-3", "38-4", "38-5", "38-6", "39-1", "39-2", "39-3", "39-4", "39-5", "39-6", "40-1", "40-2", "40-3", "40-4", "40-5", "40-6", "41-1", "41-2", "41-3", "41-4", "41-5", "41-6", "42-1", "42-2", "42-3", "42-4", "42-5", "42-6", "43-1", "43-2", "43-3", "43-4", "43-5", "43-6", "44-1", "44-2", "44-3", "44-4", "44-5", "44-6", "45-1", "45-2", "45-3", "45-4", "45-5", "45-6", "46-1", "46-2", "46-3", "46-4", "46-5", "46-6", "47-1", "47-2", "47-3", "47-4", "47-5", "47-6", "48-1", "48-2", "48-3", "48-4", "48-5", "49-1", "49-2", "49-3", "49-4", "50-1", "50-2", "50-3", "50-4", "51-1", "51-2", "51-3", "51-4", "51-5", "51-6", "52-1", "52-2", "52-3", "52-4", "52-5", "52-6", "53-1", "53-2", "53-3", "53-4", "53-5", "53-6", "54-1", "54-2", "54-3", "54-4", "54-5", "54-6", "manga/acls-1-antiarrhythmic", "manga/acls-1-cause", "manga/acls-1-firstCheck", "manga/acls-1-firstResume", "manga/acls-1-firstShock", "manga/acls-1-fourthResume", "manga/acls-1-fourthShock", "manga/acls-1-handoff", "manga/acls-1-pads", "manga/acls-1-post", "manga/acls-1-pulse", "manga/acls-1-repeatCheck", "manga/acls-1-repeatDrug", "manga/acls-1-secondResume", "manga/acls-1-secondShock", "manga/acls-1-team", "manga/acls-1-thirdResume", "manga/acls-1-thirdShock", "manga/acls-1-vein", "manga/acls-3-breathing", "manga/acls-3-call", "manga/acls-3-cause", "manga/acls-3-firstCheck", "manga/acls-3-handoff", "manga/acls-3-marrow", "manga/acls-3-notify", "manga/acls-3-pads", "manga/acls-3-repeatDrug", "manga/acls-3-response", "manga/acls-3-start", "manga/acls-3-team", "manga/acls-3-vein", "manga/acls-4-breathing", "manga/acls-4-call", "manga/acls-4-cause", "manga/acls-4-firstCheck", "manga/acls-4-firstResume", "manga/acls-4-firstShock", "manga/acls-4-handoff", "manga/acls-4-pads", "manga/acls-4-qtCare", "manga/acls-4-repeatCheck", "manga/acls-4-repeatDrug", "manga/acls-4-response", "manga/acls-4-secondResume", "manga/acls-4-secondShock", "manga/acls-4-start", "manga/acls-4-team", "manga/acls-4-vein", "manga/acls-5-breathing", "manga/acls-5-call", "manga/acls-5-cause", "manga/acls-5-firstCheck", "manga/acls-5-handoff", "manga/acls-5-pads", "manga/acls-5-poison", "manga/acls-5-repeatDrug", "manga/acls-5-response", "manga/acls-5-start", "manga/acls-5-team", "manga/acls-5-vein", "manga/acls-8-breathing", "manga/acls-8-call", "manga/acls-8-decision", "manga/acls-8-firstCheck", "manga/acls-8-handoff", "manga/acls-8-pads", "manga/acls-8-records", "manga/acls-8-repeatDrug", "manga/acls-8-response", "manga/acls-8-start", "manga/acls-8-team", "manga/acls-8-unclearPads", "manga/acls-8-vein", "manga/bls-1-handoff", "manga/bls-1-pulse", "manga/bls-1-team", "manga/bls-10-breathing", "manga/bls-10-call", "manga/bls-10-entry", "manga/bls-10-firstCheck", "manga/bls-10-firstCheckResult", "manga/bls-10-handoff", "manga/bls-10-pads", "manga/bls-10-pulse", "manga/bls-10-response", "manga/bls-10-secondCheck", "manga/bls-10-secondCheckResult", "manga/bls-10-start", "manga/bls-10-team", "manga/bls-10-turn", "manga/bls-2-cough", "manga/bls-2-cycleCheck", "manga/bls-2-cycleCheckResult", "manga/bls-2-firstCheck", "manga/bls-2-firstCheckResult", "manga/bls-2-handoff", "manga/bls-2-mouth", "manga/bls-2-pads", "manga/bls-2-secondCheck", "manga/bls-2-secondCheckResult", "manga/bls-2-start", "manga/bls-2-team", "manga/bls-6-breathing", "manga/bls-6-call", "manga/bls-6-cycleCheck", "manga/bls-6-cycleCheckResult", "manga/bls-6-firstCheck", "manga/bls-6-firstCheckResult", "manga/bls-6-handoff", "manga/bls-6-lower", "manga/bls-6-pads", "manga/bls-6-privacy", "manga/bls-6-response", "manga/bls-6-secondCheck", "manga/bls-6-secondCheckResult", "manga/bls-6-start", "manga/bls-6-team", "manga/bls-7-breathing", "manga/bls-7-call", "manga/bls-7-cause", "manga/bls-7-cycleCheck", "manga/bls-7-cycleCheckResult", "manga/bls-7-firstCheck", "manga/bls-7-firstCheckResult", "manga/bls-7-handoff", "manga/bls-7-mouth", "manga/bls-7-pads", "manga/bls-7-response", "manga/bls-7-secondCheck", "manga/bls-7-secondCheckResult", "manga/bls-7-start", "manga/bls-7-team", "manga/bls-9-first", "manga/bls-9-handoff", "manga/bls-9-second", "manga/m01-0", "manga/m01-1", "manga/m01-2", "manga/m01-3", "manga/m02-0", "manga/m02-1", "manga/m02-2", "manga/m02-3", "manga/m03-0a", "manga/m03-0b", "manga/m03-1", "manga/m03-2", "manga/m03-3", "manga/m04-0", "manga/m04-1", "manga/m04-2", "manga/m04-3", "manga/m05-0", "manga/m05-1", "manga/m05-2", "manga/m05-3", "manga/m06-0", "manga/m06-1", "manga/m06-2", "manga/m06-3", "manga/m07-0", "manga/m07-1", "manga/m07-2", "manga/m07-3", "manga/m08-0", "manga/m08-1", "manga/m08-2", "manga/m08-3", "manga/m09-0", "manga/m09-1", "manga/m09-2", "manga/m09-3", "manga/m10-0", "manga/m10-1", "manga/m10-2", "manga/m10-3", "manga/m11-0", "manga/m11-1", "manga/m11-2", "manga/m11-3", "manga/m12-0", "manga/p-suzuki-1", "manga/p-suzuki-2", "manga/p-tanaka-1", "manga/p-tanaka-2", "manga/p-tanaka2-1", "manga/p-tanaka2-2"]);
+const AVAILABLE_ART = new Set(["01-1", "01-2", "01-3", "01-4", "01-5", "01-6", "02-1", "02-2", "02-3", "02-4", "02-5", "02-6", "03-1", "03-2", "03-3", "03-4", "03-5", "03-6", "04-1", "04-2", "04-3", "04-4", "04-5", "04-6", "05-1", "05-2", "05-3", "05-4", "06-1", "06-2", "06-3", "06-4", "07-1", "07-2", "07-3", "07-4", "08-1", "08-2", "08-3", "08-4", "09-1", "09-2", "09-3", "09-4", "09-5", "10-1", "10-2", "10-3", "10-4", "10-5", "10-6", "11-1", "11-2", "11-3", "11-4", "12-1", "12-2", "12-3", "12-4", "13-1", "13-2", "13-3", "13-4", "13-5", "13-6", "14-1", "15-1", "15-2", "15-3", "15-4", "16-1", "16-2", "16-3", "16-4", "17-1", "17-2", "17-3", "17-4", "17-5", "17-6", "18-1", "18-2", "18-3", "19-1", "19-2", "19-3", "19-4", "20-1", "20-2", "20-3", "20-4", "21-1", "22-1", "22-2", "22-3", "22-4", "22-5", "22-6", "23-1", "23-2", "23-3", "23-4", "23-5", "23-6", "24-1", "24-2", "24-3", "24-4", "25-1", "25-2", "25-3", "25-4", "26-1", "26-2", "26-3", "26-4", "26-5", "26-6", "27-1", "27-2", "27-3", "27-4", "27-5", "27-6", "28-1", "28-2", "28-3", "28-4", "28-5", "29-1", "29-2", "29-3", "29-4", "30-1", "30-2", "30-3", "31-1", "31-2", "31-3", "31-4", "31-5", "31-6", "32-1", "32-2", "32-3", "32-4", "33-1", "33-2", "33-3", "33-4", "34-1", "34-2", "34-3", "34-4", "35-1", "35-2", "35-3", "35-4", "35-5", "35-6", "36-1", "36-2", "36-3", "36-4", "36-5", "36-6", "37-1", "37-2", "37-3", "37-4", "37-5", "37-6", "38-1", "38-2", "38-3", "38-4", "38-5", "38-6", "39-1", "39-2", "39-3", "39-4", "39-5", "39-6", "40-1", "40-2", "40-3", "40-4", "40-5", "40-6", "41-1", "41-2", "41-3", "41-4", "41-5", "41-6", "42-1", "42-2", "42-3", "42-4", "42-5", "42-6", "43-1", "43-2", "43-3", "43-4", "43-5", "43-6", "44-1", "44-2", "44-3", "44-4", "44-5", "44-6", "45-1", "45-2", "45-3", "45-4", "45-5", "45-6", "46-1", "46-2", "46-3", "46-4", "46-5", "46-6", "47-1", "47-2", "47-3", "47-4", "47-5", "47-6", "48-1", "48-2", "48-3", "48-4", "48-5", "49-1", "49-2", "49-3", "49-4", "50-1", "50-2", "50-3", "50-4", "51-1", "51-2", "51-3", "51-4", "51-5", "51-6", "52-1", "52-2", "52-3", "52-4", "52-5", "52-6", "53-1", "53-2", "53-3", "53-4", "53-5", "53-6", "54-1", "54-2", "54-3", "54-4", "54-5", "54-6", "manga/acls-1-antiarrhythmic", "manga/acls-1-breathing", "manga/acls-1-call", "manga/acls-1-cause", "manga/acls-1-firstCheck", "manga/acls-1-firstCheck-after", "manga/acls-1-firstResume", "manga/acls-1-firstResume-after", "manga/acls-1-firstShock", "manga/acls-1-fourthResume", "manga/acls-1-fourthResume-after", "manga/acls-1-fourthShock", "manga/acls-1-handoff", "manga/acls-1-pads", "manga/acls-1-pads-after", "manga/acls-1-post", "manga/acls-1-post-after", "manga/acls-1-pulse", "manga/acls-1-repeatCheck", "manga/acls-1-repeatCheck-after", "manga/acls-1-repeatDrug", "manga/acls-1-response", "manga/acls-1-response-after", "manga/acls-1-secondResume", "manga/acls-1-secondResume-after", "manga/acls-1-secondShock", "manga/acls-1-team", "manga/acls-1-thirdResume", "manga/acls-1-thirdResume-after", "manga/acls-1-thirdShock", "manga/acls-1-thirdShock-after", "manga/acls-1-vein", "manga/acls-3-breathing", "manga/acls-3-breathing-after", "manga/acls-3-call", "manga/acls-3-cause", "manga/acls-3-firstCheck", "manga/acls-3-firstCheck-after", "manga/acls-3-handoff", "manga/acls-3-marrow", "manga/acls-3-notify", "manga/acls-3-pads", "manga/acls-3-pads-after", "manga/acls-3-repeatDrug", "manga/acls-3-response", "manga/acls-3-response-after", "manga/acls-3-start", "manga/acls-3-start-after", "manga/acls-3-team", "manga/acls-3-team-after", "manga/acls-3-vein", "manga/acls-3-vein-after", "manga/acls-4-breathing", "manga/acls-4-breathing-after", "manga/acls-4-call", "manga/acls-4-cause", "manga/acls-4-firstCheck", "manga/acls-4-firstCheck-after", "manga/acls-4-firstResume", "manga/acls-4-firstResume-after", "manga/acls-4-firstShock", "manga/acls-4-handoff", "manga/acls-4-pads", "manga/acls-4-pads-after", "manga/acls-4-qtCare", "manga/acls-4-repeatCheck", "manga/acls-4-repeatCheck-after", "manga/acls-4-repeatDrug", "manga/acls-4-repeatDrug-after", "manga/acls-4-response", "manga/acls-4-response-after", "manga/acls-4-secondResume", "manga/acls-4-secondResume-after", "manga/acls-4-secondShock", "manga/acls-4-secondShock-after", "manga/acls-4-start", "manga/acls-4-start-after", "manga/acls-4-team", "manga/acls-4-team-after", "manga/acls-4-vein", "manga/acls-4-vein-after", "manga/acls-5-breathing", "manga/acls-5-breathing-after", "manga/acls-5-call", "manga/acls-5-call-after", "manga/acls-5-cause", "manga/acls-5-firstCheck", "manga/acls-5-firstCheck-after", "manga/acls-5-handoff", "manga/acls-5-pads", "manga/acls-5-pads-after", "manga/acls-5-poison", "manga/acls-5-poison-after", "manga/acls-5-repeatDrug", "manga/acls-5-repeatDrug-after", "manga/acls-5-response", "manga/acls-5-response-after", "manga/acls-5-start", "manga/acls-5-start-after", "manga/acls-5-team", "manga/acls-5-team-after", "manga/acls-5-vein", "manga/acls-5-vein-after", "manga/acls-8-breathing", "manga/acls-8-breathing-after", "manga/acls-8-call", "manga/acls-8-call-after", "manga/acls-8-decision", "manga/acls-8-firstCheck", "manga/acls-8-handoff", "manga/acls-8-pads", "manga/acls-8-pads-after", "manga/acls-8-records", "manga/acls-8-repeatDrug", "manga/acls-8-response", "manga/acls-8-response-after", "manga/acls-8-start", "manga/acls-8-start-after", "manga/acls-8-team", "manga/acls-8-unclearPads", "manga/acls-8-vein", "manga/bls-1-handoff", "manga/bls-1-pulse", "manga/bls-1-team", "manga/bls-10-breathing", "manga/bls-10-breathing-after", "manga/bls-10-call", "manga/bls-10-entry", "manga/bls-10-firstCheck", "manga/bls-10-firstCheckResult", "manga/bls-10-firstCheckResult-after", "manga/bls-10-handoff", "manga/bls-10-pads", "manga/bls-10-pads-after", "manga/bls-10-pulse", "manga/bls-10-pulse-after", "manga/bls-10-response", "manga/bls-10-response-after", "manga/bls-10-secondCheck", "manga/bls-10-secondCheckResult", "manga/bls-10-secondCheckResult-after", "manga/bls-10-start", "manga/bls-10-start-after", "manga/bls-10-team", "manga/bls-10-turn", "manga/bls-2-cough", "manga/bls-2-cycleCheck", "manga/bls-2-cycleCheckResult", "manga/bls-2-cycleCheckResult-after", "manga/bls-2-firstCheck", "manga/bls-2-firstCheckResult", "manga/bls-2-firstCheckResult-after", "manga/bls-2-handoff", "manga/bls-2-mouth", "manga/bls-2-pads", "manga/bls-2-pads-after", "manga/bls-2-secondCheck", "manga/bls-2-secondCheckResult", "manga/bls-2-secondCheckResult-after", "manga/bls-2-start", "manga/bls-2-start-after", "manga/bls-2-team", "manga/bls-2-team-after", "manga/bls-6-breathing", "manga/bls-6-breathing-after", "manga/bls-6-call", "manga/bls-6-call-after", "manga/bls-6-cycleCheck", "manga/bls-6-cycleCheckResult", "manga/bls-6-cycleCheckResult-after", "manga/bls-6-firstCheck", "manga/bls-6-firstCheckResult", "manga/bls-6-firstCheckResult-after", "manga/bls-6-handoff", "manga/bls-6-lower", "manga/bls-6-pads", "manga/bls-6-pads-after", "manga/bls-6-privacy", "manga/bls-6-response", "manga/bls-6-response-after", "manga/bls-6-secondCheck", "manga/bls-6-secondCheckResult", "manga/bls-6-secondCheckResult-after", "manga/bls-6-start", "manga/bls-6-start-after", "manga/bls-6-team", "manga/bls-6-team-after", "manga/bls-7-breathing", "manga/bls-7-call", "manga/bls-7-cause", "manga/bls-7-cycleCheck", "manga/bls-7-cycleCheckResult", "manga/bls-7-cycleCheckResult-after", "manga/bls-7-firstCheck", "manga/bls-7-firstCheckResult", "manga/bls-7-firstCheckResult-after", "manga/bls-7-handoff", "manga/bls-7-mouth", "manga/bls-7-mouth-after", "manga/bls-7-pads", "manga/bls-7-pads-after", "manga/bls-7-response", "manga/bls-7-response-after", "manga/bls-7-secondCheck", "manga/bls-7-secondCheckResult", "manga/bls-7-secondCheckResult-after", "manga/bls-7-start", "manga/bls-7-team", "manga/bls-9-decide", "manga/bls-9-decide-after", "manga/bls-9-exam", "manga/bls-9-first", "manga/bls-9-handoff", "manga/bls-9-report", "manga/bls-9-second", "manga/bls-9-watch", "manga/m01-0", "manga/m01-0-after", "manga/m01-1", "manga/m01-2", "manga/m01-3", "manga/m02-0", "manga/m02-1", "manga/m02-2", "manga/m02-3", "manga/m03-0a", "manga/m03-0b", "manga/m03-1", "manga/m03-2", "manga/m03-3", "manga/m04-0", "manga/m04-1", "manga/m04-2", "manga/m04-3", "manga/m05-0", "manga/m05-1", "manga/m05-2", "manga/m05-3", "manga/m06-0", "manga/m06-1", "manga/m06-2", "manga/m06-3", "manga/m07-0", "manga/m07-1", "manga/m07-2", "manga/m07-3", "manga/m08-0", "manga/m08-1", "manga/m08-2", "manga/m08-3", "manga/m09-0", "manga/m09-1", "manga/m09-2", "manga/m09-3", "manga/m10-0", "manga/m10-1", "manga/m10-2", "manga/m10-3", "manga/m11-0", "manga/m11-1", "manga/m11-2", "manga/m11-3", "manga/m12-0", "manga/p-suzuki-1", "manga/p-suzuki-2", "manga/p-tanaka-1", "manga/p-tanaka-2", "manga/p-tanaka2-1", "manga/p-tanaka2-2", "manga/r01-1", "manga/r02-1", "manga/r03-1", "manga/r04-1", "manga/r05-1", "manga/r06-1", "manga/r07-1", "manga/r08-1", "manga/r09-1", "manga/r10-1", "manga/r11-1", "manga/r12-1", "manga/r13-1", "manga/r15-1", "manga/r16-1", "manga/r19-1", "manga/r20-1", "manga/r25-1", "manga/r27-1", "manga/r32-1", "manga/r33-1", "manga/r34-1", "manga/r35-1", "manga/r36-1", "manga/r37-1", "manga/r38-1", "manga/r39-1", "manga/r40-1", "manga/r41-1", "manga/r42-1", "manga/r43-1", "manga/r44-1", "manga/r45-1", "manga/r46-1", "manga/r47-1", "manga/r48-1", "manga/r49-1", "manga/r50-1", "manga/r51-1", "manga/r52-1", "manga/r53-1", "manga/r54-1"]);
 
 // 元の症例から、次の指示として迷いやすい二つを残す。
 // 下の番号は旧 data.js の選択肢の位置。正答と解説は元の症例から引き継ぐ。
@@ -1792,27 +1845,27 @@ function roleFor(c, key, effect) {
 
 // 元の選択肢用の絵から、当該症例と処置が合う描写だけを結果に使う。
 const outcomeArt = {
-  "bls-1": {response:"01-1", call:"02-1", breathing:"03-1", start:"04-1", pads:"05-1",
-    clear:"06-1", shock:"07-1", resume:"08-1", pulse:"09-1", team:"10-1"},
-  "bls-2": {cough:"11-1", choking:"12-1", mouth:"13-1"},
-  "bls-6": {lower:"15-1", privacy:"16-1"},
-  "bls-7": {start:"54-1", cause:"47-1", team:"52-1"},
-  "bls-10": {entry:"19-1", turn:"20-1", team:"53-1"},
-  "acls-1": {call:"35-1", breathing:"36-1", start:"37-1", vein:"38-1",
-    firstDrug:"39-1", epi:"40-1", antiarrhythmic:"25-1", cause:"43-1", pulse:"48-1", team:"51-1"},
-  "acls-3": {marrow:"27-1", firstDrug:"41-1", epi:"42-1", cause:"44-1"},
-  "acls-4": {shock:"49-1", cause:"45-1", qtCare:"50-1"},
-  "acls-5": {cause:"46-1"},
-  "acls-8": {records:"32-1", unclear:"34-1", decision:"33-1"}
+  "bls-1": {response:"manga/r01-1", call:"manga/r02-1", breathing:"manga/r03-1", start:"manga/r04-1", pads:"manga/r05-1",
+    clear:"manga/r06-1", shock:"manga/r07-1", resume:"manga/r08-1", pulse:"manga/r09-1", team:"manga/r10-1"},
+  "bls-2": {cough:"manga/r11-1", choking:"manga/r12-1", mouth:"manga/r13-1"},
+  "bls-6": {lower:"manga/r15-1", privacy:"manga/r16-1"},
+  "bls-7": {start:"manga/r54-1", cause:"manga/r47-1", team:"manga/r52-1"},
+  "bls-10": {entry:"manga/r19-1", turn:"manga/r20-1", team:"manga/r53-1"},
+  "acls-1": {call:"manga/r35-1", breathing:"manga/r36-1", start:"manga/r37-1", vein:"manga/r38-1",
+    firstDrug:"manga/r39-1", epi:"manga/r40-1", antiarrhythmic:"manga/r25-1", cause:"manga/r43-1", pulse:"manga/r48-1", team:"manga/r51-1"},
+  "acls-3": {marrow:"manga/r27-1", firstDrug:"manga/r41-1", epi:"manga/r42-1", cause:"manga/r44-1"},
+  "acls-4": {shock:"manga/r49-1", cause:"manga/r45-1", qtCare:"manga/r50-1"},
+  "acls-5": {cause:"manga/r46-1"},
+  "acls-8": {records:"manga/r32-1", unclear:"manga/r34-1", decision:"manga/r33-1"}
 };
 
 // 出題に使う絵には、まだ行っていない処置を描かない。
 const questionArt = {
   "bls-1": {response:"manga/m01-0", call:"manga/m02-0", breathing:"manga/m03-0b",
-    start:"03-1", pads:"manga/m05-0", clear:"06-1", shock:"manga/m07-0", resume:"manga/m08-0"},
-  "bls-2": {choking:"11-1"},
-  "acls-1": {response:"manga/m01-0", call:"manga/m02-0", breathing:"manga/m03-0b", start:"36-1"},
-  "acls-8": {unclear:"32-1"}
+    start:"manga/r03-1", pads:"manga/m05-0", clear:"manga/r06-1", shock:"manga/m07-0", resume:"manga/m08-0"},
+  "bls-2": {choking:"manga/r11-1"},
+  "acls-1": {start:"manga/r36-1"},
+  "acls-8": {unclear:"manga/r32-1"}
 };
 
 function speech(text, defaultSpeaker) {
@@ -1833,12 +1886,6 @@ function leaderChoice(c, key, s, raw, index) {
   if (index === 0 && key === "team" && c.id === 8) text = "玄関へ、救急隊をここに案内して";
   if (index === 0 && key === "cough") text = "咳を続けて。佐藤さん、そばで見ていて";
   if (index === 0 && base.effect === "resume") text = (c.place === "老健" ? "山田" : "佐藤") + "さん、すぐ胸骨圧迫を再開して";
-  if (key === "first" && c.id === 9) {
-    text = ["山田さん、呼吸と意識を見て。伊藤さん、119番を", "山田さん、まず血圧を測って。結果が出たら搬送を相談", "山田さん、看護室に移してから、詳しく意識を調べて"][index];
-  }
-  if (key === "second" && c.id === 9) {
-    text = ["伊藤さん、意識の変化と薬、転倒の時刻を伝えて", "伊藤さん、先に頭の傷だけ伝えて。薬は先方に調べてもらって", "伊藤さん、転倒前の状態は省いて、今の受け答えだけ伝えて"][index];
-  }
   if (role && !text.includes("さん") && c.id !== 9 && key !== "lower") text = role + "さん、" + text;
   if (key === "cough" && index === 3) text = "佐藤さん、口を開けてもらって、指で奥まで探して";
   if (key === "choking" && index === 1) text = "田中さん、119番とAEDを。佐藤さん、座ったままで咳を促し続けて";
@@ -1853,16 +1900,6 @@ function leaderChoice(c, key, s, raw, index) {
   if (index === 0 && key === "start") lesson = "胸骨の下半分を1分に100〜120回の速さで、約5cm沈むまで押し、6cmを超えないようにします。";
   if (index === 0 && key === "choking") lesson = "背中を5回たたく方法と、腹を5回突き上げる方法を交互に。反応がなくなったら胸骨圧迫から始めます。";
   if (key === "qtCare" && index === 1) text = "佐藤さん、原因薬は続けて、硫酸マグネシウムだけ準備して";
-  if (key === "first" && c.id === 9) lesson = [
-    "呼吸と意識を続けて観察し、救急要請を並行して行います。",
-    "頭部打撲後に意識の変化があります。血圧の結果を待たずに救急要請します。",
-    "まずその場で呼吸と意識を見て、必要な連絡をします。移動で初動を遅らせません。"
-  ][index];
-  if (key === "second" && c.id === 9) lesson = [
-    "転倒時刻、意識の変化、血が固まりにくくなる薬を伝え、救急隊に観察を引き継ぎます。",
-    "血が固まりにくくなる薬は、受傷後の出血を評価するために必要な情報です。",
-    "いつもとの違いとその推移を伝えると、救急隊が受傷後の変化を判断できます。"
-  ][index];
   return {...raw, text, lesson};
 }
 
@@ -1895,11 +1932,12 @@ function convertScene(c, key, s) {
   if (c.id === 7 && ["response", "call", "breathing", "start"].includes(key)) draw += " 当直医は別室から通話中。コマは施設側。";
   if (c.id === 5 && key === "response") draw += " 床に薬の空き袋。";
   if (c.id === 6 && key === "lower") draw += " 引きの構図で状況だけ分かるようにする。";
-  if (c.id === 9) draw += " 床に座り込んだ入所者と、目の高さを合わせて声をかける職員を描く。";
   const repeatedArt = c.level === "acls" && key !== "firstCheck" && (effect === "epi" ? "repeatDrug" :
     effect === "shockableFound" ? "repeatCheck" : effect === "noShockFound" ? "firstCheck" : "");
   const img = questionArt[id]?.[key] ?? questionArt[id]?.[effect] ?? "manga/" + id + "-" + (repeatedArt || key);
-  const result = outcomeArt[id]?.[key] ?? outcomeArt[id]?.[effect];
+  // 答えのコマは、指示を実行した後の絵（-after）があればそれを使う。
+  const result = outcomeArt[id]?.[key] ?? outcomeArt[id]?.[effect] ??
+    (AVAILABLE_ART.has(img + "-after") ? img + "-after" : undefined);
   const bubbles = [speech(s.cue, who)];
   if (s.confirmedWishes) bubbles[0].who = "担当医";
   if (bubbles[0].who === "看護師") bubbles[0].who = who;
@@ -1982,9 +2020,8 @@ const mangaCase = {
 };
 
 const EPISODES = [mangaCase, ...CASES.map(original => {
-  const c = original.id === 9 ? {...original, level: "bls", ready: true,
-    takeaway: "頭を打って返事が遅くなったら、呼吸と意識を見ながら救急要請し、受傷時刻と服薬を引き継ぎます。",
-    witness: "職員が転倒を目撃。頭を打った後から返事が遅い。"} : original;
+  // 12-10 症例9は data.js で4場面に書き直した（診察→搬送の判断→見守り→引き継ぎ）。
+  const c = original;
   return {...c, id: c.level + "-" + c.id,
     handoff: {img: "manga/" + c.level + "-" + c.id + "-handoff",
       draw: c.place + "。救急隊員2人が記録を受け取る。患者の状態とその時点の処置は直前の場面に合わせる。",
@@ -2390,7 +2427,8 @@ function finishCase() {
   const end = episode.end ?? {
     ...episode.handoff, caption: "救急隊に引き継ぐ", rhythm: run.rhythm,
     bubbles: [{who:"救急隊", text: run.finishCue || (run.comfort ? "本人の意向と看取りに移った経緯を教えてください。" :
-      run.rosc || episode.id === "bls-9" ? "意識・呼吸の変化と、ここまでの処置を教えてください。" :
+      episode.id === "bls-9" ? "引き継ぎました。CTのできる病院へ向かいます。" :
+      run.rosc ? "意識・呼吸の変化と、ここまでの処置を教えてください。" :
         "胸骨圧迫を引き継ぎます。ここまでの処置を教えてください。")}]
   };
   run.end = end;
