@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261213155616">
+<meta name="app-version" content="20261215000101">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1494,6 +1494,10 @@ function openResult(){
   const fxl=seen.length?`<dl class="fxl">${seen.map(n=>`<div><dt>${FX[n].label}</dt><dd>${fxIllustHTML(n,true)}<span class="g">ゲームでは：${FX[n].game}</span>${FX[n].why}</dd></div>`).join('')}</dl>`:'<p class="muted">なし</p>';
   const sc=G.grades.reduce((a,g)=>a+GS[g.g],0),mx=G.grades.reduce((a,g)=>a+(g.best??3),0);
   const gl=G.grades.length?`<ul class="grades">${G.grades.map(g=>`<li><span class="mark ${GC[g.g]}">${g.g}</span><div><span class="q">${g.q}：${g.a}</span>${g.why}</div></li>`).join('')}</ul>`:'<p class="muted">判断の機会はなかった</p>';
+  // 日本神経学会「てんかん診療ガイドライン2018」CQ 16-6。急性脳炎を疑う所見と初動の振り返り。
+  const missedEncephalitis=G.case?.dx==='enc'&&G.dxPick==='scz'
+    ? '<h3>見立ての振り返り</h3><p>最初に統合失調症と判断し、身体の病気である抗NMDA受容体抗体脳炎を見逃した。急な精神症状に発熱・けいれん・不随意運動が重なった時点で脳炎を疑い、神経内科や救急と連携して急いで全身の評価と治療につなぐ必要があった。</p>'
+    : '';
   const pts=G.st.points();
   const ct=new Set(G.contraTags);for(const tg of G.pt.tags)if(CONTRA_WHY[tg])ct.add(tg);
   for(const tg of ct){const w=CONTRA_WHY[tg];if(!pts.includes(w))pts.push(w);}
@@ -1507,7 +1511,7 @@ function openResult(){
   openSheet(`<div class="rxhead${r==='clear'?'':' bad'}"><h2>${title}</h2><span>第${G.st.no}面${l2?'（2周目）':''}${ADV?'・上級者モード':''}　${sub}</span></div>${banner}
     <div class="stats"><div><span>タイム</span><b>${mm}:${String(ss).padStart(2,'0')}</b></div><div><span>改善した症状</span><b>${G.stomps}</b></div><div><span>残り体力</span><b>${Math.max(0,Math.round(G.hearts))} / ${MAXH}</b></div>${G.grades.length?`<div><span>判断スコア</span><b>${sc} / ${mx}</b></div>`:''}</div>
     <h3>今回の処方</h3><p>${rx}</p>
-    <h3>処方の判断</h3>${gl}
+    <h3>処方の判断</h3>${gl}${missedEncephalitis}
     <h3>体験した副作用・できごと</h3>${fxl}
     ${doses?`<h3>用量の目安</h3><ul class="doses">${doses}</ul><p class="note">日本の添付文書の通常用量をもとにした目安です。</p>`:''}
     <h3>試験に出るポイント</h3><ul class="pts">${pts.map(p=>`<li>${p}</li>`).join('')}</ul>

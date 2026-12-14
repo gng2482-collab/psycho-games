@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="app-version" content="20261213155616">
+<meta name="app-version" content="20261215000101">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
 <title>復習ノート｜精神科道場</title>
@@ -44,6 +44,8 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
 .entry dl{display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 12px}
 .entry dd{margin:0}
 .context{white-space:pre-wrap}
+#practiceVisual figure{margin:8px 0 16px}
+#practiceVisual img{display:block;max-width:100%;width:auto;height:auto;max-height:70svh;object-fit:contain}
 #options{display:grid; gap:8px; margin:8px 0}
 #options button{text-align:left}
 textarea{display:block; width:100%; min-height:10em; padding:8px; margin:.5em 0}
@@ -113,6 +115,7 @@ summary{cursor:pointer; min-height:44px; align-content:center}
     <p id="practiceApp" class="muted"></p>
     <h2 id="practiceTitle" tabindex="-1"></h2>
     <p id="practiceContext" class="context"></p>
+    <div id="practiceVisual"></div>
     <div class="controls">
       <label class="check"><input type="checkbox" id="sure">自信あり</label>
       <button type="button" class="primary" id="showChoices">選択肢を表示</button>
@@ -250,6 +253,26 @@ document.addEventListener('DOMContentLoaded', function () {
     renderHistory();
   }
 
+  async function showVisual(card) {
+    $('practiceVisual').replaceChildren();
+    const images = await note.readMedia(card);
+    if (active !== card) return;
+    const visual = $('practiceVisual');
+    for (const { image, label } of images) {
+      const figure = add(visual, 'figure');
+      const img = add(figure, 'img');
+      img.alt = label;
+      img.src = image;
+    }
+    if (!images.length && (card.media || /^(頭部CT|頭部MRI|核医学|睡眠|脳波)よみ道場$/.test(card.app))) {
+      add(visual, 'p', 'この記録に表示できる画像・波形はありません。', 'muted');
+    }
+    if (/^games\/[\w-]+\/[\w-]+\.html(?:#[\w-]+)?$/.test(card.where)
+      && (images.length || visual.childElementCount)) {
+      add(visual, 'a', '元のアプリを開く', 'game-link').href = card.where;
+    }
+  }
+
   function practice(id, isScheduled, trigger) {
     if (trigger) returnFocus = trigger;
     state = note.snapshot();
@@ -266,6 +289,7 @@ document.addEventListener('DOMContentLoaded', function () {
     $('practiceTitle').textContent = active.q;
     $('practiceContext').textContent = active.context;
     $('practiceContext').hidden = !active.context;
+    showVisual(active);
     $('sure').checked = $('sure').disabled = false;
     $('showChoices').hidden = false;
     $('showChoices').textContent = active.options.length ? '選択肢を表示' : '答えを表示';
@@ -278,6 +302,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function closePractice() {
     active = null;
+    $('practiceVisual').replaceChildren();
     $('practice').hidden = true;
     $('overview').hidden = false;
     refresh();

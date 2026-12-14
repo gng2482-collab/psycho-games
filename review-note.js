@@ -46,6 +46,68 @@
     }
   }
 
+  // 文字の履歴と画像を別々に保存する。画像はブラウザ内の IndexedDB に置く。
+  let mediaDatabase;
+  function openMedia() {
+    if (!mediaDatabase) {
+      mediaDatabase = new Promise((resolve, reject) => {
+        const request = indexedDB.open('pg-note-media', 1);
+        request.onupgradeneeded = () => request.result.createObjectStore('images');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      }).catch(() => null);
+    }
+    return mediaDatabase;
+  }
+
+  function imageData({ source, label }) {
+    try {
+      const image = typeof source === 'string' ? source : source.toDataURL('image/png');
+      return /^data:image\/(?:png|jpeg|webp);base64,/.test(image) ? { image, label } : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async function saveMedia(name, key, visuals) {
+    try {
+      const images = visuals.map(imageData).filter(Boolean);
+      if (!images.length) return;
+      const database = await openMedia();
+      if (!database || !(load(name) || []).some(event => event.media === key)) return;
+      const transaction = database.transaction('images', 'readwrite');
+      transaction.objectStore('images').put(images, [name, key]);
+    } catch (error) {
+      // 容量制限などで画像を保存できない場合も、文字の記録は使える。
+    }
+  }
+
+  async function readMedia(card) {
+    if (!card.media) return [];
+    const name = player();
+    const database = await openMedia();
+    if (!database) return [];
+    return new Promise(resolve => {
+      const request = database.transaction('images').objectStore('images').get([name, card.media]);
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => resolve([]);
+    }).catch(() => []);
+  }
+
+  async function pruneMedia(name, removed) {
+    const keys = new Set(removed.map(event => event.media).filter(Boolean));
+    if (!keys.size) return;
+    try {
+      const database = await openMedia();
+      if (!database) return;
+      for (const event of load(name) || []) keys.delete(event.media);
+      const store = database.transaction('images', 'readwrite').objectStore('images');
+      for (const key of keys) store.delete([name, key]);
+    } catch (error) {
+      // 画像の整理と文字の履歴の操作は独立させる。
+    }
+  }
+
   function progress(events, today) {
     const questions = new Map();
     const misses = [];
@@ -89,7 +151,7 @@
     return result;
   }
 
-  function record(data, correct) {
+  function record(data, correct, visuals = []) {
     const app = data.app || context.app;
     if (!app || !data.q) return false;
     const where = data.where || context.where || '';
@@ -108,7 +170,11 @@
         where, context: data.context || '', options: Array.isArray(data.options) ? data.options : []
       });
     }
-    return save(name, events.concat(event));
+    if (!correct && visuals.length) event.media = JSON.stringify([event.id, event.at]);
+    const saved = save(name, events.concat(event));
+    if (saved && event.media) saveMedia(name, event.media, visuals);
+    if (saved && events.length >= maxRecords) pruneMedia(name, [events[0]]);
+    return saved;
   }
 
   function review(card, picked, sure, scheduled) {
@@ -130,19 +196,25 @@
       at: now.getTime(), day: today, correct, sure: sure === true,
       review: state.due.includes(question)
     });
-    return { correct, saved: save(name, events.concat(event)) };
+    const saved = save(name, events.concat(event));
+    if (saved && events.length >= maxRecords) pruneMedia(name, [events[0]]);
+    return { correct, saved };
   }
 
   function erase(date) {
     const name = player();
-    if (!date) return save(name, []);
     const events = load(name);
-    return events !== null && save(name, events.filter(event => event.day !== date));
+    if (events === null) return !date && save(name, []);
+    const keep = date ? events.filter(event => event.day !== date) : [];
+    const saved = save(name, keep);
+    if (saved) pruneMedia(name, events);
+    return saved;
   }
 
   window.PG_NOTE = {
     player, day, snapshot, erase, review,
-    miss: data => record(data, false),
+    readMedia,
+    miss: (data, visuals) => record(data, false, visuals),
     hit: data => record(data, true)
   };
 })();

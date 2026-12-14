@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261213155616">
+<meta name="app-version" content="20261215000101">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -562,13 +562,16 @@ IMG["sleep-normal"] = "data:image/webp;base64,UklGRnqnAABXRUJQVlA4IG6nAABwaQOdAS
     node.innerHTML = html;
     return node.textContent;
   }
-  function recordMiss(data) {
+  function recordMiss(data, visuals) {
     var note = window.PG_NOTE;
     if (note && typeof note.miss === 'function') {
       var noteScript = document.querySelector('script[data-app][data-where]');
       data.app = '睡眠よみ道場';
       if (noteScript) data.where = noteScript.dataset.where + location.hash;
-      note.miss(data);
+      note.miss(data, visuals.map(function (id) {
+        var canvas = document.getElementById(id);
+        return canvas && { source: canvas, label: canvas.getAttribute('aria-label') };
+      }).filter(Boolean));
     }
   }
   function keyboardQuiz(e, mode) {
@@ -1236,7 +1239,7 @@ IMG["sleep-normal"] = "data:image/webp;base64,UklGRnqnAABXRUJQVlA4IG6nAABwaQOdAS
       id: 'stage:' + DJ.lv + ':' + truth, q: 'この30秒の睡眠段階は？',
       picked: STG_NAME[a], answer: STG_NAME[truth], why: textOnly(WHY[truth](DJ.feat[DJ.i])),
       options: STG.map(function (key) { return STG_NAME[key]; })
-    });
+    }, ['djCv']);
     djSync();
     focusControl('#djEx [data-dj="next"]');
   }
@@ -1429,7 +1432,7 @@ IMG["sleep-normal"] = "data:image/webp;base64,UklGRnqnAABXRUJQVlA4IG6nAABwaQOdAS
         id: 'event:' + sc.k + ':' + r.index, q: sc.tpl.title + '。' + fmtT(r.tr.t0) + '〜' + fmtT(r.tr.t1) + 'の範囲には何を付ける？',
         picked: r.picked, answer: r.answer, why: r.why,
         options: KIND_TYPES[sc.tpl.kind].map(function (type) { return EV_TYPES[type].n; }).concat('数えない')
-      });
+      }, ['evCv']);
     });
     evSync();
     focusControl('#evEx [data-ev2="next"]');
@@ -1712,7 +1715,7 @@ IMG["sleep-normal"] = "data:image/webp;base64,UklGRnqnAABXRUJQVlA4IG6nAABwaQOdAS
       id: 'hypq:' + q.k, q: 'この一晩の睡眠図は、どの人のもの？',
       picked: HQP[k].who, answer: HQP[q.k].who, why: HQP[q.k].pts.join(' '),
       options: q.opts.map(function (key) { return HQP[key].who; })
-    });
+    }, ['hqCv']);
     hqSync();
     focusControl('#hqEx [data-hq="next"]');
   }
@@ -1923,7 +1926,7 @@ IMG["sleep-normal"] = "data:image/webp;base64,UklGRnqnAABXRUJQVlA4IG6nAABwaQOdAS
     if (ai !== 0) recordMiss({
       id: 'cases:' + c.id + ':' + qi, q: q.q, picked: q.a[ai], answer: q.a[0], why: q.why,
       context: c.who + '　' + c.vig, options: CS.opt[c.id][qi].map(function (index) { return q.a[index]; })
-    });
+    }, ['csClip', 'csHyp']);
     if (pk.length === c.qs.length) {
       var ok = pk.filter(function (x) { return x === 0; }).length;
       if (CSDONE[c.id] == null || ok > CSDONE[c.id]) { CSDONE[c.id] = ok; lsSet(CS_KEY, JSON.stringify(CSDONE)); }

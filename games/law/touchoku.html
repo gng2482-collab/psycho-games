@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261213155616">
+<meta name="app-version" content="20261215000101">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -939,10 +939,10 @@ IMG["tc-case10"] = "data:image/webp;base64,UklGRtTPAABXRUJQVlA4IMjPAADQJgOdASrAA
     var p = hkPts(), t = hkTitle(p), nx = hkNext(p), n = CASES.filter(function (c, i) { return HK[i]; }).length;
     var gold = CASES.filter(function (c, i) { return HK[i] === 2; }).length;
     document.getElementById('hkCount').textContent = n + ' / ' + CASES.length + ' ・ 金 ' + gold;
-    document.getElementById('hkTitle').innerHTML = '称号　<b>' + esc(t[1]) + '</b>　' + (nx ? '<span class="muted">次の「' + esc(nx[1]) + '」まで あと ' + (nx[0] - p) + '</span>' : '<span class="muted">すべて金の判子です</span>');
+    document.getElementById('hkTitle').innerHTML = '称号　<b>' + esc(t[1]) + '</b>　' + (nx ? '<span class="muted">次の「' + esc(nx[1]) + '」まで あと ' + (nx[0] - p) + '</span>' : (gold === CASES.length ? '<span class="muted">すべて金の判子です</span>' : ''));
     var m = document.getElementById('hkMeter'); m.firstChild.style.width = Math.round(p / HK_MAX * 100) + '%'; m.setAttribute('aria-label', p + ' / ' + HK_MAX);
     document.getElementById('hkGrid').innerHTML = CASES.map(function (c, i) {
-      var tr = HK[i] || 0;
+      var tr = caseDone(i) ? HK[i] || 0 : 0;
       var st = tr ? '<b>' + esc(c.stamp[0]) + '</b>' + (c.stamp[1] ? '<small>' + esc(c.stamp[1]) + '</small>' : '') : '<b>？</b>';
       return '<li class="hk t' + tr + '"><span class="hk-st" aria-hidden="true">' + st + '</span><span class="hk-t">' + c.time + '</span><span class="hk-n">' + (tr ? esc(c.title) : 'まだ') + '</span><span class="hk-tag">' + ['', '押した', '金・満点'][tr] + '</span></li>';
     }).join('');
@@ -956,7 +956,6 @@ IMG["tc-case10"] = "data:image/webp;base64,UklGRtTPAABXRUJQVlA4IMjPAADQJgOdASrAA
     HK[i] = tier; lsSet(HK_KEY, JSON.stringify(HK));
     var after = hkTitle(hkPts())[1];
     toast('<b>' + (tier === 2 ? '金の判子' : '判子') + 'を押しました</b><br>' + esc(CASES[i].stampName) + (after !== before ? '<br>称号が「' + esc(after) + '」になりました' : ''));
-    renderHanko();
   }
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
@@ -1068,6 +1067,7 @@ IMG["tc-case10"] = "data:image/webp;base64,UklGRtTPAABXRUJQVlA4IMjPAADQJgOdASrAA
 
   function render(opts) {
     opts = opts || {};
+    renderHanko();
     renderSlots();
     if (S.ci === -1) {
       renderResult();
@@ -1212,7 +1212,6 @@ IMG["tc-case10"] = "data:image/webp;base64,UklGRtTPAABXRUJQVlA4IMjPAADQJgOdASrAA
   });
 
   function start(data) {
-    renderHanko();
     S = (data && data.S && data.S.picks && data.S.picks.length === CASES.length) ? data.S : newState();
     S.revealed = S.revealed || {};
     if (S.ci !== -1 && S.activeQ == null) {

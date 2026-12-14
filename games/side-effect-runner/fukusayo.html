@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261213155616">
+<meta name="app-version" content="20261215000101">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -579,6 +579,7 @@ const FX={
   // 査読：悪性症候群は原因薬中止と全身管理が基本で、ダントロレンは個別に検討する（国内添付文書、PMDA安全性情報）。
   nms:{label:'悪性症候群',game:'その場でゲームオーバー',why:'高熱・筋強剛・意識障害・自律神経症状・CK上昇。原因薬を中止し、冷却・補液などの全身管理を急ぐ。重症度に応じてダントロレンなどを検討する。'},
   contra:{label:'禁忌',game:'ハートが1つ減り、その薬は選べない',why:'患者の背景で使えない薬がある。糖尿病（オランザピン・クエチアピン）、心筋梗塞の回復初期・尿閉（三環系）、腎障害（リチウム）、重篤な肝障害（バルプロ酸）、パーキンソン病・レビー小体型認知症（ハロペリドール）、重症筋無力症（ベンゾジアゼピン系）など。'},
+  cbtDelay:{label:'認知行動療法の効果',game:'練習を続けると、少しずつ症状を踏めるようになる',why:'パニック症の認知行動療法では、回避していた場面への段階的な練習などを重ね、落ち着いて対応できる場面を増やす。'},
   delay:{label:'効果発現の遅れ',game:'飲んでもしばらくは症状を踏めない',why:'抗うつ薬は効果が出るまで2〜4週、リチウムの抗躁効果は1〜2週かかる。副作用のほうが先に出ることが多い。'},
   nausea:{label:'悪心',game:'ときどき立ち止まって動けなくなる。しばらくすると慣れる',why:'SSRI・SNRIの飲み始めに多い（5-HT3受容体刺激）。1〜2週で軽くなることが多い。'},
   manicsw:{label:'躁転',game:'急にダッシュして止まれなくなる',why:'抗うつ薬で躁病エピソードが誘発されること。双極症では抗うつ薬だけの治療を避ける。'},
@@ -1371,7 +1372,7 @@ function newGame(si,retry){
   if(typeof musicStop==='function')musicStop();
   build(st,l2);
   G={st,loop,t:0,state:'intro',hearts:MAXH,water:st.water==='balance'?60:100,retry:retry||null,overWarn:false,wiT:0,main:null,mg:'',hist:[],added:[],adj:null,adjName:'',contra:[],contraTags:[],fx:{},seen:new Set(),weight:0,cam:0,cp:2,jbuf:0,
-     blackout:0,lastOrtho:-9,dehydT:0,stomps:0,pt:ptSel,end:null,hints:new Set(),lowWarn:false,pops:[],bump:null,grades:[],done:new Set(),
+     blackout:0,lastOrtho:-9,dehydT:0,stomps:0,pt:ptSel,end:null,hints:new Set(),lowWarn:false,pops:[],bump:null,grades:[],done:new Set(),reviewedEffects:new Set(),
      ev:retry?retry.ev:st.events?st.events[Math.floor(Math.random()*st.events.length)]:null,resp:null,effLv:2,
      effAt:0,effToast:true,li:0,liBase:.7,liAdd:0,liTox:false,vpaDrop:false,ss:0,ssHit:0,freeze:0,nzT:1,wdT:1,dash:0,dashDir:1,avT:3,
      relapse:0,worse:0,seizAt:0,onSeiz:null,flash:0,mh:0,darkNow:0};
@@ -1475,9 +1476,36 @@ function hitBlock(tx,ty){
   if(tt!==3)return;
   set(tx,ty,4);G.bump={tx,ty,t:.15};sfx('rx');
   if(!G.main){openMain();return;}
-  const seq=G.loop===2&&G.st.plan?(G.st.planLast?['event','plan']:['plan','event']):G.st.followup&&G.case&&G.case.fu?['event','followup']:['event'];
-  const next=seq.find(k=>!G.done.has(k));
+  const next=nextDecision();
   if(next)openDecision(next);
+}
+function nextDecision(){
+  const seq=G.loop===2&&G.st.plan?(G.st.planLast?['event','plan']:['plan','event']):G.st.followup&&G.case&&G.case.fu?['event','followup']:['event'];
+  return seq.find(k=>!G.done.has(k));
+}
+function activeSideEffects(){
+  const active=Object.keys(G.fx).filter(n=>fxI(n)>0);
+  if(G.ss>0)active.push('serotonin');
+  if(G.liTox)active.push('litox');
+  return active;
+}
+function reachedTreatmentCheckpoint(){
+  const {rx,adj,rx3}=G.st.L, front=P.x+P.w;
+  const finish=front>=FLAGX;
+  if(G.st.lab){if(finish)end('clear');return;}
+  if(!G.main&&(front>=(rx[0]+1)*T||finish)){
+    set(rx[0],rx[1],4);openMain();return;
+  }
+  const newEffect=activeSideEffects().some(n=>!G.reviewedEffects.has(n));
+  const needsReview=G.st.diag?!G.done.has('event'):newEffect;
+  if(needsReview){
+    const next=nextDecision()||'event';
+    const block=G.done.has('plan')&&rx3?rx3:adj;
+    if(finish||(front>=(block[0]+1)*T&&next==='event')){
+      set(block[0],block[1],4);openDecision(next);return;
+    }
+  }
+  if(finish)end('clear');
 }
 function hurt(fell){
   if(!fell&&P.inv>0)return;
@@ -1560,7 +1588,7 @@ function updPlayer(dt){
   const tx=Math.floor(P.x/T);if(P.on)for(const c of G.st.L.cps)if(tx>=c)G.cp=Math.max(G.cp,c);
   const wi=fxI('weight');
   if(wi>0&&G.weight<1){G.weight=Math.min(1,G.weight+dt*wi/40);grow(12+6*G.weight);}
-  if(P.x+P.w>=FLAGX)end('clear');
+  if(G.state==='play')reachedTreatmentCheckpoint();
 }
 function updEnemies(dt){
   const wk=G.st.walker,fl=G.st.floater,sp=.85*(G.loop===2?1.2:1)*(G.worse>0?1.5:1);
@@ -1762,20 +1790,23 @@ function chooseMain(id,btn){
   if(st.onMain)st.onMain(id);
   if(st.gradeMain){const [g,why]=st.gradeMain(id);G.grades.push({q:'最初の処方',a:d.name,g,why});}
   closeModal();renderHUD(true);
-  if(d.delay){see('delay');toast(d.name+'を開始',`効果が出るまで時間がかかる（実際は${d.delayText}）`);}
+  if(d.delay){see(id==='cbt'?'cbtDelay':'delay');toast(d.name+'を開始',`効果が出るまで時間がかかる（実際は${d.delayText}）`);}
   else if(effLv()>=2)toast(d.name+'を開始','症状（敵）を踏んで改善できるようになった');
   else if(G.effLv===1)toast(d.name+'を開始','一部の症状だけ踏めるようになった');
 }
 function openDecision(kind){
-  G.done.add(kind);
   const D=kind==='plan'?G.st.plan():kind==='followup'?G.st.followup():G.st.event();
   const sub=G.main==='assess'?'見立て：'+dxName(G.dxPick):G.main?nm(G.main)+(G.loop===2&&G.mg&&G.mg!=='—'?' '+G.mg:'')+' 使用中':'';
   openSheet(`<div class="rxhead"><h2>${D.title}</h2><span>${sub}</span></div>
     <p class="ptline">${D.line}</p>${cardsHTML(D.opts)}`);
   sheet.querySelectorAll('.card').forEach(b=>b.addEventListener('click',()=>{
     const o=D.opts[+b.dataset.i];
+    G.done.add(kind);
     if(EXTRA[o.id])unlockD(o.id);
-    if(kind==='event'){G.adj=o.id;if(EXTRA[o.id])G.adjName=EXTRA[o.id].name;}
+    if(kind==='event'){
+      activeSideEffects().forEach(n=>G.reviewedEffects.add(n));
+      G.adj=o.id;if(EXTRA[o.id])G.adjName=EXTRA[o.id].name;
+    }
     const best=D.opts.reduce((m,x)=>Math.max(m,GS[x.g]),0);
     G.grades.push({q:D.title,a:o.name,g:o.g,why:o.why,best});
     const msg=o.fn();sfx(ADV?'rx':GS[o.g]>=2?'good':'bad');
@@ -1806,7 +1837,7 @@ function openResult(){
   if(justUnlocked)banner='<p class="banner">第1〜6面をクリア！ 2周目が開きました。mg単位の判断に挑戦しよう</p>';
   else if(l2&&r==='clear'&&allClear('c2'))banner='<p class="banner">2周目も全面クリア！</p>';
   const fail=r!=='clear',nc=fail?'btn sub':'btn';
-  const nextBtn=(justUnlocked?'<button type="button" class="btn night" id="go2">2周目へ</button>':'')+(!last?`<button type="button" class="${nc}" id="next">第${STAGES[cur+1].no}面へ</button>`:`<button type="button" class="${nc}" id="first">第1面へ</button>`);
+  const nextBtn=(justUnlocked?'<button type="button" class="btn night" id="go2">2周目へ</button>':'')+(!last?`<button type="button" class="${nc}" id="next">${STAGES[cur+1].lab?"「"+STAGES[cur+1].name+"」へ":`第${STAGES[cur+1].no}面へ`}</button>`:`<button type="button" class="${nc}" id="first">第1面へ</button>`);
   openSheet(`<div class="rxhead${r==='clear'?'':' bad'}"><h2>${title}</h2><span>第${G.st.no}面${l2?'（2周目）':''}${ADV?'・上級者モード':''}　${sub}</span></div>${banner}
     <div class="stats"><div><span>タイム</span><b>${mm}:${String(ss).padStart(2,'0')}</b></div><div><span>改善した症状</span><b>${G.stomps}</b></div><div><span>残り体力</span><b>${Math.max(0,Math.round(G.hearts))} / ${MAXH}</b></div>${G.grades.length?`<div><span>判断スコア</span><b>${sc} / ${mx}</b></div>`:''}</div>
     <h3>今回の処方</h3><p>${rx}</p>

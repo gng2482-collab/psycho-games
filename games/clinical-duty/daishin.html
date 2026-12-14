@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261213155616">
+<meta name="app-version" content="20261215000101">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1383,7 +1383,9 @@ var CASES = [
     var p = hkProgress(), t = hkTitle(p), nx = hkNext(p), n = hkCount();
     var gold = CASES.filter(function (c, i) { return HK[i] === 2; }).length;
     document.getElementById('hkCount').textContent = n + ' / ' + CASES.length + ' ・ 金 ' + gold;
-    var progress = nx ? '次の「' + esc(nx[1]) + '」まで あと ' + (nx[0] - p) : (wardHanko ? 'すべての患者さんの判子がそろいました' : 'すべて金の判子です');
+    var progress = wardHanko && n === CASES.length ? 'すべての患者さんの判子がそろいました'
+      : !wardHanko && gold === CASES.length ? 'すべて金の判子です'
+      : nx ? '次の「' + esc(nx[1]) + '」まで あと ' + (nx[0] - p) : '';
     document.getElementById('hkTitle').innerHTML = '称号　<b>' + esc(t[1]) + '</b>　<span class="muted">' + progress + '</span>';
     var m = document.getElementById('hkMeter'); m.firstChild.style.width = Math.round(p / HK_MAX * 100) + '%'; m.setAttribute('aria-label', p + ' / ' + HK_MAX);
     document.getElementById('hkGrid').innerHTML = CASES.map(function (c, i) {

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261213155616">
+<meta name="app-version" content="20261215000101">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -543,12 +543,22 @@ window.NM_MIBG_TARGETS = {"normal": [2.9, 3.1, 18], "low": [1.8, 1.4, 42]};
   function shuffled(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); for (var j = n - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)); var t = a[j]; a[j] = a[r]; a[r] = t; } return a; }
   var DONE = {}; try { DONE = JSON.parse(lsGet('kaku-done-v1') || '{}') || {}; } catch (e) { DONE = {}; }
   function markDone(id, ok) { DONE[id] = ok ? 1 : (DONE[id] || 0); lsSet('kaku-done-v1', JSON.stringify(DONE)); }
-  function miss(id, q, picked, answer, why, options, context) {
+  function miss(c, q, picked, answer, why, options, context) {
     var note = window.PG_NOTE;
     if (picked !== answer && note && typeof note.miss === 'function') {
       var tag = document.querySelector('script[data-app][data-where]');
-      note.miss({ app: '核医学よみ道場', id: id, q: q, picked: picked, answer: answer, why: why,
-        options: options, context: context, where: tag ? tag.dataset.where + '#' + V.mode : '' });
+      var visuals = [];
+      if (c.test) {
+        var test = TESTS[c.test], pat = test.pats[c.pat];
+        var key = 'nm-' + c.test + '-' + (pat.image || c.pat);
+        var label = test.title + '（画面左 ' + test.lr[0] + '・画面右 ' + test.lr[1] + '）';
+        if (c.test === 'mibg') {
+          visuals.push({ source: window.IMG[key + '-early'], label: label + ' 早期像' });
+          visuals.push({ source: window.IMG[key + '-late'], label: label + ' 後期像' });
+        } else visuals.push({ source: window.IMG[key], label: label });
+      }
+      note.miss({ app: '核医学よみ道場', id: c.id, q: q, picked: picked, answer: answer, why: why,
+        options: options, context: context, where: tag ? tag.dataset.where + '#' + V.mode : '' }, visuals);
     }
   }
   function setPanel(html, actions) {
@@ -668,7 +678,7 @@ window.NM_MIBG_TARGETS = {"normal": [2.9, 3.1, 18], "low": [1.8, 1.4, 42]};
     } else if (b.dataset.ai != null && s.options && s.pick == null) {
       var ai = +b.dataset.ai;
       s.pick = ai; markDone(c.id, ai === 0);
-      miss(c.id, V.mode === 'read' ? c.q : ORDER_QUESTION, c.a[ai], c.a[0], c.why, c.a.slice(), c.story);
+      miss(c, V.mode === 'read' ? c.q : ORDER_QUESTION, c.a[ai], c.a[0], c.why, c.a.slice(), c.story);
       showCase(s.i, true);
       var w = panel.querySelector('.why'); if (w) { w.tabIndex = -1; w.focus({ preventScroll: false }); }
     } else if (b.dataset.next) { var n = (s.i + 1) % list().length; showCase(n); focusH(); }

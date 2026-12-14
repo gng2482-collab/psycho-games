@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261213155616">
+<meta name="app-version" content="20261215000101">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -630,6 +630,7 @@ const CASES = [
   revealAfter: { visit: 3, msg: ['母から 電話が きた。', '「大学のころも 何日も 寝ないで 元気な時期が あって…', 'そのあとに こうなったんです」'] },
   other: {
     lines: ['1か月ぶりに 来院した。お薬手帳を 見せてもらうと…', '駅前の クリニックで パロキセチン（SSRI）が 処方されていた！'],
+    prescription: 'パロキセチン（抗うつ薬）',
     switch: true,
     switchMsg: ['「先週から 眠らなくても 平気なんです！」', '夜中に 何十通も メールを 送っている らしい。'],
     stopLine: '躁転だ！（他院に 連絡して パロキセチンを 中止してもらった）',
@@ -1285,6 +1286,7 @@ async function diagnose(o) {
   const first = !G.firstDx;
   if (first) { G.firstDx = o; G.hpAt[0] = G.maxHp; }
   const changed = G.dx && G.dx.id !== o.id;
+  if (changed) G.log.push({ visit: G.visit, name: '見立てを再検討：' + G.dx.name + ' → ' + o.name });
   G.dx = o; G.phase = 'tx'; G.redo = false;
   recordDiagnosis(o);
   updateUI();
@@ -1466,6 +1468,7 @@ async function revealEvent(lines, how) {
   if (G.revealed) return;
   const c = G.c, ok = !!(G.dx && G.dx.correct);
   G.revealed = true; G.revealHow = ok ? 'confirm' : how;
+  G.log.push({ visit: G.visit, name: (ok ? '見立てを確認：' : '見立てを変更：') + dxLabel() });
   renderMon(true); Snd.reveal(); updateUI();
   if (ok) await say(['見立てどおり！', `${c.shadow}の 正体は ${c.monName}。`, `${dxLabel()}だ！`]);
   else await say([`なんと！ ${c.shadow}の 正体は ${c.monName}…`, `${dxLabel()}だった！`, G.hp > 0 ? '見立てちがいだ… 治療を 見直そう。' : '見立ては ちがっていた…']);
@@ -1483,6 +1486,7 @@ async function nextVisit() {
   // 予約日に来ない → ほかの病院へ
   if (G.otherPending && !G.events.other) {
     G.events.other = true; G.otherPending = false;
+    G.log.push({ visit: G.visit, name: '予約日に来院せず（無断欠席）。電話もつながらず' });
     updateUI();
     Snd.bad();
     await say([`― 再診 ${G.visit}回目の 予約日 ―`, `${c.patient}は 来なかった…`, '電話にも 出ない。']);
@@ -1561,7 +1565,8 @@ async function nextVisit() {
 }
 async function applyOther(o) {
   const c = G.c;
-  G.log.push({ visit: G.visit, name: 'ほかの医療機関を 受診', note: o.note });
+  const prescription = o.prescription || (o.med && ACT[o.med].name);
+  G.log.push({ visit: G.visit, name: 'ほかの医療機関を受診' + (prescription ? '。お薬手帳で他院処方を確認：' + prescription : ''), note: o.note });
   if (o.switch) {
     if (G.form !== 'mania') await switchMania(o.switchMsg, o.stopLine);
     else { G.hp = clampHp(G.hp + 15); shake(); Snd.bad(); updateUI(); await say([`${M()}は さらに 燃えあがった！`, o.stopLineMania || '']); }
@@ -1672,7 +1677,8 @@ function openKarte() {
     const got = arr.filter(x => G.clues.includes(x.id));
     if (got.length) h += `<div class="karte-sec"><b>${names[k]}</b>${got.map(x => G.arrived.includes(x.id) ? `<p>・${x.q}：${x.a.join(' ')}</p>` : `<p class="pend">・${x.q}：結果待ち</p>`).join('')}</div>`;
   });
-  if (G.dx) h += `<div class="karte-sec"><b>見立て</b><p>${G.dx.name}</p></div>`;
+  if (G.firstDx) h += `<div class="karte-sec"><b>初診時の見立て</b><p>${G.firstDx.name}</p></div>`;
+  if (G.dx) h += `<div class="karte-sec"><b>現在の見立て</b><p>${G.revealed ? dxLabel() : G.dx.name}</p></div>`;
   if (G.meds.size) h += `<div class="karte-sec"><b>処方中</b>${[...G.meds].map(([id, m]) => `<p>・${ACT[id].name}${m.dose >= 2 ? '（増量）' : ''}${m.side ? `　副作用：${m.side}` : ''}</p>`).join('')}</div>`;
   const refs = Object.keys(G.refUsed);
   if (refs.length) h += `<div class="karte-sec"><b>紹介</b>${refs.map(id => `<p>・${dept(id)}</p>`).join('')}</div>`;
