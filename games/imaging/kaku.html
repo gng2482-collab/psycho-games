@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261215000101">
+<meta name="app-version" content="20261217163526">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -546,19 +546,18 @@ window.NM_MIBG_TARGETS = {"normal": [2.9, 3.1, 18], "low": [1.8, 1.4, 42]};
   function miss(c, q, picked, answer, why, options, context) {
     var note = window.PG_NOTE;
     if (picked !== answer && note && typeof note.miss === 'function') {
-      var tag = document.querySelector('script[data-app][data-where]');
       var visuals = [];
       if (c.test) {
         var test = TESTS[c.test], pat = test.pats[c.pat];
         var key = 'nm-' + c.test + '-' + (pat.image || c.pat);
         var label = test.title + '（画面左 ' + test.lr[0] + '・画面右 ' + test.lr[1] + '）';
         if (c.test === 'mibg') {
-          visuals.push({ source: window.IMG[key + '-early'], label: label + ' 早期像' });
-          visuals.push({ source: window.IMG[key + '-late'], label: label + ' 後期像' });
-        } else visuals.push({ source: window.IMG[key], label: label });
+          visuals.push({ source: window.IMG[key + '-early'], label: label + ' 早期像', sides: test.lr });
+          visuals.push({ source: window.IMG[key + '-late'], label: label + ' 後期像', sides: test.lr });
+        } else visuals.push({ source: window.IMG[key], label: label, sides: test.lr });
       }
       note.miss({ app: '核医学よみ道場', id: c.id, q: q, picked: picked, answer: answer, why: why,
-        options: options, context: context, where: tag ? tag.dataset.where + '#' + V.mode : '' }, visuals);
+        options: options, context: context, where: note.link(V.mode, {case: c.id, phase: ST[V.mode].phase}) }, visuals);
     }
   }
   function setPanel(html, actions) {
@@ -623,11 +622,11 @@ window.NM_MIBG_TARGETS = {"normal": [2.9, 3.1, 18], "low": [1.8, 1.4, 42]};
     }
     placeScan();
   }
-  function showCase(i, keep) {
+  function showCase(i, keep, phase) {
     var L = list(), s = ST[V.mode];
     if (!keep || s.i !== i || !s.order) {
       s.i = i; s.pick = null; s.order = shuffled(L[i].a.length);
-      s.options = prefs.options; s.image = prefs.image; s.phase = 'late';
+      s.options = prefs.options; s.image = prefs.image; s.phase = phase === 'early' ? 'early' : 'late';
     }
     var c = L[i], rd = V.mode === 'read';
     var orderScan = !rd && s.pick !== null && c.show;
@@ -705,12 +704,18 @@ window.NM_MIBG_TARGETS = {"normal": [2.9, 3.1, 18], "low": [1.8, 1.4, 42]};
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('is-max')) toggleFullscreen(false); });
 
   function setMode() {
-    var m = (location.hash || '#atlas').slice(1); if (['atlas', 'read', 'order'].indexOf(m) === -1) m = 'atlas';
+    var parts = (location.hash || '#atlas').slice(1).split('?');
+    var target = new URLSearchParams(parts[1]);
+    var m = parts[0]; if (['atlas', 'read', 'order'].indexOf(m) === -1) m = 'atlas';
     V.mode = m;
     document.getElementById('viewPrefs').hidden = m === 'atlas';
     document.querySelectorAll('.mode').forEach(function (a) { if (a.getAttribute('data-mode') === m) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (m === 'atlas') { if (!V.test) V.test = 'dat'; if (!TESTS[V.test].pats[V.pat]) V.pat = Object.keys(TESTS[V.test].pats)[0]; setView({ annotate: false }); renderAtlas(); }
-    else showCase(ST[m].i, true);
+    else {
+      var i = list().findIndex(function (c) { return c.id === target.get('case'); });
+      if (i >= 0) showCase(i, false, target.get('phase'));
+      else showCase(ST[m].i, true);
+    }
   }
   window.addEventListener('hashchange', setMode);
   setMode();

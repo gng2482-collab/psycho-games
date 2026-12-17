@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261215000101">
+<meta name="app-version" content="20261217163526">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -567,7 +567,7 @@ IMG["sleep-normal"] = "data:image/webp;base64,UklGRnqnAABXRUJQVlA4IG6nAABwaQOdAS
     if (note && typeof note.miss === 'function') {
       var noteScript = document.querySelector('script[data-app][data-where]');
       data.app = '睡眠よみ道場';
-      if (noteScript) data.where = noteScript.dataset.where + location.hash;
+      if (noteScript) data.where = note.link(document.body.dataset.mode);
       note.miss(data, visuals.map(function (id) {
         var canvas = document.getElementById(id);
         return canvas && { source: canvas, label: canvas.getAttribute('aria-label') };
@@ -1236,7 +1236,7 @@ IMG["sleep-normal"] = "data:image/webp;base64,UklGRnqnAABXRUJQVlA4IG6nAABwaQOdAS
     var truth = DJ.truth[DJ.i];
     DJ.ans[DJ.i] = a; DJ.answered = true; lsSet('psg-tried', '1');
     if (a !== truth) recordMiss({
-      id: 'stage:' + DJ.lv + ':' + truth, q: 'この30秒の睡眠段階は？',
+      id: 'stage:' + DJ.lv + ':' + truth, independent: true, q: 'この30秒の睡眠段階は？',
       picked: STG_NAME[a], answer: STG_NAME[truth], why: textOnly(WHY[truth](DJ.feat[DJ.i])),
       options: STG.map(function (key) { return STG_NAME[key]; })
     }, ['djCv']);
@@ -2013,10 +2013,41 @@ IMG["sleep-normal"] = "data:image/webp;base64,UklGRnqnAABXRUJQVlA4IG6nAABwaQOdAS
 
   /* ====================== 画面の切りかえ ====================== */
   function fitDesk() { var m = document.body.dataset.mode, d = document.getElementById(m === 'stage' ? 'djDesk' : m === 'event' ? 'evDesk' : 'desk'); if (!d || (m !== 'lab' && m !== 'stage' && m !== 'event')) return; var top = d.getBoundingClientRect().top + window.scrollY; d.style.setProperty('--deskH', Math.max(420, window.innerHeight - top - 10) + 'px'); }
+  async function showSavedPsg(panel, key) {
+    panel.replaceChildren();
+    var note = window.PG_NOTE, attempt = note && note.readAttempt(key);
+    var images = attempt && attempt.app === '睡眠よみ道場' ? await note.readMedia(attempt) : [];
+    if (panel.hidden || new URLSearchParams(location.hash.split('?')[1]).get('image') !== key) return;
+    var heading = document.createElement('h2');
+    heading.textContent = images.length ? attempt.q : '保存した波形を読み込めません';
+    panel.appendChild(heading);
+    for (var item of images) {
+      var img = document.createElement('img');
+      img.src = item.image; img.alt = item.label || '回答時の睡眠波形';
+      img.style.cssText = 'display:block;max-width:100%;max-height:65svh;object-fit:contain;margin:0 auto';
+      panel.appendChild(img);
+    }
+    if (images.length) {
+      var details = document.createElement('details'), summary = document.createElement('summary'), explanation = document.createElement('p');
+      summary.textContent = '保存した答えと解説';
+      explanation.textContent = ['自分の答え：' + attempt.picked, '正解：' + attempt.answer, attempt.why].join('　');
+      details.append(summary, explanation); panel.appendChild(details);
+    }
+    var back = document.createElement('a');
+    back.href = attempt && /^#(stage|event|hypq|cases)$/.test('#' + attempt.where.split('#')[1])
+      ? '#' + attempt.where.split('#')[1] : '#stage';
+    back.textContent = '睡眠よみ道場に戻る'; panel.appendChild(back);
+  }
+  var savedPsg = document.createElement('section');
+  savedPsg.id = 'savedPsg'; savedPsg.className = 'card'; savedPsg.hidden = true;
+  document.getElementById('stage').before(savedPsg);
   function setMode() {
-    var m = location.hash === '#lab' ? 'lab' : location.hash === '#stage' ? 'stage' : location.hash === '#event' ? 'event' : location.hash === '#hypq' ? 'hypq' : location.hash === '#cases' ? 'cases' : 'home';
+    var saved = /^#saved\?/.test(location.hash);
+    var m = saved ? 'saved' : location.hash === '#lab' ? 'lab' : location.hash === '#stage' ? 'stage' : location.hash === '#event' ? 'event' : location.hash === '#hypq' ? 'hypq' : location.hash === '#cases' ? 'cases' : 'home';
     document.body.dataset.mode = m;
     document.getElementById('home').hidden = m !== 'home'; document.getElementById('lab').hidden = m !== 'lab'; document.getElementById('stage').hidden = m !== 'stage'; document.getElementById('event').hidden = m !== 'event'; document.getElementById('hypq').hidden = m !== 'hypq'; document.getElementById('cases').hidden = m !== 'cases';
+    savedPsg.hidden = !saved;
+    if (saved) { showSavedPsg(savedPsg, new URLSearchParams(location.hash.split('?')[1]).get('image')); window.scrollTo(0, 0); }
     if (m === 'lab') { if (S.dojo) { reset(document.getElementById('personSel').value || 'healthy'); } fitDesk(); syncCtl(); showEx(); window.scrollTo(0, 0); }
     if (m === 'stage') { fitDesk(); window.scrollTo(0, 0); if (!S.dojo || !DJ.truth.length || EV.scene) { EV.scene = null; djStart(); } else djSync(); }
     if (m === 'cases') { window.scrollTo(0, 0); DJ.truth = []; EV.scene = null; if (CS.ci != null) { CS.ci = null; } csRender(); }

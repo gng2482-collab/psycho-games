@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261215000101">
+<meta name="app-version" content="20261217163526">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1912,7 +1912,7 @@ var REDUCE=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').mat
 
 /* ---------- 記録（この端末のブラウザだけに残る） ---------- */
 var KEY='shoko-hunter-v1';
-var S={caught:{},rooms:{},sound:false,miss:{},theme:'auto'};
+var S={caught:{},rooms:{},experiencedRooms:{},sound:false,miss:{},theme:'auto'};
 try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==='object'){for(var k in o)S[k]=o[k];}}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 var CHOICE_KEY='shoko-hunter-show-choices-v1';
@@ -2419,7 +2419,7 @@ function taikenList(){
   '<div class="room-prog"><button type="button" class="btn" id="tk-rand">'+(done<SCN.length?'まだの部屋に入る':'ランダムに部屋に入る')+'</button><div class="room-meter"><span class="room-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></span><span class="stat"><b>'+pct+'%</b></span></div></div>'+
   '<div class="soundrow">'+soundNote()+'</div>'+
  '</div>'+
- '<div class="rooms">'+SCN.map(function(s,i){var ok=S.rooms[s.id];return '<button type="button" class="room-c'+(ok?' cleared':'')+'" data-i="'+i+'"><span class="room-top"><span class="room-ic">'+(ROOM_ICONS[s.id]||'')+'</span><span class="room-no">部屋 '+(i+1)+'</span></span><span class="room-n">'+esc(s.name)+'</span><span class="room-a">'+(ok?'✓ 体験済み':'未体験')+'</span>'+(s.sound?'<span class="room-s">音あり</span>':'')+'</button>';}).join('')+'</div>';
+ '<div class="rooms">'+SCN.map(function(s,i){var ok=S.rooms[s.id];return '<button type="button" class="room-c'+(ok?' cleared':'')+'" data-i="'+i+'"><span class="room-top"><span class="room-ic">'+(ROOM_ICONS[s.id]||'')+'</span><span class="room-no">部屋 '+(i+1)+'</span></span><span class="room-n">'+esc(s.name)+'</span><span class="room-a">'+(ok?'✓ 正解済み':S.experiencedRooms[s.id]?'体験済み':'未体験')+'</span>'+(s.sound?'<span class="room-s">音あり</span>':'')+'</button>';}).join('')+'</div>';
  $$('.room-c').forEach(function(b){b.addEventListener('click',function(){enterRoom(+b.getAttribute('data-i'));});});
  $('#tk-rand').addEventListener('click',function(){var left=SCN.map(function(s,i){return i;}).filter(function(i){return !S.rooms[SCN[i].id];});if(!left.length)left=SCN.map(function(s,i){return i;});enterRoom(pick(left,1)[0]);});
  bindSoundNote();
@@ -2440,7 +2440,7 @@ function enterRoom(i){
  $('#tk-back').addEventListener('click',function(){clearTimers();hush();taikenList();});
  bindSoundNote();
  var stage=$('#stage'),task=$('#task'),narr=$('#narr');
- var api=makeApi(stage,task,narr,function(){var ld=$('.live-dot');if(ld){ld.textContent='体験おわり';ld.classList.add('off');}roomQuestion(i);});
+ var api=makeApi(stage,task,narr,function(){if(!S.experiencedRooms[s.id]){S.experiencedRooms[s.id]=true;save();}var ld=$('.live-dot');if(ld){ld.textContent='体験おわり';ld.classList.add('off');}roomQuestion(i);});
  window.scrollTo(0,0);
  try{s.run(api);}catch(err){narr.textContent='この部屋をうまく開けませんでした。部屋の一覧に戻ってください。';}
 }

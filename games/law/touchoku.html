@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261215000101">
+<meta name="app-version" content="20261217163526">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -255,7 +255,6 @@ html.is-max{padding:0}
   .is-max .case{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,3fr) minmax(0,7fr)}
   .is-max .case-questions{border-left:0;border-top:1px solid var(--line)}
   .is-max .case-body{font-size:var(--fs-s)}
-  .is-max .fl-case{display:none}
   .is-max .memo dt,.is-max .memo dd{padding:4px 8px}
 }
 
@@ -551,19 +550,6 @@ details.tc-more[open] > summary::before{content:'－'}
   background:color-mix(in srgb, var(--panel) 92%, transparent);color:var(--ink);
   border:1px solid var(--line);font-size:.72rem;font-weight:700;
 }
-.fl-case{
-  border:1.5px solid var(--line);border-radius:8px;background:var(--fl-stage);
-  padding:9px 11px;display:grid;gap:7px;font-size:var(--fs-xs);
-}
-.fl-case.is-night{border-color:var(--lamp);background:var(--fl-warn-bg)}
-.fl-case-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700}
-.fl-doc{padding:2px 9px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:.74rem}
-.fl-case.is-night .fl-doc{background:var(--lamp);color:#fff}
-.tc-scene-svg{display:block;width:100%;height:auto;border-radius:6px;background:var(--panel);border:1px solid var(--line)}
-.tc-scene-svg text{font-family:var(--f-body);fill:var(--ink)}
-.fl-pills{display:flex;flex-wrap:wrap;gap:5px}
-.fl-pill{padding:2px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-weight:700;line-height:1.4}
-
 /* 全30問の回答後専用SVG解説図（details.more 内）＆3問完了時の判定ルートまとめ */
 .tc-qvis{
   margin-top:8px;padding:10px 12px;border-radius:8px;border:1.5px solid var(--line);
@@ -929,7 +915,7 @@ IMG["tc-case10"] = "data:image/webp;base64,UklGRtTPAABXRUJQVlA4IMjPAADQJgOdASrAA
   var alwaysShowOptions = lsGet(OPTIONS_KEY) === '1';
 
   // ---- 判子帳
-  var HK_KEY = 'touchoku-hanko-v1', HK_TITLES = [[0, '当直見習い'], [4, '研修医の当直'], [9, 'ひとり当直'], [14, '頼れる当直医'], [20, '指定医の鑑']], HK_MAX = 10 * 2;
+  var HK_KEY = 'touchoku-hanko-v1', HK_TITLES = [[0, '当直見習い'], [4, '研修医の当直'], [9, 'ひとり当直'], [14, '頼れる当直医'], [20, '指定医の鑑']];
   var HK = {}; try { HK = JSON.parse(lsGet(HK_KEY) || '{}') || {}; } catch (e) { HK = {}; }
   function hkPts() { var p = 0; CASES.forEach(function (c, i) { p += HK[i] || 0; }); return p; }
   function hkTitle(p) { var t = HK_TITLES[0]; HK_TITLES.forEach(function (x) { if (p >= x[0]) t = x; }); return t; }
@@ -938,11 +924,13 @@ IMG["tc-case10"] = "data:image/webp;base64,UklGRtTPAABXRUJQVlA4IMjPAADQJgOdASrAA
   function renderHanko() {
     var p = hkPts(), t = hkTitle(p), nx = hkNext(p), n = CASES.filter(function (c, i) { return HK[i]; }).length;
     var gold = CASES.filter(function (c, i) { return HK[i] === 2; }).length;
-    document.getElementById('hkCount').textContent = n + ' / ' + CASES.length + ' ・ 金 ' + gold;
-    document.getElementById('hkTitle').innerHTML = '称号　<b>' + esc(t[1]) + '</b>　' + (nx ? '<span class="muted">次の「' + esc(nx[1]) + '」まで あと ' + (nx[0] - p) + '</span>' : (gold === CASES.length ? '<span class="muted">すべて金の判子です</span>' : ''));
-    var m = document.getElementById('hkMeter'); m.firstChild.style.width = Math.round(p / HK_MAX * 100) + '%'; m.setAttribute('aria-label', p + ' / ' + HK_MAX);
+    var completed = CASES.filter(function (c, i) { return caseDone(i); });
+    var currentGold = CASES.filter(function (c, i) { return caseScore(i) === c.qs.length; }).length;
+    document.getElementById('hkCount').textContent = '今回 ' + completed.length + ' / ' + CASES.length + ' ・ 金 ' + currentGold;
+    document.getElementById('hkTitle').innerHTML = '最高記録 ' + n + ' / ' + CASES.length + ' ・ 金 ' + gold + '　称号　<b>' + esc(t[1]) + '</b>　' + (nx ? '<span class="muted">次の「' + esc(nx[1]) + '」まで あと ' + (nx[0] - p) + '</span>' : (gold === CASES.length ? '<span class="muted">すべて金の判子です</span>' : ''));
+    var m = document.getElementById('hkMeter'); m.firstChild.style.width = Math.round(completed.length / CASES.length * 100) + '%'; m.setAttribute('aria-label', '今回 ' + completed.length + ' / ' + CASES.length);
     document.getElementById('hkGrid').innerHTML = CASES.map(function (c, i) {
-      var tr = caseDone(i) ? HK[i] || 0 : 0;
+      var tr = caseDone(i) ? (caseScore(i) === c.qs.length ? 2 : 1) : 0;
       var st = tr ? '<b>' + esc(c.stamp[0]) + '</b>' + (c.stamp[1] ? '<small>' + esc(c.stamp[1]) + '</small>' : '') : '<b>？</b>';
       return '<li class="hk t' + tr + '"><span class="hk-st" aria-hidden="true">' + st + '</span><span class="hk-t">' + c.time + '</span><span class="hk-n">' + (tr ? esc(c.title) : 'まだ') + '</span><span class="hk-tag">' + ['', '押した', '金・満点'][tr] + '</span></li>';
     }).join('');
@@ -1659,59 +1647,26 @@ IMG["tc-case10"] = "data:image/webp;base64,UklGRtTPAABXRUJQVlA4IMjPAADQJgOdASrAA
   /* ---------- 全10症例の回答前：受診時状況整理SVG（1枠2行以内・答えを含まない生の所見のみ） ---------- */
   var CASE_SCENES = [
     { key: 'tc-case1', tag: '1人目（16:40・外来）：保護命令の出ている夫',
-      alt: '夕方の外来診察室で入院を拒む33歳女性と、市町村長同意の要件を確認する精神保健指定医の挿絵',
-      b1: ['本人の同意：なし（診察室で拒否）', '33歳女性・幻覚妄想と興奮・自傷他害おそれは不明確'],
-      b2: ['家族等：夫はDV保護命令あり・他に家族なし', '平日日中（役所に連絡可）・精神保健指定医が要入院と判定'] },
+      alt: '夕方の外来診察室で入院を拒む33歳女性と、市町村長同意の要件を確認する精神保健指定医の挿絵' },
     { key: 'tc-case2', tag: '2人目（18:20・外来）：自分から入院を望む会社員',
-      alt: '夕方の外来診察室で説明を理解して自ら同意書に署名しようとする42歳男性と妻・精神保健指定医の挿絵',
-      b1: ['本人の同意：あり（説明を理解し署名できる）', '42歳男性・1週間不眠・「入院させてください」と自ら希望'],
-      b2: ['状態・体制：希死念慮あり（具体的計画なし）', '妻が付き添い・当直の精神保健指定医が診察'] },
+      alt: '夕方の外来診察室で説明を理解して自ら同意書に署名しようとする42歳男性と妻・精神保健指定医の挿絵' },
     { key: 'tc-case3', tag: '3人目（20:10・外来）：「病気じゃない」と言う娘',
-      alt: '夜の外来診察室で腕を組んで入院を拒む24歳女性と、同意する母親・精神保健指定医の挿絵',
-      b1: ['本人の同意：なし（「病気じゃない」と拒否）', '24歳女性・服薬中断2か月・不眠不食・自傷他害は不明確'],
-      b2: ['家族等・診察：付き添いの母は入院に同意', '父は単身赴任中・指定医が「要入院・任意入院不可」と判定'] },
+      alt: '夜の外来診察室で腕を組んで入院を拒む24歳女性と、同意する母親・精神保健指定医の挿絵' },
     { key: 'tc-case4', tag: '4人目（21:50・救急外来）：姉に電話がつながらない',
-      alt: '夜の救急外来で大声をあげる58歳男性と、県外の姉に電話をかけてもつながらない精神保健指定医の挿絵',
-      b1: ['本人の同意：なし（興奮して拒否）', '58歳男性・一人暮らし・診察時点で自傷他害おそれは未確認'],
-      b2: ['家族等・病院：県外の姉に何度かけても電話不通', '応急入院指定病院・指定医が「直ちに入院必要」と判定'] },
+      alt: '夜の救急外来で大声をあげる58歳男性と、県外の姉に電話をかけてもつながらない精神保健指定医の挿絵' },
     { key: 'tc-case5', tag: '5人目（23:30・救急外来）：刃物を持った男性',
-      alt: '深夜の救急外来で警察官と都道府県職員が立ち会うなか、35歳男性を診察する精神保健指定医1名の挿絵',
-      b1: ['本人の同意：なし／他害のおそれが著しい', '35歳男性・刃物で隣家のドアを叩き警察官が23条通報'],
-      b2: ['指定医体制：夜間のため指定医2名はそろわない', '指定医1名が診察し「他害のおそれが著しい」と判定'] },
+      alt: '深夜の救急外来で警察官と都道府県職員が立ち会うなか、35歳男性を診察する精神保健指定医1名の挿絵' },
     { key: 'tc-case6', tag: '6人目（2:20・深夜の外来）：水も飲まない妻',
-      alt: '深夜2時過ぎの外来診察室でほとんど動かず水も飲まない67歳女性と、同意する夫・特定医師の挿絵',
-      b1: ['本人の同意：示せない（2日前から水も飲まず）', '67歳女性・うつ病再燃・自傷他害のおそれなし'],
-      b2: ['家族等・当直：付き添いの夫は入院に同意', '0時から特定医師が当直（指定医不在）・知事認定の特定病院'] },
+      alt: '深夜2時過ぎの外来診察室でほとんど動かず水も飲まない67歳女性と、同意する夫・特定医師の挿絵' },
     { key: 'tc-case7', tag: '7人目（3:20・深夜の救急外来）：名前のわからない女性',
-      alt: '深夜3時過ぎの救急外来で呼びかけに答えない昏迷状態の30代女性を診察する精神保健指定医の挿絵',
-      b1: ['本人の同意：できない（昏迷で応答・飲水なし）', '30代女性・駅で保護・身分証がなく名前も家族等も不明'],
-      b2: ['病院・当直：応急入院指定病院（身体疾患は除外済）', '精神保健指定医が診察し「任意入院不可・直ちに入院必要」と判定'] },
+      alt: '深夜3時過ぎの救急外来で呼びかけに答えない昏迷状態の30代女性を診察する精神保健指定医の挿絵' },
     { key: 'tc-case8', tag: '8人目（4:30・明け方の病棟）：18:20に入院した男性',
-      alt: '明け方4時半の病棟で荷物を抱えて退院を申し出る42歳男性と、診察する当直の特定医師の挿絵',
-      b1: ['現状：任意入院中の42歳男性が退院を申出', '明け方4:30に荷物をまとめ「帰ったら死ぬしかない」と発言'],
-      b2: ['当直・病院：特定医師が診察し入院継続が必要と判断', '指定医は朝まで来られない・病院は特定病院'] },
+      alt: '明け方4時半の病棟で荷物を抱えて退院を申し出る42歳男性と、診察する当直の特定医師の挿絵' },
     { key: 'tc-case9', tag: '9人目（8:40・朝の外来）：「無理にでも入院させて」',
-      alt: '朝の外来診察室で入院を希望する妻と、意識清明で入院を断る52歳男性、外来治療を説明する精神保健指定医の挿絵',
-      b1: ['本人の同意：なし（拒否）／自傷他害おそれなし', '52歳男性・飲酒量は多いが離脱症状や幻覚はなく意識清明'],
-      b2: ['家族等・医師判断：妻は「無理にでも入院を」と希望', '出勤した精神保健指定医は「入院不要（外来治療可）」と判断'] },
+      alt: '朝の外来診察室で入院を希望する妻と、意識清明で入院を断る52歳男性、外来治療を説明する精神保健指定医の挿絵' },
     { key: 'tc-case10', tag: '10人目（9:30・保護室）：23:30の男性、2人目の指定医',
-      alt: '翌朝9時半に都道府県職員が立ち会うなか、昨夜緊急措置入院した35歳男性を診察する2人目の精神保健指定医の挿絵',
-      b1: ['経過：昨夜23:30に緊急措置入院（72時間以内）', '35歳男性・都道府県の職員が措置診察に立会い'],
-      b2: ['指定医2名の診察結果：1人目「他害のおそれあり」', '今朝診察した2人目の指定医も「他害のおそれあり」と判定'] }
+      alt: '翌朝9時半に都道府県職員が立ち会うなか、昨夜緊急措置入院した35歳男性を診察する2人目の精神保健指定医の挿絵' }
   ];
-
-  function renderCaseSceneSVG(sc, isNight) {
-    var stroke1 = isNight ? 'var(--lamp)' : 'var(--accent)';
-    var bg1 = isNight ? 'var(--fl-warn-bg)' : 'var(--accent-soft)';
-    return '<svg class="tc-scene-svg" viewBox="0 0 620 74" role="img" aria-label="受診時の本人・家族・診察体制の要点図">' +
-      '<rect x="8" y="8" width="298" height="58" rx="6" fill="' + bg1 + '" stroke="' + stroke1 + '" stroke-width="1.5"/>' +
-      '<text x="18" y="29" font-size="10.2" font-weight="700">' + esc(sc.b1[0]) + '</text>' +
-      '<text x="18" y="50" font-size="9.2">' + esc(sc.b1[1]) + '</text>' +
-      '<rect x="314" y="8" width="298" height="58" rx="6" fill="var(--tc-info-bg)" stroke="var(--tc-info)" stroke-width="1.5"/>' +
-      '<text x="324" y="29" font-size="10.2" font-weight="700">' + esc(sc.b2[0]) + '</text>' +
-      '<text x="324" y="50" font-size="9.2">' + esc(sc.b2[1]) + '</text>' +
-    '</svg>';
-  }
 
   /* ---------- 全30問（10症例×3問）の回答後専用SVG解説図データ ---------- */
   function twoBoxSVG(t1, s1, c1, t2, s2, c2, arrow) {
@@ -1911,29 +1866,13 @@ IMG["tc-case10"] = "data:image/webp;base64,UklGRtTPAABXRUJQVlA4IMjPAADQJgOdASrAA
 
     var ci = +(caseEl.getAttribute('data-case') || 0);
     var sc = CASE_SCENES[ci] || CASE_SCENES[0];
-    var curSlot = document.querySelector('#slots .slot[aria-current="step"]');
-    var isNight = curSlot && curSlot.classList.contains('night');
-    var items = [];
-    var dts = memo.querySelectorAll('dt'), dds = memo.querySelectorAll('dd');
-    for (var i = 0; i < dts.length && i < 4; i++) {
-      items.push(dts[i].textContent + '：' + dds[i].textContent);
-    }
-
     var imgSrc = getImg(sc.key);
-    var illustHtml = imgSrc
-      ? '<div class="tc-illust-stage"><img src="' + esc(imgSrc) + '" alt="' + esc(sc.alt) + '"><span class="tc-illust-tag">' + esc(sc.tag) + '</span></div>'
-      : '';
+    if (!imgSrc) return;
+    var illustHtml = '<div class="tc-illust-stage"><img src="' + esc(imgSrc) + '" alt="' + esc(sc.alt) + '"><span class="tc-illust-tag">' + esc(sc.tag) + '</span></div>';
 
     var wrap = document.createElement('div');
     wrap.className = 'tc-scene-wrap';
-    // 査読：3:20の症例は指定医が診察する。ここは時間帯だけ示し、医師は当直メモで確認する。
-    wrap.innerHTML =
-      illustHtml +
-      '<div class="fl-case' + (isNight ? ' is-night' : '') + '">' +
-        '<div class="fl-case-h"><span>受診時の状況カード（答える前の所見）</span><span class="fl-doc">' + (isNight ? '🌙 夜間の症例' : '☀ 日中・夕方の症例') + '</span></div>' +
-        renderCaseSceneSVG(sc, isNight) +
-        '<div class="fl-pills">' + items.map(function (t) { return '<span class="fl-pill">' + esc(t) + '</span>'; }).join('') + '</div>' +
-      '</div>';
+    wrap.innerHTML = illustHtml;
     body.insertBefore(wrap, memo);
   }
 

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261215000101">
+<meta name="app-version" content="20261217163526">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -663,7 +663,22 @@ IMG["cbt-hero"] = "data:image/webp;base64,UklGRrS4AABXRUJQVlA4IKi4AABwrgOdASrAA4
     var b = e.target.closest('button'); if (!b) return; var a = b.getAttribute('data-k');
     if (a === 'start') { kuseStart(); return; }
     if (a === 'next') { KS.i++; renderKuse(); return; }
-    if (b.hasAttribute('data-ko')) { var q = KS.q[KS.i]; if (q.pick != null) return; q.pick = +b.getAttribute('data-ko'); if (q.o[q.pick] === q.a) { KS.ok++; KS.combo++; KS.best = Math.max(KS.best, KS.combo); } else KS.combo = 0; renderKuse(); }
+    if (b.hasAttribute('data-ko')) {
+      var q = KS.q[KS.i];
+      if (q.pick != null) return;
+      q.pick = +b.getAttribute('data-ko');
+      var picked = q.o[q.pick], correct = picked === q.a;
+      if (correct) { KS.ok++; KS.combo++; KS.best = Math.max(KS.best, KS.combo); }
+      else KS.combo = 0;
+      if (window.PG_NOTE) {
+        var data = { app: '認知行動療法の道場', id: 'kuse:' + q.t, q: '「' + q.t + '」',
+          picked: DIST[picked][0], answer: DIST[q.a][0], why: DIST[q.a].join('：'),
+          options: q.o.map(function (k) { return DIST[k][0]; }) };
+        if (correct) window.PG_NOTE.hit(data);
+        else window.PG_NOTE.miss(data);
+      }
+      renderKuse();
+    }
   });
 
   /* ---------- コラム法 ---------- */
@@ -1727,11 +1742,9 @@ IMG["cbt-hero"] = "data:image/webp;base64,UklGRrS4AABXRUJQVlA4IKi4AABwrgOdASrAA4
   function recordNote(isOk, id, qText, pickText, ansText, whyText){
     if(!window.PG_NOTE) return;
     try {
-      if(isOk && typeof window.PG_NOTE.hit === 'function'){
-        window.PG_NOTE.hit({ app: 'cbt', id: id });
-      } else if(!isOk && typeof window.PG_NOTE.miss === 'function'){
-        window.PG_NOTE.miss({ app: 'cbt', title: '認知行動療法の道場', id: id, q: qText, pick: pickText, ans: ansText, why: whyText });
-      }
+      var data = { app: '認知行動療法の道場', id: id, q: qText, picked: pickText, answer: ansText, why: whyText };
+      if(isOk) window.PG_NOTE.hit(data);
+      else window.PG_NOTE.miss(data);
     } catch(e){}
   }
 
@@ -1822,9 +1835,9 @@ IMG["cbt-hero"] = "data:image/webp;base64,UklGRrS4AABXRUJQVlA4IKi4AABwrgOdASrAA4
       }
       kuseBox.classList.remove('cbt-single-col');
       var prog = kuseBox.querySelector('.prog');
+      var qKey = 'kuse:' + ((prog && prog.textContent) || '').split(/\s+/)[0] + ':' + (stmt.textContent || '').slice(0, 18);
       var why = kuseBox.querySelector('p.why');
       var nextRow = why ? why.nextElementSibling : null;
-      var qKey = 'kuse:' + ((prog && prog.textContent) || '').split(/\s+/)[0] + ':' + (stmt.textContent || '').slice(0, 18);
 
       // 回答後のクセ図解とスタンプ
       if(why){
@@ -1841,14 +1854,6 @@ IMG["cbt-hero"] = "data:image/webp;base64,UklGRrS4AABXRUJQVlA4IKi4AABwrgOdASrAA4
             wrap.innerHTML = '<div class="cbt-mini-h"><span>絵で見るこの考えのクセ</span><span class="cbt-pill">'+esc(DIST[hit][0])+'</span></div>' + DIST_SVG[hit]();
             why.appendChild(wrap);
           }
-        }
-        // PG_NOTE 記録
-        if(!why.hasAttribute('data-noted')){
-          why.setAttribute('data-noted', '1');
-          var isOk = !!why.querySelector('b.ok');
-          var pickedBtn = opts.querySelector('.opt.ng, .opt.ok');
-          var okBtn = opts.querySelector('.opt.ok');
-          recordNote(isOk, qKey, stmt.textContent, pickedBtn ? pickedBtn.textContent : '', okBtn ? okBtn.textContent : '', why.textContent);
         }
       }
 
@@ -2215,6 +2220,7 @@ IMG["cbt-hero"] = "data:image/webp;base64,UklGRrS4AABXRUJQVlA4IKi4AABwrgOdASrAA4
       var qKey = 'base:' + ((prog && prog.textContent) || '').split(/\s+/)[0] + ':' + (h3.textContent || '').slice(0, 16);
 
       if(why){
+        var whyText = why.textContent;
         decorateWhyStamp(why);
         if(!why.querySelector('.cbt-qvis')){
           var vd = document.createElement('div');
@@ -2224,9 +2230,9 @@ IMG["cbt-hero"] = "data:image/webp;base64,UklGRrS4AABXRUJQVlA4IKi4AABwrgOdASrAA4
         if(!why.hasAttribute('data-noted')){
           why.setAttribute('data-noted', '1');
           var isOk = !!why.querySelector('b.ok');
-          var pickedBtn = opts.querySelector('.opt.ng, .opt.ok');
+          var pickedBtn = opts.querySelector('.opt.ng') || opts.querySelector('.opt.ok');
           var okBtn = opts.querySelector('.opt.ok');
-          recordNote(isOk, qKey, h3.textContent, pickedBtn ? pickedBtn.textContent : '', okBtn ? okBtn.textContent : '', why.textContent);
+          recordNote(isOk, qKey, h3.textContent, pickedBtn ? pickedBtn.textContent : '', okBtn ? okBtn.textContent : '', whyText);
         }
       }
 

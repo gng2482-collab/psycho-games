@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261215000101">
+<meta name="app-version" content="20261217163526">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -884,9 +884,12 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
   function miss(id, q, picked, answer, why, options, context) {
     var note = window.PG_NOTE;
     if (picked !== answer && note && typeof note.miss === 'function') {
-      var tag = document.querySelector('script[data-app][data-where]');
+      var grade = V.mode === 'grade' ? GR.items[GR.i] : null;
+      var link = {case: V.key, slice: V.lv, series: V.seq};
+      if (grade) Object.assign(link, {kind: GR.kind, grade: grade.g, seed: grade.vol.seed, age: grade.age});
+      if (V.mode === 'cases') link.q = CS.qi;
       note.miss({ app: '頭部MRIよみ道場', id: id, q: q, picked: picked, answer: answer, why: why,
-        options: options, context: context, where: tag ? tag.dataset.where + '#' + V.mode : '' },
+        options: options, context: context, where: note.link(V.mode, link) },
         [{ source: cv, label: '回答時の頭部MRI断面' }]);
     }
   }
@@ -1044,10 +1047,10 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
       else if (b.hasAttribute('data-cq')) moveCaseQuestion(+b.getAttribute('data-cq'));
       else if (b.hasAttribute('data-ca')) {
         var v = b.getAttribute('data-ca').split(':'), c = CASES[CS.ci], pk = CS.picks[c.id], qi = +v[0];
-        if (pk[qi] == null && qi === pk.length) {
+        if (pk[qi] == null && qi === CS.qi) {
           var pick = pk[qi] = +v[1], q = c.qs[qi];
           miss(c.id + '-' + qi, q.q, q.a[pick], q.a[0], q.why, q.a, c.story);
-          if (pk.length === c.qs.length) {
+          if (c.qs.every(function (_, i) { return pk[i] != null; })) {
             var ok = pk.filter(function (a) { return a === 0; }).length;
             if (CSDONE[c.id] == null || ok > CSDONE[c.id]) {
               CSDONE[c.id] = ok;
@@ -1114,13 +1117,38 @@ html.is-max .panel-content{overflow:auto;overscroll-behavior:contain;padding:4px
   });
 
   function setMode() {
-    var m = (location.hash || '#atlas').slice(1); if (['atlas', 'seqq', 'cases', 'grade'].indexOf(m) === -1) m = 'atlas';
+    var parts = (location.hash || '#atlas').slice(1).split('?');
+    var target = new URLSearchParams(parts[1]), id = target.get('case'), seq = target.get('series'), lv = Number(target.get('slice'));
+    var ci = CASES.findIndex(function (c) { return c.id === id; });
+    var m = parts[0]; if (['atlas', 'seqq', 'cases', 'grade'].indexOf(m) === -1) m = 'atlas';
     V.mode = m; V.labels = false; V.review = false;
     document.querySelectorAll('.mode').forEach(function (a) { if (a.getAttribute('data-mode') === m) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (m === 'atlas') { setView({ key: 'n35', vol: normal(35, 35), lv: 2, seq: V.seq || 'T1', seqs: SEQS.slice(), lvs: [0, 1, 2, 3, 4, 5], title: '35歳', hl: null, showHl: false, hlReady: false }); renderAtlas(); }
-    else if (m === 'seqq') startSQ();
+    else if (m === 'seqq' && ci >= 0 && SEQS.includes(seq) && CASES[ci].lvs.includes(lv)) {
+      SQ = {items: [{c: CASES[ci], lv: lv, seq: seq, order: shuffled(SEQS.length), pick: null}], i: 0, done: false, run: ++run};
+      showSQ();
+    } else if (m === 'seqq') startSQ();
+    else if (m === 'cases' && ci >= 0) {
+      var c = CASES[ci], qi = Number(target.get('q'));
+      if (Number.isInteger(qi) && c.qs[qi]) {
+        CS.cursor[id] = qi;
+        if (CS.picks[id]) delete CS.picks[id][qi];
+      }
+      openCase(ci);
+      setView({lv: target.has('slice') && c.lvs.includes(lv) ? lv : V.lv, seq: c.seqs.includes(seq) ? seq : V.seq});
+    }
     else if (m === 'cases') { if (CS.ci != null) openCase(CS.ci); else { setView({ key: 'young', vol: CASES[0].vol, lv: 2, seq: 'FLAIR', seqs: CASES[0].seqs, lvs: CASES[0].lvs, title: '症例を選ぶ', hl: null, showHl: false, hlReady: false }); renderCases(); } }
-    else if (m === 'grade') startGR('mta');
+    else if (m === 'grade') {
+      var kind = target.get('kind'), grade = Number(target.get('grade')), seed = Number(target.get('seed')), age = Number(target.get('age'));
+      if ((kind === 'mta' || kind === 'fz') && Number.isInteger(grade) && grade >= 0 && grade <= (kind === 'mta' ? 4 : 3)
+          && Number.isInteger(seed) && seed > 0 && age >= 62 && age <= 86) {
+        var vol = kind === 'mta' ? {age: age, A: 0.25 + 0.06 * grade, mta: grade, seed: seed}
+          : {age: 70, A: 0.3, fz: grade, seed: seed};
+        GR = {kind: kind, items: [{g: grade, age: age, vol: vol, key: kind + seed, pick: null}], i: 0, done: false, run: ++run};
+        showGR();
+        if (V.lvs.includes(lv)) setView({lv: lv});
+      } else startGR('mta');
+    }
   }
   window.addEventListener('hashchange', setMode);
   setMode();

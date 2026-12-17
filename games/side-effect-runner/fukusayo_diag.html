@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261215000101">
+<meta name="app-version" content="20261217163526">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -967,7 +967,10 @@ function chooseDx(id){
   toast('見立て：'+dxName(id),ok?'次のRxブロックで治療を選ぼう':'この見立てに沿って治療を始めた');
 }
 function applyTx(o){
-  switchTo(o.drug);if(o.add)addDrug(o.add);
+  switchTo(o.drug);
+  const stated=o.mg?.split('＋')[0].match(/\d+(?:\.\d+)?mg(?:×\d+回)?/);
+  if(stated)G.mg=stated[0];
+  if(o.add)addDrug(o.add);
   G.effLv=o.eff??2;
   if(o.harm)applyHarm(o.harm);
   return G.effLv>=2?'症状が改善してきた':G.effLv===1?'一部だけ改善した':'改善しない';
@@ -1260,7 +1263,7 @@ function updPlayer(dt){
   const tx=Math.floor(P.x/T);if(P.on)for(const c of G.st.L.cps)if(tx>=c)G.cp=Math.max(G.cp,c);
   const wi=fxI('weight');
   if(wi>0&&G.weight<1){G.weight=Math.min(1,G.weight+dt*wi/40);grow(12+6*G.weight);}
-  if(P.x+P.w>=FLAGX)end('clear');
+  if(P.x+P.w>=FLAGX)end(G.case?.dx==='enc'&&(!G.dxOK||G.main!=='immuno')?'urgent':'clear');
 }
 function updEnemies(dt){
   const wk=G.st.walker,fl=G.st.floater,sp=.85*(G.loop===2?1.2:1)*(G.worse>0?1.5:1);
@@ -1483,8 +1486,8 @@ function openDecision(kind){
 }
 function openResult(){
   const r=G.end,t=G.t,mm=Math.floor(t/60),ss=Math.floor(t%60),l2=G.loop===2;
-  const title={clear:'退院おめでとう',dead:'ゲームオーバー',nms:'悪性症候群',litox:'リチウム中毒'}[r];
-  const sub={clear:'旗まで到達しました',dead:'ハートがなくなりました',nms:'ハロペリドール使用中に脱水が進みました',litox:'リチウムの血中濃度が2.0 mEq/Lを超えました'}[r];
+  const title={clear:'退院おめでとう',dead:'ゲームオーバー',nms:'悪性症候群',litox:'リチウム中毒',urgent:'緊急の再評価が必要'}[r];
+  const sub={clear:'旗まで到達しました',dead:'ハートがなくなりました',nms:'ハロペリドール使用中に脱水が進みました',litox:'リチウムの血中濃度が2.0 mEq/Lに達しました',urgent:'急性脳炎の評価と治療を急ぎます'}[r];
   const used=[...new Set([...G.hist,G.main,...G.added].filter(x=>x&&x!=='assess'))];
   let rx=used.length?used.map(id=>nm(id)+(l2&&id===G.main&&G.mg&&G.mg!=='—'?' '+G.mg:'')).join('　→　'):'未治療のまま';
   if(G.adjName)rx+='　＋　'+G.adjName;

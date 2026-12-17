@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261215000101">
+<meta name="app-version" content="20261217163526">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -133,6 +133,9 @@ html.is-max,html.is-max body{overflow:hidden;height:100%;margin:0;padding:0}
 .stage.fs{position:fixed;inset:0;z-index:30;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 .stage.full .screen{flex:1;min-height:0;container-type:size;display:grid;place-items:center;background:var(--paper)}
 .stage.full canvas{width:min(100cqw,calc(100cqh * 16 / 9));height:auto}
+@media (orientation:portrait){
+  .stage.full canvas{width:min(100cqw,calc(100cqh * 336 / 270));aspect-ratio:336 / 270}
+}
 .stage.full .modal{position:fixed;inset:0;z-index:40}
 body.fslock{overflow:hidden}
 /* 全画面：画面の高さに合わせて文字・ハート・ゲージを大きくする */
@@ -151,6 +154,9 @@ body.fslock{overflow:hidden}
 .stage.full .toast b{font-size:calc(var(--fz)*1.15)}
 .stage.full .startov .stg{font-size:calc(var(--fz)*.95)}
 .stage.full .startov .stn{font-size:calc(var(--fz)*1.9)}
+@media (orientation:portrait){
+  .stage.full .startov .stn{font-size:clamp(20px,7.5vw,32px)}
+}
 .stage.full .startov .btn{font-size:calc(var(--fz)*1.2);padding:.4em 1.4em}
 .stage.full .startov .hint{font-size:calc(var(--fz)*.8)}
 .stage.full .pad button{height:calc(var(--fz)*3.2);font-size:calc(var(--fz)*1.1)}
@@ -433,7 +439,8 @@ IMG["fx-activation"] = "data:image/webp;base64,UklGRrSaAABXRUJQVlA4IKiaAADQvgKdA
 (()=>{
 'use strict';
 /*@EDITION*/const EDITION={loops:true,showMg:false,store:'fukusayo-runner-v1',adv:'fukusayo-adv',showOpt:'fukusayo-showopt-v1'};
-const W=480,H=270,T=16,COLS=120,ROWS=17,FLAGX=113*T+6,MAXH=100;
+const WIDE=480,NARROW=336,H=270,T=16,COLS=120,ROWS=17,FLAGX=113*T+6,MAXH=100;
+let W=WIDE;
 const PF='"DotGothic16","Hiragino Kaku Gothic ProN",monospace';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
@@ -474,7 +481,12 @@ function fxIllustHTML(fxKey,compact){
   const cap=ADV?'患者の表情と症状の出ている部位を観察しよう':spec.cap;
   return `<div class="${compact?'fx-mini':''}"><div class="fx-ill${pair?' is-pair':''}">${inner}</div>${compact?'':`<p class="fx-cap">${cap}</p>`}</div>`;
 }
-function resize(){const r=cv.getBoundingClientRect();const d=window.devicePixelRatio||1;S=Math.max(1,Math.min(4,Math.ceil((r.width||W)*d/W)));if(cv.width!==W*S){cv.width=W*S;cv.height=H*S;}}
+function resize(){
+  W=cv.closest('.stage.full')&&matchMedia('(orientation:portrait)').matches?NARROW:WIDE;
+  const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  S=Math.max(1,Math.min(4,Math.ceil((r.width||W)*d/W)));
+  if(cv.width!==W*S||cv.height!==H*S){cv.width=W*S;cv.height=H*S;}
+}
 try{new ResizeObserver(resize).observe(cv)}catch(e){addEventListener('resize',resize)}
 resize();
 
@@ -514,6 +526,7 @@ const DRUGS={
   nafix:{name:'原因薬の中止とNaの緩徐な補正',cls:'原因の治療',rec:'',note:'',delay:3,fx:{}},
   shunt:{name:'シャント手術',cls:'脳神経外科',rec:'',note:'',delay:3,fx:{}},
   burr:{name:'穿頭血腫除去術',cls:'脳神経外科',rec:'',note:'',delay:2,fx:{}},
+  emergency:{name:'救急で全身評価・安全確保',cls:'救急対応',fx:{}},
   obs:{name:'経過観察（薬を使わない）',cls:'様子をみる',rec:'補液と観察のみ',note:'薬の副作用は出ない。',fx:{}},
 };
 const EXTRA={
@@ -529,7 +542,7 @@ const EXTRA={
 const DOSE={
   halo:{start:'1.5mg',up:'3mg',maint:'6mg',seCur:'3mg',seRed:'1.5mg',range:'1日0.75〜2.25mgで開始し漸増。維持量は1日3〜6mg'},
   ola:{start:'10mg',up:'20mg',maint:'20mg',seCur:'10mg',seRed:'5mg',range:'1日5〜10mgで開始。維持量10mg、上限20mg'},
-  ari:{start:'12mg',up:'24mg',maint:'24mg',seCur:'12mg',seRed:'6mg',range:'1日6〜12mgで開始。維持量6〜24mg、上限30mg'},
+  ari:{start:'12mg',up:'24mg',maint:'24mg',seCur:'12mg',seRed:'6mg',max:'30mg',range:'1日6〜12mgで開始。維持量6〜24mg、上限30mg'},
   que:{start:'75mg',up:'300mg',maint:'600mg',seCur:'300mg',seRed:'150mg',range:'1回25mgを1日2〜3回で開始し漸増。通常1日150〜600mg、上限750mg'},
   ris:{start:'2mg',range:'1回1mgを1日2回で開始。維持量2〜6mg、上限12mg'},
   cloz:{start:'12.5mg',range:'1日12.5mgで開始し漸増。維持量200〜400mg、上限600mg。CPMSへの登録と定期的な血液検査が必要'},
@@ -579,6 +592,7 @@ const FX={
   // 査読：悪性症候群は原因薬中止と全身管理が基本で、ダントロレンは個別に検討する（国内添付文書、PMDA安全性情報）。
   nms:{label:'悪性症候群',game:'その場でゲームオーバー',why:'高熱・筋強剛・意識障害・自律神経症状・CK上昇。原因薬を中止し、冷却・補液などの全身管理を急ぐ。重症度に応じてダントロレンなどを検討する。'},
   contra:{label:'禁忌',game:'ハートが1つ減り、その薬は選べない',why:'患者の背景で使えない薬がある。糖尿病（オランザピン・クエチアピン）、心筋梗塞の回復初期・尿閉（三環系）、腎障害（リチウム）、重篤な肝障害（バルプロ酸）、パーキンソン病・レビー小体型認知症（ハロペリドール）、重症筋無力症（ベンゾジアゼピン系）など。'},
+  envDelay:{label:'環境調整の効果',game:'環境を整えてから少しずつ症状が落ち着く',why:'感染や脱水などの原因に対応し、昼夜のリズムを整える。時計や照明などで、時間や場所が分かるようにする。'},
   cbtDelay:{label:'認知行動療法の効果',game:'練習を続けると、少しずつ症状を踏めるようになる',why:'パニック症の認知行動療法では、回避していた場面への段階的な練習などを重ね、落ち着いて対応できる場面を増やす。'},
   delay:{label:'効果発現の遅れ',game:'飲んでもしばらくは症状を踏めない',why:'抗うつ薬は効果が出るまで2〜4週、リチウムの抗躁効果は1〜2週かかる。副作用のほうが先に出ることが多い。'},
   nausea:{label:'悪心',game:'ときどき立ち止まって動けなくなる。しばらくすると慣れる',why:'SSRI・SNRIの飲み始めに多い（5-HT3受容体刺激）。1〜2週で軽くなることが多い。'},
@@ -607,11 +621,19 @@ const GC={'◎':'g3','○':'g2','△':'g1','×':'g0'};
 /* ---------- 2周目の「評価」で使う選択肢の部品 ---------- */
 const nm=id=>(DRUGS[id]||EXTRA[id]).name;
 function seLabel(m){const k=Object.keys(DRUGS[m].fx)[0];return k?FX[k].label:'副作用';}
+// 開始量と経過評価時の量を分ける。評価ブロックで経過時間が進んだ扱いにする。
+function assessmentDose(id,response){
+  const d=dose(id);
+  return (response==='none'?d.maint:response==='se'?d.seCur:d.start)||'';
+}
 const P2={
   up(R){const d=dose(G.main);
-    if(R==='partial')return {id:'up',name:`${d.up}に増量`,cls:'増量',mg:`${d.start} → ${d.up}`,g:'◎',why:'十分量に達していない。まず十分量まで増やしてから効果を判断する。',fn(){G.effLv=2;G.mg=d.up;scaleFx(1.15);return '増量で症状が改善してきた';}};
-    if(R==='none')return {id:'up',name:'上限まで増量',cls:'増量',mg:`${d.maint}から上限へ`,g:'△',why:'十分量・十分期間で反応がなければ、増量の効果は乏しい。',fn(){scaleFx(1.3);return '副作用が増えたが、症状はあまり変わらない';}};
-    return {id:'up',name:'さらに増量',cls:'増量',mg:`${d.seCur}から`,g:'×',why:'効いているのに増やすと、副作用が強くなるだけ。',fn(){scaleFx(1.4);return '副作用がさらに強くなった';}};},
+    if(R==='partial')return {id:'up',name:`${d.up}に増量`,cls:'増量',mg:`${G.mg} → ${d.up}`,g:'◎',why:'十分量に達していない。まず十分量まで増やしてから効果を判断する。',fn(){G.effLv=2;G.mg=d.up;scaleFx(1.15);return '増量で症状が改善してきた';}};
+    const current=G.mg, target=R==='none'?d.max:[d.up,d.maint,d.max].find(v=>parseFloat(v)>parseFloat(current));
+    const canIncrease=parseFloat(target)>parseFloat(current);
+    return {id:'up',name:canIncrease?`${target}に増量`:'増量できるかを再検討',cls:'増量',mg:canIncrease?`${current} → ${target}`:`${current}から`,
+      g:R==='none'?'△':'×',why:R==='none'?'十分量・十分期間で反応がなければ、増量の効果は乏しい。':'効いているのに増やすと、副作用が強くなる。',
+      fn(){if(!canIncrease)return '増量は保留した。処方の見直しが必要';G.mg=target;scaleFx(R==='none'?1.3:1.4);return '副作用が増えたが、症状はあまり変わらない';}};},
   sw(R,to,o={}){const d=dose(to);
     const g=o.g||(R==='partial'?'△':'◎');
     const why=o.why||(R==='partial'?'十分量を試す前の切り替えは早い。':R==='none'?'十分量・十分期間で効果がなければ、作用の異なる薬に切り替える。':'副作用のプロフィールが異なる薬に切り替える。');
@@ -620,7 +642,7 @@ const P2={
     return R==='partial'?{id:'keep',name:'このまま様子をみる',cls:'継続',mg:`${d.start}のまま`,g:'△',why:'十分量に達していないので、改善は見込みにくい。',fn:()=>'症状は一部残ったまま'}
       :{id:'keep',name:'このまま様子をみる',cls:'継続',mg:`${d.maint}のまま`,g:'×',why:'十分量・十分期間で無効なら、続けても改善は見込めない。',fn:()=>'症状は残ったまま'};},
   red(g,why){const d=dose(G.main);
-    return {id:'red',name:`${d.seRed}に減量`,cls:'減量',mg:`${d.seCur} → ${d.seRed}`,g:g||'○',why:why||'用量に比例する副作用なら、効果を保てる範囲で減らす。',fn(){scaleFx(.45);G.mg=d.seRed;return '副作用が軽くなり、症状も落ち着いている';}};},
+    return {id:'red',name:`${d.seRed}に減量`,cls:'減量',mg:`${G.mg} → ${d.seRed}`,g:g||'○',why:why||'用量に比例する副作用なら、効果を保てる範囲で減らす。',fn(){scaleFx(.45);G.mg=d.seRed;return '副作用が軽くなり、症状も落ち着いている';}};},
 };
 
 /* ========== ステージ ========== */
@@ -654,7 +676,11 @@ const STAGES=[
         return had?'錐体外路症状が和らいだ。代わりに抗コリン作用が出る':'錐体外路症状がないので、抗コリン作用だけが加わる';}},
      {id:'red',name:'抗精神病薬を減量',cls:'用量の調整',note:'副作用が出たら、まず減量や変更を考える。',
       g:pk||ak?'◎':any?'○':'△',why:pk||ak?'錐体外路症状には、まず抗精神病薬の減量や変更を考える。':any?'副作用が出ているなら、減量は選択肢になる。':'副作用がないなら、減らす必要はない。',
-      fn(){scaleFx(.5);return '副作用が半分くらいに軽くなった';}},
+      fn(){
+        const lower=dose(G.main).seRed;
+        if(G.loop===2)G.mg=parseFloat(lower)<parseFloat(G.mg)?lower:'減量中';
+        scaleFx(.5);return '副作用が半分くらいに軽くなった';
+      }},
      {id:'pro',name:'プロプラノロールを追加',cls:'β遮断薬',mg:'10mg×2回',note:'アカシジアに使われることがある。気管支喘息には禁忌。',
       g:ak?'○':'×',why:ak?'アカシジアにはβ遮断薬が使われる（適応外）。まず減量・変更も考える。':'アカシジアがないのにβ遮断薬を足しても効果はない。',
       fn(){const a=G.fx.akathisia;if(a&&a.i>0){a.i*=.3;return 'アカシジアが軽くなった';}return 'アカシジアがないので効果はない';}},
@@ -778,7 +804,7 @@ const STAGES=[
        fn(){addDrug(apAdd);G.effLv=2;return '躁症状が落ち着いてきた';}};
      const lvTxt=m==='li'?{partial:'血中濃度 0.4 mEq/L。',none:'血中濃度 0.8 mEq/L（治療域）。',se:'血中濃度 1.1 mEq/L。'}[R]:{partial:'血中濃度は低め。',none:'血中濃度は十分。',se:''}[R];
      const L={partial:`${n} ${d.start}で1〜2週。${lvTxt}躁症状が続いている。`,none:`${n} ${d.maint}で2週。${lvTxt}それでも躁症状が続く。`,se:`${n} ${d.seCur}。${lvTxt}躁症状は落ち着いたが、${m==='li'?'手のふるえと口渇':'体重増加と手のふるえ'}がつらいと言う。`}[R];
-     const up=P2.up(R);const f=up.fn;up.fn=function(){if(m==='li')G.liBase+=R==='partial'?.3:.35;return f();};
+     const up=P2.up(R);const f=up.fn;up.fn=function(){const old=G.mg,msg=f();if(m==='li'&&G.mg!==old)G.liBase+=R==='partial'?.3:.35;return msg;};
      if(m==='li'&&R==='none')up.why='治療域の上限に近づくほど中毒の危険が増す。効果の上乗せより併用を。';
      const red=P2.red(m==='li'?'◎':'○',m==='li'?'濃度が高めで副作用が出ているなら、減量して治療域の下のほうへ。':null);const rf=red.fn;red.fn=function(){if(m==='li')G.liBase-=.35;return rf();};
      const sw=P2.sw(R,other,{g:{partial:'△',none:'○',se:'○'}[R]});
@@ -823,16 +849,23 @@ const STAGES=[
  ],
  event(){
    const m=G.main;
+   if(m==='cbt'&&G.added.includes('sert'))return {title:'寛解後の方針',line:'併用を始めてから発作は落ち着いた。セルトラリンはどうする？',opts:[
+     {id:'stop',name:'セルトラリンをすぐに中止',cls:'中止',g:'×',why:'寛解してすぐやめると再発しやすく、中断症候群も出る。',fn(){
+       G.added=G.added.filter(id=>id!=='sert');delete G.addedDose.sert;
+       G.relapse=12;see('relapse');return '発作がまた出てきた';
+     }},
+     {id:'reduce',name:'今からセルトラリンを減らす',cls:'漸減',g:'△',why:'寛解後すぐの減量は早い。経過を見てから少しずつ減らす。',fn(){G.addedDose.sert='漸減中';return '減量を始めた。再発に注意'}},
+     {id:'keep',name:'併用を続けて再発を防ぐ',cls:'継続',g:'◎',why:'寛解後も当面は同じ治療を続け、再発の兆しを確かめる。',fn:()=>'落ち着いた状態が続いている'}]};
    if(m==='cbt')return {title:'寛解後の方針',line:'認知行動療法で症状は落ち着いた。家族が「念のため薬も飲んだほうが」と言う。',opts:[
      {id:'alpd',name:'アルプラゾラムを毎日飲む',cls:'ベンゾジアゼピン系',mg:'1.2mg/日',g:'×',why:G.pt.tags.includes('mg')?CONTRA_WHY.mg:'落ち着いているのにベンゾジアゼピン系を毎日使うと、依存の原因になる。',fn(){if(G.pt.tags.includes('mg')){contraHit('alp','mg');return '禁忌の薬を選んだ';}addDrug('alp');return 'ふらつきと眠気が出てきた';}},
-     {id:'ssri',name:'SSRIを追加',cls:'抗うつ薬',mg:'セルトラリン25mg',g:'△',why:'症状が落ち着いているなら、追加の必要は乏しい。',fn(){addDrug('sert');return '吐き気が出てきた';}},
+     {id:'ssri',name:'SSRIを追加',cls:'抗うつ薬',mg:'セルトラリン25mg',g:'△',why:'症状が落ち着いているなら、追加の必要は乏しい。',fn(){addDrug('sert',1,dose('sert').start);return '吐き気が出てきた';}},
      {id:'hw',name:'ホームワークを続け、再発のサインを確認',cls:'再発予防',g:'◎',why:'認知行動療法の効果は治療後も続きやすい。再発のサインを共有しておく。',fn:()=>'落ち着いた状態が続いている'}]};
    const ssri=m!=='alp';
    return {title:'寛解後の方針',line:'3か月たって、症状は落ち着いた。薬をどうする？',opts:[
      {id:'stop',name:'すぐに中止する',cls:'中止',g:'×',why:ssri?'寛解してすぐの中止は再発しやすく、中断症候群も出る（特にパロキセチン）。':'ベンゾジアゼピン系の急な中止は、反跳性不安やけいれんなどの離脱症状を起こす。',
       fn(){G.fx.withdrawal={i:m==='sert'?.6:1,at:G.t,period:0,dur:10};see('withdrawal');G.relapse=12;see('relapse');if(!ssri)G.seizAt=G.t+1.5;return ssri?'めまいと、電気が走るような感覚が出てきた。症状も再発した':'不安が跳ね返ってきた';}},
      {id:'taper',name:'少しずつ減らす',cls:'漸減',g:ssri?'△':'◎',why:ssri?'寛解後すぐの減量は早い。半年〜1年続けてから漸減する。':'ベンゾジアゼピン系は漸減して中止し、SSRIや認知行動療法へ移る。',
-      fn(){scaleFx(.5);return ssri?'少しずつ減らし始めた。再発に注意':'少しずつ減らしている。離脱症状は出ていない';}},
+      fn(){G.mg='漸減中';scaleFx(.5);return ssri?'少しずつ減らし始めた。再発に注意':'少しずつ減らしている。離脱症状は出ていない';}},
      {id:'keep',name:'このまま続ける',cls:'継続',g:ssri?'◎':'×',why:ssri?'寛解後も半年〜1年は続けて再発を防ぐ。':'漫然と続けると常用量依存になり、効きも落ちる（耐性）。',
       fn(){if(!ssri)scaleFx(1.2);return ssri?'落ち着いた状態が続いている':'だんだん効きが落ちてきた（耐性）';}}]};
  },
@@ -842,12 +875,12 @@ const STAGES=[
    const mgP=G.pt.tags.includes('mg');
    const bz={id:'bz',name:'アルプラゾラムを毎日併用',cls:'ベンゾジアゼピン系',mg:'1.2mg/日を長期に',g:'×',why:mgP?CONTRA_WHY.mg:'ベンゾジアゼピン系の長期併用は依存・耐性の原因。使うなら短期間か頓用に。',fn(){if(mgP){contraHit('alp','mg');return '禁忌の薬を選んだ';}addDrug('alp');G.effLv=2;return '発作は減ったが、眠気とふらつきが出ている';}};
    if(m==='alp')return {title:'3か月後の評価',line:`アルプラゾラム ${d.start}を3か月。最近は効きが悪く、「量を増やしてほしい」と言う。`,opts:[
-     {id:'up',name:`${d.up}に増量`,cls:'増量',mg:`${d.start} → ${d.up}`,g:'×',why:'耐性と依存が進む。増量より、SSRIや認知行動療法への置き換えを。',fn(){scaleFx(1.4);return '一時的に効いたが、眠気とふらつきが強い';}},
+     {id:'up',name:`${d.up}に増量`,cls:'増量',mg:`${d.start} → ${d.up}`,g:'×',why:'耐性と依存が進む。増量より、SSRIや認知行動療法への置き換えを。',fn(){G.mg=d.up;scaleFx(1.4);return '一時的に効いたが、眠気とふらつきが強い';}},
      {id:'ssri',name:'SSRIを始めてアルプラゾラムを漸減',cls:'置き換え',mg:'セルトラリン25mgから',g:'◎',why:'第一選択のSSRIに置き換え、ベンゾジアゼピン系はゆっくり減らす。',fn(){switchTo('sert');return 'SSRIを始め、アルプラゾラムを減らしている';}},
      {id:'cbt',name:'認知行動療法を始めて漸減',cls:'置き換え',mg:'週1回',g:'◎',why:'認知行動療法も第一選択。ベンゾジアゼピン系はゆっくり減らす。',fn(){switchTo('cbt');return '認知行動療法を始め、アルプラゾラムを減らしている';}},
      {id:'stop',name:'すぐに中止する',cls:'中止',g:'×',why:'急な中止は離脱症状（反跳性不安・けいれん）を起こす。',fn(){G.fx={withdrawal:{i:1,at:G.t,period:0,dur:10}};see('withdrawal');G.seizAt=G.t+1.5;G.relapse=10;see('relapse');return '不安が跳ね返ってきた';}}]};
    if(m==='cbt')return {title:'8週後の評価',line:'週1回の認知行動療法を8週。改善が不十分。',opts:[
-     {id:'ssri',name:'SSRIを追加',cls:'抗うつ薬',mg:'セルトラリン25mgから',g:'◎',why:'認知行動療法で不十分なら、SSRIの併用が勧められる。',fn(){addDrug('sert');G.effLv=2;return '発作が減ってきた';}},
+     {id:'ssri',name:'SSRIを追加',cls:'抗うつ薬',mg:'セルトラリン25mgから',g:'◎',why:'認知行動療法で不十分なら、SSRIの併用が勧められる。',fn(){addDrug('sert',1,dose('sert').start);G.effLv=2;return '発作が減ってきた';}},
      bz,
      {id:'keep',name:'内容を見直して続ける',cls:'継続',g:'○',why:'ホームワークや曝露の段階を見直して続けるのも選択肢。',fn(){G.effLv=2;return '少しずつ外出できるようになってきた';}},
      {id:'stop',name:'治療をやめる',cls:'中止',g:'×',why:'効果不十分で治療をやめると、回避行動が固定しやすい。',fn(){G.relapse=12;see('relapse');return '症状が強くなった';}}]};
@@ -901,25 +934,27 @@ const STAGES=[
  plan(){
    const m=G.main,d=dose(m),t=G.pt.tags;
    if(m==='halo'||m==='que')return {title:'その後の方針',line:`${nm(m)} ${d.start}を3日。せん妄は落ち着いてきた。`,opts:[
-     {id:'taper',name:'数日かけて減らし、中止する',cls:'漸減・中止',g:'◎',why:'せん妄が落ち着いたら漫然と続けない。',fn(){scaleFx(.3);return '減らしても落ち着いている';}},
+     {id:'taper',name:'数日かけて減らし、中止する',cls:'漸減・中止',g:'◎',why:'せん妄が落ち着いたら漫然と続けない。',fn(){G.mg='漸減中';scaleFx(.3);return '減らしても落ち着いている';}},
      {id:'keep',name:'このまま続ける',cls:'継続',g:'×',why:'認知症の高齢者では、抗精神病薬で死亡率が上がる。転倒も増える。',fn(){scaleFx(1.2);return 'ふらつきと眠気が続いている';}},
-     {id:'up',name:'増量する',cls:'増量',g:'×',why:'落ち着いているのに増やすと、副作用が増えるだけ。',fn(){scaleFx(1.5);return '副作用が強くなった';}},
+     {id:'up',name:'増量する',cls:'増量',g:'×',why:'落ち着いているのに増やすと、副作用が増えるだけ。',fn(){G.mg='増量後';scaleFx(1.5);return '副作用が強くなった';}},
      {id:'bz',name:'ブロチゾラムに切り替える',cls:'ベンゾジアゼピン系',mg:'0.25mg',g:'×',why:'ベンゾジアゼピン系はせん妄を悪化させる。',fn(){G.worse=12;see('worse');return 'せん妄がぶり返した';}}]};
    if(m==='brot')return {title:'その後の方針',line:'ブロチゾラムを使ったら、かえって興奮が強くなった。',opts:[
      {id:'stop',name:'中止して原因を探す',cls:'原因の検索',g:'◎',why:'薬剤性せん妄を疑い、原因薬を中止する。',fn(){G.worse=0;switchTo('env');G.effAt=G.t;return '落ち着いてきた';}},
-     {id:'up',name:'増量する',cls:'増量',g:'×',why:'ベンゾジアゼピン系の増量はせん妄をさらに悪化させる。',fn(){G.worse=12;scaleFx(1.4);return 'さらに悪化した';}},
+     {id:'up',name:'増量する',cls:'増量',g:'×',why:'ベンゾジアゼピン系の増量はせん妄をさらに悪化させる。',fn(){G.mg='増量後';G.worse=12;scaleFx(1.4);return 'さらに悪化した';}},
      {id:'add',name:'ベンゾジアゼピン系をもう1剤追加',cls:'併用',g:'×',why:'悪化させている薬を重ねることになる。',fn(){G.worse=12;scaleFx(1.4);return 'さらに悪化した';}},
      {id:'keep',name:'このまま続ける',cls:'継続',g:'×',why:'原因の薬を続けると、せん妄が長引く。',fn(){G.worse=8;return 'せん妄が続いている';}}]};
-   const qd=dose('que'),hd=dose('halo');
-   return {title:'その後の方針',line:'環境調整を続けている。夜の興奮が続き、点滴を抜こうとする。',opts:[
-     {id:'que',name:'クエチアピンを少量',cls:'抗精神病薬（適応外）',mg:qd.start,g:t.includes('dm')?'×':'○',why:t.includes('dm')?CONTRA_WHY.dm:'危険な行動が続くなら、少量を短期間使う。パーキンソニズムが出にくい。',
-      fn(){if(t.includes('dm')){contraHit('que','dm');return '禁忌の薬を選んだ';}addDrug('que',.5);G.effLv=2;return '夜の興奮がおさまってきた';}},
-     {id:'halo',name:'ハロペリドールを少量',cls:'抗精神病薬（適応外）',mg:hd.start,g:t.includes('pd')||t.includes('dlb')?'×':'○',why:t.includes('pd')?CONTRA_WHY.pd:t.includes('dlb')?CONTRA_WHY.dlb:'危険な行動が続くなら、少量を短期間使う。',
-      fn(){const tag=t.find(k=>DRUGS.halo.contra.includes(k));if(tag){contraHit('halo',tag);return '禁忌の薬を選んだ';}addDrug('halo',.6);G.effLv=2;return '夜の興奮がおさまってきた';}},
-     {id:'bz',name:'ブロチゾラム',cls:'ベンゾジアゼピン系',mg:'0.25mg',g:'×',why:'ベンゾジアゼピン系はせん妄を悪化させる。',fn(){G.worse=12;see('worse');return 'せん妄が悪化した';}},
-     {id:'keep',name:'環境調整だけを続ける',cls:'継続',g:'△',why:'危険な行動が続くなら、少量の薬を短期間使うことも考える。',fn:()=>'興奮はまだ続いている'}]};
+   return {title:'その後の方針',line:'環境調整を続けている。夜の興奮が続き、点滴を抜こうとする。最初にどうする？',opts:[
+     {id:'safe',name:'そばで安全を確保し、原因を再評価',cls:'安全確保・原因検索',g:'◎',
+      why:'転倒や抜去の危険を見ながら、痛み・低酸素・感染・薬剤などを再評価する。薬が必要なほど危険が続く場合は個別に判断する。せん妄に対するクエチアピンとハロペリドールは国内適応外。',
+      fn(){G.effLv=2;return '安全を確保し、原因を調べ直している';}},
+     {id:'sedate',name:'原因を調べ直す前に鎮静を優先',cls:'鎮静',g:'×',why:'鎮静を先に決めると、急いで対処すべき身体の原因を見落とす。',fn:()=>'興奮の原因が分かっていない'},
+     {id:'bz',name:'ブロチゾラムで眠らせる',cls:'ベンゾジアゼピン系',g:'×',why:'ベンゾジアゼピン系はせん妄を悪化させうる。',fn(){G.worse=12;see('worse');return 'せん妄が悪化した';}},
+     {id:'keep',name:'環境調整だけで朝まで待つ',cls:'経過観察',g:'△',why:'点滴を抜こうとしているため、安全の確保と原因の再評価が必要。',fn:()=>'興奮はまだ続いている'}]};
  },
  points(){
+   if(G.main==='env'&&!G.hist.length&&!G.added.length&&(!G.adj||G.adj==='sleepenv')){
+     return ['せん妄では感染・脱水などの原因を調べ、対応する。','日中は光を入れて活動を促し、夜は暗く静かにする。時計などで時間が分かるようにする。'];
+   }
    const t=G.pt.tags,p=['せん妄の基本は原因（感染・脱水・薬剤など）の検索と除去、環境調整。薬は興奮が強いときに、少量を短期間使う。','ベンゾジアゼピン系や抗コリン薬は一般にせん妄を悪化させうる。ベンゾジアゼピン系はアルコール離脱など原因に応じて使う。'];
    if(t.includes('dlb'))p.push('レビー小体型認知症は抗精神病薬への過敏性がある（重いパーキンソニズム・意識障害）。');
    p.push('日本では、クエチアピン・ハロペリドール・ペロスピロン・リスペリドンのせん妄への使用が、保険審査上認められている（適応外使用）。');
@@ -961,10 +996,10 @@ const STAGES=[
    const A=dose('acam'),D=dose('disul'),N=dose('nalm');
    return {title:'退院に向けて',line:`離脱は落ち着いた。退院後の飲酒について薬を考える。本人の希望：${G.pt.goal}。`,opts:[
      {id:'acam',name:'アカンプロサート',cls:'断酒補助薬',mg:A.start,g:ckd?'×':cut?'△':'◎',why:ckd?cwhy('acam','ckd'):cut?'断酒が前提の薬。減酒が目標の人には合わない。':'断酒の維持を助ける。飲酒への渇望を減らす。',
-      fn(){if(ckd){contraHit('acam','ckd');return '禁忌の薬を選んだ';}return '退院の準備が整った';}},
+      fn(){if(ckd){contraHit('acam','ckd');return '禁忌の薬を選んだ';}if(!cut)G.afterDischarge={id:'acam',mg:A.start};return '退院の準備が整った';}},
      {id:'disul',name:'ジスルフィラム',cls:'抗酒薬',mg:D.start,g:cut?'×':liver?'×':ckd?'○':'○',why:cut?'飲酒すると強い不快反応が出る。断酒の意思がない人には使わない。':liver?'重い肝障害があるときは避ける。':'本人が断酒を決め、服薬を続けられれば選択肢になる。',
-      fn(){if(cut){G.hearts=Math.max(0,G.hearts-8);return '飲酒して強い不快反応が出た';}return '退院の準備が整った';}},
-     {id:'nalm',name:'ナルメフェン',cls:'飲酒量低減薬',mg:N.start,g:cut?'◎':'△',why:cut?'減酒が目標の人に、飲酒の1〜2時間前に使う。':'飲酒量を減らす薬。断酒が目標なら、ほかの薬が合う。',fn:()=>'退院の準備が整った'},
+      fn(){if(cut){G.hearts=Math.max(0,G.hearts-8);return '飲酒して強い不快反応が出た';}if(!liver)G.afterDischarge={id:'disul',mg:D.start};return '退院の準備が整った';}},
+     {id:'nalm',name:'ナルメフェン',cls:'飲酒量低減薬',mg:N.start,g:cut?'◎':'△',why:cut?'減酒が目標の人に、飲酒の1〜2時間前に使う。':'飲酒量を減らす薬。断酒が目標なら、ほかの薬が合う。',fn(){if(cut)G.afterDischarge={id:'nalm',mg:N.start};return '退院の準備が整った';}},
      {id:'bz',name:'ベンゾジアゼピン系を続ける',cls:'継続',mg:'ジアゼパム 5mg×3回',g:'×',why:'離脱が落ち着いたら漸減・中止する。続けると依存の置き換えになる。',fn(){addDrug('diaz');return '眠気とふらつきが続いている';}}]};
  },
  points(){
@@ -999,14 +1034,14 @@ const STAGES=[
    teach:'妄想に加え、気分・睡眠・活動がいつから変わったかを確かめる。抗うつ薬の開始・増量と症状の前後関係や、中止後の経過も確認する。',
    tx:[{name:'抗うつ薬を中止し、気分安定薬と抗精神病薬',cls:'気分安定薬＋抗精神病薬',drug:'li',add:'ari',mg:'炭酸リチウム600mg/日＋アリピプラゾール24mg/日',g:'◎',why:'躁を悪化させうる抗うつ薬は、中止方法を検討する。妄想を伴う重い躁では併用が選択肢。リチウムは開始前に腎・甲状腺機能などを確認し、開始後は血中濃度を測る。'},
        {name:'抗うつ薬は続け、抗精神病薬を追加',cls:'抗精神病薬',drug:'ari',eff:1,mg:'アリピプラゾール24mg',g:'△',why:'抗精神病薬は躁に使えるが、抗うつ薬を続けると躁を悪化させるおそれがある。'},
-       {name:'抗うつ薬を増やす',cls:'抗うつ薬',drug:'sert',eff:0,harm:'switch',mg:'セルトラリン100mgへ',g:'×',why:'躁病エピソードをさらに悪化させる。'},
+       {name:'抗うつ薬を増やす',cls:'抗うつ薬',drug:'sert',eff:0,harm:'switch',review:true,mg:'セルトラリン100mgへ',g:'×',why:'躁病エピソードをさらに悪化させる。'},
        {name:'ロラゼパムだけで様子をみる',cls:'ベンゾジアゼピン系',drug:'lora',eff:1,mg:'0.5mg×3回',g:'△',why:'鎮静の補助にはなるが、躁病の治療にはならない。'}]},
-  // 尿の簡易検査は推定。急性中毒の全身評価を優先し、興奮と精神病症状の治療を分ける（ASAM/AAAP指針、ジプレキサ電子添文）。
+  // 尿の簡易検査は推定。急性中毒では全身評価と安全確保を優先する。
   {syn:'psy',dx:'sub',key:'blood',who:'29歳 男性',course:'昨夜から急に「追われている」と言い、家を飛び出した',cc:'「監視カメラで見張られている」「殺される」',hx:'不明（本人が答えない）',tags:[],
    tests:{family:'夜通し起きていることがあり、腕に注射の痕がある。以前に同じ訴えをしたことは確認できていない',blood:'尿の簡易検査でアンフェタミン類が陽性。頻脈・発汗・散瞳がある',image:'頭部MRIは異常なし'},
    dxWhy:'急な被害妄想に、脈の速さ・発汗・瞳孔の開きが重なり、覚醒剤などによる中毒を疑う。簡易検査の陽性は手がかりで、必要に応じて確認検査を行う。',
    teach:'使用と発症の前後関係や、使用をやめた後の経過を確認する。症状が続く場合は他の原因も再評価し、回復後は物質使用への支援につなげる。',
-   tx:[{name:'救急で全身を評価し、精神病症状を治療',cls:'安全の確保＋抗精神病薬',drug:'ola',mg:'オランザピンは国内適応外。用量は個別に判断',g:'◎',why:'安全を確保し、体温・循環などを救急で評価する。中毒による強い興奮にはベンゾジアゼピン系、精神病症状には抗精神病薬を検討する。'},
+   tx:[{name:'救急で全身を評価し、安全を確保する',cls:'救急対応',drug:'emergency',g:'◎',why:'安全を確保し、体温・循環などを救急で評価する。精神症状への薬物治療は全身状態と経過を見て個別に判断する。'},
        {name:'統合失調症として長期の治療を始める',cls:'抗精神病薬',drug:'ola',mg:'オランザピン10mg',g:'△',why:'物質誘発性なら、中止後の経過を見てから長期治療を判断する。'},
        {name:'抗うつ薬を始める',cls:'抗うつ薬',drug:'sert',eff:0,mg:'セルトラリン25mg',g:'×',why:'精神病症状には効かない。'},
        {name:'何もせず帰宅させる',cls:'様子をみる',drug:'obs',eff:0,harm:'hurt',g:'×',why:'自傷他害のおそれがある急性の精神病状態。まず安全の確保。'}]},
@@ -1269,14 +1304,28 @@ function chooseDx(id){
   toast('見立て：'+dxName(id),ok?'次のRxブロックで治療を選ぼう':'この見立てに沿って治療を始めた');
 }
 function applyTx(o){
-  switchTo(o.drug);if(o.add)addDrug(o.add);
+  if(G.txReviewed){
+    G.added=[];G.addedDose={};
+    if(G.main===o.drug)G.main=null;
+  }
+  switchTo(o.drug);
+  // 症例カードに量がある場合は、一般の開始量より優先する。
+  const [primary, companion]=o.mg?.split('＋')||[];
+  const stated=primary?.match(/\d+(?:\.\d+)?mg(?:×\d+回)?(?:\/日)?/);
+  if(stated)G.mg=stated[0];
+  if(o.add){
+    const added=companion?.match(/\d+(?:\.\d+)?mg(?:×\d+回)?(?:\/日)?/);
+    addDrug(o.add,1,added?.[0]);
+  }
+  G.txReview=!!o.review||(G.txReviewed&&o.g!=='◎');
+  if(o.drug==='emergency')return '安全を確保し、救急で全身評価を始めた';
   G.effLv=o.eff??2;
   if(o.harm)applyHarm(o.harm);
   return G.effLv>=2?'症状が改善してきた':G.effLv===1?'一部だけ改善した':'改善しない';
 }
 function diagEvent(){
   const c=G.case,C=DXC();
-  if(G.dxOK)return {title:'治療の選択',line:`見立て：${dxName(c.dx)}。治療はどうする？`,opts:c.tx.map((o,i)=>({id:'tx'+i,name:o.name,cls:o.cls,mg:o.mg,g:o.g,why:o.why,fn(){return applyTx(o);}}))};
+  if(G.dxOK)return {title:G.txReviewed?'治療の見直し':'治療の選択',line:`見立て：${dxName(c.dx)}。治療はどうする？`,opts:c.tx.map((o,i)=>({id:'tx'+i,name:o.name,cls:o.cls,mg:o.mg,g:o.g,why:o.why,fn(){return applyTx(o);}}))};
   for(const k of testK())G.tests.add(k);renderTests();
   const all=testK().map(k=>`<br><b>${testN(k)}</b>：${c.tests[k]}`).join('');
   return {title:'見立ての見直し',line:`治療に十分反応しない。改めて問診と検査結果を見直そう。${all}`,opts:dxSet().map(id=>({id:'dx_'+id,name:dxName(id),cls:'診断',
@@ -1371,7 +1420,7 @@ function newGame(si,retry){
   if(!ptSel){const key=st.id+loop;let i;do{i=Math.floor(Math.random()*pool.length)}while(i===lastPt[key]&&pool.length>1);lastPt[key]=i;ptSel=pool[i];}
   if(typeof musicStop==='function')musicStop();
   build(st,l2);
-  G={st,loop,t:0,state:'intro',hearts:MAXH,water:st.water==='balance'?60:100,retry:retry||null,overWarn:false,wiT:0,main:null,mg:'',hist:[],added:[],adj:null,adjName:'',contra:[],contraTags:[],fx:{},seen:new Set(),weight:0,cam:0,cp:2,jbuf:0,
+  G={st,loop,t:0,state:'intro',hearts:MAXH,water:st.water==='balance'?60:100,retry:retry||null,overWarn:false,wiT:0,main:null,mg:'',hist:[],added:[],addedDose:{},txReview:false,txReviewed:false,afterDischarge:null,adj:null,adjName:'',contra:[],contraTags:[],fx:{},seen:new Set(),weight:0,cam:0,cp:2,jbuf:0,
      blackout:0,lastOrtho:-9,dehydT:0,stomps:0,pt:ptSel,end:null,hints:new Set(),lowWarn:false,pops:[],bump:null,grades:[],done:new Set(),reviewedEffects:new Set(),
      ev:retry?retry.ev:st.events?st.events[Math.floor(Math.random()*st.events.length)]:null,resp:null,effLv:2,
      effAt:0,effToast:true,li:0,liBase:.7,liAdd:0,liTox:false,vpaDrop:false,ss:0,ssHit:0,freeze:0,nzT:1,wdT:1,dash:0,dashDir:1,avT:3,
@@ -1412,6 +1461,7 @@ const hasLi=()=>G.main==='li'||G.added.includes('li');
 function scaleFx(k){for(const f of Object.values(G.fx))f.i=Math.min(1.8,f.i*k);}
 function applyFx(id,k,stack){
   for(const [n,v] of Object.entries(DRUGS[id].fx)){const c=G.fx[n],i=v.i*k;
+    G.reviewedEffects.delete(n);
     if(stack&&c&&c.i>0)c.i=Math.min(1.8,c.i+i);else G.fx[n]={i,at:G.t+v.on,period:v.period||0,dur:v.dur||0};}
   if(DRUGS[id].act&&G.pt.tags.includes('young')&&!G.fx.activation)G.fx.activation={i:1,at:G.t+5,period:0,dur:0};
 }
@@ -1421,7 +1471,11 @@ function switchTo(id){
   G.effLv=2;G.vpaDrop=false;G.effAt=G.t+(d.delay?Math.min(d.delay,5):0);G.effToast=!d.delay;
   if(id==='li'){G.li=Math.max(G.li,.6);G.liBase=.7;}
 }
-function addDrug(id,k){G.added.push(id);unlockD(id);applyFx(id,k||1,true);}
+function addDrug(id,k,mg){
+  if(!G.added.includes(id))G.added.push(id);
+  if(mg)G.addedDose[id]=mg;
+  unlockD(id);applyFx(id,k||1,true);
+}
 function contraHit(id,tag){if(!G.contraTags.includes(tag))G.contraTags.push(tag);if(!G.contra.includes(id))G.contra.push(id);G.hearts=Math.max(10,G.hearts-8);see('contra');}
 function pop(x,y,txt,col){G.pops.push({x,y,txt,col:col||'#1d7566',t:1.1});}
 const tq=[],pq=[];let tBusy=false,tTimer=0,pOpenedAt=0;
@@ -1497,15 +1551,20 @@ function reachedTreatmentCheckpoint(){
     set(rx[0],rx[1],4);openMain();return;
   }
   const newEffect=activeSideEffects().some(n=>!G.reviewedEffects.has(n));
-  const needsReview=G.st.diag?!G.done.has('event'):newEffect;
-  if(needsReview){
-    const next=nextDecision()||'event';
-    const block=G.done.has('plan')&&rx3?rx3:adj;
-    if(finish||(front>=(block[0]+1)*T&&next==='event')){
-      set(block[0],block[1],4);openDecision(next);return;
-    }
+  const next=nextDecision();
+  const block=G.done.size&&rx3?rx3:adj;
+  const requiredAtFlag=finish&&(G.st.diag||G.loop===2||newEffect);
+  const reviewAtBlock=next==='event'&&newEffect&&front>=(block[0]+1)*T;
+  if(next&&(requiredAtFlag||reviewAtBlock)){
+    set(block[0],block[1],4);openDecision(next);return;
   }
-  if(finish)end('clear');
+  if(!G.st.diag&&newEffect&&(finish||front>=(adj[0]+1)*T)){
+    openDecision('effect');return;
+  }
+  if(finish&&G.txReview&&!G.txReviewed){
+    G.txReviewed=true;openDecision('event');return;
+  }
+  if(finish)end(G.case?.dx==='enc'&&(!G.dxOK||G.main!=='immuno')?'urgent':G.txReview?'review':'clear');
 }
 function hurt(fell){
   if(!fell&&P.inv>0)return;
@@ -1596,7 +1655,7 @@ function updEnemies(dt){
     if(e.dead>0){e.dead-=dt;continue;}
     if(!e.alive)continue;
     if(e.type==='walker'){
-      if(!e.act){if(e.x-G.cam<W+24)e.act=true;else continue;}
+      if(!e.act){if(e.x-G.cam<WIDE+24)e.act=true;else continue;}
       e.vy=Math.min(e.vy+.45,7);
       if(wk.hop&&e.on&&Math.random()<.012)e.vy=-5;
       const base=e.vx;e.vx=base*sp;const hit=moveBody(e);e.vx=hit?-base:base;
@@ -1718,10 +1777,15 @@ function renderHUD(force){
 
 /* ========== 処方の画面 ========== */
 let modalPrevState='play';
-function openSheet(html,keepState){
+function openSheet(html,keepState,focusResult=false){
   if(!keepState)modalPrevState='play';
   pbanner.hidden=true;
   G.state='modal';SND.duck=true;clearKeys();sheet.innerHTML=html;modal.hidden=false;
+  sheet.scrollTop=0;
+  if(focusResult){
+    const h=sheet.querySelector('h2');
+    h.tabIndex=-1;h.focus({preventScroll:true});return;
+  }
   const rvBtn=sheet.querySelector('.reveal-btn');
   if(rvBtn){
     rvBtn.addEventListener('click',()=>{
@@ -1763,7 +1827,7 @@ function openMain(){
   const list=G.st.drugs.map(id=>{const d=DRUGS[id],ds=dose(id);return {id,cls:d.cls,name:d.name,rec:d.rec,note:d.note,mg:ds.start&&ds.start!=='—'?`開始量 ${ds.start}${/週|回/.test(ds.start)?'':'/日'}`:''};});
   openSheet(`<div class="rxhead"><h2>処方箋</h2><span>${G.st.rxWhat}</span></div>
     <p class="ptline">${ptBlock(pt)}</p>
-    ${cardsHTML(list)}<p class="warn" id="warn" hidden></p>`);
+    <p class="warn" id="warn" role="alert" hidden></p>${cardsHTML(list)}`);
   sheet.querySelectorAll('.card').forEach(b=>b.addEventListener('click',()=>chooseMain(list[+b.dataset.i].id,b)));
 }
 function chooseMain(id,btn){
@@ -1773,7 +1837,8 @@ function chooseMain(id,btn){
     if(!G.contra.includes(id)){G.contra.push(id);if(!G.contraTags.includes(tag))G.contraTags.push(tag);G.hearts=Math.max(10,G.hearts-8);see('contra');renderHUD(true);}
     sfx('stamp');btn.disabled=true;btn.insertAdjacentHTML('beforeend','<span class="stamp" aria-hidden="true">禁忌</span>');
     const w=$('warn');w.hidden=false;w.textContent='禁忌です。'+(ADV?'':cwhy(id,tag))+'体力が減りました。';
-    const f=sheet.querySelector('.card:not(:disabled)');if(f)f.focus();
+    const f=sheet.querySelector('.card:not(:disabled)');if(f)f.focus({preventScroll:true});
+    w.scrollIntoView({block:'nearest'});
     return;
   }
   G.main=id;G.mg=dose(id).start||'';unlockD(id);
@@ -1785,26 +1850,52 @@ function chooseMain(id,btn){
   if(G.loop===2&&st.resp&&(!st.respOnly||st.respOnly.includes(id))){
     const r=Math.random();G.resp=G.pt.tags.includes('trs')?'none':G.retry&&G.retry.main===id&&G.retry.resp?G.retry.resp:r<.4?'partial':r<.7?'none':'se';
     if(G.resp==='se'){scaleFx(1.5);}else G.effLv=1;
-    if(id==='li')G.liBase={partial:.4,none:.8,se:1.05}[G.resp];
+    if(id==='li')G.liBase=.4;
   }
   if(st.onMain)st.onMain(id);
   if(st.gradeMain){const [g,why]=st.gradeMain(id);G.grades.push({q:'最初の処方',a:d.name,g,why});}
   closeModal();renderHUD(true);
-  if(d.delay){see(id==='cbt'?'cbtDelay':'delay');toast(d.name+'を開始',`効果が出るまで時間がかかる（実際は${d.delayText}）`);}
+  if(d.delay){see({cbt:'cbtDelay',env:'envDelay'}[id]||'delay');toast(d.name+'を開始',`効果が出るまで時間がかかる（実際は${d.delayText}）`);}
   else if(effLv()>=2)toast(d.name+'を開始','症状（敵）を踏んで改善できるようになった');
   else if(G.effLv===1)toast(d.name+'を開始','一部の症状だけ踏めるようになった');
 }
+function effectDecision(pending){
+  const urgent=pending.find(n=>['serotonin','litox','wernicke','activation'].includes(n));
+  const mobility=pending.some(n=>['akathisia','parkinson','sleepy','ortho','ataxia'].includes(n));
+  const why=urgent?FX[urgent].why:pending.includes('akathisia')
+    ?'まず原因薬との時間関係や重症度を確認し、減量・変更を検討する。'
+    :mobility?'原因薬と転倒の危険を確認する。症状や薬の必要性に合わせて用量や処方を見直す。'
+    :'症状の程度と経過を確かめ、原因薬の用量や継続を見直す。';
+  const signs={akathisia:'「じっとしているとつらい」と言い、席を立って歩き回る',sleepy:'話の途中でまぶたが閉じる',ortho:'立ち上がると目の前が暗くなると言う',ataxia:'歩くと足元がふらつく',parkinson:'動きがゆっくりで、腕がこわばっている'};
+  const line=ADV?pending.map(n=>signs[n]||'治療を始めてから体の様子が変わった').filter((x,i,a)=>a.indexOf(x)===i).join('。')+'。':
+    `いま出ている副作用：<b>${pending.map(n=>FX[n].label).join('、')}</b>`;
+  return {title:'副作用への対応',line,opts:[
+    {id:'review',name:urgent?'原因薬と全身状態を急いで評価':mobility?'原因薬の減量・変更を検討':'程度と経過を確かめ、原因薬を見直す',
+      cls:'処方の見直し',g:'◎',why,fn:()=>'状態を確認し、対応を決めた'},
+    {id:'ignore',name:'症状を確認せず同じ処方を続ける',cls:'変更なし',g:'×',why,fn:()=>'副作用への対処が必要なまま'},
+    {id:'increase',name:'副作用への対応を後回しにして増量する',cls:'増量を検討',g:'×',why,fn:()=>'副作用への対処が必要なまま'}
+  ]};
+}
 function openDecision(kind){
-  const D=kind==='plan'?G.st.plan():kind==='followup'?G.st.followup():G.st.event();
-  const sub=G.main==='assess'?'見立て：'+dxName(G.dxPick):G.main?nm(G.main)+(G.loop===2&&G.mg&&G.mg!=='—'?' '+G.mg:'')+' 使用中':'';
+  if(kind==='plan'&&G.resp){
+    const mg=assessmentDose(G.main,G.resp);
+    G.mg=mg;
+    if(G.main==='li')G.li=G.liBase={partial:.4,none:.8,se:1.1}[G.resp];
+    renderHUD(true);
+  }
+  const pending=activeSideEffects().filter(n=>!G.reviewedEffects.has(n));
+  const reviewsEffects=kind==='effect'||kind==='event'&&G.st.id==='scz';
+  const D=kind==='effect'?effectDecision(pending):kind==='plan'?G.st.plan():kind==='followup'?G.st.followup():G.st.event();
+  const current=G.main?[drugText(G.main,G.mg),...G.added.map(id=>drugText(id,G.addedDose[id]))]:[];
+  const sub=G.main==='assess'||(G.st.diag&&kind==='event')?'見立て：'+dxName(G.dxPick):current.length?current.join(' ＋ ')+' 使用中':'';
   openSheet(`<div class="rxhead"><h2>${D.title}</h2><span>${sub}</span></div>
     <p class="ptline">${D.line}</p>${cardsHTML(D.opts)}`);
   sheet.querySelectorAll('.card').forEach(b=>b.addEventListener('click',()=>{
     const o=D.opts[+b.dataset.i];
     G.done.add(kind);
     if(EXTRA[o.id])unlockD(o.id);
+    if(reviewsEffects)pending.forEach(n=>G.reviewedEffects.add(n));
     if(kind==='event'){
-      activeSideEffects().forEach(n=>G.reviewedEffects.add(n));
       G.adj=o.id;if(EXTRA[o.id])G.adjName=EXTRA[o.id].name;
     }
     const best=D.opts.reduce((m,x)=>Math.max(m,GS[x.g]),0);
@@ -1814,13 +1905,18 @@ function openDecision(kind){
     if(G.hearts<=0)end('dead');
   }));
 }
+function drugText(id,mg){
+  return nm(id)+(G.loop===2&&mg&&mg!=='—'?' '+mg:'');
+}
 function openResult(){
   if(G.st.lab)return openLabResult();
   const r=G.end,t=G.t,mm=Math.floor(t/60),ss=Math.floor(t%60),l2=G.loop===2;
-  const title={clear:'退院おめでとう',dead:'ゲームオーバー',nms:'悪性症候群',litox:'リチウム中毒'}[r];
-  const sub={clear:'旗まで到達しました',dead:'ハートがなくなりました',nms:'ハロペリドール使用中に脱水が進みました',litox:'リチウムの血中濃度が2.0 mEq/Lを超えました'}[r];
-  const used=[...new Set([...G.hist,G.main,...G.added].filter(x=>x&&x!=='assess'))];
-  let rx=used.length?used.map(id=>nm(id)+(l2&&id===G.main&&G.mg&&G.mg!=='—'?' '+G.mg:'')).join('　→　'):'未治療のまま';
+  const title={clear:'退院おめでとう',dead:'ゲームオーバー',nms:'悪性症候群',litox:'リチウム中毒',urgent:'緊急の再評価が必要',review:'治療の見直しが必要'}[r];
+  const sub={clear:'旗まで到達しました',dead:'ハートがなくなりました',nms:'ハロペリドール使用中に脱水が進みました',litox:'リチウムの血中濃度が2.0 mEq/Lに達しました',urgent:'急性脳炎の評価と治療を急ぎます',review:'躁症状を悪化させる治療が続いています'}[r];
+  const history=G.hist.filter(id=>id!=='assess'&&id!==G.main);
+  const current=[...new Set([G.main,...G.added].filter(id=>id&&id!=='assess'))];
+  const used=[...new Set([...history,...current])];
+  let rx=history.map(nm).concat(current.length?current.map(id=>drugText(id,id===G.main?G.mg:G.addedDose[id])).join('　＋　'):[]).join('　→　')||'未治療のまま';
   if(G.adjName)rx+='　＋　'+G.adjName;
   if(G.contra.length)rx+=`<br><span class="muted">${G.contra.map(nm).join('・')}は禁忌で選べなかった</span>`;
   if(G.st.resultNote)rx+=`<br><b>${G.st.resultNote()}</b>`;
@@ -1840,12 +1936,13 @@ function openResult(){
   const nextBtn=(justUnlocked?'<button type="button" class="btn night" id="go2">2周目へ</button>':'')+(!last?`<button type="button" class="${nc}" id="next">${STAGES[cur+1].lab?"「"+STAGES[cur+1].name+"」へ":`第${STAGES[cur+1].no}面へ`}</button>`:`<button type="button" class="${nc}" id="first">第1面へ</button>`);
   openSheet(`<div class="rxhead${r==='clear'?'':' bad'}"><h2>${title}</h2><span>第${G.st.no}面${l2?'（2周目）':''}${ADV?'・上級者モード':''}　${sub}</span></div>${banner}
     <div class="stats"><div><span>タイム</span><b>${mm}:${String(ss).padStart(2,'0')}</b></div><div><span>改善した症状</span><b>${G.stomps}</b></div><div><span>残り体力</span><b>${Math.max(0,Math.round(G.hearts))} / ${MAXH}</b></div>${G.grades.length?`<div><span>判断スコア</span><b>${sc} / ${mx}</b></div>`:''}</div>
-    <h3>今回の処方</h3><p>${rx}</p>
+    <h3>${G.main==='emergency'?'今回の対応':G.afterDischarge?'離脱時の処方':'今回の処方'}</h3><p>${rx}</p>
+    ${G.afterDischarge?`<h3>退院後の処方</h3><p>${drugText(G.afterDischarge.id,G.afterDischarge.mg)}</p>`:''}
     <h3>処方の判断</h3>${gl}
     <h3>体験した副作用・できごと</h3>${fxl}
     ${doses?`<h3>用量の目安</h3><ul class="doses">${doses}</ul><p class="note">日本の添付文書の通常用量をもとにした目安です。</p>`:''}
     <h3>試験に出るポイント</h3><ul class="pts">${pts.map(p=>`<li>${p}</li>`).join('')}</ul>
-    <div class="actions"><button type="button" class="btn sub" id="again">別の患者でもう一度</button>${nextBtn}${fail?'<button type="button" class="btn" id="same">同じ患者でもう一度</button>':''}</div>`);
+    <div class="actions"><button type="button" class="btn sub" id="again">別の患者でもう一度</button>${nextBtn}${fail?'<button type="button" class="btn" id="same">同じ患者でもう一度</button>':''}</div>`,false,true);
   G.state='end';
   const go=(i,rt)=>{modal.hidden=true;sheet.innerHTML='';newGame(i,rt);};
   $('again').addEventListener('click',()=>go(cur));
@@ -1860,8 +1957,8 @@ function drawBg(){
   const st=G.st;
   const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,st.sky[0]);g.addColorStop(1,st.sky[1]);
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  if(st.sun){ctx.fillStyle='rgba(255,236,170,.9)';ctx.beginPath();ctx.arc(392,58,22,0,Math.PI*2);ctx.fill();}
-  if(st.moon||G.loop===2){ctx.fillStyle='rgba(250,244,210,.95)';ctx.beginPath();ctx.arc(400,48,14,0,Math.PI*2);ctx.fill();ctx.fillStyle=st.sky[0];ctx.beginPath();ctx.arc(406,44,12,0,Math.PI*2);ctx.fill();}
+  if(st.sun){ctx.fillStyle='rgba(255,236,170,.9)';ctx.beginPath();ctx.arc(W-88,58,22,0,Math.PI*2);ctx.fill();}
+  if(st.moon||G.loop===2){ctx.fillStyle='rgba(250,244,210,.95)';ctx.beginPath();ctx.arc(W-80,48,14,0,Math.PI*2);ctx.fill();ctx.fillStyle=st.sky[0];ctx.beginPath();ctx.arc(W-74,44,12,0,Math.PI*2);ctx.fill();}
   ctx.fillStyle=st.cloud;
   for(const c of CLOUDS){const span=W+140;const x=((c.x-G.cam*.12)%span+span)%span-70;ctx.fillRect(x,c.y,c.w,8);ctx.fillRect(x+7,c.y-5,c.w-16,6);}
   const off=G.cam*.3;

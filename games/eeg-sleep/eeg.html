@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261215000101">
+<meta name="app-version" content="20261217163526">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -648,6 +648,7 @@ body.phone.tbopen .toolbar{flex-wrap:wrap}
 body.phone[data-mode="conf"] #pager{order:-1}
 body:not(.phone):not(.eegfs)[data-mode="conf"] .qh{scroll-margin-top:calc(var(--abh, 60px) + 8px)}
 body.phone .toolbar .lb{display:none}
+body.phone .toolbar #pager .act{min-width:44px;min-height:44px}
 body.phone .toolbar .seg button,body.phone .toolbar .act,body.phone .toolbar select{min-height:34px;padding:2px 8px;font-size:var(--fs-xs)}
 body.phone #head{max-width:230px;margin-inline:auto}
 body.phone.stvig .st-vigbox{display:none!important}
@@ -2643,10 +2644,10 @@ IMG["eeg-tonic"] = "data:image/webp;base64,UklGRgB5AABXRUJQVlA4IPR4AADQZQKdASrAA
       spec: { seed: 31, preset: 'delirium', mont: 'ref' }, hl: { t0: 0, t1: 10, el: ['O1', 'O2', 'C3', 'C4', 'F3', 'F4'] },
       qs: [
         { q: '目立つ所見は？', a: ['θ波・δ波が全体に増えている', '後頭部優位の正常なα波が保たれている', '左側頭部にくり返し出る棘波', '前頭部に目立つ速波（β波）の増加'],
-          why: '基礎律動が7Hzほどに遅くなり、θ・δの徐波が左右差なく全体に増えています。脳全体の働きが落ちていることを示す所見です。' },
+          why: '基礎律動はおよそ7Hzで、θ・δの徐波が左右差なく全体に増えています。' },
         // 査読：全体の徐波化はせん妄の重さと関連するが、眠気や鎮静薬でも現れる（Kimchiら）。
         { q: 'この所見の意味は？', a: ['脳全体の機能の低下を示唆する', '統合失調症に特有の所見で、幻覚の強さを表す', 'てんかんの発作が、いままさに続いている', '高齢者ではよくある変化で、異常ではない'],
-          why: '全体の徐波化は、せん妄の重さや経過をみる手がかりです。眠気や鎮静薬でも脳波は徐波化するため、記録時の覚醒状態や症状の経過も確かめます。' },
+          why: '全体の徐波化は、脳全体の機能低下を示唆し、せん妄の重さや経過をみる手がかりです。眠気や鎮静薬でも脳波は徐波化するため、記録時の覚醒状態や症状の経過も確かめます。' },
         // 査読：せん妄の評価は注意・覚醒の急な変化と変動が基本で、徐波化は補助所見（Kimchiら）。
         { q: '次にすることは？', a: ['体の原因（感染、脱水、電解質、薬など）を探して治す', '発作を止めるため、抗てんかん薬をすぐ始める', '統合失調症として、抗精神病薬を十分量まで増やす', '徐波が消えるまで、脳波だけを毎日とり続ける'],
           why: '急に始まり、時間帯で変わる注意や覚醒の低下からせん妄を疑います。徐波化はその手がかりの一つです。感染や脱水、薬の影響などを調べ、見つかった原因に対処します。' }
@@ -2815,9 +2816,9 @@ IMG["eeg-tonic"] = "data:image/webp;base64,UklGRgB5AABXRUJQVlA4IPR4AADQZQKdASrAA
     return '<button type="button" class="next-q eeg-next" data-goq="' + pre + ni + '"><span class="nq-h">' +
       T('次の問題へ', '次いくよー') + '</span><span class="nq-preview"><b>問' + (ni + 1) + '</b>　' + esc(nq.q) + '</span></button>';
   }
-  function caseQuestionNav(picks, active, prefix) {
+  function caseQuestionNav(picks, active, prefix, firstOpen = picks.indexOf(null)) {
     return '<nav class="eeg-q-nav" aria-label="問いの切り替え">' + picks.map(function (p, i) {
-      if (p === null && i !== picks.indexOf(null)) return '';
+      if (p === null && i !== firstOpen) return '';
       return '<button type="button" class="ghost" data-goq="' + prefix + i + '"' +
         (i === active ? ' aria-current="step"' : '') + '>問' + (i + 1) + '</button>';
     }).join('') + '</nav>';
@@ -2890,7 +2891,17 @@ IMG["eeg-tonic"] = "data:image/webp;base64,UklGRgB5AABXRUJQVlA4IPR4AADQZQKdASrAA
   }
 
   // ---- 脳波カンファ
-  function newConf() { forgetReveal('conf'); return { i: 0, picks: CONF.map(function (c) { return c.qs.map(function () { return null; }); }), opt: CONF.map(function (c) { return c.qs.map(function (q) { return shuffled(q.a.length); }); }) }; }
+  function newConf(previous) {
+    forgetReveal('conf');
+    var order = previous ? shuffled(CONF.length) : CONF.map(function (_, i) { return i; });
+    if (previous && order.every(function (i, p) { return i === previous[p]; })) order.push(order.shift());
+    return { i: order[0], order: order,
+      picks: CONF.map(function (c) { return c.qs.map(function () { return null; }); }),
+      opt: CONF.map(function (c) { return c.qs.map(function (q) { return shuffled(q.a.length); }); }) };
+  }
+  function nextConfCase(S) {
+    return S.order[S.order.indexOf(S.i) + 1] ?? CONF.length;
+  }
   function renderConf(focus) {
     if (focus === 'new') sheetFor(true);
     var S = Q.conf;
@@ -2903,7 +2914,7 @@ IMG["eeg-tonic"] = "data:image/webp;base64,UklGRgB5AABXRUJQVlA4IPR4AADQZQKdASrAA
       if (focus) document.getElementById('panelH').focus();
       return;
     }
-    var c = CONF[S.i], picks = S.picks[S.i], k = picks.indexOf(null);
+    var c = CONF[S.i], picks = S.picks[S.i], k = nextConfQuestion(S);
     var active = S.active == null ? (k === -1 ? picks.length - 1 : k) : S.active;
     if (focus === 'new') {
       if (S.previousWin != null) V.win = S.previousWin;
@@ -2911,9 +2922,9 @@ IMG["eeg-tonic"] = "data:image/webp;base64,UklGRgB5AABXRUJQVlA4IPR4AADQZQKdASrAA
       if (c.spec.displaySeconds) V.win = Math.max(V.win, c.spec.displaySeconds);
       setPage(c.spec);
     }
-    var html = '<div class="ph"><h2 id="panelH" tabindex="-1">' + esc(caseTitle(c, picks[0] !== null)) + '</h2><span class="prog">' + esc(c.time) + ' ・ 脳波カンファ ' + CONF.length + '人中 ' + (S.i + 1) + '人目</span></div>' +
+    var html = '<div class="ph"><h2 id="panelH" tabindex="-1">' + esc(caseTitle(c, picks[0] !== null)) + '</h2><span class="prog">' + esc(c.time) + ' ・ 脳波カンファ ' + CONF.length + '人中 ' + (S.order.indexOf(S.i) + 1) + '人目</span></div>' +
       resumeHTML() + caseDetails(c, picks[0] !== null, focus === 'new') +
-      caseQuestionNav(picks, active, 'qh');
+      caseQuestionNav(picks, active, 'qh', k);
     c.qs.forEach(function (q, qi) {
       var p = picks[qi];
       if (p === null && qi !== k) return;
@@ -2921,7 +2932,7 @@ IMG["eeg-tonic"] = "data:image/webp;base64,UklGRgB5AABXRUJQVlA4IPR4AADQZQKdASrAA
       if (p !== null) html += '<div class="why"><p><b>' + (p === 0 ? T('正解。', '上等！') : T('正解は「', 'あいえなー、正解は「') + esc(q.a[0]) + T('」。', '」さー。')) + '</b>' + esc(q.why) + '</p>' + markTip(qMark(c, q, qi), 'data-cmk="' + qi + '"') + '</div>' + (c.qs[qi + 1] ? nextHint(c.qs[qi + 1], qi + 1, 'qh') : '');
       html += '</section>';
     });
-    if (k === -1) html += '<div class="eeg-case-end' + (active === picks.length - 1 ? ' is-current' : '') + '"><button type="button" class="btn eeg-next" data-go="next">' + (S.i === CONF.length - 1 ? '結果を見る' : '次の症例へ') + '</button></div>';
+    if (k === -1) html += '<div class="eeg-case-end' + (active === picks.length - 1 ? ' is-current' : '') + '"><button type="button" class="btn eeg-next" data-go="next">' + (nextConfCase(S) === CONF.length ? '結果を見る' : '次の症例へ') + '</button></div>';
     panel.innerHTML = html;
     stVigSync();
     if (focus === 'new' || focus === true) {
@@ -2929,9 +2940,14 @@ IMG["eeg-tonic"] = "data:image/webp;base64,UklGRgB5AABXRUJQVlA4IPR4AADQZQKdASrAA
       document.getElementById('panelH').focus({ preventScroll: true });
     }
   }
+  function nextConfQuestion(S) {
+    return S.picks[S.i].findIndex(function (pick, i) {
+      return pick === null && (S.i !== S.revisitCase || i >= S.revisitQuestion);
+    });
+  }
   function answerConf(ai) {
     RESUME = false;
-    var S = Q.conf, picks = S.picks[S.i], k = picks.indexOf(null); if (k === -1) return;
+    var S = Q.conf, picks = S.picks[S.i], k = nextConfQuestion(S); if (k === -1) return;
     picks[k] = ai; S.active = k;
     noteAnswer(['conf', S.i, k], CONF[S.i].qs[k], ai, CONF[S.i].story);
     V.hl = qMark(CONF[S.i], CONF[S.i].qs[k], k); draw(); updateHead(); stamp(ai === 0); revMark('conf', S.i, k, ai === 0);
@@ -3405,11 +3421,11 @@ IMG["eeg-tonic"] = "data:image/webp;base64,UklGRgB5AABXRUJQVlA4IPR4AADQZQKdASrAA
       cur.simDone = true; HS.i++; V.hl = null; renderHunter('new');
       toast(T('<b>似た別の記録です</b><br>さっきの見方を、別の場所で使ってみてください', '<b>似た別の記録さー</b><br>さっきの見方で、もう一回やってみてね'));
     } else if (b.getAttribute('data-go') === 'next') {
-      var S = Q[V.mode]; S.i++; S.active = null; V.hl = null;
+      var S = Q[V.mode]; S.i = V.mode === 'conf' ? nextConfCase(S) : S.i + 1; S.active = null; V.hl = null;
       ({ dojo: renderDojo, conf: renderConf, hunter: renderHunter, sen: renderSen })[V.mode]('new');
       document.getElementById('panel').scrollIntoView({ block: 'start', behavior: 'auto' });
     } else if (b.getAttribute('data-go') === 'again') {
-      Q[V.mode] = ({ dojo: newDojo, conf: newConf, hunter: newHunter, sen: newSen })[V.mode]();
+      Q[V.mode] = V.mode === 'conf' ? newConf(Q.conf.order) : ({ dojo: newDojo, hunter: newHunter, sen: newSen })[V.mode]();
       ({ dojo: renderDojo, conf: renderConf, hunter: renderHunter, sen: renderSen })[V.mode]('new');
     }
   });
@@ -4494,6 +4510,8 @@ IMG["eeg-tonic"] = "data:image/webp;base64,UklGRgB5AABXRUJQVlA4IPR4AADQZQKdASrAA
   /* ====================== 10. モードの切り替え ====================== */
   var MODES = ['home', 'lab', 'story', 'dojo', 'hunter', 'conf', 'sen', 'elec', 'hossa', 'review', 'ichi', 'flash', 'zukan'];
   function setMode(m, focus) {
+    var parts = m.split('?'), target = new URLSearchParams(parts[1]);
+    m = parts[0];
     if (MODES.indexOf(m) === -1) m = 'home';
     if (m !== 'conf' && V.mode === 'conf' && Q.conf && Q.conf.previousWin != null) {
       V.win = Q.conf.previousWin; Q.conf.previousWin = null;
@@ -4519,11 +4537,24 @@ IMG["eeg-tonic"] = "data:image/webp;base64,UklGRgB5AABXRUJQVlA4IPR4AADQZQKdASrAA
       (function () {
         var S = Q[m];
         if (m === 'dojo') { while (S.i < S.ord.length && S.picks[S.i] !== null) S.i++; if (S.i >= S.ord.length) Q[m] = newDojo(); }
-        else if (m === 'conf' || m === 'sen') { var L = m === 'conf' ? CONF : SENMON; while (S.i < L.length && S.picks[S.i].indexOf(null) === -1) S.i++; if (S.i >= L.length) Q[m] = m === 'conf' ? newConf() : newSen(); }
+        else if (m === 'conf') {
+          while (S.i < CONF.length && S.picks[S.i].indexOf(null) === -1) S.i = nextConfCase(S);
+          if (S.i >= CONF.length) Q[m] = newConf(S.order);
+        }
+        else if (m === 'sen') { while (S.i < SENMON.length && S.picks[S.i].indexOf(null) === -1) S.i++; if (S.i >= SENMON.length) Q[m] = newSen(); }
         else if (m === 'hunter') { while (S.i < S.rounds.length && S.rounds[S.i].pickE !== null && (!S.rounds[S.i].judge || S.rounds[S.i].pickK !== null)) S.i++; if (S.i >= S.rounds.length) Q[m] = newHunter(); }
       })();
       V.hl = null;
       if (m === 'conf' || m === 'sen') Q[m].active = null;
+      if (m === 'conf' && target.has('case')) {
+        var ci = Number(target.get('case')), qi = Number(target.get('q'));
+        if (Number.isInteger(ci) && Number.isInteger(qi) && CONF[ci] && CONF[ci].qs[qi]) {
+          var conf = Q.conf;
+          conf.i = conf.revisitCase = ci;
+          conf.revisitQuestion = qi;
+          conf.picks[ci][qi] = null;
+        }
+      }
       RESUME = (m === 'conf' || m === 'sen') && Q[m].i < (m === 'conf' ? CONF : SENMON).length && Q[m].picks[Q[m].i].some(function (x) { return x !== null; });
       ({ dojo: renderDojo, conf: renderConf, hunter: renderHunter, sen: renderSen })[m]('new');
       // 答えたあとの問題に戻ってきたときは、見るところを出し直す
@@ -4662,7 +4693,8 @@ IMG["eeg-tonic"] = "data:image/webp;base64,UklGRgB5AABXRUJQVlA4IPR4AADQZQKdASrAA
       var picked = (Array.isArray(p) ? p : [p]).map(function (i) { return q.a[i]; }).join('／');
       note.miss(Object.assign(attempt, {
         picked: picked, answer: q.a.slice(0, q.n || 1).join('／'),
-        why: q.why, options: q.n > 1 ? [] : q.a, context: context || ''
+        why: q.why, options: q.n > 1 ? [] : q.a, context: context || '',
+        where: id[0] === 'conf' ? note.link('conf', {case: id[1], q: id[2]}) : ''
       }), [{ source: cv, label: '回答時の脳波' }]);
     }
   }

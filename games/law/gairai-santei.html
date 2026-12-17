@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261215000101">
+<meta name="app-version" content="20261217163526">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -2323,7 +2323,6 @@ IMG["gs-c1-intake"] = "data:image/webp;base64,UklGRgKQAABXRUJQVlA4IPaPAABQtQKdAS
   }
 
   /* ================= 明暗切替・選択肢表示設定・全画面モード（Aの部屋・Bの部屋の両対応） ================= */
-  var SHOW_OPT_KEY = 'gairai-santei-show-opts-v1';
   var revealedQuestions = {};
   var focusedQ = 0;
   var lastCaseKey = '';
@@ -2332,8 +2331,8 @@ IMG["gs-c1-intake"] = "data:image/webp;base64,UklGRgKQAABXRUJQVlA4IPaPAABQtQKdAS
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function alwaysShowOpts() {
-    // 既定は「最初から出す」（ほかの症例の部屋と同じ）。「考えてから出す」は利用者が選んだときだけ
-    return lsGet(SHOW_OPT_KEY) !== '0';
+    var source = document.getElementById('cqOptions');
+    return !!source && source.getAttribute('aria-pressed') === 'true';
   }
 
   function hasCaseQuiz() {
@@ -3016,11 +3015,13 @@ IMG["gs-c1-intake"] = "data:image/webp;base64,UklGRgKQAABXRUJQVlA4IPaPAABQtQKdAS
     gateBtn.type = 'button';
     gateBtn.id = 'gsGatePrefBtn';
     gateBtn.className = 'gs-gate-pref';
-    gateBtn.addEventListener('click', function () {
-      lsSet(SHOW_OPT_KEY, alwaysShowOpts() ? '0' : '1');
-      syncGatePrefBtn();
-      applyOptionGates();
-    });
+    var caseOptions = document.getElementById('cqOptions');
+    gateBtn.addEventListener('click', function () { if (caseOptions) caseOptions.click(); });
+    if (caseOptions) {
+      new MutationObserver(syncGatePrefBtn).observe(caseOptions, {
+        attributes: true, attributeFilter: ['aria-pressed']
+      });
+    }
     btns.appendChild(gateBtn);
 
     var maxBtn = document.createElement('button');

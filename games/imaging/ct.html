@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261215000101">
+<meta name="app-version" content="20261217163526">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1368,9 +1368,14 @@ html.is-max .ipad-bar{display:none}
   function miss(id, q, picked, answer, why, options, context) {
     var note = window.PG_NOTE;
     if (picked !== answer && note && typeof note.miss === 'function') {
-      var tag = document.querySelector('script[data-app][data-where]');
+      var question = V.mode === 'real' ? RQ.items[RQ.i] : V.mode === 'atlas' ? atlasQ.items[atlasQ.i] : null;
+      var link = question ? {slice: V.mode === 'real' ? question.ri : question.lv, structure: question.name, x: question.x, y: question.y}
+        : V.mode === 'cases' ? {case: RCASES[RD.ci].id, slice: V.ri}
+        : {case: CASES[D.ci].id, q: D.qi, slice: V.lv};
+      if (V.mode === 'atlas') link.age = atlasAge;
+      link.window = V.win;
       note.miss({ app: '頭部CTよみ道場', id: id, q: q, picked: picked, answer: answer, why: why,
-        options: options, context: context, where: tag ? tag.dataset.where + '#' + V.mode : '' },
+        options: options, context: context, where: note.link(V.mode, link) },
         V.view === 'real' && V.rset.hideImage ? [] : [{ source: cv, label: '回答時の頭部CT断面' }]);
     }
   }
@@ -1438,23 +1443,23 @@ html.is-max .ipad-bar{display:none}
     if (!RQ) html += '<button type="button" class="btn" id="rqStart">本物の画像で構造クイズ（10問）</button>';
     else if (RQ.i >= RQ.items.length) html += '<p><b>クイズ終了：' + RQ.right + ' / ' + RQ.items.length + ' 問正解</b></p><button type="button" class="btn" id="rqStart">もう一度</button>';
     else {
-      html = '<h3 class="qh" id="qh" tabindex="-1"><span class="qn">' + (RQ.i + 1) + '/10</span><span>黄色の矢印の構造は？</span></h3>' + optionsStart('real-' + RQ.run + '-' + RQ.i, q.pick) + q.opts.map(function (o, i) {
+      html = '<h3 class="qh" id="qh" tabindex="-1"><span class="qn">' + (RQ.i + 1) + '/' + RQ.items.length + '</span><span>黄色の矢印の構造は？</span></h3>' + optionsStart('real-' + RQ.run + '-' + RQ.i, q.pick) + q.opts.map(function (o, i) {
         var cls = '', tag = ''; if (q.pick != null) { if (o === q.name) { cls = ' right'; tag = '正解'; } else if (o === q.pick) { cls = ' wrong'; tag = 'あなたの答え'; } else cls = ' dim'; }
         return '<li><button type="button" class="opt' + cls + '" data-rq="' + esc(o) + '"' + (q.pick != null ? ' disabled' : '') + '><span class="k">' + (i + 1) + '</span><span>' + esc(o) + '</span><span class="v">' + tag + '</span></button></li>'; }).join('') + '</ol>';
       if (RQ.i > 0) actions = '<button type="button" class="ghost" id="rqPrev">前の問いへ</button>';
       if (q.pick != null) {
         html += '<p class="why">正解は「' + esc(q.name) + '」です。</p>';
-        actions += '<button type="button" class="btn" id="rqNext">' + (RQ.i === 9 ? '結果を見る' : '次へ') + '</button>';
+        actions += '<button type="button" class="btn" id="rqNext">' + (RQ.i === RQ.items.length - 1 ? '結果を見る' : '次へ') + '</button>';
       }
     }
     setPractice(html, actions, !q || q.pick != null);
     if (focus) focusPanel('#panelH, #qh');
   }
-  function startRQ() {
+  function startRQ(resume) {
     var pool = []; REAL.normal.forEach(function (n, ri) { n.labels.forEach(function (L) { pool.push({ ri: ri, name: L[0], x: L[1], y: L[2] }); }); });
     var names = pool.map(function (p) { return p.name; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
-    RQ = { i: 0, right: 0, run: ++structureRun, items: shuffled(pool.length).slice(0, 10).map(function (k) { var q = pool[k], others = names.filter(function (n) { return n !== q.name; }), o3 = shuffled(others.length).slice(0, 3).map(function (i) { return others[i]; }), all = [q.name].concat(o3); return { ri: q.ri, name: q.name, x: q.x, y: q.y, opts: shuffled(4).map(function (i) { return all[i]; }), pick: null }; }) };
-    showRQ();
+    RQ = { i: 0, right: 0, run: ++structureRun, items: (resume ? [pool.findIndex(function (q) { return q.ri === resume.slice && q.name === resume.name && (resume.x == null || q.x === resume.x && q.y === resume.y); })] : shuffled(pool.length).slice(0, 10)).filter(function (k) { return k >= 0; }).map(function (k) { var q = pool[k], others = names.filter(function (n) { return n !== q.name; }), o3 = shuffled(others.length).slice(0, 3).map(function (i) { return others[i]; }), all = [q.name].concat(o3); return { ri: q.ri, name: q.name, x: q.x, y: q.y, opts: shuffled(4).map(function (i) { return all[i]; }), pick: null }; }) };
+    if (RQ.items.length) showRQ(); else { RQ = null; renderReal(); }
   }
   function showRQ() {
     var q = RQ.items[RQ.i];
@@ -1500,22 +1505,23 @@ html.is-max .ipad-bar{display:none}
     else {
       if (atlasQ.i >= atlasQ.items.length) html += '<p><b>クイズ終了：' + atlasQ.right + ' / ' + atlasQ.items.length + ' 問正解</b></p><button type="button" class="btn" id="qStart">もう一度</button>';
       else {
-        html = '<h3 class="qh" id="qh" tabindex="-1"><span class="qn">' + (atlasQ.i + 1) + '/10</span><span>黄色の矢印の構造は？</span></h3>' + optionsStart('atlas-' + atlasQ.run + '-' + atlasQ.i, q.pick) +
+        html = '<h3 class="qh" id="qh" tabindex="-1"><span class="qn">' + (atlasQ.i + 1) + '/' + atlasQ.items.length + '</span><span>黄色の矢印の構造は？</span></h3>' + optionsStart('atlas-' + atlasQ.run + '-' + atlasQ.i, q.pick) +
           q.opts.map(function (o, i) { var cls = '', tag = ''; if (q.pick != null) { if (o === q.name) { cls = ' right'; tag = '正解'; } else if (o === q.pick) { cls = ' wrong'; tag = 'あなたの答え'; } else cls = ' dim'; } return '<li><button type="button" class="opt' + cls + '" data-qa="' + esc(o) + '"' + (q.pick != null ? ' disabled' : '') + '><span class="k">' + (i + 1) + '</span><span>' + esc(o) + '</span><span class="v">' + tag + '</span></button></li>'; }).join('') + '</ol>';
         if (atlasQ.i > 0) actions = '<button type="button" class="ghost" id="qPrev">前の問いへ</button>';
         if (q.pick != null) {
           html += '<p class="why">正解は「' + esc(q.name) + '」です。</p>';
-          actions += '<button type="button" class="btn" id="qNext">' + (atlasQ.i === 9 ? '結果を見る' : '次へ') + '</button>';
+          actions += '<button type="button" class="btn" id="qNext">' + (atlasQ.i === atlasQ.items.length - 1 ? '結果を見る' : '次へ') + '</button>';
         }
       }
     }
     setPractice(html, actions, !q || q.pick != null);
     if (focus) focusPanel('#panelH, #qh');
   }
-  function startAtlasQ() {
-    var idx = shuffled(QPOOL.length).slice(0, 10);
+  function startAtlasQ(resume) {
+    var idx = resume ? [QPOOL.findIndex(function (q) { return q.lv === resume.slice && q.name === resume.name && (resume.x == null || q.x === resume.x && q.y === resume.y); })] : shuffled(QPOOL.length).slice(0, 10);
+    idx = idx.filter(function (i) { return i >= 0; });
     atlasQ = { i: 0, right: 0, run: ++structureRun, items: idx.map(function (k) { var q = QPOOL[k]; var others = QPOOL.filter(function (o) { return o.name !== q.name; }).map(function (o) { return o.name; }).filter(function (v, i, a) { return a.indexOf(v) === i; }); var o3 = shuffled(others.length).slice(0, 3).map(function (i) { return others[i]; }); var all = [q.name].concat(o3); return { lv: q.lv, name: q.name, x: q.x, y: q.y, opts: shuffled(4).map(function (i) { return all[i]; }), pick: null }; }) };
-    showAtlasQ();
+    if (atlasQ.items.length) showAtlasQ(); else { atlasQ = null; renderAtlas(); }
   }
   function showAtlasQ() {
     var q = atlasQ.items[atlasQ.i];
@@ -1684,6 +1690,12 @@ html.is-max .ipad-bar{display:none}
   });
 
   function setMode(m) {
+    var parts = m.split('?');
+    m = parts[0];
+    var target = new URLSearchParams(parts[1]), slice = target.has('slice') ? Number(target.get('slice')) : null;
+    var name = target.get('structure'), id = target.get('case'), win = target.get('window');
+    var structure = {slice: slice, name: name, x: target.has('x') ? Number(target.get('x')) : null, y: Number(target.get('y'))};
+    if (Object.hasOwn(WINS, win)) { V.win = win; syncWin(); }
     if (['real', 'cases', 'atlas', 'drill', 'zukan'].indexOf(m) === -1) m = REAL ? 'real' : 'atlas';
     V.mode = m;
     document.querySelectorAll('.mode').forEach(function (a) { if (a.getAttribute('data-mode') === m) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -1694,6 +1706,30 @@ html.is-max .ipad-bar{display:none}
     else if (m === 'atlas') { setVol('n' + atlasAge, normal(atlasAge)); renderAtlas(); unlock('n' + atlasAge, 1, atlasAge + '歳の正常'); }
     else if (m === 'drill') { if (D.ci != null) { var c = CASES[D.ci]; setVol(c.id, c.vol); } else setVol('n25', normal(25), 2); renderDrill(); }
     else renderZukan();
+    if (m === 'real' && REAL && name && Number.isInteger(slice)) startRQ(structure);
+    else if (m === 'atlas' && name && Number.isInteger(slice)) {
+      var age = Number(target.get('age'));
+      if (AGES.indexOf(age) >= 0) atlasAge = age;
+      startAtlasQ(structure);
+    } else if (m === 'cases' && id) {
+      var ri = RCASES.findIndex(function (c) { return c.id === id; });
+      if (ri >= 0) {
+        RD.ci = ri;
+        delete RD.picks[id];
+        var rset = caseSet(RCASES[ri], false);
+        setReal(rset, Number.isInteger(slice) && slice >= 0 && slice < rset.items.length ? slice : 0);
+        renderCases();
+      }
+    } else if (m === 'drill' && id) {
+      var ci = CASES.findIndex(function (c) { return c.id === id; });
+      var qi = Number(target.get('q'));
+      if (ci >= 0 && Number.isInteger(qi) && CASES[ci].qs[qi]) {
+        D.ci = ci;
+        delete D.picks[id + qi];
+        setVol(id, CASES[ci].vol, Number.isInteger(slice) && slice >= 0 && slice < LEVELS.length ? slice : 2);
+        moveDrillQuestion(qi);
+      }
+    }
   }
   window.addEventListener('hashchange', function () { setMode(location.hash.slice(1)); });
   syncWin(); syncZk();
