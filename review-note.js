@@ -27,10 +27,24 @@
     return day(interval, new Date(from + 'T12:00:00'));
   }
 
+  // 2026-12-22 に名前を変えたゲーム。前の名前で残っている記録は、読み込むときに今の名前へ読み替える。
+  const renamed = {
+    '頭部CTよみ道場': '頭部CT道場',
+    '頭部MRIよみ道場': '頭部MRI道場',
+    '核医学よみ道場': '核医学道場',
+    '脳波よみ道場': '脳波道場',
+    '睡眠よみ道場': '睡眠道場',
+    '評価尺度の道場': '評価尺度道場',
+    '当直明けの病棟': '隔離・拘束の回診',
+    '病棟の一週間': '入院の算定'
+  };
+
   function load(name) {
     try {
       const events = JSON.parse(localStorage.getItem(prefix + name) || '[]');
-      return Array.isArray(events) ? events : [];
+      if (!Array.isArray(events)) return [];
+      for (const event of events) if (event && renamed[event.app]) event.app = renamed[event.app];
+      return events;
     } catch (error) {
       return null;
     }
@@ -170,10 +184,10 @@
     const parts = where.split('#');
     let mode = parts[1];
     let params;
-    if (card.app === '睡眠よみ道場' && card.media) {
+    if (card.app === '睡眠道場' && card.media) {
       mode = 'saved';
       params = { image: card.media };
-    } else if (card.app === '頭部CTよみ道場' && typeof id === 'string') {
+    } else if (card.app === '頭部CT道場' && typeof id === 'string') {
       const structure = /^(real|atlas)-(\d+)-(.+)$/.exec(id);
       if (structure) params = { slice: structure[2], structure: structure[3] };
       else if (mode === 'cases') params = { case: id };
@@ -181,14 +195,14 @@
         const question = /^(.*?)(\d+)$/.exec(id);
         if (question) params = { case: question[1], q: question[2] };
       }
-    } else if (card.app === '頭部MRIよみ道場' && typeof id === 'string') {
+    } else if (card.app === '頭部MRI道場' && typeof id === 'string') {
       const series = /^seq-(.+)-(\d+)-([\w*-]+)$/.exec(id);
       const question = /^(.*)-(\d+)$/.exec(id);
       if (mode === 'seqq' && series) params = { case: series[1], slice: series[2], series: series[3] };
       if (mode === 'cases' && question) params = { case: question[1], q: question[2] };
-    } else if (card.app === '核医学よみ道場' && (mode === 'read' || mode === 'order')) {
+    } else if (card.app === '核医学道場' && (mode === 'read' || mode === 'order')) {
       params = { case: id };
-    } else if (card.app === '脳波よみ道場' && Array.isArray(id) && id[0] === 'conf') {
+    } else if (card.app === '脳波道場' && Array.isArray(id) && id[0] === 'conf') {
       mode = 'conf';
       params = { case: id[1], q: id[2] };
     }
