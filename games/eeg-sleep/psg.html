@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261222214520">
+<meta name="app-version" content="20261225154350">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -46,11 +46,34 @@ img{max-width:100%}
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
 </script>
 <script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
 </head>
 <body>
 <nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=eeg-sleep">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
 <script src="../../review-note.js" data-app="睡眠道場" data-where="games/eeg-sleep/psg.html" data-group="eeg-sleep"></script>
-<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);})();
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/eeg-sleep/psg.html');}catch(e){}})();
 /* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
 (function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='睡眠道場',a=document.getElementById('ipadFbk');if(!a)return;
 function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
@@ -59,6 +82,7 @@ function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){
  if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
 function upd(){a.href=FB+encodeURIComponent(where());}
 upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<meta charset="utf-8">
 <title>睡眠道場</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
@@ -678,24 +702,48 @@ window.MOVEFIG = window.MOVEFIG || (function () {
   };
   var css = document.createElement('style');
   css.textContent = '.mvf{position:relative;display:block;width:100%;padding:0;border:1.5px solid var(--line);border-radius:8px;background:#f7f4ec;font:inherit;cursor:pointer;overflow:hidden}' +
-    '.mvf svg{display:block;width:100%;height:auto;max-height:240px}.mvf-play{position:absolute;right:8px;bottom:8px;font-size:.78rem;font-weight:700;line-height:1.4;color:#fff;background:#2f5d8a;border-radius:999px;padding:4px 12px}.mvf.playing .mvf-play{display:none}';
+    '.mvf svg{display:block;width:100%;height:auto;max-height:240px}.mvf-controls{display:flex;align-items:center;gap:7px;padding:5px 8px;color:#244966;font-size:13px;font-weight:700;line-height:1.4;white-space:nowrap;font-variant-numeric:tabular-nums}' +
+    '.mvf-play{min-width:4.8em;text-align:left}.mvf-track{flex:1;height:6px;background:#d4dce1;overflow:hidden;border-radius:6px}.mvf-fill{display:block;height:100%;background:#2f5d8a;transform-origin:left;transform:scaleX(0)}.mvf-time{min-width:4em;text-align:right}';
   document.head.appendChild(css);
   // 押すと1回だけ（7秒）動いて止まる。動いている間に押すと止まる
   var cur = null;
-  function stop() { if (!cur) return; cancelAnimationFrame(cur.raf); cur.svg.innerHTML = KIND[cur.kind](null); cur.btn.classList.remove('playing'); cur.btn.querySelector('.mvf-play').textContent = '▶ もう一度'; cur = null; }
+  function stop(done) {
+    if (!cur) return;
+    cancelAnimationFrame(cur.raf);
+    cur.btn.classList.remove('playing');
+    cur.btn.querySelector('.mvf-play').textContent = '▶ もう一度';
+    cur.btn.setAttribute('aria-label', cur.label);
+    if (done) cur.fill.style.transform = 'scaleX(1)';
+    cur.time.textContent = done ? '終了' : '停止中';
+    cur = null;
+  }
   function play(btn) {
     var same = cur && cur.btn === btn; stop(); if (same) return;
-    var me = cur = { btn: btn, svg: btn.querySelector('svg'), kind: btn.getAttribute('data-mvf'), t0: 0 }; btn.classList.add('playing');
+    var me = cur = { btn: btn, svg: btn.querySelector('svg'), kind: btn.getAttribute('data-mvf'), t0: 0,
+      label: btn.getAttribute('aria-label'), fill: btn.querySelector('.mvf-fill'), time: btn.querySelector('.mvf-time') };
+    btn.classList.add('playing');
+    btn.setAttribute('aria-label', '再生を停止');
+    btn.querySelector('.mvf-play').textContent = 'Ⅱ 停止';
+    me.fill.style.transform = 'scaleX(0)';
+    me.time.textContent = '残り7秒';
     (function tick(ts) {
       if (cur !== me) return;
       if (!btn.isConnected) { cur = null; return; }
-      if (ts) { if (!me.t0) me.t0 = ts; var t = (ts - me.t0) / 1000; if (t >= 7) { stop(); return; } me.svg.innerHTML = KIND[me.kind](t); }
+      if (ts) {
+        if (!me.t0) me.t0 = ts;
+        var t = (ts - me.t0) / 1000;
+        if (t >= 7) { stop(true); return; }
+        me.svg.innerHTML = KIND[me.kind](t);
+        me.fill.style.transform = 'scaleX(' + (t / 7) + ')';
+        var left = '残り' + Math.ceil(7 - t) + '秒';
+        if (me.time.textContent !== left) me.time.textContent = left;
+      }
       me.raf = requestAnimationFrame(tick);
     })(0);
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.mvf'); if (b) play(b); });
   function html(kind, alt) {
-    return '<button type="button" class="mvf" data-mvf="' + kind + '" aria-label="' + alt + '。動きを再生"><svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + KIND[kind](null) + '</svg><span class="mvf-play">▶ 再生</span></button>';
+    return '<button type="button" class="mvf" data-mvf="' + kind + '" aria-label="' + alt + '。動きを再生、7秒"><svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + KIND[kind](null) + '</svg><span class="mvf-controls"><span class="mvf-play">▶ 再生</span><span class="mvf-track"><span class="mvf-fill"></span></span><span class="mvf-time">7秒</span></span></button>';
   }
   return { html: html, frame: function (k, t) { return KIND[k](t); }, sleeper: sleeper, kinds: Object.keys(KIND) };
 })();
@@ -1208,7 +1256,7 @@ window.MOVEFIG = window.MOVEFIG || (function () {
       tho: fast ? 0 : CH[CI.THO].buf[bi], abd: fast ? 0 : CH[CI.ABD].buf[bi], flow: fast ? (S.flow > 0.3 ? 0.7 : 0) : CH[CI.FLOW].buf[bi],
       ll: leg('L'), rl: leg('R'), arm: rbd ? 1 : 0, turn: turn, mouth: snore && breathIn ? 1 : 0, awake: awake, say: say, hair: S.pk === 'rbd' ? '#bdb7af' : ''
     });
-    document.getElementById('nowLine').innerHTML = clock(t) + '　<b>' + S.stage + '</b>' + (S.auto ? '　一晩の流れ' : '');
+    document.getElementById('nowLine').innerHTML = clock(t) + '　<b>' + S.stage + '</b>' + (S.auto ? '　一晩の流れ' : '') + (fast ? '<br>60倍速では胸と腹の動きを省略' : '');
   }
 
   /* ====================== 説明 ====================== */

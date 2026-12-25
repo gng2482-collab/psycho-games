@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261225154350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=psych-testing">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="検査される側" data-where="games/psych-testing/ukeru.html" data-group="psych-testing"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/psych-testing/ukeru.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='検査される側',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>検査される側</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.app{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+.sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.opts button:hover:not(:disabled){border-color:var(--accent)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .good{border-color:var(--ok);background:var(--ok-soft)}.opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.opts .rest{opacity:.62}.opts .r{display:block;font-weight:400;font-size:.94rem;margin-top:4px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+.rooms{border-top:1px solid var(--line);margin-top:14px}
+.rooms button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 2px;min-height:62px}
+.rooms button:hover:not(:disabled){background:var(--soft)}.rooms button:disabled{opacity:.5;cursor:default}.rooms b{font-size:1.06rem}.rooms span{font-size:.9rem;color:var(--muted)}
+.rooms .v{font-family:var(--fd);font-size:1.15rem;color:var(--accent)}
+.task{display:grid;place-items:center;min-height:200px;margin-top:18px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-align:center;padding:16px}
+.big{font-family:var(--fd);font-size:clamp(3rem,16vw,5rem);line-height:1.2}
+.pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px auto 0;max-width:480px}
+.pad button{min-height:56px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:1.25rem}.pad button:active{background:var(--soft)}
+.pad.w{grid-template-columns:repeat(2,minmax(0,1fr))}.pad.w button{font-size:1rem}.pad button[aria-pressed="true"]{background:var(--soft);border-color:var(--accent)}
+.pad.c{grid-template-columns:repeat(4,minmax(0,1fr))}
+.time{height:8px;border-radius:4px;background:var(--soft);margin-top:12px;overflow:hidden}.time i{display:block;height:100%;background:var(--accent)}
+.memo2{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:14px 16px}.memo2 h2{border-bottom:1px solid var(--ink);padding-bottom:6px}
+.memo2 p{padding:9px 0;border-bottom:1px solid var(--line)}.memo2 p:last-child{border-bottom:0}.memo2 svg{display:block;width:100%;height:auto;margin-top:10px}
+.bell{margin-top:12px}.bell svg{display:block;width:100%;max-width:640px;height:auto}.bell input{width:100%;height:44px;accent-color:var(--accent)}.bell .n{font-family:var(--fd);font-size:1.35rem;line-height:1.6}
+.claim{font-family:var(--fd);font-size:1.3rem;line-height:1.6;margin-top:10px}.res0{margin-top:16px;padding:12px 16px;border-left:4px solid var(--accent);background:var(--panel)}
+</style>
+<main class="app" id="app"></main>
+<script>
+/* 新作の共通部品：保存・並べ替え・選択肢。各アプリの app.js より先に読み込む */
+function mkStore(key,def){var d;try{d=Object.assign(def,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){d=def}d.save=function(){try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};return d}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+/* 選択肢。opts は [文, 正しいか, 選んだあとに出る説明]。データでは正解を先頭に書き、ここで並べ替える */
+function choices(box,opts,done,two){
+  var o=shuffle(opts.map(function(x){return{t:x[0],ok:!!x[1],r:x[2]||''}}));
+  box.className='opts'+(two?' two':'');
+  box.innerHTML=o.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(x.ok?' data-ok="1"':'')+'>'+esc(x.t)+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){
+    var me=+b.dataset.i;
+    $$('button',box).forEach(function(c,i){var x=o[i];c.disabled=true;c.classList.add(x.ok?'good':i===me?'mine':'rest');if(x.r)c.insertAdjacentHTML('beforeend','<span class="r">'+esc(x.r)+'</span>')});
+    done(o[me].ok,o[me].t);
+  }});
+}
+function go(html,cls){var r=$('#app');r.innerHTML=html;r.className='app '+(cls||'');scrollTo(0,0);var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
+
+/* 課題はすべて自作。実在の検査の問題・図版・採点表・基準値は使わない（検査の内容は公開しないのが原則） */
+var WORDS=[['みかん','くだもの'],['はしご','道具'],['きつね','動物'],['手紙','届くもの'],['川','景色']];
+var DECOY=['りんご','のこぎり','たぬき','はがき','海'];
+/* 吹き出し：せりふ → 返事4つ。[文, 向き] out=相手へ in=自分へ none=だれのせいにもしない need=解決を求める */
+var BUBBLE=[
+ ['「すみません、予約が入っていないようです」',[['「そっちの手ちがいでしょう」','out'],['「わたしが聞きまちがえたかな。すみません」','in'],['「混んでいますもんね。しかたないです」','none'],['「いちばん早い空きは、いつですか」','need']]],
+ ['「ごめん、借りた本にコーヒーをこぼした」',[['「信じられない。大事にしてたのに」','out'],['「貸した私も悪かった」','in'],['「本はいつか汚れるものだよ」','none'],['「同じ本を買って返してくれる？」','need']]],
+ ['「きみの企画、今回は見送りになった」',[['「部長は中身を読んだんですか」','out'],['「私の力が足りませんでした」','in'],['「そういう時期もありますよね」','none'],['「どこを直せば通りますか」','need']]],
+ ['（バスが、目の前で発車した）',[['「見えてたくせに、待ってくれないんだ」','out'],['「もっと早く家を出ればよかった」','in'],['「まあ、次があるか」','none'],['「次は何分後だろう。調べよう」','need']]]
+];
+/* 質問紙：[文, 種類, はい=1 が数えられるか] lie=よく見せようとする項目 rare=ほとんどの人が「いいえ」 a=気をつかう b=人といると元気 */
+var ASK=[['人の顔色が、よく気になる','a'],['大勢で集まると、元気が出る','b'],['うそをついたことは、一度もない','lie'],['頼まれると、断れない','a'],['初めての人とも、すぐ話せる','b'],['腹が立ったことは、一度もない','lie'],['言ったあとで、言い方を後悔する','a'],['休みの日は、誰かに会いたい','b'],['約束の時間に遅れたことは、一度もない','lie'],['壁の中から、いつも自分だけに音楽が聞こえる','rare']];
+/* 言える？言えない？ [結果, 言い方, 言えるか, 説明] */
+var CLAIM=[
+ ['MMSE 28点（大学の元教授、物忘れの訴え）','「だから認知症ではない」',0,'もとの力が高い人は、落ちていても高い点が出る。家族の話と経過、くわしい検査とあわせる。'],
+ ['HDS-R 18点（入院3日目、昼夜逆転、ぼんやり）','「だから認知症だ」',0,'せん妄かもしれない。日の中でのゆれと、注意の続き方を見て、感染、脱水、薬などのもとを、早めにさがす。物忘れの検査は、落ち着いてからもう一度。'],
+ ['全検査IQ 100（言葉の理解128、処理速度76）','「平均だから、困りごとは気のせい」',0,'平均の中に、大きな山と谷がある。何が重荷かは、課題ごとの様子と、暮らしの話で確かめる。'],
+ ['ADHDの質問紙で高い点（成人）','「ADHDの特性を、くわしく調べる理由になる」',1,'質問紙は入口。子どものころからの経過と、いまの暮らしへの支障で判断する。'],
+ ['ロールシャッハの報告書だけ','「だから統合失調症と診断できる」',0,'投影法だけで診断はつかない。面接・経過とつきあわせる材料の一つ。'],
+ ['半年前と同じ知能検査で、8点上がった','「能力が上がった」',0,'問題に慣れた分（練習効果）と、測るたびのゆれがある。間隔をあけるのもそのため。'],
+ ['BDI（うつの自己記入）が高く、面接のHAM-Dは軽い','「差のわけを、項目ごとに本人と確かめる」',1,'どちらも、うつを測る。でも、質問の中身も、つける人もちがう。差そのものが、話を聞く手がかり。'],
+ ['知能検査。前の晩は眠れず、途中で涙ぐんだ','「今の点は、いつもの力より低いかもしれない」',1,'検査者のメモにある体調と様子は、点数と同じくらい大切。'],
+ ['感度95％のふるい分け検査で、陰性','「見落としは少ない検査で、陰性だった」',1,'病気の人100人のうち、陰性に出るのは約5人。陰性のあと、病気がどれだけ残るかは、特異度と、検査の前の見こみにもよる。'],
+ ['有病率1％の集団。感度90％・特異度90％の検査で陽性','「90％の確率で病気だ」',0,'1000人なら、病気の10人中9人が陽性。病気でない990人中99人も陽性。陽性108人のうち、本当は9人で、約8％。'],
+ ['3回測ると、3回とも同じ点だった','「測りたいものを、正しく測れている」',0,'同じ点がくり返し出るかは信頼性、測りたいものを測れているかは妥当性の話。いつも2キロ重く出る体重計は、そろっていても、ずれている。'],
+ ['バウムテストで、木の幹に傷が描かれた','「過去に心の傷がある」',0,'一つの印だけで決めつけない。「この木について教えてください」と、本人に聞く。']
+];
+/* どの検査？ [様子, 答え, ほか3つ, 説明] */
+var WHICH=[
+ ['絵を見て、「この前に何があり、このあとどうなるか」物語を作る','TAT（主題統覚検査）',['P-Fスタディ','SCT（文章完成法）','ベンダー・ゲシュタルト'],'投影法。マレーらが作った。'],
+ ['左右対称のしみを見て、何に見えるか答える','ロールシャッハ・テスト',['TAT（主題統覚検査）','バウムテスト','WCST'],'投影法。どこを、何を手がかりに見たかを記号にする。'],
+ ['1けたの足し算を、15分・休憩・15分と続ける','内田クレペリン精神検査',['かな拾いテスト','WAIS','TMT'],'作業検査法。量と、1分ごとの曲線を見る。'],
+ ['何百もの文に「はい・いいえ」で答える。答え方のかたよりも分かる','MMPI',['ロールシャッハ・テスト','HAM-D','TAT（主題統覚検査）'],'質問紙法。受けた人の答え方を見る妥当性尺度がある。'],
+ ['紙の上の数字を、1から順に線でつなぐ。次は数字とかなを交互に','TMT-J',['BVRT（ベントン視覚記銘検査）','かな拾いテスト','WMS-R'],'注意と、切り替え。'],
+ ['分け方の決まりを、当たり・外れだけを頼りに見つける。途中で決まりが変わる','WCST',['TMT','RBMT','MMSE'],'決まりを見つけ、変わったら切り替える力。前の決まりにこだわる誤りを「保続」という。前頭葉がかかわるが、点だけで、いたんだ場所は決まらない。'],
+ ['図形を見て、同じように書き写す（9枚）','ベンダー・ゲシュタルト',['BVRT（ベントン視覚記銘検査）','バウムテスト','TMT'],'見て、形をとらえ、手で再現する力。'],
+ ['図形を10秒見て、隠したあとに思い出して描く','BVRT（ベントン視覚記銘検査）',['ベンダー・ゲシュタルト','WCST','TAT（主題統覚検査）'],'見て覚える力。'],
+ ['「あとで鳴ったら、これを聞いてください」。約束を覚えていられるか','RBMT（リバーミード行動記憶検査）',['WMS-R','MMSE','BADS'],'暮らしの中の記憶。約束を覚えておく「展望記憶」もみる。'],
+ ['「子どものころ、私は」の続きを書く','SCT（文章完成法）',['P-Fスタディ','MMPI','BDI'],'投影法の一つ。面接で話題にしやすい。'],
+ ['動物園を、決まりを守って回る道順を考える','BADS（遂行機能障害症候群の行動評価）',['RBMT（リバーミード行動記憶検査）','かな拾いテスト','WAIS'],'計画を立てて実行する力（遂行機能）。動物園地図検査はその中の一つ。'],
+ ['文の意味を取りながら、「あいうえお」に丸をつける','かな拾いテスト',['内田クレペリン精神検査','SCT（文章完成法）','HDS-R'],'二つのことを同時にする注意。'],
+ ['面接した人が、うつの重さを点でつける','HAM-D',['BDI','SDS','PHQ-9'],'他者評価。BDI・SDS・PHQ-9は、本人が書く。'],
+ ['保護者から、ふだんの身の回りのことや人づきあいを聞く','Vineland-II',['WISC','田中ビネー','K-ABC'],'適応行動を見る。知能の点とは別に、暮らしの力が分かる。']
+];
+
+(function(){
+'use strict';
+var S=mkStore('ukeru-v1',{r:{}}),T0=null,TM=[];
+var NOTE='<p class="note">課題はすべてこの教材のために作った、形だけ似たものです。点数に医学的な意味はなく、診断には使えません。本物の問題・図版は公開しないのが決まりです。記録はこの端末の中だけに残ります。</p>';
+function later(f,ms){var t=setTimeout(f,ms);TM.push(t);return t}
+function clear(){TM.forEach(clearTimeout);TM=[];if(T0){clearInterval(T0);T0=null}}
+var FAST=/[?&]fast/.test(location.search)?.04:1;
+var ROOMS=[['wd','五つの言葉','見て、覚える'],['nu','数の列','そのまま、次は逆から'],['ad','足し算の波','10秒を8回'],['st','色と文字','文字の色を答える'],['bu','吹き出し','とっさに何と言う？'],['yn','はい・いいえ','10の質問'],['re','さっきの言葉','いくつ残っている？']];
+function home(){
+  clear();var r=S.r;
+  go('<h1>検査される側</h1><p class="lead">先に自分が受ける。そのあと、机の向こうの人が何を書いていたかを見る。</p><section class="sec"><h2>受ける</h2><div class="rooms">'+ROOMS.map(function(x){var lock=x[0]==='re'&&!(r.wd&&['nu','ad','st','bu','yn'].some(function(k){return r[k]&&r[k].t>r.wd.t}));return '<button type="button" data-r="'+x[0]+'"'+(lock?' disabled':'')+'><b>'+x[1]+'<br><span>'+(lock?'ほかの課題のあとで':x[2])+'</span></b><span class="v">'+(r[x[0]]?r[x[0]].v:'')+'</span></button>'}).join('')+'</div></section><section class="sec"><h2>点数を読む</h2>'+bellHTML()+'</section><div class="next"><button class="btn" id="cl">この結果で、そう言える？</button><button class="sub" id="wh">どの検査？</button></div>'+NOTE);
+  on('[data-r]',function(b){RUN[b.dataset.r]()});on('#cl',function(){claim(shuffle(CLAIM),0,0)});on('#wh',function(){which(shuffle(WHICH),0,0)});bell();
+}
+function frame(t,body){clear();go('<div class="bar"><button class="sub" id="bk">やめる</button><span>'+t+'</span></div><div id="z">'+body+'</div>');on('#bk',home)}
+function memo(k,v,title,ps,after){clear();S.r[k]=Object.assign({v:v,t:Date.now()},after||{});S.save();$('#z').innerHTML='<div class="memo2 fade"><h2>検査者のメモ</h2>'+ps.map(function(p){return p.charAt(0)==='<'?p:'<p>'+p+'</p>'}).join('')+'</div><div class="next"><button class="btn" id="hm">つぎの課題へ</button><button class="sub" id="ag">もう一度受ける</button></div>';on('#hm',home);on('#ag',RUN[k]);scrollTo(0,0)}
+function pad(keys,cls,f){return '<div class="pad '+(cls||'')+'">'+keys.map(function(k){return '<button type="button" data-k="'+k+'">'+k+'</button>'}).join('')+'</div>'}
+var RUN={
+ wd:function(){frame('五つの言葉','<p class="ask">一つずつ出る言葉を、覚えてください。あとで聞きます。</p><div class="task"><button class="btn" id="s">始める</button></div>');
+   on('#s',function(){var i=0;(function n(){if(i<WORDS.length){$('.task').innerHTML='<p class="big">'+WORDS[i++][0]+'</p>';later(n,1500*FAST)}else ask()})()});
+   function ask(){var sel=[],o=shuffle(WORDS.map(function(w){return w[0]}).concat(DECOY));$('#z').innerHTML='<p class="ask">いま出た五つは？</p>'+pad(o,'w')+'<div class="next"><button class="btn" id="ok" disabled>答える</button></div>';pick5(sel);on('#ok',function(){var h=hit(sel);
+     memo('wd',h+' / 5','',['すぐあとに選べた言葉：'+h+'つ。','すぐあとに答えてもらうのは、「覚えこむこと」（記銘）を見るため。ここで入っていなければ、あとで出なくても「忘れた」とは言えない。','まだ終わっていない。ほかの課題を一つか二つしたら、「さっきの言葉」へ。'],{t:Date.now()})})}},
+ re:function(){frame('さっきの言葉','<p class="ask">最初に覚えた五つの言葉。まず、頭の中で思い出してください。いくつ出ましたか？</p>'+pad([0,1,2,3,4,5],'')+'');
+   on('.pad button',function(b){var free=+b.dataset.k,sec=Math.round((Date.now()-(S.r.wd.t||Date.now()))/1000);
+     $('#z').innerHTML='<p class="ask">ヒントを出します。'+WORDS.map(function(w){return w[1]}).join('、')+'。いくつ出ましたか？</p>'+pad([0,1,2,3,4,5],'');
+     on('.pad button',function(c){var cue=+c.dataset.k,sel=[];$('#z').innerHTML='<p class="ask">では、この中からなら？　五つ選んでください</p>'+pad(shuffle(WORDS.map(function(w){return w[0]}).concat(DECOY)),'w')+'<div class="next"><button class="btn" id="ok" disabled>答える</button></div>';pick5(sel);
+       on('#ok',function(){var h=hit(sel);memo('re',free+'→'+cue+'→'+h,'',[bars([['自分で',free],['ヒントで',cue],['見て選ぶ',h]]),(sec<60?sec+'秒':Math.round(sec/60)+'分')+'後。自分で'+free+'つ、ヒントで'+cue+'つ、見て選んで'+h+'つ。',
+         '上の二つは、あなたが数えた数。いちばん下は、当たった数。','自分で思い出す（再生）、ヒントで思い出す、見て選ぶ（再認）は、それぞれ別の力がいる。検査者は、どこまで助けると出てくるかを見くらべる。','MMSEやHDS-Rにも、少し時間をおいて言葉を思い出す課題がある。HDS-Rでは、ヒントで出た答えにも点がつく。'])})})})},
+ nu:function(){var len=4,best=0,rev=false,rb=0,fail=0;frame('数の列','');step();
+   function step(){var q=[];while(q.length<len){var d=1+Math.floor(Math.random()*9);if(d!==q[q.length-1])q.push(d)}$('#z').innerHTML='<p class="ask">'+(rev?'逆の順番で答えてください':'そのままの順番で答えてください')+'</p><div class="task"><button class="btn" id="s">'+len+'つの数</button></div>';
+     on('#s',function(){var i=0;(function n(){if(i<q.length){$('.task').innerHTML='<p class="big">'+q[i++]+'</p>';later(function(){$('.task').innerHTML='';later(n,180*FAST)},820*FAST)}else input()})()});
+     function input(){var a=[];$('#z').innerHTML='<p class="ask">'+(rev?'逆から':'順番に')+'</p><div class="task" style="min-height:110px"><p class="big" id="an" style="font-size:2.2rem">　</p></div>'+pad([1,2,3,4,5,6,7,8,9,'消す'],'');window.__q=rev?q.slice().reverse():q;
+       on('.pad button',function(b){if(b.dataset.k==='消す')a.pop();else a.push(+b.dataset.k);$('#an').textContent=a.join(' ')||'　';if(a.length===q.length){var ok=a.join()===(rev?q.slice().reverse():q).join();judge(ok)}})}
+   }
+   function judge(ok){if(ok){if(rev)rb=len;else best=len;fail=0;len++;if(len>9)return next();return step()}if(++fail<2)return step();next()}
+   function next(){if(!rev){rev=true;len=3;fail=0;return step()}memo('nu',best+'・'+rb,'',[bars([['そのまま',best],['逆から',rb]],9),'そのまま'+best+'つ、逆から'+rb+'つ。','そのまま言うのは、短い間おぼえておく力。逆から言うのは、おぼえたまま頭の中で並べ替える力（ワーキングメモリー）。','本物の検査では、数は声で聞く。見て覚えるここでの数とは、くらべられない。','検査者が見ていたのは数だけではない。口の中でくり返したか、目を閉じたか、「もう一回」と言ったか。工夫のしかたが、その人の強み。'])}},
+ ad:function(){var R=8,SEC=10*FAST,c=[],k=0;frame('足し算の波','<p class="ask">二つの数を足して、一の位だけを答えます。10秒を8回。4回目のあとに休みます。</p><div class="task"><div><p class="big" style="font-size:2.4rem">7 + 8 → 5</p><button class="btn" id="s">始める</button></div></div>');on('#s',round);
+   function round(){var n=0,miss=0,a,b;$('#z').innerHTML='<div class="time"><i style="width:100%"></i></div><div class="task" style="min-height:130px"><p class="big" id="q"></p></div>'+pad([1,2,3,4,5,6,7,8,9,0],'');
+     function q(){a=2+Math.floor(Math.random()*8);b=2+Math.floor(Math.random()*8);$('#q').textContent=a+' + '+b}q();
+     on('.pad button',function(x){if(+x.dataset.k===(a+b)%10)n++;else miss++;q()});var t=Date.now();
+     T0=setInterval(function(){var p=1-(Date.now()-t)/(SEC*1000);$('.time i').style.width=Math.max(0,p*100)+'%';if(p<=0){clearInterval(T0);T0=null;c.push([n,miss]);k++;if(k===R)return done();if(k===R/2){$('#z').innerHTML='<div class="task"><div><p class="big" style="font-size:2rem">休憩</p><button class="btn" id="g">後半へ</button></div></div>';return on('#g',round)}round()}},60)}
+   function done(){var v=c.map(function(x){return x[0]}),sum=v.reduce(function(a,b){return a+b},0),ms=c.reduce(function(a,x){return a+x[1]},0),f=v.slice(0,4),l=v.slice(4),av=function(z){return z.reduce(function(a,b){return a+b},0)/z.length};
+     var W=340,mx=Math.max(4,Math.max.apply(0,v))+1,X=function(i){return 34+i*38+(i>3?16:0)},Y=function(n){return 128-n/mx*104},s='<svg viewBox="0 0 '+W+' 158" role="img" aria-label="8回の答えの数の線"><path d="M20 128H330" stroke="var(--line)" stroke-width="2"/><path d="M'+(X(3)+27)+' 16V128" stroke="var(--line)" stroke-dasharray="4 4"/><text x="'+(X(3)+27)+'" y="150" font-size="12" text-anchor="middle" fill="var(--muted)">休憩</text>';
+     [f,l].forEach(function(z,h){s+='<polyline points="'+z.map(function(n,i){return X(i+h*4)+','+Y(n)}).join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="3"/>'});v.forEach(function(n,i){s+='<circle cx="'+X(i)+'" cy="'+Y(n)+'" r="5" fill="var(--accent)"/><text x="'+X(i)+'" y="'+(Y(n)-10)+'" font-size="13" text-anchor="middle" fill="var(--ink)">'+n+'</text>'});
+     memo('ad',sum+'問','',[s+'</svg>','全部で'+sum+'問。まちがい'+ms+'。前半の平均'+av(f).toFixed(1)+'、後半'+av(l).toFixed(1)+'。',av(l)>av(f)?'休憩のあとに増えた（休憩効果）。':'休憩のあとも増えなかった。眠さ、飽き、手の疲れも関わる。','1回目は'+f[0]+'問、2回目は'+f[1]+'問。はじめの勢いが出て、次で少し落ちることを「初頭努力」という。','内田クレペリン精神検査では、1分ごとに行を変えて前半15分・後半15分。量だけでなく、曲線の形とまちがいの出方を見る。質問に答えない検査なので、「よく見せる」ことがむずかしい。この短い版の曲線に、性格の意味はない。'])}},
+ st:function(){var C=[['あか','#c0392b'],['あお','#2563c9'],['みどり','#1f8a4c'],['きいろ','#b98a00']],ph=0,t=[],er=[0,0];frame('色と文字','');intro();
+   function intro(){$('#z').innerHTML='<p class="ask">'+(ph?'今度は、文字と色がちがいます。文字は読まずに、色を答えてください。':'丸の色を、できるだけ早く答えてください。')+'</p><div class="task"><button class="btn" id="s">12問、始める</button></div>';on('#s',run)}
+   function run(){var i=0,s=Date.now(),col;$('#z').innerHTML='<div class="task"><p class="big" id="q"></p></div>'+pad(C.map(function(c){return c[0]}),'c');$$('.pad button').forEach(function(b){b.style.fontSize='1rem'});nx();
+     function nx(){if(i++===12){t.push((Date.now()-s)/1000);ph++;return ph<2?intro():done()}var o=col;do{col=Math.floor(Math.random()*4)}while(col===o);var w=(col+1+Math.floor(Math.random()*3))%4,q=$('#q');q.textContent=ph?C[w][0]:'●';q.style.color=C[col][1];q.dataset.a=C[col][0]}
+     on('.pad button',function(b){if(b.dataset.k!==C[col][0])er[ph]++;nx()})}
+   function done(){var d=t[1]-t[0];memo('st',(d>=0?'+':'')+d.toFixed(1)+'秒','',[bars([['丸の色',+t[0].toFixed(1)],['文字の色',+t[1].toFixed(1)]],Math.max(t[0],t[1])),'丸は'+t[0].toFixed(1)+'秒、文字は'+t[1].toFixed(1)+'秒。まちがい '+er[0]+' と '+er[1]+'。','字を読むことは、大人には止められないほど身についている。それを抑えて色を答える力（抑制）を見る課題。ストループ課題と呼ばれる。','文字がじゃまをして、時間がのびる。これをストループ干渉という。色が見分けにくい人では、それだけで時間もまちがいも増える。'])}},
+ bu:function(){var i=0,c={out:0,in:0,none:0,need:0};frame('吹き出し','');nx();
+   function nx(){if(i>=BUBBLE.length)return done();var q=BUBBLE[i++];$('#z').innerHTML='<p class="ask">'+q[0]+'</p><p>最初に浮かんだ返事は？</p><div class="opts sec"></div>';var o=shuffle(q[1]);$('.opts').innerHTML=o.map(function(x,k){return '<button type="button" data-k="'+k+'">'+x[0]+'</button>'}).join('');on('.opts button',function(b){c[o[+b.dataset.k][1]]++;nx()})}
+   function done(){memo('bu','4つ','',[bars([['相手へ',c.out],['自分へ',c.in],['だれでもなく',c.none],['解決へ',c.need]],4),'思いどおりにならないときの返事を、向きで分けた。相手へ（他責）、自分へ（自責）、だれのせいにもしない（無責）。本物では、向きのほかに、困りごとを言う、責任を言う、解決を求める、という型も合わせて見る。','P-Fスタディ（絵画欲求不満テスト、ローゼンツァイク）は、これを絵と吹き出しで見る。本物では、選ぶのではなく自分で書く。','どれが正しい、はない。四つの返事から、ふだんのあなたは分からない。'])}},
+ yn:function(){var i=0,c={a:0,b:0,lie:0,rare:0};frame('はい・いいえ','');nx();
+   function nx(){if(i>=ASK.length)return done();var q=ASK[i++];$('#z').innerHTML='<p class="small">'+i+' / '+ASK.length+'</p><p class="ask">'+q[0]+'</p>'+pad(['はい','いいえ'],'w');on('.pad button',function(b){if(b.dataset.k==='はい')c[q[1]]++;nx()})}
+   function done(){memo('yn','10問','',[bars([['人に気をつかう',c.a],['人といると元気',c.b],['一度もない',c.lie]],3),'10問のうち3問は、性格を聞いていない。「うそは一度もない」「腹が立ったことは一度もない」「遅れたことは一度もない」。','「壁の中から音楽」のように、めずらしい体験を聞く文も1つ。「はい」のわけは、読みちがい、ほんとうの体験など、いろいろある。答えだけでは決めず、本人に聞く。','10問の数から、あなたの性格や、答えた気持ちは分からない。','MMPIは、こういう「答え方」の尺度（妥当性尺度）を持っている。質問紙は、点を読む前に、どんな気持ちで答えたかを読む。'])}}
+};
+function pick5(sel){on('.pad button',function(b){var k=b.dataset.k,i=sel.indexOf(k);if(i>=0)sel.splice(i,1);else if(sel.length<5)sel.push(k);else return;b.setAttribute('aria-pressed',String(i<0));$('#ok').disabled=sel.length!==5})}
+function hit(sel){return sel.filter(function(k){return WORDS.some(function(w){return w[0]===k})}).length}
+function bars(a,mx){mx=mx||5;var h=a.length*34+6,s='<svg viewBox="0 0 340 '+h+'" role="img" aria-label="結果の棒">';a.forEach(function(x,i){var w=Math.max(2,x[1]/mx*180);s+='<text x="104" y="'+(i*34+23)+'" font-size="13" text-anchor="end" fill="var(--ink)">'+x[0]+'</text><rect x="114" y="'+(i*34+8)+'" width="'+w+'" height="21" rx="3" fill="var(--accent)"/><text x="'+(122+w)+'" y="'+(i*34+24)+'" font-size="14" font-weight="700" fill="var(--ink)">'+x[1]+'</text>'});return s+'</svg>'}
+/* ---- 点数の山 ---- */
+function phi(z){var t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+function bellHTML(){return '<div class="bell"><p class="n" id="bn"></p><div id="bs"></div><input type="range" id="bi" min="50" max="150" value="85" aria-label="IQの点"><p id="bt" style="min-height:5.4em"></p></div>'}
+function bell(){var r=$('#bi');function f(){var v=+r.value,p=phi((v-100)/15)*100,X=function(q){return 10+(q-50)*3.2},Y=function(q){var z=(q-100)/15;return 128-108*Math.exp(-z*z/2)},l='',a='';for(var q=50;q<=150;q++){l+=X(q)+','+Y(q).toFixed(1)+' ';if(q<=v)a+=X(q)+','+Y(q).toFixed(1)+' '}
+   var s='<svg viewBox="0 0 340 166" role="img" aria-label="知能指数の分布の山"><polygon points="'+X(50)+',128 '+a+X(v)+',128" fill="var(--accent)" fill-opacity=".25"/><polyline points="'+l+'" fill="none" stroke="var(--ink)" stroke-width="2"/>';[55,70,85,100,115,130,145].forEach(function(q){s+='<path d="M'+X(q)+' 128v5" stroke="var(--muted)"/><text x="'+X(q)+'" y="146" font-size="12" text-anchor="middle" fill="var(--muted)">'+q+'</text>'});
+   var c0=Math.max(50,v-5),c1=Math.min(150,v+5);s+='<rect x="'+X(c0)+'" y="154" width="'+(X(c1)-X(c0))+'" height="7" rx="3.5" fill="var(--now)" fill-opacity=".55"/><path d="M'+X(v)+' '+Y(v)+'V128" stroke="var(--now)" stroke-width="3"/></svg>';$('#bs').innerHTML=s;
+   $('#bn').textContent='IQ '+v+'　100人なら、下から'+(p<1?'1番目より下':p>99?'100番目':Math.max(1,Math.round(p))+'番目');
+   $('#bt').textContent=v<=75&&v>=65?'70は、平均から2標準偏差下。前後には測定の誤差があるので、70で線は引けない。知的発達症は、点だけでなく、暮らしの力（適応行動）と、発達期からの経過で判断する。':v<65?'平均から2標準偏差より下。知的発達症は、点だけでなく、暮らしの力（適応行動）と、発達期からの経過で判断する。':v<85?'70から85くらいまでは「境界知能」と呼ばれることがある。病名ではない。説明が難しすぎて困っている人がいる。':v<=115?'平均100、標準偏差15。全体の約3分の2が、85から115に入る。':v<130?'平均より1標準偏差より上。強い所と弱い所の差で、疲れやすい人もいる。':'130より上は、全体の約2％。高い点の人にも、苦手と困りごとはある。'}r.oninput=f;f();
+  $('.bell').insertAdjacentHTML('beforeend','<p class="small">オレンジの帯は、仮に前後5点と置いた幅。本物の報告書では、検査ごとに決まった計算で、信頼区間として書かれる。</p>')}
+function endq(a,ok,f,m){go('<h1>'+a.length+'問中 '+ok+'問</h1><p class="lead">'+m+'</p><div class="next"><button class="btn" id="hm">もどる</button><button class="sub" id="ag">もう一度</button></div>');on('#hm',home);on('#ag',function(){f(shuffle(a),0,0)})}
+function claim(a,i,ok){if(i>=a.length)return endq(a,ok,claim,'報告書を読む順番は、何を知りたくて頼んだか、どんな様子で受けたか、そのあとで点数。');
+  var x=a[i];go('<div class="bar"><button class="sub" id="bk">やめる</button><span>'+(i+1)+' / '+a.length+'</span></div><p class="res0">'+x[0]+'</p><h2 class="claim">'+x[1]+'</h2><div class="sec" id="o"></div><div id="e"></div>');on('#bk',home);
+  choices($('#o'),[['そう言える',x[2]===1],['そうは言えない',x[2]===0]],function(g){$('#e').innerHTML='<p class="sec">'+x[3]+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div>';on('#nx',function(){claim(a,i+1,ok+(g?1:0))})},true)}
+function which(a,i,ok){if(i>=a.length)return endq(a,ok,which,'迷ったら、だれが答えを作るかで分ける。自由に作る（投影法）、選ぶ（質問紙）、手を動かす（作業検査・神経心理検査）。');
+  var x=a[i];go('<div class="bar"><button class="sub" id="bk">やめる</button><span>'+(i+1)+' / '+a.length+'</span></div><h2 class="claim">'+x[0]+'</h2><div class="sec" id="o"></div><div id="e"></div>');on('#bk',home);
+  choices($('#o'),[[x[1],1]].concat(x[2].map(function(y){return [y,0]})),function(g){$('#e').innerHTML='<p class="sec">'+x[3]+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div>';on('#nx',function(){which(a,i+1,ok+(g?1:0))});$('#nx').scrollIntoView({block:'nearest'})},true)}
+home();
+})();
+</script>
+
+</body>
+</html>

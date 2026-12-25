@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261225154350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=community">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="八十六人と、バス二台" data-where="games/community/bus86.html" data-group="community"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/community/bus86.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='八十六人と、バス二台',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>八十六人と、バス二台</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.app{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+.sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.opts button:hover:not(:disabled){border-color:var(--accent)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .good{border-color:var(--ok);background:var(--ok-soft)}.opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.opts .rest{opacity:.62}.opts .r{display:block;font-weight:400;font-size:.94rem;margin-top:4px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+.fig{display:block;width:100%;height:auto}.hero{border-radius:10px;margin-top:18px}
+.mn{margin-top:18px;border-top:1px solid var(--line)}.mn li{border-bottom:1px solid var(--line)}.mn button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;min-height:62px;padding:12px 4px;border:0;background:none;text-align:left}.mn b{font-family:var(--fd);font-weight:400;font-size:1.15rem;line-height:1.5}.mn span{grid-column:1;font-size:.88rem;color:var(--muted)}.mn em{grid-column:2;grid-row:1;font-style:normal;color:var(--ok);font-size:.86rem;align-self:center}
+.tx{font-size:1.04rem;line-height:1.9;margin-top:14px}.tx+.opts{margin-top:18px}
+.hs{max-width:620px;margin:10px auto 0}
+.nn{font-family:var(--fd);font-weight:400;font-size:1.3rem;display:block}
+.ls{margin-top:14px;display:grid;gap:8px}.ls button{width:100%;min-height:52px;padding:11px 13px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-align:left;line-height:1.7}.ls button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 5px 0 0 var(--accent)}.ls button small{display:block;margin-top:4px;font-size:.92rem;font-weight:700}.ls .hit small{color:var(--ok)}.ls .miss small{color:var(--now)}.ls .no small{color:var(--muted);font-weight:400}
+.kk{margin-top:14px;border-top:1px solid var(--line)}.kk li{border-bottom:1px solid var(--line);padding:11px 2px;line-height:1.75}.kk b{font-family:var(--fd);font-weight:400;font-size:1.08rem;display:block}.kk span{display:block}
+</style>
+<main class="app" id="app"></main>
+<script>
+/* 新作の共通部品：保存・並べ替え・選択肢。各アプリの app.js より先に読み込む */
+function mkStore(key,def){var d;try{d=Object.assign(def,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){d=def}d.save=function(){try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};return d}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+/* 選択肢。opts は [文, 正しいか, 選んだあとに出る説明]。データでは正解を先頭に書き、ここで並べ替える */
+function choices(box,opts,done,two){
+  var o=shuffle(opts.map(function(x){return{t:x[0],ok:!!x[1],r:x[2]||''}}));
+  box.className='opts'+(two?' two':'');
+  box.innerHTML=o.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(x.ok?' data-ok="1"':'')+'>'+esc(x.t)+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){
+    var me=+b.dataset.i;
+    $$('button',box).forEach(function(c,i){var x=o[i];c.disabled=true;c.classList.add(x.ok?'good':i===me?'mine':'rest');if(x.r)c.insertAdjacentHTML('beforeend','<span class="r">'+esc(x.r)+'</span>')});
+    done(o[me].ok,o[me].t);
+  }});
+}
+function go(html,cls){var r=$('#app');r.innerHTML=html;r.className='app '+(cls||'');scrollTo(0,0);var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
+
+/* 八十六人と、バス二台：災害と精神科。選択肢は正解が先頭 */
+var G=[
+['ni','明かりの消えた夜','一日め。病院の中で'],
+['bs','八十六人と、バス二台','だれを、どの車に'],
+['bg','一人に、一つの袋','移る人に、持たせるもの'],
+['tm','四文字の、ベスト','DMAT、DPAT、JMAT、DHEAT、DWAT'],
+['dp','四十八時間','よその県から、来た四人'],
+['hi','体育館の、三日め','となりに座って、言うこと'],
+['ku','薬が、ない','七人の、薬の袋'],
+['tk','ひと月、半年','待つか、つなぐか'],
+['sg','支える人','休まない人たちの話'],
+['as','問い','八つ']];
+/* 夜の病院：[時刻, 場面, 正, [ほか], わけ, ついている窓, 残り時間] */
+var NN=[
+['21:10','海ぞいの町の、精神科病院。二月。大きくゆれて、停電。自家発電に切りかわった。入院中は86人。当直医のあなたは、まず？','けが人と火、人数をたしかめる',['くわしい被害の報告書を書く','全員に、頓服の薬をくばる','家族へ、一軒ずつ電話する'],'命と、建物と、人数。86人の顔がそろったかは、受けもちの職員がいちばん早く分かる。',12,10],
+['21:40','病棟の扉。電気錠が、停電であいたままになっている。','人を立たせ、しくみをたしかめる',['外から、くさりでしばる','朝になるまで、そのままにする','全員を、隔離室にうつす'],'停電で、あくか、しまるかは、鍵の種類でちがう。しばると、つぎのゆれで逃げられない。だれが外へ出たかを、かぞえ続ける。',10,9.5],
+['22:30','発電機の燃料は、あと九時間ほど。','集まって、使う場所をへらす',['どの部屋も、いつもどおり','酸素の機械から、先に止める','燃えるものを、部屋で燃やす'],'二つの病棟を一つに集めて、明かりと暖房をしぼる。電気の要る酸素や吸引は、さいごまで残す。冬の夜は、寒さが人をよわらせる。',5,9],
+['23:00','電話は、つながらない。','EMISに、被害と困りごとを入れる',['電話がつながるまで、待ってみる','テレビ局の記者に、来てもらう','職員が一人で、県庁まで歩いて行く'],'<b>EMIS</b>は、病院の被害を国や県、医療チームが同じ画面で見るしくみ。何人いて、何が何時間もつかを書く。便りのない病院へは、チームが直接たしかめに行く。',5,8.5],
+['01:20','二階の床が、かたむいている。余震のたびに、ひびがのびる。','危ない棟からすぐ出て、県へ助けを求める',['朝まで待って、もう一度見に行く','歩ける人から、帰ってもらう','移り先が決まるまで、部屋で待ってもらう'],'まず、院内か近くの安全な建物へ。移り先と車は、そのあと。熊本地震では、チームが入って建物を見て、転院という道を示し、病院が決めた。移り先も車も自分の病院だけでさがすと、職員がもたない。',5,6]];
+/* 86人：[人数, ようす, 車, わけ] */
+var CAR=['救急車で、体の病院へ','小型車で、職員がとなりに','大型バスで、みんなと'];
+var BS=[
+[3,'肺炎。酸素を吸っている。',0,'東日本大震災では、移る途中や移った先で、肺炎や低体温で亡くなった人がいた。いちばん先に、体の治療ができる所へ。'],
+[39,'自分で歩ける。落ち着いている。',2,'顔なじみの職員と、同じ部屋の人を、同じバスに。'],
+[2,'隔離中。興奮がおさまらない。',1,'せまい車内で長い時間。先に移り先を決め、職員を厚くつける。二人を、べつの車に。'],
+[1,'きのうから手がふるえ、汗。天井に虫が見えると言う。入院は、おととい。毎日、焼酎を五合。',0,'アルコール離脱のせん妄。けいれんや脱水で命にかかわる。災害の夜でも、体の救急。'],
+[3,'措置入院。いまは、落ち着いている。三人とも、バスとは別の方角の指定病院へ。',1,'移り先は、国や県の病院か指定病院から、県と相談して決める。車の種類まで決まっているわけではない。熊本地震では、入院がつづいている扱いとされ、指定医の診察や移送の手つづきのやり直しは要らないと知らされた。'],
+[18,'落ち着いている。立つ時に、手を借りる。',2,'前の席に。乗り降りの時間と、毛布と、トイレの回数を見こむ。'],
+[1,'四日、動かず、ほとんど飲み食いしていない。',0,'昏迷。脱水と、足の血のかたまりがこわい。すわったままの長い移動は、とくに。'],
+[2,'クロザピンをのんでいる。落ち着いている。',2,'乗るのはバス。ただ、二日以上休むと、もとの量から始められない。薬と、つぎの採血の日を、かならず持たせる。'],
+[4,'認知症。夜になると、出口をさがす。',1,'知らない場所と夜がかさなる。いつもの職員を、となりに。'],
+[13,'おびえている。話すと、落ち着く。',2,'行き先と、着く時刻と、つぎに何があるかを、先に話す。分からないことは、分からないと言う。']];
+/* 袋：[もの, 入れるか, わけ] */
+var BG=[
+['名まえと生年月日を書いた、名札',1,'服と袋の、両方に。'],
+['三日分の薬',1,'移った先に、同じ薬があるとは限らない。'],
+['いつもの処方と、病名と、アレルギーの一枚',1,'はじめて会う医師が、五分で読める紙。'],
+['八十六人分を一冊にまとめた、記録の束',0,'行き先は、ばらばら。一人ずつに分ける。'],
+['入院の形と、行動制限の記録',1,'任意か、医療保護か、措置か。いつから、だれの判断か。移っても、手続きはつづく。'],
+['家族の連絡先と、まだ知らせていない、の印',1,'どこへ移ったかを、だれかが伝える。'],
+['病棟の、大きなテレビ',0,'席がへる。'],
+['食事の形と、のみこみの注意',1,'つかれた日と、知らない食事。のどにつまる事故が起きやすい。']];
+var BQ=[
+['東日本大震災。宮城と福島で、県の内外へ移った精神科の患者は、およそ1,200人。移る途中や移った先で亡くなったのは？','十数人。肺炎や低体温',['ひとりも、いなかった','十数人。薬の副作用','およそ三百人。津波による'],'それでも移らなければならなかった。寒さ、脱水、のみこみ。精神科の患者を守るのは、まず体を守ること。'],
+['熊本地震。体育館が、つぎの病院が決まるまでの一時の居場所になった。病院の職員とDPATは、場所をどう分けた？','一人ずつの、病状に合わせて',['着いた時刻の、早い順に','名まえの、五十音の順に','家の住所の、近い順に'],'措置入院の人や、行動制限をうけている人もいた。もとの病院から持ってきた薬と非常食も、一人ずつに合わせてわたした。'],
+['受け入れる側。ベッドが、足りない。','急ぎの間だけ、定員をこえてもよい',['精神科の患者は、受けられない','定員をこえたら、罰金になる','一般病棟は、使ってはいけない'],'医療法施行規則10条の「臨時応急のため」。熊本地震では、一般病棟や、病室でない場所に入ってもらう時も同じ扱いと、国が知らせた。安全と、療養の場所を整えることは、つづく。']];
+/* チーム */
+var TMN=['DMAT','DPAT','JMAT','DHEAT','DWAT'];
+var TMF=['災害派遣医療チーム','災害派遣精神医療チーム','日本医師会の災害医療チーム','災害時健康危機管理支援チーム','災害派遣福祉チーム'];
+var TM=[
+['くずれた建物から助けられた人を、すぐに治療する。',0,'おおむね48時間以内に動きだせる医療チーム。救急の診療、運ぶこと、被災した病院の手助けも。Mはmedical。'],
+['精神科病院から、患者を移す手だてを組む。',1,'Pはpsychiatric。避難所の相談や、支援者の支援もする。'],
+['保健所の指揮と調整を、よその県の職員が手伝う。',3,'患者は診ない。集まるチームを、どこへ送るか。頭脳のほうを支える。Hはhealth。'],
+['避難所で、車いすの人のトイレと、寝る場所を整える。',4,'Wはwelfare、福祉。介護や、子ども、障害のある人の暮らし。'],
+['避難所の救護所で、医師会の医師たちが、かぜや血圧を診る。',2,'地元の診療所が開くまでの、つなぎ。']];
+/* DPAT */
+var DP=[
+['車から降りた四人。医師、看護師二人と、もう一人は？','業務調整員',['救急救命士','裁判官','理学療法士'],'運転、連絡、宿、ガソリン、記録。<b>ロジスティクス</b>がいないと、診療は始まらない。医師は精神科。必要に応じて、児童精神科医や薬剤師、精神保健福祉士、公認心理師なども。',0],
+['「日本DPAT」とよばれる隊。動きだすのは？','おおむね48時間以内',['おおむね7日以内','おおむね1か月以内','被災地が落ち着いたあと'],'本部を立ちあげ、どこで何が要るかを見きわめる。精神保健指定医をふくむ。東日本大震災の経験から、2013年に活動の要領ができた。',1],
+['着いた。まず、どこへ？','決められた本部へ行って、指示をうける',['いちばん大きな避難所へ、まっすぐ','テレビに映った病院へ','知り合いの病院へ、手伝いに'],'勝手に動くと、来すぎる所と、だれも来ない所ができる。県にDPATの調整本部があり、必要に応じて、地域ごとの活動拠点本部が置かれる。集まるのは、原則、その拠点本部。',1],
+['夜。宿がない。食事も出ない。','自分たちで用意して、来ている',['避難所の毛布と食事をもらう','被災した病院に、たのむ','だから、その日のうちに帰る'],'<b>自立して動けること</b>が、条件。足りない所から、もらわない。',1],
+['一つの隊が、いる期間は？','一週間。つぎの隊に引きつぐ',['一日。毎日、入れかわる','三か月。同じ人が通す','町がもどるまで、ずっと'],'移動に二日、活動に五日が標準。だれに何を約束したかまで、書いてわたす。',2],
+['いつ、終わる？','地元の医療に、引きつげた時',['相談が、ゼロになった時','三か月たった日','隊の人が、足りなくなった時'],'処方や相談の数を見ながら、県が決める。ひと月のちも、一年のちも、そこにいるのは精神保健福祉センターと保健所と、地元の病院。だから、初日からいっしょに動く。',4]];
+/* 体育館：[場所0-19, 人, ことば, 正, [ほか], わけ] */
+var HI=[
+[2,'入口。二百人ほど。','まず、何をする？','あぶない所と、急ぐ人をさがす',['マイクで、体験を話す会にさそう','はしから順に、心の検査をする','いちばん泣いている人を、別室へ'],'<b>見る</b>。安全か。けが、食べもの、薬など、待てない困りごとはないか。ひどく動揺している人はだれか。'],
+[6,'壁ぎわの男性。ずっと、だまっている。','なんと言う？','となりに、座ってもいいですか',['何があったか、くわしく話して','泣いたほうが、楽になりますよ','元気を出して、がんばりましょう'],'<b>聞く</b>は、聞き出すことではない。だまっている時間を、いっしょにすごす。水をわたすだけの日があってよい。'],
+[9,'息が速く、ふるえている女性。医療班が、急ぐ体の病気はないと確かめた。','なんと言う？','足の裏は、床についていますか',['落ち着かないと、たおれますよ','ふるえは、病気の症状です','目をとじて、思い出してみて'],'いま、ここに、もどる手がかり。足の感じ、見えるもの、聞こえるもの。それから、ゆっくり息をはく。'],
+[13,'「夫が、見つからないんです」','なんと言う？','調べられる窓口へ、いっしょに',['きっと、無事ですよ','あきらめないで、がんばって','つらい話は、忘れましょう'],'<b>つなぐ</b>。知らないことは知らないと言う。できない約束と、うわべの気休めは、あとで人をひとりにする。'],
+[11,'「助かったのに、なぜか、つらい」','なんと言う？','そう感じるんですね',['助かって、よかったじゃない','そんなふうに、思わないで','もっと大変な人も、います'],'WHOの手引きに、「助かって良かったじゃないですか」は禁句、とある。感じていることに、よしあしをつけない。'],
+[17,'「眠れない。毎晩、酒をのんでいる」','どうする？','眠れないわけを聞き、寝場所を見る',['もっと強い酒を、すすめる','酒は禁止だと、みんなの前で言う','睡眠薬を、手もちから分ける'],'明かり、いびき、寒さ、こわい夢。直せるものから直す。酒の量がふえているなら、医療チームへ。'],
+[19,'「薬をためてある。もう、いいかな」','どうする？','ひとりにせず、医療チームへつなぐ',['明日の朝に、また話を聞きに来る','気のせいだと、強くはげます','だまって、薬だけ取りあげる'],'自分を傷つけるおそれは、急いで専門の支援が要る人。いっしょに行く。わたすところまでが、つなぐ。']];
+/* 薬：[人, のこり日数, 正, [ほか], わけ] */
+var KU=[
+['抗てんかん薬。二日、のんでいない。',0,'きょう、いちばん先に手に入れる',['発作が起きてから、考える','一週間は、まず心配ない','眠れる薬で、かわりにする'],'急な断薬は、発作がとまらなくなる<b>重積</b>のもと。長くのんでいたベンゾジアゼピンも、急にやめると、けいれんが起きうる。'],
+['炭酸リチウム。水が少なく、下痢。手のふるえが大きくなった。',3,'のむのを止めて、血液を調べる',['ふるえ止めを、たす','水が来るまで、倍の量をのむ','効いている印なので、続ける'],'脱水で血中濃度が上がる。ふるえ、下痢、ふらつきは、中毒の入口。水をのめるようにするのも、治療。'],
+['クロザピン。三日、のんでいない。',0,'登録医に連絡し、12.5mgから',['もとの量に、すぐもどす','三日分を、まとめてのむ','ほかの薬に、だまって変える'],'二日以上休んだら、はじめる時と同じ少ない量から。いきなりもどすと、血圧が下がったり、気を失ったりする。始めなおす判断は、登録医が、血液の検査とあわせて。登録と採血のできる病院へつなぐ。'],
+['「処方箋がない。袋だけある」。睡眠薬、二種類。',0,'薬の袋を見せて、薬局に相談する',['処方箋がないので、あきらめる','となりの人の薬を、もらう','市販のかぜ薬で、かわりにする'],'大きな災害では、国が特別な扱いを知らせることがある。2019年の台風19号では、受診も処方箋も難しい時、医師の指示か、前もっての取り決めが確かめられれば、薬局が必要な分の向精神薬をわたせた。袋やお薬手帳は、それを助ける。その災害の知らせを、確かめる。'],
+['持効性の注射。四週に一度。前の回は、先週。',-1,'つぎの日付と、打てる所を決める',['きょう、もう一本、打つ','注射の人は、何もしなくてよい','のみ薬を、倍にしてたす'],'いまは薬が体に残っている。先に困るのは三週間後。その時、もとの病院は開いているか。'],
+['統合失調症。薬が切れて、五日。眠れず、声が強い。',0,'きょう診察し、再開の量を決める',['落ち着くまで、薬は待つ','避難所から、出てもらう','はじめての薬を、三種類はじめる'],'薬の名まえ、前の量、さいごに飲んだ日。それで、もどし方が変わる。避難所の医療チームが、手もちの中から同じ成分か近い薬を選び、飲んだ量を紙で残す。寝る場所を、しずかな所へ。'],
+['薬は、ある。避難所の人に、知られたくない。',4,'のむ場所と、しまう場所をつくる',['みんなに、病名を伝える','しばらく、薬をやめる','自分で、なんとかしてもらう'],'人目が、のめない理由になる。保健師に預ける、救護所でのむ。だれに話すかは、本人が決める。']];
+/* 時間：[いつ, ようす, 行き先, わけ, 位置0-5] */
+var TKN=['多くは、時間でおさまる','専門の相談を、すすめる','きょう、つなぐ'];
+var TK=[
+['三日め','眠れない。小さな音に、とびあがる。食事はとれて、家族と話せる。',0,'おかしな出来事への、ふつうの反応。「多くは、だんだん軽くなる」と伝える。必ず消える、とは約束しない。',1.2],
+['五日め','「声が、逃げろと言う」。三日、眠っていない。水ものまない。',2,'はじめてでも、再発でも、待たない。体の病気や、せん妄でないかも見る。',1.6],
+['十日め','赤ちゃん返りの、五歳。おねしょ、親からはなれない。ほかは、よく遊ぶ。',0,'しからない。いつもの時刻に、食べて、寝る。大人のそばにいる時間をふやす。',2.13],
+['六週間め','あの音が、よみがえる。海の道を通れず、仕事に行けない。',1,'ひと月をこえて、暮らしにさしつかえる。PTSDをうたがい、ほかの症状も確かめる。急性ストレス症とよぶのは、三日から一か月までの間。',3.1],
+['三か月め','仮設住宅。独り。朝から、のんでいる。だれも来ない。',1,'避難所がとじたあとに、ひとりになる人がいる。来るのを待たず、たずねていく。',3.4],
+['五か月め','「自分だけ、のこった。もう、終わりにしたい」。方法を、決めている。',2,'ひと月すぎたかどうかは、関係ない。きょうの危険。',3.8],
+['一年め','その日が近づくと、眠れない。先月までは、眠れていた。',0,'<b>記念日反応</b>。前もって知っておくと、こわさがへる。長びくか、強ければ相談へ。',5]];
+/* 支える人：[場面, 正, [ほか], わけ, 休み] */
+var SG=[
+['町役場の職員。二十日、休んでいない。「休むなんて、町の人にわるい」','休む日を、上司が決めて伝える',['本人が言い出すまで、待つ','えらいと、みんなの前でほめる','つかれに効く薬を、わたす'],'自分からは、休めない。順番で全員が休むと決めれば、だれもわるくない。',0],
+['窓口。毎日、どなられている職員。','ひとりで受けない形に変える',['慣れるまで、つづけてもらう','どなり返してよいと、伝える','聞き流すこつを、教える'],'怒りの行き先が、たまたまその人だった。二人で受ける、交代する、終わりの時刻を決める。',1],
+['病棟の看護師。自分の家も、こわれている。','被災した人として、支える',['仕事をしている時が、いちばん楽','専門職だから、心配ない','家のことは、職場では聞かない'],'DPATの要領も、支援する人への支えを仕事に入れている。片づけの休み、寝る所、子どもの預け先。',1],
+['体験を、全員で細かく話す会を、翌日にひらこうという案。','全員には、させない',['PTSDの予防になるので、ひらく','泣くまで、つづける','話さない人に、理由を聞く'],'<b>心理的デブリーフィング</b>。PTSDを防ぐ効きめは示されず、害になることもある。話したい人が、話せる場所を置いておく。',1],
+['帰る日の、DPAT。毎日、話していた女性に。','帰る日と、つぎに来る人の名を伝える',['言うとつらいので、だまって帰る','また来ますと、約束する','自分の、電話番号をわたす'],'急にいなくなるのは、もう一度なくすこと。保健師といっしょに、会いに行く。',1],
+['家にもどって、五週間。隊員のあなたが、眠れない。サイレンで、体がかたまる。','相談する。自分も、手あてをうける',['被災していないので、がまんする','つぎの派遣に、すぐ申しこむ','酒で、眠る'],'手引きにも、ひと月以上つづくなら相談を、とある。支えた人も、その場にいた人。',1]];
+var ASK=[
+['DPATの一隊の、基本になる三つの職種は？','精神科医師、看護師、業務調整員',['精神科医師、薬剤師、救急隊員','看護師、保健師、社会福祉士','公認心理師、看護師、事務の職員'],'隊の派遣は、被災した都道府県の求めによる。'],
+['病院の被害を、国や県、医療チームと共有するしくみは？','EMIS',['CPMS','J-SPEED','レセプト'],'J-SPEEDは、診た患者の数と病気を集めるほう。CPMSは、クロザピンの登録。'],
+['WHOの心理的応急処置（PFA）。三つの動きは？','見る、聞く、つなぐ',['聞き出す、泣く、忘れる','診断する、薬を出す、記録する','はげます、約束する、見まもる'],'治療ではなく、専門家だけのものでもない。'],
+['災害の翌日、全員に体験を細かく語らせる。','すすめられない',['PTSDを、半分にへらす','子どもにだけ、行う','精神科医がいれば、行う'],'心理的デブリーフィング。'],
+['米国の診断基準（DSM-5-TR）で、PTSDに必要な、症状のつづく長さは？','一か月をこえること',['三日をこえること','一週間をこえること','半年をこえること'],'長さだけでは決まらない。よみがえり、避けること、暮らしへのさしつかえなどもそろって、はじめてよぶ。急性ストレス症は、三日から一か月。'],
+['災害拠点精神科病院が、流通がもどるまでに備えておく食料と薬は？','三日分ほど',['一日分ほど','二週間分ほど','三か月分ほど'],'自家発電、耐震、水。保護室や、措置入院を受ける用意も求められる。'],
+['避難所で、いちばん急ぐのは？','抗てんかん薬が切れて、二日',['一週間、寝つきがわるい','三日前から、涙が出やすい','余震のたびに、どきどきする'],'急に切れると、発作がふえたり、止まらなくなる<b>てんかん重積</b>になったりするおそれがある。'],
+['半年後、一年後の相談を引きうける、地域の中心は？','精神保健福祉センターと、保健所',['DMATと、消防の救急隊','DPATの、はじめに来た隊','自衛隊と、赤十字の医療班'],'だから、初日からいっしょに動く。']];
+
+(function(){
+'use strict';
+var S=mkStore('bus86-v1',{d:{}}),NOTE='<p class="note">病院と町と、出てくる人はみな架空です。車の分け方、持たせる物、時間の線は、学ぶための模式。じっさいは、病院の計画と、その日の本部の指示で決まります。<br>厚生労働省「災害派遣精神医療チーム（DPAT）活動要領」（令和8年3月31日改正）、渡路子「災害拠点精神科病院の現状および課題について」（平成29年度 厚生労働科学研究）、山口喜久雄ほか「DPATと地域精神保健医療機関の連携体制の検討」（平成28年度 同）、厚生労働省事務連絡「地震により被災した精神疾患患者の精神科医療機関への受け入れについて」（2016年）と「令和元年台風第19号における医療用麻薬及び向精神薬の取扱いについて」（2019年）、WHO「心理的応急処置（PFA）フィールド・ガイド」（日本語版）、長野県「災害時のこころのケア 2015」、「災害時の地域精神保健医療活動ロードマップ」（岩手県掲載）、国立病院機構の広報（熊本地震のDPAT）による。</p>';
+function did(k){S.d[k]=1;S.save()}
+function bar(t){return '<div class="bar"><button class="sub" id="bk">やめる</button><span>'+(t||'')+'</span></div>'}
+function end(k,h,t){did(k);go('<h1>'+h+'</h1>'+t+'<div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home)}
+function nx(html,f){$('#e').innerHTML='<div class="fade"><p class="sec">'+html+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div></div>';on('#nx',f);$('#nx').scrollIntoView({block:'nearest'})}
+function fixed(box,op,done,two){
+  box.className='opts'+(two?' two':'');box.innerHTML=op.map(function(x){return '<button type="button"'+(x[1]?' data-ok="1"':'')+'>'+x[0]+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){$$('button',box).forEach(function(c){c.disabled=true;c.classList.add(c.dataset.ok?'good':c===b?'mine':'rest')});done(!!b.dataset.ok)}});
+}
+function lanes(n,k){return n.map(function(t,j){return [t,j===k?1:0]})}
+function mk(a,b){return [[a,1]].concat(b.map(function(t){return [t,0]}))}
+function run(k,a,i,ok,draw,fin){
+  if(i>=a.length)return end(k,a.length+'のうち '+ok,fin);
+  var x=draw(a[i],i);go(bar((i+1)+' / '+a.length)+x.top+'<div id="o"></div><div id="e"></div>');on('#bk',home);
+  (x.fix?fixed:choices)($('#o'),x.op,function(g,w){x.after&&x.after(g,w);nx(x.r,function(){run(k,a,i+1,ok+(g?1:0),draw,fin)})},x.two);
+}
+function T(x,y,t,z,o,a){return '<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'" font-size="'+z+'" fill="'+(o||'var(--ink)')+'">'+t+'</text>'}
+function kk(a){return '<ul class="kk">'+a.map(function(q){return '<li><b>'+q[0]+'</b><span>'+q[1]+'</span></li>'}).join('')+'</ul>'}
+function seats(n,t,x,y,c){var s='';for(var i=0;i<t;i++)s+='<circle cx="'+(x+(i%10)*11)+'" cy="'+(y+Math.floor(i/10)*11)+'" r="4.2" fill="'+(i<n?c:'none')+'" stroke="'+(i<n?c:'var(--line)')+'" stroke-width="1.2"/>';return s}
+function busf(a){
+  var b=a[2],s='';
+  [0,1].forEach(function(k){var x=14+k*170,n=Math.max(0,Math.min(40,b-k*40));s+='<rect x="'+x+'" y="8" width="160" height="66" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><path d="M'+(x+130)+' 8v66" stroke="var(--line)" stroke-width="1.4"/>'+seats(n,40,x+14,24,'var(--accent)')+'<circle cx="'+(x+34)+'" cy="76" r="8" fill="var(--ink)"/><circle cx="'+(x+124)+'" cy="76" r="8" fill="var(--ink)"/>'});
+  function car(x,w,t,n,m,c){s+='<rect x="'+x+'" y="106" width="'+w+'" height="34" rx="7" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.8"/>'+seats(n,m,x+16,119,c)+T(x+w/2,158,t,12.5,'var(--muted)')}
+  car(14,130,'小型車　'+a[1]+'人',a[1],10,'var(--ok)');car(210,134,'救急車　'+a[0]+'人',a[0],5,'var(--now)');
+  s+=T(180,101,'バス　'+b+'人',12.5,'var(--muted)');
+  return '<svg class="fig hs" viewBox="0 0 360 166" role="img" aria-label="バスに'+b+'人、小型車に'+a[1]+'人、救急車に'+a[0]+'人">'+s+'</svg>';
+}
+/* 夜の病院。固定色 */
+function ward(w,h,t){
+  var s='<rect width="360" height="170" fill="#141d2b"/><path d="M0 142H360V170H0Z" fill="#26324a"/><rect x="52" y="40" width="196" height="102" fill="#33415c"/><path d="M46 40h208l-10-12H56z" fill="#3f4f6d"/>';
+  for(var i=0;i<18;i++){var on=i<w;s+='<rect x="'+(64+(i%6)*31)+'" y="'+(108-Math.floor(i/6)*29)+'" width="20" height="17" fill="'+(on?'#f2cf73':'#1c2638')+'"/>'}
+  s+='<rect x="280" y="104" width="50" height="38" rx="3" fill="#4a5a78"/><text x="305" y="128" text-anchor="middle" font-size="12" fill="#e8edf5">発電機</text><rect x="284" y="26" width="42" height="66" fill="none" stroke="#e8edf5" stroke-width="1.6"/><rect x="286" y="'+(28+62*(1-h/10)).toFixed(1)+'" width="38" height="'+(62*h/10).toFixed(1)+'" fill="#d9824f"/><text x="305" y="19" text-anchor="middle" font-size="12" fill="#e8edf5">燃料</text><text x="14" y="24" font-size="17" fill="#e8edf5">'+t+'</text>';
+  return '<svg class="fig hs" viewBox="0 0 360 170" role="img" aria-label="'+t+'の病院。明かりのついた窓は'+w+'、燃料は'+h+'時間分">'+s+'</svg>';
+}
+function home(){
+  var n=G.filter(function(g){return S.d[g[0]]}).length,s='<rect width="640" height="200" fill="var(--soft)"/><path d="M0 164H640" stroke="var(--ink)" stroke-width="3"/>';
+  [0,1].forEach(function(k){var x=66+k*262;s+='<rect x="'+x+'" y="46" width="232" height="104" rx="16" fill="var(--panel)" stroke="var(--ink)" stroke-width="3"/><path d="M'+(x+190)+' 46v104" stroke="var(--ink)" stroke-width="2"/>';for(var i=0;i<40;i++)s+='<circle cx="'+(x+18+(i%10)*17)+'" cy="'+(68+Math.floor(i/10)*18)+'" r="6" fill="var(--accent)"/>';s+='<circle cx="'+(x+52)+'" cy="154" r="15" fill="var(--ink)"/><circle cx="'+(x+184)+'" cy="154" r="15" fill="var(--ink)"/>'});
+  for(var j=0;j<6;j++)s+='<circle cx="'+(18+(j%3)*17)+'" cy="'+(130+Math.floor(j/3)*18)+'" r="6" fill="var(--now)"/>';
+  go('<h1>八十六人と、バス二台</h1><p class="lead">災害と、精神科。病院が傾いた夜から、一年後の朝まで。二台のバスに、だれを乗せる。</p><svg class="fig hero" viewBox="0 0 640 200" role="img" aria-label="四十席のバスが二台と、席の数より多い六人の点">'+s+'</svg><ul class="mn">'+G.map(function(g){return '<li><button data-g="'+g[0]+'"><b>'+g[1]+'</b><span>'+g[2]+'</span>'+(S.d[g[0]]?'<em>済</em>':'')+'</button></li>'}).join('')+'</ul>'+(n?'<div class="next"><button class="sub" id="rs">はじめから</button></div>':'')+NOTE);
+  on('[data-g]',function(b){OPEN[b.dataset.g]()});on('#rs',function(){S.d={};S.save();home()});
+}
+function night(){run('ni',NN,0,0,function(x){return {top:ward(x[5],x[6],x[0])+'<p class="tx">'+x[1]+'</p>',op:mk(x[2],x[3]),r:x[4]}},ward(5,6,'01:50')+'<p class="lead">午前二時前。全員が、かたむいた棟を出て、平屋の体育館に移った。県の本部から返事が来た。「夜明けに、バスを二台」</p>')}
+/* 分ける */
+function load(){
+  var a=[0,0,0];
+  run('bs',BS,0,0,function(x){return {top:'<div id="lk">'+busf(a)+'</div><p class="tx"><b class="nn">'+x[0]+'人</b>'+x[1]+'</p>',op:lanes(CAR,x[2]),fix:1,r:x[3],after:function(){a[x[2]]+=x[0];$('#lk').innerHTML=busf(a)}}},busf([5,9,72])+'<p class="lead">バスに72人、小型車に9人、救急車に5人。のこりの席は、いっしょに行く職員の席。</p>');
+}
+/* 袋 */
+function bagf(n){var s='<path d="M120 44h120l12 96H108z" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/><path d="M150 44q0-30 30-30t30 30" fill="none" stroke="var(--ink)" stroke-width="2.4"/>';for(var i=0;i<6;i++)s+='<rect x="'+(130+(i%3)*36)+'" y="'+(64+Math.floor(i/3)*34)+'" width="28" height="24" rx="3" fill="'+(i<n?'var(--ok)':'none')+'" stroke="'+(i<n?'var(--ok)':'var(--line)')+'" stroke-width="1.6"/>';return '<svg class="fig hs" viewBox="0 0 360 150" role="img" aria-label="一人分の袋。中に'+n+'つ">'+s+'</svg>'}
+function bag(){
+  go(bar('一人分')+bagf(0)+'<h2 class="ask">袋に、入れるのは？</h2><div class="ls">'+BG.map(function(x,i){return '<button type="button" data-n="'+i+'" aria-pressed="false">'+x[0]+'</button>'}).join('')+'</div><div class="next" id="cw"><button class="btn" id="ck">バスに乗せる</button></div><div id="e"></div>');on('#bk',home);
+  on('[data-n]',function(b){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')});
+  on('#ck',function(){
+    var ok=0;$$('[data-n]').forEach(function(b){var x=BG[+b.dataset.n],p=b.getAttribute('aria-pressed')==='true';b.disabled=true;if(p===!!x[1])ok++;b.className=x[1]?(p?'hit':'miss'):'no';b.insertAdjacentHTML('beforeend','<small>'+(x[1]?(p?'':'入れる。'):'入れない。')+x[2]+'</small>')});
+    $('#cw').remove();nx('8のうち '+ok+'。袋の中みは、<b>その人を知らない人に、その人をわたす</b>ためのもの。',function(){run('bg',BQ,0,0,function(x){return {top:bagf(6)+'<h2 class="ask">'+x[0]+'</h2>',op:mk(x[1],x[2]),r:x[3]}},bagf(6)+'<p class="lead">車ごとに、看護師が一人ずつ、名まえを呼んだ。三つを合わせて、八十六人。</p>')});
+  });
+}
+/* ベスト */
+function vest(k){var s='';TMN.forEach(function(t,i){var x=12+i*68,on=k===i;s+='<path d="M'+(x+12)+' 12l14 10 14-10 16 8v72H'+(x-4+0)+'V20z" fill="'+(on?'var(--now)':'var(--panel)')+'" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/>'+T(x+26,62,on?t:'？',on?12.5:18,on?'var(--panel)':'var(--muted)')});return '<svg class="fig hs" viewBox="0 0 360 104" role="img" aria-label="五つのチームのベスト">'+s+'</svg>'}
+function teams(){run('tm',TM,0,0,function(x){return {top:'<div id="lk">'+vest(-1)+'</div><p class="tx">'+x[0]+'</p>',op:lanes(TMN,x[1]),fix:1,two:1,r:'<b>'+TMF[x[1]]+'</b><br>'+x[2],after:function(){$('#lk').innerHTML=vest(x[1])}}},kk(TMN.map(function(t,i){return [t,TMF[i]]}))+'<p class="lead">名まえは似ていても、持ち場がちがう。みんな、県の同じ本部につながって動く。</p>')}
+/* 時間の線 */
+function line(k){
+  var L=['0','48時間','1週','1か月','半年','1年'],on=L[k]!==undefined,s='<path d="M24 40H338" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/>'+(k>0?'<path d="M24 40H'+(24+k*62.8)+'" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>':'');
+  L.forEach(function(t,i){var x=24+i*62.8;s+='<circle cx="'+x+'" cy="40" r="'+(i===k?10:5)+'" fill="'+(i===k?'var(--now)':i<k?'var(--accent)':'var(--line)')+'"/>'+T(x,68,t,12,i===k?0:'var(--muted)')});
+  return '<svg class="fig hs" viewBox="0 0 360 78" role="img" aria-label="災害からの時間の線。'+(on?'いまは'+L[k]:'いまは'+L[Math.floor(k)]+'と'+L[Math.ceil(k)]+'の間')+'">'+(on?s:s+'<circle cx="'+(24+k*62.8)+'" cy="40" r="10" fill="var(--now)"/>')+'</svg>';
+}
+function dpat(){run('dp',DP,0,0,function(x,i){return {top:'<div id="lk">'+line(0)+'</div><h2 class="ask">'+x[0]+'</h2>',op:mk(x[1],x[2]),r:x[3],after:function(){$('#lk').innerHTML=line(x[4])}}},line(4)+'<p class="lead">来たチームの仕事は、目立つことではなく、<b>いなくなっても困らない形</b>を、地元といっしょにつくること。</p>')}
+/* 体育館 */
+function gym(k,d){
+  var s='<rect x="6" y="6" width="348" height="176" rx="4" fill="var(--soft)" stroke="var(--ink)" stroke-width="2.4"/><circle cx="180" cy="94" r="30" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M180 6V182" stroke="var(--line)" stroke-width="2"/><path d="M156 6H204" stroke="var(--soft)" stroke-width="5"/>';
+  for(var i=0;i<20;i++){var x=22+(i%5)*66,y=20+Math.floor(i/5)*40;s+='<rect x="'+x+'" y="'+y+'" width="52" height="28" rx="3" fill="'+(i===k?'var(--now)':'var(--panel)')+'" stroke="var(--ink)" stroke-width="1.2"/>';for(var j=0;j<(i*7)%3+1;j++)s+='<circle cx="'+(x+13+j*13)+'" cy="'+(y+14)+'" r="4.6" fill="'+(i===k?'var(--panel)':d.indexOf(i)>=0?'var(--ok)':'var(--muted)')+'"/>'}
+  return '<svg class="fig hs" viewBox="0 0 360 188" role="img" aria-label="体育館を上から見た図。二十のしきり">'+s+'</svg>';
+}
+function hall(){var d=[];run('hi',HI,0,0,function(x){return {top:gym(x[0],d)+'<p class="tx">'+x[1]+'</p><h2 class="ask">'+x[2]+'</h2>',op:mk(x[3],x[4]),r:x[5],after:function(){d.push(x[0])}}},gym(-1,HI.map(function(x){return x[0]}))+kk([['見る','安全か、急ぐ人はだれか'],['聞く','そばにいる。聞き出さない'],['つなぐ','情報、家族、窓口、医療。いっしょに行く']]))}
+/* 薬の箱。七日分 */
+function shot(){var s='<path d="M40 40H320" stroke="var(--line)" stroke-width="5"/>';for(var i=0;i<5;i++){var x=40+i*70,e=i===0||i===4;s+='<circle cx="'+x+'" cy="40" r="'+(e?12:6)+'" fill="'+(i===0?'var(--accent)':e?'var(--panel)':'var(--line)')+'"'+(i===4?' stroke="var(--accent)" stroke-width="3"':'')+'/>'+T(x,70,i===0?'前の注射':i===4?'つぎの注射':i+'週',12,e?0:'var(--muted)')}s+='<path d="M110 26l-7-12h14z" fill="var(--now)"/>'+T(134,20,'いま',12);return '<svg class="fig hs" viewBox="0 0 360 78" role="img" aria-label="前の注射から一週間。つぎの注射まで三週間">'+s+'</svg>'}
+function box(n){if(n<0)return shot();var s='';for(var i=0;i<7;i++){var x=18+i*47;s+='<rect x="'+x+'" y="22" width="40" height="46" rx="5" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.6"/>'+T(x+20,15,'月火水木金土日'[i],12,'var(--muted)')+(i<n?'<rect x="'+(x+9)+'" y="38" width="22" height="13" rx="6.5" fill="var(--accent)"/>':'')}return '<svg class="fig hs" viewBox="0 0 360 76" role="img" aria-label="一週間の薬の箱。残りは'+n+'日分">'+s+'</svg>'}
+function drug(){run('ku',KU,0,0,function(x){return {top:box(x[1])+'<p class="tx">'+x[0]+'</p>',op:mk(x[2],x[3]),r:x[4]}},kk([['きょう','抗てんかん薬、長くのんだベンゾジアゼピン、リチウムと脱水、クロザピンの中断'],['数日のうちに','抗精神病薬、抗うつ薬、気分安定薬'],['日付を決める','持効性の注射、採血']])+'<p class="lead">ふだんの備えは、三つ。<b>何日分よけておくかを主治医と決める、薬の名を書いた紙、写真に撮ったお薬手帳</b>。</p>')}
+function later(){run('tk',TK,0,0,function(x){return {top:line(x[4])+'<p class="tx"><b class="nn">'+x[0]+'</b>'+x[1]+'</p>',op:lanes(TKN,x[2]),fix:1,r:x[3]}},line(5)+'<p class="lead">見るのは三つ。<b>何日つづいたか、暮らせているか、きょう危なくないか</b>。</p>')}
+/* 三週間のこよみ */
+function cal(r){var s='';for(var i=0;i<21;i++){var x=33+(i%7)*43,y=10+Math.floor(i/7)*36,o=r&&(i%7===2||i%7===5);s+='<rect x="'+x+'" y="'+y+'" width="36" height="29" rx="4" fill="'+(o?'var(--ok-soft)':'var(--accent)')+'" stroke="'+(o?'var(--ok)':'var(--accent)')+'" stroke-width="1.6"/>'+(o?T(x+18,y+19,'休',13,'var(--ok)'):'')}return '<svg class="fig hs" viewBox="0 0 360 122" role="img" aria-label="三週間の勤めの表">'+s+'</svg>'}
+function staff(){run('sg',SG,0,0,function(x,i){return {top:'<div id="lk">'+cal(x[4])+'</div><p class="tx">'+x[0]+'</p>',op:mk(x[1],x[2]),r:x[3],after:function(){$('#lk').innerHTML=cal(1)}}},cal(1)+'<p class="lead">支える人が、たおれない。それも、治療の計画のうち。</p>')}
+function ask(){run('as',ASK,0,0,function(x){return {top:'<h2 class="ask">'+x[0]+'</h2>',op:mk(x[1],x[2]),r:x[3]}},'<p class="lead">一年後の、二月の朝。新しい病棟に、八十六人のうちの六十一人が、もどっている。</p>')}
+var OPEN={ni:night,bs:load,bg:bag,tm:teams,dp:dpat,hi:hall,ku:drug,tk:later,sg:staff,as:ask};
+home();
+})();
+</script>
+
+</body>
+</html>

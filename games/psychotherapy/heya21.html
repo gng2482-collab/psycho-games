@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261225154350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=psychotherapy">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="二十一分の部屋" data-where="games/psychotherapy/heya21.html" data-group="psychotherapy"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/psychotherapy/heya21.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='二十一分の部屋',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>二十一分の部屋</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.app{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+.sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.opts button:hover:not(:disabled){border-color:var(--accent)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .good{border-color:var(--ok);background:var(--ok-soft)}.opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.opts .rest{opacity:.62}.opts .r{display:block;font-weight:400;font-size:.94rem;margin-top:4px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+.fig{display:block;width:100%;height:auto}.hero{border-radius:10px;margin-top:18px}
+.mn{margin-top:18px;border-top:1px solid var(--line)}.mn li{border-bottom:1px solid var(--line)}.mn button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;min-height:62px;padding:12px 4px;border:0;background:none;text-align:left}.mn b{font-family:var(--fd);font-weight:400;font-size:1.15rem;line-height:1.5}.mn span{grid-column:1;font-size:.88rem;color:var(--muted)}.mn em{grid-column:2;grid-row:1;font-style:normal;color:var(--ok);font-size:.86rem;align-self:center}
+.tx{font-size:1.04rem;line-height:1.9;margin-top:14px}.tx+.opts{margin-top:18px}
+.hs{max-width:620px;margin:10px auto 0}
+.pth{stroke-dasharray:700;animation:dr 1.6s ease-out both}@keyframes dr{from{stroke-dashoffset:700}to{stroke-dashoffset:0}}
+.mvs{transition:transform .8s ease}
+@media(prefers-reduced-motion:reduce){.pth{animation:none}.mvs{transition:none}}
+.sc{min-height:5.6em}.sc b{font-family:var(--fd);font-weight:400;font-size:1.15rem;display:block}
+.ac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.ac button{min-height:54px;padding:8px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.45}.ac button:hover{border-color:var(--accent)}
+.kk{margin-top:14px;border-top:1px solid var(--line)}.kk li{border-bottom:1px solid var(--line);padding:11px 2px;line-height:1.75}.kk b{font-family:var(--fd);font-weight:400;font-size:1.08rem;display:block}.kk span{display:block}
+</style>
+<main class="app" id="app"></main>
+<script>
+/* 新作の共通部品：保存・並べ替え・選択肢。各アプリの app.js より先に読み込む */
+function mkStore(key,def){var d;try{d=Object.assign(def,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){d=def}d.save=function(){try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};return d}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+/* 選択肢。opts は [文, 正しいか, 選んだあとに出る説明]。データでは正解を先頭に書き、ここで並べ替える */
+function choices(box,opts,done,two){
+  var o=shuffle(opts.map(function(x){return{t:x[0],ok:!!x[1],r:x[2]||''}}));
+  box.className='opts'+(two?' two':'');
+  box.innerHTML=o.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(x.ok?' data-ok="1"':'')+'>'+esc(x.t)+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){
+    var me=+b.dataset.i;
+    $$('button',box).forEach(function(c,i){var x=o[i];c.disabled=true;c.classList.add(x.ok?'good':i===me?'mine':'rest');if(x.r)c.insertAdjacentHTML('beforeend','<span class="r">'+esc(x.r)+'</span>')});
+    done(o[me].ok,o[me].t);
+  }});
+}
+function go(html,cls){var r=$('#app');r.innerHTML=html;r.className='app '+(cls||'');scrollTo(0,0);var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
+
+/* 二十一分の部屋：アタッチメント（愛着）。選択肢は正解が先頭 */
+var G=[
+['rm','二十一分','四人の子が、床にかく線'],
+['gm','ゴムひも','近づく時、はなれる時'],
+['bb','赤ちゃんの、八日','三つの家で、あなたが泣く'],
+['wd','二万人','世界と日本をくらべる'],
+['dx','似て見える','診断の名まえと、そうでないもの'],
+['ho','里親の家で','陽向さん、四歳'],
+['ad','大人の、つながり方','ふたつの軸で読む'],
+['as','問い','八つ']];
+/* 場面：[見出し, 親がいる, 知らない人がいる] */
+var EP=[['親と、ふたり',1,0],['知らない人が、入ってくる',1,1],['親が、出ていく',0,1],['親が、もどる',1,0],['親が、また出る。ひとり',0,0],['知らない人が、もどる',0,1],['親が、もどる',1,0]];
+var TYN=['安定型','回避型','アンビバレント型','無秩序型'];
+/* 子：[名, 型, [[道, 泣き0〜10, 様子]×7], わけ] */
+var KD=[
+['湊さん、12か月',1,[
+ [[[262,82],[130,92],[104,132],[146,140]],0,'おもちゃへ、まっすぐ。親のほうは見ない。'],
+ [[[146,140],[238,152],[232,160]],0,'知らない人に、積み木をわたす。'],
+ [[[232,160],[150,130],[96,110]],0,'ちらりと戸を見て、遊びつづける。'],
+ [[[96,110],[84,150],[108,168]],0,'もどった親から、顔をそむける。積み木をさわる。'],
+ [[[108,168],[120,140],[104,120]],2,'手が、少しとまる。'],
+ [[[104,120],[220,160]],1,'知らない人の、となりで遊ぶ。'],
+ [[[220,160],[120,150],[88,160]],0,'だっこされると、体をそらして、おもちゃを指さす。']],
+ '再会しても、近づかない。平気な子に見える。けれど、こまっていないのではなく、<b>こまっていることを、親に見せない</b>。'],
+['芽衣さん、13か月',0,[
+ [[[262,82],[150,96],[112,120],[200,104],[130,112]],0,'遊びながら、ときどき振りかえって、親を見る。'],
+ [[[130,112],[248,90],[150,120]],1,'知らない人を見て、親のそばへ。しばらくして、またおもちゃへ。'],
+ [[[150,120],[60,70],[36,62]],5,'戸まで追いかけて、泣く。'],
+ [[[36,62],[150,60],[262,80],[140,108]],1,'まっすぐ行って、だっこ。じきに、おもちゃへ。'],
+ [[[140,108],[36,62]],8,'戸の前で、はげしく泣く。'],
+ [[[36,62],[58,92]],7,'知らない人では、泣きやまない。'],
+ [[[58,92],[262,80],[190,108]],1,'しがみつく。やがて顔を上げ、積み木を、親に見せる。']],
+ 'よく泣いた。それでも安定型。見るのは泣いた量ではなく、<b>再会して、なぐさめられて、遊びにもどれたか</b>。'],
+['奏さん、13か月',3,[
+ [[[262,82],[150,110],[120,130]],0,'遊んでいる。'],
+ [[[120,130],[170,120],[150,150]],2,'知らない人と親を、かわるがわる見る。'],
+ [[[150,150],[36,62]],5,'戸の前で、泣く。'],
+ [[[36,62],[190,72],[206,78],[150,52],[128,60]],4,'近づきかけて、とまる。うしろ向きに、はなれる。'],
+ [[[128,60],[36,62]],7,'戸をたたいて、泣く。'],
+ [[[36,62],[240,156]],3,'知らない人に、かけよる。'],
+ [[[240,156],[228,104],[222,100]],4,'親の前で、両手を上げたまま、かたまる。床に、ふせる。']],
+ '近づきたい、と、はなれたい、が同時に出る。作戦が、組めない。<b>逃げこむ先が、こわい所でもある時</b>に起こりやすい。虐待だけが理由ではない。'],
+['紬さん、14か月',2,[
+ [[[262,82],[240,92],[256,84]],2,'親のひざから、なかなか離れない。'],
+ [[[256,84],[266,76]],4,'親の服を、つかむ。'],
+ [[[266,76],[36,62]],9,'戸の前で、体をなげだして泣く。'],
+ [[[36,62],[262,80],[244,96],[262,82]],8,'だっこをせがみ、だかれると、足をける。'],
+ [[[262,82],[36,62]],10,'泣きつづける。'],
+ [[[36,62],[48,84]],10,'だれが来ても、変わらない。'],
+ [[[48,84],[262,80],[236,100],[260,80]],8,'おろしてほしがり、おろすと、またせがむ。おもちゃには、もどれない。']],
+ '再会しても、おさまらない。近づきながら、怒る。<b>大きく出しつづける</b>作戦。抵抗型ともいう。']];
+/* ゴムひも：[できごと, 0近づく 1はなれる, わけ] */
+var GM=[
+['公園で。親が笑って、うなずいた。',1,'<b>安全基地</b>。帰る所があると、遠くまで行ける。'],
+['雷が鳴った。',0,'<b>安全な避難所</b>。こわい時に、逃げこむ所。'],
+['ひざで五分、休んだ。',1,'満ちると、また出ていく。甘やかすと離れられなくなる、の逆。'],
+['熱が、出てきた。',0,'外のこわさだけではない。痛み、熱、眠さでも、ひもは縮む。'],
+['親が、画面から顔を上げない。',0,'見ていてくれるか、たしかめに来る。用事があるのではなく、返事がほしい。'],
+['保育園の先生に、三か月でなついた。',1,'先生の所からも、出ていけるようになった。基地は、ひとつとは限らない。']];
+/* 三つの家：[だれの家, 正しい作戦, わけ, 事情] */
+var BBN=['小さく、泣く','大きく、泣く','だまっている'],BBA=['泣けば、来る。短く泣く','たまに来る。大きく泣く','泣くと、遠のく。だまる'];
+var BB=[
+['一軒め',0,'呼べば来る、と体が覚える。だから、長く泣かなくてすむ。','毎回、すぐに来たのではない。待たされた日もある。それで足りる。'],
+['二軒め',2,'だまっていれば、同じ部屋にいてもらえる。<b>回避型</b>の作戦。','父は、泣き声を聞くと、どうしていいか分からなくなる。きらいなのではない。'],
+['三軒め',1,'来るまで、やめない。来ても、つぎは分からないから、怒る。<b>アンビバレント型</b>の作戦。','母は、ふたつの仕事をかけもちしている。来られる夜と、来られない夜がある。']];
+/* 二万人：[問い, 正, [ほか], 図, わけ] */
+var WD=[
+['世界の285の研究、20,720組。安定型は？','およそ半分',['およそ三割','およそ八割','ほぼ全員'],0,'安定51.6％、回避14.7％、アンビバレント10.2％、無秩序23.5％。半分は「不安定」。つまり、不安定型は病気の名まえではない。'],
+['日本の81人。安定型72％のつぎに、多かったのは？','アンビバレント型',['回避型','無秩序型'],1,'アンビバレント14％、無秩序10％、回避は4％だけ。アジアの研究で、くり返し見られる形。'],
+['その訳として、考えられているのは？','分離や知らない人に、ふだん慣れていない',['泣いた時に、親がこたえるのがおそい','がまんすることを、教えられていない','父親と、すごす時間が短い'],1,'いつもの暮らしに無いことばかり起きる部屋なので、強く泣く。同じ三分が、同じこわさとは限らない。'],
+['父親と、母親。型の割合は？','ちがいは無かった',['母親に安定型が多い','父親に回避型が多い'],0,'子の性別でも、月齢でも、ちがいは無かった。'],
+['日本の81人を、家でも観察した。部屋での型と、家での様子は？','はっきりした関係は無かった',['ほとんど同じに分かれた','ちょうど逆に分かれた'],1,'心の不調とのつながりは、家での様子のほうに見られた。二十一分で、その子の一生は決まらない。']];
+/* 似て見える：[場面, 答え, わけ] */
+var DXN=['反応性アタッチメント症','脱抑制型対人交流症','自閉スペクトラム症','注意欠如多動症','診断名は、つけない'];
+var DX=[
+['3歳。人手の足りない施設で育ち、先月、里親の家へ来た。ころんで血が出ても泣かず、だれの所へも行かない。笑うことも、少ない。',0,'つらい時に、大人へ向かわない。なぐさめにも、こたえない。<b>極端に不十分な養育</b>の経験があることが条件。'],
+['5歳。世話をする人が、六回かわった。外来の廊下で、知らない人の手をにぎり、そのまま駐車場まで行った。',1,'見知らぬ大人への、ためらいが無い。離れても、振りかえらない。人なつこさ、とはちがう。'],
+['4歳。両親と暮らす。痛い時は、母の所へ来る。同じ文句をくり返し、電車の並びが変わると、一時間泣く。',2,'つらい時に向かう相手は、いる。くり返しと、こだわりがある。反応性アタッチメント症は、自閉スペクトラム症の基準をみたす時は診断しない。'],
+['7歳。立ち歩き、順番を待てない。知らない大人が来ると、母のうしろにかくれる。',3,'衝動的でも、知らない人へのためらいは、ある。ここが脱抑制型対人交流症との分かれ目。両方ある子もいる。'],
+['13か月。部屋で見て、回避型だった。食べて、眠って、よく遊ぶ。',4,'型は、親子の間がらの形。子どもの病名ではない。'],
+['6歳。里親の家に来て、一年。夜、熱が出ると、養母のふとんへ来る。公園では、いまも知らない人のひざにすわる。',1,'選んだ大人ができたあとも、残ることがある。養育が足りないせい、と里親を責めない。'],
+['3歳。朝から夕方まで保育園。迎えの時、母に怒って、しばらく口をきかない。',4,'会いたかった、の怒り。朝から預けることは、「極端に不十分な養育」ではない。'],
+['発達の年齢が、八か月。だれに抱かれても、泣かない。',4,'人見知りの前かもしれない。どちらの診断も、発達の年齢が<b>九か月</b>になってから。']];
+/* 里親の家：[場面, 正, [ほか], わけ] */
+var HO=[
+['三週目。まくらの下に、ソーセージが三本。','いつ食べてもいい箱を、決めて置く',['盗みは悪いと、その場でしかる','冷蔵庫に、かぎをつける','気づかないふりを、つづける'],'食べ物が、急になくなる暮らしだったのかもしれない。無くならない、と体で分かるまで、箱を満たしておく。'],
+['ひざを、すりむいた。「いたくない」と言って、立っている。','「血が出てる。いたかったね。ふこうか」',['「強い子だね。えらい」','「がまんしないで。泣いていいんだよ」','「いたくないなら、だいじょうぶだね」'],'求めてこない子には、こちらから気づいて、小さく届ける。泣くことを求めない。'],
+['スーパーで、知らない人の手をにぎった。','手をつなぎ直して、「あいさつは、いっしょに」',['「だれとでも仲よくできるね」とほめる','さびしい子なので、少し抱いてもらう','しばらく、外へつれて出ない'],'悪い子でも、さびしい子でもない。人との間あいを、まだ習っていない。安全を先に、やり方を短く。'],
+['「前の家が、よかった。きらい」','「前の家、大事なんだね。わたしは、ここにいるよ」',['「ここのほうが、いい家でしょう」','「そんなことを言うなら、もう知らない」','「前のことは、忘れたほうが楽だよ」'],'前の人を好きだったことは、つぎの人を好きになる土台。くらべず、にげない。'],
+['三か月。里親が言う。「なつかないんです。むいてないんでしょうか」','休む日と、相談の日を、担当者と決める',['もっと、きびしくするよう伝える','べつの里親に、すぐかわってもらう','抱きしめて、はなさないよう伝える'],'世話をする人が、またかわること。それが、いちばん避けたいこと。だから、支える人を支える。力ずくで抱くやり方は、しない。']];
+/* 大人：[言葉, 型, わけ] */
+var ADN=['安定型','とらわれ型','拒絶回避型','恐れ型'];
+var AD=[
+['「今週は、自分でやってみます。こまったら、電話しますね」',0,'頼ることも、ひとりでやることも、こわくない。'],
+['「返事がないので、三回かけました。見すてられたのかと思って」',1,'不安が高く、近づく。こちらは、<b>次にいつ話せるか</b>を、先に決めて伝える。毎回、守れる約束だけを。'],
+['「べつに。薬だけください。話すことは、ありません」',2,'近づかれるのを、さける。短く、用のある話から。「来なくていい」ではなく、「いつでも来られる」を残す。'],
+['「聞いてほしいです。でも、親しくなると、こわくなって、来なくなるんです」',3,'近づきたいのに、こわい。両方が高い。来なくなる前に、来なくなる話をしておく。'],
+['予約を三回とばして、四回目。「たいしたこと、ないんで」。血糖は、ずっと高い。',2,'「病気を軽く見ている」と読むと、しかりたくなる。「頼るのが、にがて」と読むと、つぎの手がある。'],
+['主治医の夏休み。前の晩から眠れない。「来週、ほんとうに、いますよね」',1,'休みの日付、かわりの人、つぎの予約。紙に書いて、わたす。']];
+/* 問い */
+var ASK=[
+['ボウルビィのいう、アタッチメントは？','こわい時に、近づいて安心する',['親子で、仲よくすごす','親の言うことを、よく聞く','親と、同じことをしたがる'],'仲のよさではなく、<b>くっついて、安心を取りもどす</b>しくみ。生きのびるために、そなわったと考えた。'],
+['ストレンジ・シチュエーション法。いちばん見るのは？','親が、もどった時',['親が、出ていく時','おもちゃで遊ぶ時','知らない人と話す時'],'別れて泣くのは、どの型にもある。分かれ目は、再会。考えたのはエインズワース。'],
+['出ていって遊び、こまると帰ってくる。親の、この働きは？','安全基地',['移行対象','部分対象','鏡映'],'基地があるから、冒険ができる。自立の反対ではない。'],
+['ハーロウの子ザル。長くしがみついていたのは？','布の母',['乳の出る針金の母','ほかの子ザル','世話をした人'],'乳をくれるからなつく、という考えへの反証になった。'],
+['無秩序型を、あとから見つけて名づけたのは？','メインとソロモン',['ボウルビィとエインズワース','マーラーとパイン','スピッツとウルフ'],'三つの型に入らない二百本の録画を、見なおした。最初の三つは、エインズワースたち。'],
+['無秩序型の割合が、高かったのは？','虐待を受けた子',['保育園に通う子','ひとりっ子','父親が育てる子'],'親の心の病気、里親や養子になった子でも、高めだった。割合の話であって、ひとりひとりの予言ではない。'],
+['里親など、足りた養育に移ると、たいてい目立たなくなるのは？','反応性アタッチメント症',['脱抑制型対人交流症','自閉スペクトラム症','知的発達症'],'脱抑制型のほうは、残る子がいる。二歳までに家庭へ移った子で、残りにくかった。'],
+['自分は助けてもらえるか、相手は来てくれるか。心の中の、この見取り図は？','内的作業モデル',['超自我','自動思考','統制の所在'],'大人のつながり方にも、うつっていく。ただし、書きかえられる。型は、判決ではない。']];
+
+(function(){
+'use strict';
+var S=mkStore('heya21-v1',{d:{}}),NOTE='<p class="note">出てくる子ども、家族、患者さんはみな架空です。床の線と、三つの家のきまりは模式。型の判定は、録画を見なおす訓練を受けた人がするもので、ようすだけで決められません。<br>Madigan ほか「The First 20,000 Strange Situation Procedures」（Psychological Bulletin、2023年、著者最終稿）、梅村比丘「日本におけるストレンジ・シチュエーション法の妥当性の検証と日本版の作成」（科研費 18K13297 報告書、2022年）、Zeanah・Gleason「Attachment disorders in early childhood」（PMC4342270）、河合・須藤・今福「日本におけるアタッチメントの問題を抱える子どもの支援に関する現状と課題」（2024年）、横山浩之「発達障害診療に必要な愛着障害の視点」（2018年）、金政祐司「成人の愛着スタイル研究の概観と今後の展望」（対人社会心理学研究3号、2003年）、丹羽智美（子ども未来学研究6号、2011年）、柴原早紀・林もも子（Rikkyo Clinical Psychology Research 14巻、2021年）、Harlow「Love in Infant Monkeys」（1959年）による。</p>';
+function did(k){S.d[k]=1;S.save()}
+function bar(t){return '<div class="bar"><button class="sub" id="bk">やめる</button><span>'+(t||'')+'</span></div>'}
+function end(k,h,t){did(k);go('<h1>'+h+'</h1>'+t+'<div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home)}
+function nx(html,f){$('#e').innerHTML='<div class="fade"><p class="sec">'+html+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div></div>';on('#nx',f);$('#nx').scrollIntoView({block:'nearest'})}
+function fixed(box,op,done,two){
+  box.className='opts'+(two?' two':'');box.innerHTML=op.map(function(x){return '<button type="button"'+(x[1]?' data-ok="1"':'')+'>'+x[0]+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){$$('button',box).forEach(function(c){c.disabled=true;c.classList.add(c.dataset.ok?'good':c===b?'mine':'rest')});done(!!b.dataset.ok)}});
+}
+function lanes(n,k){return n.map(function(t,j){return [t,j===k?1:0]})}
+function mk(a,b){return [[a,1]].concat(b.map(function(t){return [t,0]}))}
+function run(k,a,i,ok,draw,fin){
+  if(i>=a.length)return end(k,a.length+'のうち '+ok,fin);
+  var x=draw(a[i],i);go(bar((i+1)+' / '+a.length)+x.top+'<div id="o"></div><div id="e"></div>');on('#bk',home);
+  (x.fix?fixed:choices)($('#o'),x.op,function(g,w){x.after&&x.after(g,w);nx(x.r,function(){run(k,a,i+1,ok+(g?1:0),draw,fin)})},x.two);
+}
+function T(x,y,t,z,o,a){return '<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'" font-size="'+z+'" fill="'+(o||'var(--ink)')+'">'+t+'</text>'}
+function kk(a){return '<ul class="kk">'+a.map(function(q){return '<li><b>'+q[0]+'</b><span>'+q[1]+'</span></li>'}).join('')+'</ul>'}
+function home(){
+  var n=G.filter(function(g){return S.d[g[0]]}).length,W=[[250,70],[330,84],[392,120],[330,146],[250,132],[176,150],[112,112],[150,62],[230,48]],d='M520 66';for(var i=0;i<=n&&i<W.length;i++)d+=' L'+W[i][0]+' '+W[i][1];var e=W[Math.min(n,W.length-1)];
+  go('<h1>二十一分の部屋</h1><p class="lead">アタッチメント（愛着）。親が出ていって、もどる。それだけの二十一分に、一年分の間がらが見える。</p><svg class="fig hero" viewBox="0 0 640 190" role="img" aria-label="部屋を上から見た図"><rect width="640" height="190" fill="var(--soft)"/><rect x="60" y="18" width="520" height="154" rx="4" fill="var(--panel)" stroke="var(--ink)" stroke-width="3"/><path d="M60 44V92" stroke="var(--soft)" stroke-width="6"/><path d="M60 44L98 70" stroke="var(--ink)" stroke-width="3"/><g fill="var(--line)" stroke="var(--ink)" stroke-width="1.6"><rect x="196" y="82" width="26" height="26"/><circle cx="270" cy="104" r="13"/><path d="M212 130l16 24h-32z"/></g><path d="'+d+'" fill="none" stroke="var(--now)" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="546" cy="66" r="20" fill="var(--accent)" stroke="var(--ink)" stroke-width="2"/><circle cx="'+e[0]+'" cy="'+e[1]+'" r="12" fill="var(--now)" stroke="var(--ink)" stroke-width="2"/></svg><ul class="mn">'+G.map(function(g){return '<li><button data-g="'+g[0]+'"><b>'+g[1]+'</b><span>'+g[2]+'</span>'+(S.d[g[0]]?'<em>済</em>':'')+'</button></li>'}).join('')+'</ul>'+(n?'<div class="next"><button class="sub" id="rs">はじめから</button></div>':'')+NOTE);
+  on('[data-g]',function(b){OPEN[b.dataset.g]()});on('#rs',function(){S.d={};S.save();home()});
+}
+/* 部屋。k＝子、n＝場面（-1で全部の道を重ねる） */
+function plan(k,n){
+  var s='<rect x="16" y="14" width="328" height="184" rx="3" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.4"/><path d="M16 40V84" stroke="var(--paper)" stroke-width="5"/><path d="M16 40L'+(n>=0&&EP[n][1]?42:46)+' 62" stroke="var(--ink)" stroke-width="2.4"/>'+T(26,34,'戸',11,'var(--muted)','start');
+  s+='<g fill="var(--line)" stroke="var(--ink)" stroke-width="1.2"><rect x="92" y="94" width="18" height="18"/><circle cx="142" cy="112" r="9"/><path d="M112 126l11 17h-22z"/></g>';
+  function pl(q,c,w,a){return '<path class="'+(a?'pth':'')+'" d="M'+q.map(function(z){return z.join(' ')}).join('L')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"/>'}
+  var a=KD[k][2],all=n<0,m=all?6:n;for(var i=0;i<m+(all?1:0);i++)s+=pl(a[i][0],all&&i===6?'var(--now)':'var(--muted)',all&&i===6?4:1.4,0);
+  if(!all)s+=pl(a[n][0],'var(--now)',3.2,1);
+  function man(x,y,t,c,f){return '<circle cx="'+x+'" cy="'+y+'" r="17" fill="'+c+'" stroke="var(--ink)" stroke-width="1.6"/>'+T(x,y+4,t,11.5,f)}
+  if(all||EP[n][1])s+=man(300,60,'親','var(--accent)','var(--panel)');if(!all&&EP[n][2])s+=man(300,164,'？','var(--soft)');
+  var q=a[m][0],z=q[q.length-1];s+='<circle cx="'+z[0]+'" cy="'+z[1]+'" r="9" fill="var(--now)" stroke="var(--ink)" stroke-width="1.6"/>';
+  return '<svg class="fig hs" viewBox="0 0 360 212" role="img" aria-label="部屋を上から見た図。線が、子の動いた道">'+s+'</svg>';
+}
+function cry(k,n){
+  var s=T(4,30,'泣き',11.5,'var(--muted)','start')+T(153,-3,'親がいない',11,'var(--muted)')+T(266,-3,'親がいない',11,'var(--muted)')+'<path d="M40 56H356" stroke="var(--ink)" stroke-width="1.4"/>';
+  EP.forEach(function(e,i){var x=44+i*45;if(!e[1])s+='<rect x="'+(x-3)+'" y="4" width="44" height="52" fill="var(--soft)"/>';if(i<=n){var h=Math.max(1.5,KD[k][2][i][1]*4.8);s+='<rect x="'+x+'" y="'+(56-h)+'" width="38" height="'+h+'" fill="var(--now)"/>'}s+=T(x+19,70,i+1,11,'var(--muted)')});
+  return '<svg class="fig hs" viewBox="0 -14 360 90" role="img" aria-label="場面ごとの、泣きの強さ。色のついた所は親がいない">'+s+'</svg>';
+}
+function room(){
+  var k=0,ok=0;
+  function kid(){
+    if(k>=KD.length)return end('rm',KD.length+'のうち '+ok,kk([['安定型','こまると近づき、おさまると、また遊ぶ'],['回避型','近づかない。こまっていることを、見せない'],['アンビバレント型','近づきながら怒り、おさまらない'],['無秩序型','近づくと、はなれるが、同時に出る']])+'<p class="lead">どれも、その間がらの中で、いちばんうまくいくやり方。無秩序型だけは、やり方が組めずにいる。</p>');
+    var n=0;
+    function dr(){go(bar((k+1)+' / '+KD.length)+'<div id="fg">'+plan(k,n)+'</div>'+cry(k,n)+'<p class="tx sc"><b>'+(n+1)+'　'+EP[n][0]+'</b>'+(n?'':KD[k][0]+'。')+KD[k][2][n][2]+'</p><div id="o"></div><div id="e"></div>'+(n<6?'<div class="next"><button class="btn" id="mv">つぎの三分</button></div>':''));on('#bk',home);
+      if(n<6)on('#mv',function(){n++;dr();$('#mv')&&$('#mv').focus({preventScroll:true})});
+      else{$('#o').insertAdjacentHTML('beforebegin','<h2 class="ask">どの型？</h2>');fixed($('#o'),lanes(TYN,KD[k][1]),function(g){ok+=g?1:0;$('#fg').innerHTML=plan(k,-1);nx(KD[k][3],function(){k++;kid()})},1)}}
+    dr();
+  }
+  kid();
+}
+/* ゴムひも */
+function band(d){var r=[52,104,150][d],x=60+r;return '<svg class="fig hs" viewBox="0 0 360 124" role="img" aria-label="親と子の間のひも"><circle cx="60" cy="62" r="'+r+'" fill="var(--soft)"/><path d="M60 62H'+x+'" stroke="var(--ink)" stroke-width="'+[5,3,1.6][d]+'"/><circle cx="60" cy="62" r="20" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.6"/>'+T(60,66,'親',12.5,'var(--panel)')+'<circle cx="'+x+'" cy="62" r="13" fill="var(--now)" stroke="var(--ink)" stroke-width="1.6"/><g fill="none" stroke="var(--muted)" stroke-width="1.6"><path d="M300 92v-22m-13 0a13 13 0 1 1 26 0z"/><path d="M322 96h30M326 96v-14h22v14"/></g></svg>'}
+function gum(){run('gm',GM,0,0,function(x){return {top:'<div id="lk">'+band(1)+'</div><p class="tx">'+x[0]+'</p><h2 class="ask">子は？</h2>',op:lanes(['親に、近づく','はなれて、遊ぶ'],x[1]),fix:1,two:1,r:x[2],after:function(){$('#lk').innerHTML=band(x[1]?2:0)}}},'<p class="lead">近づくのと、出ていくのは、一本のひもの両がわ。こわさが下がると伸び、上がると縮む。「甘えんぼう」と「わんぱく」は、同じ子の、ちがう時刻。</p>')}
+/* 三つの家 */
+function baby(){
+  var h=0;
+  function hf(lg){
+    var d=lg.length?lg[lg.length-1][1]:2,x=[78,136,214,318][d],s='<rect x="8" y="8" width="244" height="112" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><rect x="252" y="8" width="100" height="112" fill="var(--soft)" stroke="var(--ink)" stroke-width="2"/><path d="M252 46V88" stroke="var(--panel)" stroke-width="5"/><rect x="22" y="40" width="42" height="52" rx="5" fill="none" stroke="var(--ink)" stroke-width="1.8"/><path d="M32 40v52M43 40v52M54 40v52" stroke="var(--line)" stroke-width="1.6"/><circle cx="43" cy="66" r="11" fill="var(--now)" stroke="var(--ink)" stroke-width="1.6"/><circle cx="'+x+'" cy="66" r="18" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.6"/>'+T(x,70,'親',12,'var(--panel)');
+    for(var i=0;i<8;i++){var q=lg[i],bx=22+i*42;s+='<rect x="'+bx+'" y="134" width="34" height="34" rx="4" fill="'+(q&&q[1]<2?'var(--ok-soft)':'none')+'" stroke="'+(q&&q[1]<2?'var(--ok)':'var(--line)')+'" stroke-width="1.6"/>'+(q?T(bx+17,156,['小','大','黙'][q[0]],13):'')}
+    return '<svg class="fig hs" viewBox="0 0 360 174" role="img" aria-label="赤ちゃんのベッドと、親のいる場所。下は八日の記録、緑は親がそばにいた日">'+s+'</svg>';
+  }
+  function rule(a,c,n){if(h===0)return a===2?2:n===2||n===5?1:0;if(h===1)return a===2?1:a===1?3:2;if(a===2)return 3;return a===1?[0,0,3,0,0,3,0,0][c]:[3,0,3,3,3,0,3,3][c]}
+  function rep(a,d){if(h===0)return a===2?'部屋のすみで、本を読んでいる。':d===1?'「ちょっと待ってね」。手をふきながら、となりへ来る。':'「はいはい」。だっこ。';if(h===1)return a===2?'そばの椅子で、新聞を読んでいる。':a===1?'「また泣いて」。戸の向こうへ。':'少し、遠くへ行く。';return d===0?'かけこんで来て、だっこ。':'来ない。台所の音だけ。'}
+  function hs(){
+    if(h>=BB.length)return end('bb','どれも、その家の正解',kk(BB.map(function(b,i){return [b[0]+'　'+['短く泣く','だまる','大きく泣く'][i],b[3]]}))+'<p class="lead">わるい赤ちゃんも、わるい作戦も、いない。親の余裕がへると、割合は変わる。だから支える相手は、子だけではない。</p><p class="lead">四軒めは、遊べない。いちばんこわい人が、いちばんの逃げ場だと、どのボタンも、答えにならない。</p>');
+    var lg=[],c=[0,0,0];
+    go(bar(BB[h][0])+'<p class="tx">あなたは、赤ちゃん。夜がこわい。親に、そばにいてほしい。</p><div id="fg">'+hf(lg)+'</div><p class="tx" id="rp">一日め。</p><div class="ac" id="ac">'+BBN.map(function(t,i){return '<button data-a="'+i+'">'+t+'</button>'}).join('')+'</div><div id="q"></div><div id="o"></div><div id="e"></div>');on('#bk',home);
+    on('[data-a]',function(b){if(lg.length>=8)return;var a=+b.dataset.a,d=rule(a,c[a]++,lg.length);lg.push([a,d]);$('#fg').innerHTML=hf(lg);$('#rp').textContent=rep(a,d);
+      if(lg.length===8){$('#ac').remove();$('#q').innerHTML='<h2 class="ask">この家で、体が覚えるのは？</h2>';fixed($('#o'),lanes(BBA,[0,2,1][h]),function(g){nx(BB[h][2]+'<br>'+BB[h][3],function(){h++;hs()})});$('#o').scrollIntoView({block:'nearest',behavior:'smooth'})}});
+  }
+  hs();
+}
+/* 百人の点 */
+var WP=[[52,15,10,23],[72,4,14,10]];
+function dots(k,sh){
+  var c=['var(--accent)','var(--line)','var(--now)','var(--ink)'],s='',i=0,m=['安定','回避','アンビバレント','無秩序'];
+  WP[k].forEach(function(n,j){for(var q=0;q<n;q++,i++)s+='<circle cx="'+(14+(i%20)*17.4)+'" cy="'+(14+Math.floor(i/20)*17)+'" r="6.4" fill="'+(sh?c[j]:'none')+'" stroke="var(--ink)" stroke-width="1"/>'});
+  if(sh){var x=8;m.forEach(function(t,j){s+='<circle cx="'+(x+5)+'" cy="108" r="5" fill="'+c[j]+'" stroke="var(--ink)" stroke-width="1"/>'+T(x+14,112,t+' '+WP[k][j],12,0,'start');x+=[66,66,122,0][j]})}
+  return '<p class="small" style="text-align:center;margin-top:14px">'+(k?'日本の81人（100人あたり）':'世界の20,720組（100組あたり）')+'</p><svg class="fig hs" viewBox="0 0 360 120" role="img" aria-label="型の割合">'+s+'</svg>';
+}
+function world(){run('wd',WD,0,0,function(x,i){var o=i===2||i===3||i===4;return {top:'<div id="lk">'+dots(x[3],o)+'</div><h2 class="ask">'+x[0]+'</h2>',op:mk(x[1],x[2]),r:x[4],after:function(){$('#lk').innerHTML=dots(x[3],1)}}},dots(0,1)+dots(1,1)+'<p class="lead">数えかたは同じでも、暮らしがちがう。型の割合を、国や親の点数のように読まない。</p>')}
+/* 似て見える。ふたつの問いの図 */
+function two(k){
+  var P=[[0,0],[1,0],[0,1],[1,1]],s='',c=[['つらい時、','大人へ向かうか'],['知らない人に、','ためらうか']],v=[['向かわない','（決め手ではない）'],['向かうことも','ためらわない'],['向かう','（いろいろ）'],['向かう','ためらう'],['向かう','ためらう']][k];
+  c.forEach(function(t,i){var x=8+i*176;s+='<rect x="'+x+'" y="6" width="168" height="82" rx="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.6"/>'+T(x+84,26,t[0],12,'var(--muted)')+T(x+84,42,t[1],12,'var(--muted)')+(v?T(x+84,70,v[i],v[i][0]==='（'?12:15,(k===0&&i===0)||(k===1&&i===1)?'var(--now)':0):'')});
+  return '<svg class="fig hs" viewBox="0 0 360 96" role="img" aria-label="見分けるふたつの問い">'+s+'</svg>';
+}
+function looks(){run('dx',DX,0,0,function(x,i){return {top:'<div id="lk">'+two(9)+'</div><p class="tx">'+x[0]+'</p><h2 class="ask">いちばん近いのは？</h2>',op:lanes(DXN,x[1]),fix:1,r:x[2],after:function(){if(i<4||i===5)$('#lk').innerHTML=two(x[1])}}},kk([['反応性アタッチメント症','つらい時に、だれにも向かわない。足りた養育に移ると、たいてい目立たなくなる'],['脱抑制型対人交流症','知らない人に、ためらわない。なじんだあとも、残ることがある']])+'<p class="lead">どちらも、極端に不十分な養育の経験がある時だけの診断。いまの親のせい、とは限らない。前にいた所の話かもしれない。</p>')}
+/* 里親 */
+function near(n){var x=300-n*36;return '<svg class="fig hs" viewBox="0 0 360 76" role="img" aria-label="里親と陽向さんの間あい"><path d="M30 50H330" stroke="var(--line)" stroke-width="2"/><circle cx="60" cy="38" r="19" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.6"/>'+T(60,42,'里親',11.5,'var(--panel)')+'<circle class="mvs" cx="0" cy="42" r="12" fill="var(--now)" stroke="var(--ink)" stroke-width="1.6" style="transform:translateX('+x+'px)" id="hi"/>'+T(Math.max(150,x),70,['三週目','五週目','六週目','二か月','三か月','半年'][n],11.5,'var(--muted)')+'</svg>'}
+function foster(){run('ho',HO,0,0,function(x,i){return {top:'<div id="lk">'+near(i)+'</div><p class="tx">'+x[0]+'</p>',op:mk(x[1],x[2]),r:x[3]}},near(5)+'<p class="lead">半年。陽向さんが、熱を出した夜。はじめて、里親のふとんの、はしに来た。何も言わずに、足だけ入れた。</p>')}
+/* 大人の軸 */
+function axis(k){
+  var P=[[96,158],[264,158],[96,56],[264,56]],s='<path d="M180 14V200M12 107H348" stroke="var(--ink)" stroke-width="1.6"/>'+T(184,24,'近づかれるのが、苦手',11.5,'var(--muted)','start')+T(184,198,'近づかれても、平気',11.5,'var(--muted)','start')+T(14,100,'ひとりが、平気',11.5,'var(--muted)','start')+T(346,100,'見すてられる不安',11.5,'var(--muted)','end');
+  ADN.forEach(function(t,i){var on=k===i||k===9;s+='<rect x="'+(P[i][0]-60)+'" y="'+(P[i][1]-17)+'" width="120" height="34" rx="17" fill="'+(k===i?'var(--now)':on?'var(--soft)':'none')+'" stroke="'+(on?'var(--ink)':'var(--line)')+'" stroke-width="1.5"/>'+(on?T(P[i][0],P[i][1]+5,t,13,k===i?'var(--panel)':0):'')});
+  return '<svg class="fig hs" viewBox="0 0 360 210" role="img" aria-label="見すてられる不安と、親密さの回避の、ふたつの軸">'+s+'</svg>';
+}
+function adult(){run('ad',AD,0,0,function(x){return {top:'<div id="lk">'+axis(-1)+'</div><p class="tx">'+x[0]+'</p>',op:lanes(ADN,x[1]),fix:1,two:1,r:x[2],after:function(){$('#lk').innerHTML=axis(x[1])}}},axis(9)+'<p class="lead">人を型で呼ぶためではない。来ない人、何度も電話する人を見た時、<b>どちらの軸が、いま高いか</b>と考えるため。軸の上の場所は、相手によっても、時期によっても動く。</p>')}
+function ask(){run('as',ASK,0,0,function(x){return {top:'<h2 class="ask">'+x[0]+'</h2>',op:mk(x[1],x[2]),r:x[3]}},'<p class="lead">戸があいて、親がもどる。部屋のまんなかで、子が、顔を上げる。</p>')}
+var OPEN={rm:room,gm:gum,bb:baby,wd:world,dx:looks,ho:foster,ad:adult,as:ask};
+home();
+})();
+</script>
+
+</body>
+</html>

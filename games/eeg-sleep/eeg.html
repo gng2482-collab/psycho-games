@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261222214520">
+<meta name="app-version" content="20261225154350">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -46,11 +46,34 @@ img{max-width:100%}
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
 </script>
 <script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
 </head>
 <body>
 <nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=eeg-sleep">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
 <script src="../../review-note.js" data-app="脳波道場" data-where="games/eeg-sleep/eeg.html" data-group="eeg-sleep"></script>
-<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);})();
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/eeg-sleep/eeg.html');}catch(e){}})();
 /* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
 (function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='脳波道場',a=document.getElementById('ipadFbk');if(!a)return;
 function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
@@ -59,6 +82,7 @@ function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){
  if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
 function upd(){a.href=FB+encodeURIComponent(where());}
 upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<meta charset="utf-8">
 <title>脳波道場</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
@@ -768,6 +792,11 @@ body.phone.land.home{padding-left:calc(var(--railW) + 8px);padding-bottom:16px}
 @keyframes pFlO{0%{opacity:1}50%{opacity:0}} @keyframes pFlS{0%{opacity:0}50%{opacity:1}}
 .pt.look .p-eyeIn{animation:pLook 1.4s ease-in-out infinite} @keyframes pLook{0%,100%{transform:translateX(-2.5px)}50%{transform:translateX(2.5px)}}
 .pt.confused .p-q,.pt.forget .p-q{display:inline} .pt.confused .p-eyeIn,.pt.forget .p-eyeIn{transform:translate(1px,-1.5px)}
+/* 非けいれん性重積の例では、開眼したまま小さい動きが散発する。 */
+.pt.subtle .p-eyeIn{animation:pLid 3.5s linear}
+.pt.subtle .p-neutral{animation:pLip 3.5s linear}
+@keyframes pLid{0%,9%,15%,20%,26%,69%,75%,100%{transform:scaleY(1)}12%,23%,72%{transform:scaleY(.38)}}
+@keyframes pLip{0%,9%,15%,20%,26%,69%,75%,100%{translate:0 0}12%,23%,72%{translate:2px -2px}}
 /* 口と顔 */
 .pt.clench .p-mouth,.pt.grimace .p-mouth,.pt.chew .p-mouth{display:none}
 .pt.clench .p-m1,.pt.clench .p-brow,.pt.grimace .p-brow{display:inline} .pt.grimace:not(.chew) .p-mw{display:inline}
@@ -780,19 +809,43 @@ body.phone.land.home{padding-left:calc(var(--railW) + 8px);padding-bottom:16px}
 /* 腕の動き */
 .pt.write .p-armR{animation:pWrite .5s ease-in-out infinite} @keyframes pWrite{0%,100%{rotate:0deg}50%{rotate:6deg}}
 .pt.hold .p-armL{transform:rotate(-6deg)}
-.pt.jerk .p-armR{animation:pJkR .3s ease-out 1} .pt.jerk .p-armL{animation:pJkL .3s ease-out 1} .pt.jerk .p-head{animation:pJkH .3s ease-out 1}
-@keyframes pJkR{40%{rotate:28deg}} @keyframes pJkL{40%{rotate:-28deg}} @keyframes pJkH{40%{translate:0 -4px}}
-.pt.jerkAll .p-armR{animation:pJkR .3s ease-out infinite;animation-duration:1.1s} .pt.jerkAll .p-armL{animation:pJkL 1.1s ease-out infinite} .pt.jerkAll .p-head{animation:pJkH 1.1s ease-out infinite}
-.pt.drop .p-cup{transform:translate(12px,46px) rotate(80deg);opacity:.85}
+/* 短い収縮と、その後に元の位置へ戻る動きを分ける。刺激の場面では単発。 */
+.pt.jerk .p-armR,.pt.jerkAll .p-armR{--jump:32deg}
+.pt.jerk .p-armL,.pt.jerkAll .p-armL{--jump:-32deg}
+.pt.jerk .p-armR,.pt.jerk .p-armL{animation:pJerk .22s ease-out}
+.pt.jerkAll .p-armR,.pt.jerkAll .p-armL{animation:pSeries 3.4s ease-out}
+@keyframes pJerk{25%{rotate:var(--jump)}}
+@keyframes pSeries{0%,7%,37%,44%,83%,90%,100%{rotate:0deg}2%,39%,85%{rotate:var(--jump)}}
+.pt.jerkAll .p-person{animation:pStartle 3.4s ease-out}
+@keyframes pStartle{0%,7%,37%,44%,83%,90%,100%{translate:0 0}2%,39%,85%{translate:0 -5px}}
+.pt.jerk .p-cup{animation:pCup .22s ease-out}
+@keyframes pCup{25%{transform:translate(22px,-10px) rotate(-25deg)}}
+.pt.drop .p-cup{transform:translate(25px,5px) rotate(90deg)}
+.pt.drop .p-armL{transform:rotate(16deg)}
 .pt.aura .p-armL{transform:rotate(52deg)}
-.pt.fumble .p-armL{transform:rotate(40deg);animation:pFum 1.1s ease-in-out infinite} @keyframes pFum{0%,100%{rotate:0deg}30%{rotate:14deg}60%{rotate:-6deg}}
-.pt.dyst .p-armR{transform:rotate(-72deg)} .pt.dyst .p-armR .p-hand{transform:scale(.85,1.15);transform-origin:122px 150px}
+.pt.fumble .p-armL{transform:rotate(26deg);animation:pFum 1.1s ease-in-out infinite} @keyframes pFum{0%,100%{rotate:0deg}30%{rotate:14deg}60%{rotate:-6deg}}
+.pt.dyst .p-armR{transform:rotate(9deg)}
+.pt.dyst .p-armR .p-hand{display:none}
+.pt .p-flex{display:none}
+.pt.dyst .p-flex{display:inline;fill:#fde3cc;stroke:#e0ad8c;stroke-width:1.4}
 .pt.ivpick .p-armR{transform:rotate(-58deg);animation:pPick 1.3s ease-in-out infinite} @keyframes pPick{0%,100%{rotate:0deg}50%{rotate:-12deg}}
-.pt.jerkR .p-armR{transform:rotate(38deg);animation:pTw .45s ease-in-out infinite} @keyframes pTw{30%{rotate:26deg}}
+/* 律動的な動きは本人の右手だけ。病棟の布団に隠れないよう手元を拡大。 */
+.pt .p-detail{display:none}
+.pt.jerkR .p-detail,.pt.tremor .p-detail{display:inline}
+.pt .p-wrist{transform-origin:44px 119px}
+.pt.jerkR .p-armR .p-hand,.pt.tremor .p-armR .p-hand{transform-origin:122px 142px}
+.pt.tremor .p-armL .p-hand{transform-origin:178px 142px}
+.pt.jerkR .p-armR .p-hand,.pt.jerkR .p-wrist{animation:pTw .45s ease-out infinite}
+.pt.jerkR .p-fingers{transform-origin:48px 137px;animation:pCurl .45s ease-out infinite}
+@keyframes pTw{0%,65%,100%{rotate:0deg}20%{rotate:29deg}}
+@keyframes pCurl{0%,65%,100%{transform:none}20%{transform:scale(1,.55)}}
 .pt.asterix .p-armR{transform:rotate(70deg)} .pt.asterix .p-armL{transform:rotate(-70deg)} .pt.asterix .p-zoom{display:inline}
 .pt.asterix .p-zhand{transform-origin:256px 150px;animation:pFlap 2.4s linear infinite}
 @keyframes pFlap{0%,28%,40%,62%,74%,100%{transform:rotate(-30deg)}33%{transform:rotate(22deg)}67%{transform:rotate(18deg)}}
-.pt.tremor .p-armR,.pt.tremor .p-armL{animation:pTrem .26s ease-in-out infinite} @keyframes pTrem{0%,100%{rotate:-9deg}50%{rotate:9deg}}
+/* 中毒例の粗い手の振戦。上腕と体幹の失調を分け、両手の揺れ幅と間隔を変える。 */
+.pt.tremor .p-armR .p-hand,.pt.tremor .p-wrist{animation:pTrem 1.38s ease-in-out infinite}
+.pt.tremor .p-armL .p-hand{animation:pTrem 1.27s -.19s ease-in-out infinite}
+@keyframes pTrem{0%,100%{rotate:-15deg}9%{rotate:16deg}18%{rotate:-12deg}30%{rotate:19deg}42%{rotate:-17deg}50%{rotate:11deg}58%{rotate:-12deg}69%{rotate:18deg}80%{rotate:-18deg}91%{rotate:13deg}}
 .pt.sway .p-person{animation:pSway 2s ease-in-out infinite} @keyframes pSway{0%,100%{rotate:-3deg}50%{rotate:3deg}}
 .pt.thrash .p-armR{animation:pThR .7s ease-in-out infinite} .pt.thrash .p-armL{animation:pThL .9s ease-in-out infinite} .pt.thrash .p-head{animation:pHd 1.1s ease-in-out infinite}
 @keyframes pThR{0%,100%{rotate:0deg}50%{rotate:70deg}} @keyframes pThL{0%,100%{rotate:-10deg}50%{rotate:-80deg}} @keyframes pHd{0%,100%{rotate:-9deg}50%{rotate:9deg}}
@@ -805,18 +858,42 @@ body.phone.land.home{padding-left:calc(var(--railW) + 8px);padding-bottom:16px}
 .pt.tonic .p-armR{transform:rotate(100deg)} .pt.tonic .p-armL{transform:rotate(-100deg)} .pt.tonic .p-head{transform:rotate(-5deg) translateY(-2px)}
 .pt.tonic .p-mouth{display:none} .pt.tonic .p-m1,.pt.tonic .p-brow{display:inline} .pt.tonic .p-person{animation:pShiver .12s linear infinite}
 @keyframes pShiver{0%,100%{translate:0 0}50%{translate:.6px 0}}
-.pt.clonic .p-armR{transform:rotate(55deg);animation:pCloR .34s ease-in-out infinite} .pt.clonic .p-armL{transform:rotate(-55deg);animation:pCloL .34s ease-in-out infinite}
-@keyframes pCloR{50%{rotate:-30deg}} @keyframes pCloL{50%{rotate:30deg}}
-.pt.clonic .p-head{animation:pCloH .34s ease-in-out infinite} @keyframes pCloH{50%{translate:0 3px}}
+/* 4秒の抜粋。両腕は同時に動き、収縮の間の休止が延びる。 */
+.pt.clonic .p-armR{transform:rotate(55deg);--clonus:-30deg}
+.pt.clonic .p-armL{transform:rotate(-55deg);--clonus:30deg}
+.pt.clonic .p-armR,.pt.clonic .p-armL{animation:pClonus 4s ease-in-out}
+@keyframes pClonus{
+  0%,5%,7%,12%,15%,20%,24%,29%,34%,39%,46%,51%,60%,65%,76%,81%,94%,99%,100%{rotate:0deg}
+  2.5%,9.5%,17.5%,26.5%,36.5%,48.5%,62.5%,78.5%,96.5%{rotate:var(--clonus)}
+}
+.pt.clonic .p-head{transform:rotate(-3deg)}
 .pt.clonic .p-mouth{display:none} .pt.clonic .p-m1{display:inline}
 .pt.atonic .p-person{animation:pAton 1.8s ease-in 1 forwards} @keyframes pAton{0%{transform:none}14%,100%{transform:translateY(30px) rotate(5deg)}}
 .pt.atonic .p-head{animation:pAtonH 1.8s ease-in 1 forwards} @keyframes pAtonH{0%{transform:none}14%,100%{transform:rotate(16deg)}}
-.pt.spasm .p-armR{animation:pSpR 2.6s ease-out infinite} .pt.spasm .p-armL{animation:pSpL 2.6s ease-out infinite} .pt.spasm .p-head{animation:pSpH 2.6s ease-out infinite}
-@keyframes pSpR{0%,25%,100%{rotate:0deg}6%,12%{rotate:105deg}} @keyframes pSpL{0%,25%,100%{rotate:0deg}6%,12%{rotate:-105deg}} @keyframes pSpH{0%,25%,100%{translate:0 0}6%,12%{translate:0 10px}}
+/* 側面図。腰を支点に体幹を前屈し、頭と上腕を同時に動かす。 */
+.pt .p-infant{display:none}
+.pt.props-infant .p-person{display:none}
+.pt.props-infant .p-infant{display:inline}
+.pt .p-trunk{transform-origin:123px 155px}
+.pt .p-babyhead{transform-origin:131px 94px}
+.pt .p-babyarm{transform-origin:127px 108px}
+.pt.spasm .p-trunk,.pt.spasm .p-babyhead,.pt.spasm .p-babyarm{animation:pFlexion 2.6s ease-in-out 3}
+.pt.spasm .p-trunk{--bend:29deg}
+.pt.spasm .p-babyhead{--bend:21deg}
+.pt.spasm .p-babyarm{--bend:-65deg}
+@keyframes pFlexion{0%,50%,100%{rotate:0deg}10%,27%{rotate:var(--bend)}}
 .pt.faint .p-person{animation:pFaint 2.6s ease-in 1 forwards} @keyframes pFaint{0%{transform:none}70%,100%{transform:translate(-14px,30px) rotate(-16deg)}}
 .pt.faint .p-skin,.pt.faint .p-hand{fill:#efe9df} .pt.faint .p-blush{opacity:0}
-.pt.eyesup .p-eyeIn{transform:translateY(-2.5px)}
-@media (prefers-reduced-motion:reduce){.pt *{animation-duration:1.5s!important}}
+.pt.eyesup .p-eyeIn{transform:translateY(-3px)}
+.pt.eyesup .p-eye{fill:#fff}
+.pt.eyesup .p-eye .p-white{display:inline}
+.pt .p-white{display:none}
+.pt.faint .p-m0,.pt.atonic .p-m0,.pt.shut .p-m0,.pt.drowsy .p-m0,.pt.stare .p-m0{display:none}
+.pt .p-neutral{display:none}
+.pt.faint .p-neutral,.pt.atonic .p-neutral,.pt.shut .p-neutral,.pt.drowsy:not(.mask) .p-neutral,.pt.stare:not(.chew):not(.tonic):not(.clonic) .p-neutral{display:inline}
+/* 動きを減らす設定では、速さの書き換えを避け、押すごとに静止画を送る。 */
+@media (prefers-reduced-motion:reduce){.pt *{transition:none!important;animation-play-state:paused!important}}
+.pt.an-frame *{transition:none!important;animation-play-state:paused!important;animation-delay:var(--pose)!important}
 
 .side-info p{margin:0}
 .side-info .lb{color:var(--muted);margin-right:6px}
@@ -863,8 +940,12 @@ body.phone.land.home{padding-left:calc(var(--railW) + 8px);padding-bottom:16px}
 @keyframes fPuff{0%{opacity:.9;transform:translate(0,0)}100%{opacity:0;transform:translate(6px,3px)}}
 .an-box{display:grid;gap:4px;align-content:start}
 .an-fig{position:relative;display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:var(--r)}
-.an-play{position:absolute;left:6px;bottom:6px;font-size:var(--fs-xs);font-weight:700;line-height:1.4;color:#fff;background:var(--accent);border-radius:999px;padding:4px 12px}
-.an-box.playing .an-play{display:none}
+.an-controls{display:flex;align-items:center;gap:7px;padding:5px 2px;font-size:13px;font-weight:700;line-height:1.4;white-space:nowrap;font-variant-numeric:tabular-nums}
+.an-play{color:var(--accent);min-width:4.8em;text-align:left}
+.an-track{flex:1;min-width:12px;height:6px;border-radius:6px;background:color-mix(in srgb,currentColor 15%,transparent);overflow:hidden}
+.an-fill{display:block;width:100%;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.an-time{min-width:4em;text-align:right}
+@media (prefers-reduced-motion:reduce){.an-time{display:none}.an-play{min-width:0}}
 .an-caps{margin:0;display:grid;font-size:var(--fs-xs);line-height:1.5} .an-caps span{grid-area:1/1;visibility:hidden} .an-caps span.on{visibility:visible}
 .pt.an-still *{animation:none!important}
 .pt.an-still.blink .p-shut,.pt.an-still.flutter .p-shut{display:none}
@@ -3250,23 +3331,23 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   var HOSSA = [
     // 査読：強直間代の動きは焦点発作から両側に広がった場合にも見られる。この例の分類を明示する（ILAE 2025）。
     { id: 'gtcs', name: '全般強直間代発作', ilae: 'ILAE 2025：全般発作', desc: '全身がこわばる強直期、手足がリズムよく動く間代期、発作後のもうろうや眠りの順です。舌の横をかんだり尿失禁があったりすることもあります。焦点発作が両側に広がった場合も似た動きが出るので、発作の始まり方や脳波も確認します。', eeg: '発作中は筋電図で埋もれやすい。発作後には脳波が平たくなる抑制や徐波が見られることがある。',
-      anim: { props: 'sofa', loop: 12, steps: [[0, '', '', '座ってテレビを見ている。'], [1.5, 'tonic stare eyesup', 'R:本人:うっ…', '強直期：急に全身がこわばり、声が出る。'], [4.5, 'clonic stare eyesup', '', '間代期：手足を左右対称に、リズムよくガクガクと動かす。'], [8.5, 'drowsy tilt', '', '発作のあと：ぐったりして、もうろうと眠る。']] } },
+      anim: { props: 'sofa', loop: 8, steps: [[0, '', '', '座ってテレビを見ている。'], [0.6, 'tonic stare eyesup', 'R:本人:うっ…', '強直期：急に全身がこわばり、声が出る。'], [2.7, 'clonic stare eyesup', '', '間代期：両腕が一緒にガクガクと動き、次第に間隔が開く。'], [6.7, 'drowsy tilt', '', '発作後はもうろうとし、やがて眠る（経過を短縮）。']] } },
     // 査読：2025年版は欠神を「非運動」と分類しない。約3Hzは小児欠神てんかんの典型例（ILAE）。
     { id: 'absence', name: '定型欠神発作', ilae: 'ILAE 2025：全般発作のうち欠神発作', desc: '数秒間、急に動きが止まって反応が乏しくなり、急に戻る。まぶたが細かくぴくつくことも。小児欠神てんかんでは1日に何回も起きることがある。', eeg: '小児欠神てんかんの典型は約3Hzの全般性棘徐波。脳波検査中の過呼吸で誘発されやすい。', anim: 'absence' },
     // 査読：起床後の発作や光への反応は若年ミオクロニーてんかんの特徴。光で脳波上の放電が出ることと、発作が起きることは区別する（ILAE）。
     { id: 'myoclonic', name: 'ミオクロニー発作', ilae: 'ILAE 2025：この例は全般発作', desc: '一瞬の「ピクッ」で手に持った物を落とすことがある。若年ミオクロニーてんかんの例では、起床後の両腕に出やすい。', eeg: 'この例では全般性の棘徐波または多棘徐波。光刺激でてんかん性の波が現れることもある。', anim: 'jme' },
     // 査読：この例を全般性強直発作と示す。発作時の速波を一定の周波数に限定しない（ILAE）。
     { id: 'tonic', name: '全般性強直発作', ilae: 'ILAE 2025：全般発作', desc: '体が数秒〜数十秒こわばって固まる。眠っているときに多い（Lennox-Gastaut 症候群など）。', eeg: '全般性の低振幅の速波が出る。背景の波が一時的に小さくなることもある。',
-      anim: { props: 'bed', loop: 8, steps: [[0, 'closed', '', '眠っている。'], [1.5, 'tonic stare eyesup', '', '強直発作：両腕を上げて、体がこわばったまま固まる。'], [5.5, 'closed drowsy', '', '十数秒で終わり、また眠る。']] } },
+      anim: { props: 'bed', loop: 8, steps: [[0, 'closed', '', '眠っている。'], [1.5, 'tonic stare eyesup', '', '強直発作：両腕を上げて、体がこわばったまま固まる。'], [5.5, 'closed drowsy', '', '十数秒で終わり、また眠る（時間を短縮）。']] } },
     // 査読：この例は全般性脱力発作。発作時の棘徐波では徐波の時点で脱力が起こる（ILAE）。
     { id: 'atonic', name: '全般性脱力発作', ilae: 'ILAE 2025：全般発作', desc: '一瞬で筋肉の力が抜け、頭や体がガクッと落ちる。転倒してけがをしやすい（保護帽を使うことも）。', eeg: '全般性棘徐波が典型で、筋肉の力が抜けるのは徐波の時点。',
-      anim: { props: 'exam', loop: 7, steps: [[0, '', '', '座っている。'], [1.5, 'atonic closed', '', '脱力発作：一瞬で力が抜けて、頭と体がガクッと落ちる。'], [4, '', '', 'すぐに起き上がる。']] } },
+      anim: { props: 'exam', loop: 7, steps: [[0, '', '', '座っている。'], [1.5, 'atonic', '', '脱力発作：一瞬で力が抜けて、頭と体がガクッと落ちる。'], [2.6, '', '', 'すぐに姿勢が戻る。']] } },
     // 査読：スパズムは全般・焦点・どちらか不明のいずれでも見られ、乳児てんかん性スパズム症候群にはヒプスアリスミアを欠く例もある（ILAE）。
-    { id: 'spasm', name: 'てんかん性スパズム', ilae: 'ILAE 2025：全般発作の型。焦点発作や全般か焦点か不明の場合にも、動きを説明する語として使う。', desc: '体と腕を一瞬ぎゅっと曲げる（または伸ばす）。何回もまとまって起きやすい。乳児てんかん性スパズム症候群（West 症候群を含む）で見られる。', eeg: '乳児では発作のない時の脳波に、無秩序な大きい徐波とあちこちの棘波（ヒプスアリスミア）が現れることがある。',
-      anim: { who: 'child', props: 'bed', loop: 9, steps: [[0, '', '', '目が覚めたところ。'], [1, 'spasm', '', 'てんかん性スパズム：腕を上げて体を一瞬曲げる。数秒ごとにくり返す（シリーズ）。']] } },
+    { id: 'spasm', name: 'てんかん性スパズム', ilae: 'ILAE 2025：全般発作の型。焦点発作や全般か焦点か不明の場合にも、動きを説明する語として使う。', desc: '体や腕が急に曲がったり伸びたりする。1回は通常1〜2秒。何回もまとまって起きやすい。乳児てんかん性スパズム症候群（West 症候群を含む）で見られる。', eeg: '乳児では発作のない時の脳波に、無秩序な大きい徐波とあちこちの棘波（ヒプスアリスミア）が現れることがある。',
+      anim: { props: 'infant', loop: 8, steps: [[0, '', '', '目が覚めたところ。'], [0.8, 'spasm', '', 'てんかん性スパズム：頭と体が前に曲がり、腕が上がる。数秒おきにくり返す。']] } },
     // 査読：2025年版は発作時の反応と発作後の記憶から意識を評価する。焦点発作の変化が頭皮脳波で見えないこともある（ILAE、Casale ら）。
     { id: 'focalaware', name: '焦点意識保持発作', ilae: 'ILAE 2025：意識が保たれた焦点発作', desc: 'この例では片側の手がぴくぴくします。発作中に普段どおりに反応できたか、あとで発作中の出来事を思い出せるかを確認します。', eeg: '動いた手と反対側の中心部に発作時の波が見られることがある。頭皮の電極で変化を捉えられない場合もある。',
-      anim: { props: 'exam', loop: 8, steps: [[0, '', '', '座って話している。'], [1.5, 'jerkR', 'R:本人:また右手が|勝手に…', '焦点意識保持発作：右手だけがぴくぴく動く。意識ははっきりしている。'], [6.5, '', '', '1分ほどで止まる。']] } },
+      anim: { props: 'exam', loop: 8, steps: [[0, '', '', '座って話している。'], [1.5, 'jerkR', 'R:本人:また右手が|勝手に…', '焦点意識保持発作：右手だけがぴくぴく動く。意識ははっきりしている。'], [6.5, '', '', '1分ほどで止まる（時間を短縮）。']] } },
     // 査読：自動症は意識減損の決め手にならない。側頭葉の発作所見を一例として示す（ILAE 2025、ILAE EpilepsyDiagnosis）。
     { id: 'focalimpaired', name: '焦点意識減損発作', ilae: 'ILAE 2025：意識が損なわれた焦点発作', desc: '側頭葉の例では、みぞおちからこみ上げる感じのあと、一点を見つめて反応が乏しくなり、口をもぐもぐさせたり服をまさぐったりします（自動症）。発作後にもうろうとすることがあります。', eeg: '発作のない時に前側頭部の棘波、発作中は側頭部で規則的に続くθ波が見られることがある。', anim: 'tle' },
     // 査読：旧称PNESを併記する。見た目やα波だけで判断せず、普段の発作を記録して動画と脳波を照合する（ILAE、AAN）。
@@ -3274,7 +3355,7 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
     { id: 'pnes', name: '機能性・解離性発作', ilae: '旧称：心因性非てんかん性発作（PNES）', desc: 'この例では目を固く閉じ、手足が左右ばらばらに動きます。動き方は見分ける手がかりの一つです。', eeg: '普段の発作をビデオ脳波で捉え、動きや反応と脳波を同時に見て判断する。てんかん発作でも頭皮脳波に変化が出ない場合がある。', anim: 'pnes' },
     // 査読：普段の脳波が正常でもてんかんは除外できない。発作時の所見と失神の経過を示す（ESC 失神ガイドライン）。
     { id: 'syncope', name: '失神（反射性）', ilae: '一時的に脳への血流が減って起こる', desc: '立ちくらみや冷や汗のあと、顔色が悪くなって倒れ、数秒で意識が戻る。短いけいれんが出ることもある。もうろうは短い。', eeg: '失神中には脳波全体が遅くなり、平たくなることもある。回復後の脳波が正常でも、それだけで失神とてんかんは区別できない。',
-      anim: { props: 'exam', loop: 8, steps: [[0, '', 'R:本人:なんだか|気持ち悪い…', '長く立っていて、気分が悪くなる。'], [2, 'faint closed', '', '顔色が悪くなり、ふっと倒れる。'], [5.5, '', '', '数秒で意識が戻る。もうろうは短い。']] } }
+      anim: { props: 'exam', loop: 8, steps: [[0, '', 'R:本人:なんだか|気持ち悪い…', '長く立っていて、気分が悪くなる。'], [2, 'faint eyesup', '', '顔色が悪くなり、目が上を向いて倒れる。'], [5.5, '', '', '数秒で意識が戻る。もうろうは短い。']] } }
   ];
   function hsAnim(h) { return typeof h.anim === 'string' ? ST_CASES[h.anim].anim : h.anim; }
   function hossaHTML() {
@@ -3501,10 +3582,10 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
       vig: [['患者', '35歳の女性'], ['依頼', '不眠の相談で、脳波検査を行った。'],
         ['様子', '初めての検査で落ち着かず、まばたきが多く、歯をくいしばっている。汗をかいて、ときどき頭をさわる。心電図のコードが左の耳の近くを通っている。']],
       eegNote: '記録の一部を示す。',
-      anim: { who: 'fem', props: 'exam', loop: 9, steps: [
+      anim: { who: 'fem', props: 'exam', loop: 8, steps: [
         [0, 'cap blink', '', 'まばたきが多い。'],
-        [3, 'cap clench', '', '歯をくいしばっている。'],
-        [6, 'cap scratch', '', '汗をかいて、頭をさわる。']] },
+        [2.6, 'cap clench', '', '歯をくいしばっている。'],
+        [5.3, 'cap scratch', '', '汗をかいて、頭をさわる。']] },
       spec: { seed: 61, preset: 'normal', mont: 'ref', init: { eo: 1 }, bg: { ecgArt: 36 }, ev: [['blink', 1.0], ['emg', 3.0, { dur: 2.2, amp: 42, w: W.emgWide }], ['pop', 6.4, { e: 'C4', amp: -150 }], ['blink', 8.6]] },
       hl: { t0: 0, t1: 10, el: ['Fp1', 'Fp2', 'F7', 'F8', 'T3', 'T4', 'C4'] },
       qs: [
@@ -3525,9 +3606,9 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
         ['現病歴', '5年前、疲れていたときに、立ちくらみのあと1回倒れ、数秒で意識が戻った。そのときの脳波で「てんかんの波がある」と言われ、抗てんかん薬を飲み続けている。その後、発作のような出来事はない。日中の眠気とふらつきがつらい。'],
         ['既往歴', '特記すべきことはない。'], ['身体所見', '神経学的所見に異常はない。'], ['検査所見', '頭部 MRI に異常はない。']],
       eegNote: '今回の脳波で、うとうとしたときの記録を示す。',
-      anim: { who: 'fem', props: 'sofa', loop: 9, steps: [
+      anim: { who: 'fem', props: 'sofa', loop: 8, steps: [
         [0, 'drowsy nod', 'R:本人:薬で一日中|眠いんです', '抗てんかん薬の眠気がつらい。'],
-        [4.5, '', 'L:医師:倒れたときの|様子は？', '倒れたのは1回だけ。立ちくらみのあと、数秒で戻った。']] },
+        [4, '', 'L:医師:倒れたときの|様子は？', '倒れたのは1回だけ。立ちくらみのあと、数秒で戻った。']] },
       spec: { seed: 42, preset: 'normal', mont: 'bip', auto: false, init: { sleep: 0.7 }, ev: [['wicket', 1.3, { e: 'T3', dur: 1.0, amp: 62 }], ['wicket', 4.4, { e: 'T4', dur: 0.8, amp: 58 }], ['wicket', 7.2, { e: 'T3', dur: 1.1, amp: 66 }]] },
       hl: { t0: 1.2, t1: 8.4, el: ['F7', 'T3', 'T5', 'F8', 'T4', 'T6'] },
       qs: [
@@ -3545,9 +3626,9 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
         ['現病歴', 'アルツハイマー型認知症で施設に入所している。1か月前、不眠に対してゾルピデムが始まり、2週間前にブロチゾラムが追加された。その後から、日中はぼんやりしてうとうとし、夜になると「お母さんが迎えに来る」と言って外に出ようとする。2回転倒した。'],
         ['身体所見', '体温 36.5℃。注意が続かない。'], ['検査所見', '血液検査（電解質、血糖、腎機能、肝機能）に異常はない。尿検査に異常はない。']],
       eegNote: '脳波検査を行った。日中、目を閉じた状態の記録を示す。',
-      anim: { who: 'fem old', props: 'bed', loop: 10, steps: [
+      anim: { who: 'fem old', props: 'bed', loop: 8, steps: [
         [0, 'night look', 'R:本人:お母さんが|迎えに|来るから…', '夜になると落ち着かず、家に帰ろうとする。'],
-        [5, 'drowsy', '', '日中はぼんやりして、うとうとしている。']] },
+        [4, 'drowsy', '', '日中はぼんやりして、うとうとしている。']] },
       spec: { seed: 63, preset: 'delirium', mont: 'ref', bg: { beta: 16 } }, hl: { t0: 0, t1: 10, el: ['F3', 'F4', 'C3', 'C4', 'Fz', 'Cz'] },
       qs: [
         // 査読：複数選択の正答だけが詳しく長かったため、誤答の波形にも特徴を添える。
@@ -3567,9 +3648,9 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
         ['現病歴', '1週間前に左中大脳動脈の脳梗塞で入院した（右半身の麻痺と失語）。2日前から、右手がときどきぴくぴく動き、呼びかけへの反応が鈍くなった。'],
         ['身体所見', '体温 36.6℃。項部硬直はない。'], ['検査所見', '血液検査に新たな異常はない。頭部 CT では、左前頭〜側頭部の梗塞のほかに新しい病変はない。']],
       eegNote: '脳波検査を行った。記録の一部を示す。',
-      anim: { who: 'old', props: 'bed', loop: 9, steps: [
+      anim: { who: 'old', props: 'bed', loop: 8, steps: [
         [0, 'drowsy', 'L:家族:昨日から|反応が鈍くて', '意識がぼんやりしている。'],
-        [4, 'stare jerkR', '', '右手がぴくぴく動く。']] },
+        [3, 'stare jerkR', '', '右手がぴくぴく動く。']] },
       spec: { seed: 64, preset: 'hsv', mont: 'bip' }, hl: { t0: 0, t1: 10, el: ['F7', 'T3', 'T5'] },
       qs: [
         { q: '脳波所見として正しいのはどれか。', a: ['左側頭部の一側性周期性放電（LPDs）', '全般性の周期性同期性放電（PSD）', '前頭部優位の三相波', '全般性 3Hz 棘徐波複合', 'びまん性徐波だけ'],
@@ -3589,9 +3670,9 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
         ['身体所見', '意識はぼんやりしている。手足にミオクローヌスがある。羽ばたき振戦がある。'],
         ['検査所見', 'BUN 128 mg/dL、クレアチニン 9.8 mg/dL。頭部 MRI の拡散強調画像に異常はない。']],
       eegNote: '脳波検査を行った。記録の一部を示す。',
-      anim: { who: 'old', props: 'exam', loop: 9, steps: [
-        [0, 'drowsy jerkAll', '', '手足がぴくっと動く（ミオクローヌス）。'],
-        [4.5, 'drowsy', 'L:家族:2週間で急に|ぼけてしまって', '日によって、意識のはっきりさが変わる。']] },
+      anim: { who: 'old', props: 'exam', loop: 8, steps: [
+        [0, 'drowsy jerkAll', '', '両腕が短くぴくっと動く（ミオクローヌス）。'],
+        [3.8, 'drowsy', 'L:家族:2週間で急に|ぼけてしまって', '日によって、意識のはっきりさが変わる。']] },
       spec: { seed: 65, preset: 'hepatic', mont: 'ref' }, hl: { t0: 0, t1: 10, el: ['Fp1', 'Fp2', 'F3', 'F4', 'Fz'] },
       qs: [
         // 査読：三相性も周期性放電の形の一つなので、選択肢の意味が重ならないようにする（ACNS 2021）。
@@ -3612,10 +3693,10 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
       vig: [['登場人物', 'あなた（25歳、精神科1年目）'], ['場面', '検査技師に頼まれて、練習のために自分の脳波をとることになった。頭に電極をつけて、ベッドに座る。'],
         ['指示', '「目を閉じて、力を抜いてください。5秒たったら目を開けてくださいね」と言われた。']],
       eegNote: 'あなたの脳波。5秒のところで目を開けた。',
-      anim: { props: 'exam', loop: 9, steps: [
+      anim: { props: 'exam', loop: 8, steps: [
         [0, 'cap closed', 'L:検査技師:目を閉じて、|楽にして|ください', '目を閉じて、力を抜いている。'],
-        [3.5, 'cap', 'L:検査技師:はい、|目を開けて|ください', '目を開ける。'],
-        [6.5, 'cap closed', '', 'また目を閉じる。']] },
+        [3, 'cap', 'L:検査技師:はい、|目を開けて|ください', '目を開ける。'],
+        [5.6, 'cap closed', '', 'また目を閉じる。']] },
       spec: { seed: 12, preset: 'normal', mont: 'ref', tl: [[5, 'eo', 1]], ev: [['blink', 5.0], ['blink', 7.6]] }, hl: { t0: 0, t1: 10, el: ['O1', 'O2'] },
       qs: [
         { mk: { t0: 0.5, t1: 4.7, el: ['O1', 'O2'], region: true, txt: 'α波（約10Hz）' }, q: '目を閉じているとき（0〜5秒）、いちばん目立つ波はどれか。', a: ['後頭部で大きい α 波（約10Hz）', '前頭部で大きい β 波（約20Hz）', '全体に広がる θ 波（約6Hz）', '左側頭部にくり返す棘波', 'Fp に出る眼球運動の波'],
@@ -3631,10 +3712,10 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
       vig: [['患者', '30歳の女性'], ['依頼', 'てんかんの疑いで、眠りを含む脳波検査。前の晩は少なめの睡眠で来てもらった。'],
         ['経過', '検査の途中で、うとうとして眠ってしまった。']],
       eegNote: '眠ったあとの記録を示す。',
-      anim: { who: 'fem', props: 'sofa', loop: 10, steps: [
+      anim: { who: 'fem', props: 'sofa', loop: 8, steps: [
         [0, 'cap closed', '', '検査の始め。目を閉じて安静にしている。'],
-        [2.5, 'cap closed nod', '', 'うとうとして、首がこっくり（N1）。'],
-        [6, 'cap closed tilt zzz', '', 'ぐっすり眠った（N2）。']] },
+        [1.9, 'cap closed nod', '', 'うとうとして、首がこっくり（N1）。'],
+        [5.2, 'cap closed tilt zzz', '', 'ぐっすり眠った（N2）。']] },
       spec: { seed: 20, preset: 'normal', mont: 'ref', auto: false, init: { sleep: 2 }, ev: [['spindle', 1.3, { dur: 1.1, amp: 44 }], ['kc', 4.3, { amp: 170 }], ['spindle', 4.9, { dur: 0.9, amp: 40 }], ['spindle', 8.0, { dur: 1.2, amp: 44 }]] },
       hl: { t0: 0, t1: 10, el: ['C3', 'C4', 'Cz', 'Fz'] },
       qs: [
@@ -3652,10 +3733,10 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
       vig: [['患者', '40歳の男性'], ['依頼', '頭痛の精査で脳波検査。'],
         ['様子', '初めての検査で緊張していて、歯をくいしばり、まばたきが多い。']],
       eegNote: '記録の一部を示す。',
-      anim: { props: 'exam', loop: 9, steps: [
+      anim: { props: 'exam', loop: 8, steps: [
         [0, 'cap clench', '', '緊張して、歯をくいしばっている。'],
-        [3.5, 'cap blink', '', 'まばたきが多い。'],
-        [6.5, 'cap', 'L:検査技師:口を少し開けて、|楽にして|ください', '声をかけて、力を抜いてもらう。']] },
+        [3, 'cap blink', '', 'まばたきが多い。'],
+        [5.6, 'cap', 'L:検査技師:口を少し開けて、|楽にして|ください', '声をかけて、力を抜いてもらう。']] },
       spec: { seed: 15, preset: 'normal', mont: 'bip', init: { eo: 1 }, ev: [['emg', 2.0, { dur: 3.8, amp: 42, w: W.emgWide }], ['blink', 0.8], ['blink', 7.2]] }, hl: { t0: 1.8, t1: 6, el: ['F7', 'T3', 'F8', 'T4'] },
       qs: [
         // 査読：再現では強い筋電図が広い範囲に重なる。周波数帯には β 波との重なりもある。
@@ -3674,10 +3755,10 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
       vig: [['患者', '52歳の女性'], ['依頼', '物忘れの精査で脳波検査。'],
         ['経過', '検査中に汗をかいて、頭をかいていた。記録の途中で、1か所だけ急に大きく振れる波が出た。']],
       eegNote: '記録の一部を示す。',
-      anim: { who: 'fem', props: 'exam', loop: 9, steps: [
+      anim: { who: 'fem', props: 'exam', loop: 8, steps: [
         [0, 'cap', '', '検査中。'],
-        [2.5, 'cap scratch', '', '頭をかいて、電極がずれた。'],
-        [6, 'cap', 'L:検査技師:C4 の電極、|つけ直しますね', '電極をつけ直す。']] },
+        [2, 'cap scratch', '', '頭をかいて、電極がずれた。'],
+        [5.2, 'cap', 'L:検査技師:C4 の電極、|つけ直しますね', '電極をつけ直す。']] },
       spec: { seed: 17, preset: 'normal', mont: 'bip', ev: [['pop', 3.1, { e: 'C4', amp: -160 }], ['pop', 7.0, { e: 'C4', amp: -130 }]] }, hl: { t0: 2.9, t1: 8.6, el: ['C4'] },
       qs: [
         { q: 'F4−C4 と C4−P4 で向かい合った大きな波の原因として、最も考えられるのはどれか。', a: ['C4 の電極の接触不良（ポップ）', 'C4 を焦点とするてんかん性の棘波', '眠気に伴う頭蓋頂鋭波', 'まばたきによる眼球の動き', '側頭筋の筋電図'],
@@ -3697,10 +3778,10 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
         ['身体所見', '無言に近い。手足のミオクローヌスがあり、音や体に触れたことでも起きる。歩くとふらつく。'],
         ['検査所見', '血液検査（甲状腺機能、ビタミン B12、電解質）に異常はない。']],
       eegNote: '脳波検査を行った。記録の一部を示す。',
-      anim: { who: 'fem old', props: 'exam', loop: 10, steps: [
+      anim: { who: 'fem old', props: 'exam', loop: 8, steps: [
         [0, 'stare', 'L:家族:2か月前は|普通に話して|いたんです', 'ほとんど話さず、表情が乏しい。'],
-        [3.5, 'stare jerkAll', '', '手足と体が、ぴくっ、ぴくっと動く（ミオクローヌス）。'],
-        [7, 'stare jerkAll', 'L:医師:（手をパンと|たたく）', '音や刺激でも、ぴくっと動く。']] },
+        [2.4, 'stare jerkAll', '', '両腕と体が、ぴくっ、ぴくっと動く（ミオクローヌス）。'],
+        [5.9, 'stare jerk', 'L:医師:（手をパンと|たたく）', '音や刺激でも、ぴくっと動く。']] },
       spec: { seed: 36, preset: 'cjd', mont: 'ref' }, hl: { t0: 0, t1: 10, el: ['F3', 'F4', 'C3', 'C4', 'P3', 'P4', 'Fz', 'Cz', 'Pz'] },
       qs: [
         { q: '脳波所見として正しいのはどれか。', a: ['約1秒ごとにくり返す、全般性の鋭い波（PSD）', '心電図の混入（QRS と時刻が合う）', '前頭部優位の三相波（代謝性脳症）', '左側頭部の一側性周期性放電（LPDs）', '後頭部優位の正常な α 律動'],
@@ -3722,10 +3803,10 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
         ['検査所見', '白血球数、好中球数は基準の範囲にある。']],
       eegNote: '脳波検査を行った。記録の一部を示す。',
       // 査読：ミオクローヌスも発作になりうるので、症例では全身のけいれんの有無を聞く。
-      anim: { props: 'table', loop: 9, steps: [
+      anim: { props: 'table', loop: 8, steps: [
         [0, 'hold drool', '', 'よだれが増えている（流涎）。'],
-        [2.5, 'hold jerk drool', 'R:本人:また手が|ピクッと…', '朝、手がぴくっとする（ミオクローヌス）。'],
-        [6, 'hold drool', 'L:医師:全身の|けいれんは|ありましたか？', '全身のけいれんは、まだ起きていない。']] },
+        [2, 'hold jerk drool', 'R:本人:また手が|ピクッと…', '朝、手がぴくっとする（ミオクローヌス）。'],
+        [5.2, 'hold drool', 'L:医師:全身の|けいれんは|ありましたか？', '全身のけいれんは、まだ起きていない。']] },
       spec: { seed: 34, preset: 'clozapine', mont: 'bip', auto: false, ev: [['sw', 2.2, { f0: 4.6, f1: 3.9, dur: 1.4, amp: 230, spike: 0.9 }], ['sw', 6.6, { f0: 4.4, f1: 3.8, dur: 1.7, amp: 250, spike: 0.9 }]] },
       hl: { t0: 2, t1: 8.5, el: ['F3', 'F4', 'Fz', 'C3', 'C4', 'Cz'] },
       qs: [
@@ -3747,10 +3828,10 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
         ['麻酔', '静脈麻酔薬と筋弛緩薬を使う。']],
       eegNote: '刺激から約30秒後、発作の終わりのころの記録を示す。',
       // 査読：眠らせるのは麻酔薬。筋弛緩薬は体のけいれんを弱める。
-      anim: { who: 'fem old', props: 'bed', loop: 10, steps: [
+      anim: { who: 'fem old', props: 'bed', loop: 8, steps: [
         [0, 'closed mask', 'L:医師:麻酔が|効きました。|刺激します', '麻酔で眠っている。筋弛緩薬で筋肉の動きが抑えられている。'],
-        [3.5, 'closed mask', '', '体のけいれんは、ほとんど見えない（筋弛緩薬のため）。'],
-        [7, 'closed mask', 'R:技師:脳波で発作を|確かめます', '発作が起きたか、どれだけ続いたかは脳波で確かめる。']] },
+        [3, 'closed mask', '', '体のけいれんは、ほとんど見えない（筋弛緩薬のため）。'],
+        [5.4, 'closed mask', 'R:技師:脳波で発作を|確かめます', '発作が起きたか、どれだけ続いたかは脳波で確かめる。']] },
       spec: { seed: 43, preset: 'normal', mont: 'ref', sens: 30, auto: false, bg: { alpha: 0 }, tl: [[7.8, 'flat', 1]], ev: [['sw', -0.5, { f0: 3.2, f1: 2.4, dur: 8.3, amp: 300, spike: 1.2 }]], ann: [[0.05, '刺激後 約30秒']] },
       hl: { t0: 6.8, t1: 10, el: ['Fp1', 'Fp2', 'F3', 'F4', 'Fz'], txt: '発作後抑制' },
       qs: [
@@ -3773,10 +3854,10 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
         ['身体所見', '体温 36.8℃。目は開いているが、呼びかけへの反応が乏しい。まぶたと口元に、小さなぴくつきがときどきある。項部硬直はない。'],
         ['検査所見', '血糖、電解質、アンモニアに異常はない。頭部 CT では古い梗塞のほかに新しい病変はない。']],
       eegNote: '脳波検査を行った。記録の一部を示す。',
-      anim: { who: 'fem old', props: 'exam', loop: 10, steps: [
+      anim: { who: 'fem old', props: 'exam', loop: 8, steps: [
         [0, 'stare', 'L:医師:お名前を|言えますか？', '目は開いているが、呼びかけても反応が鈍い。'],
-        [3.5, 'stare flutter', '', 'よく見ると、まぶたや口元が小さくピクピク動いている。'],
-        [7, 'stare', '', 'けいれんはなく、ただぼんやりしているように見える。']] },
+        [2, 'stare subtle', '', 'まぶたと口元がときどき小さくぴくつく。'],
+        [5.5, 'stare', '', '大きなけいれんはなく、ぼんやりして見える。']] },
       spec: { seed: 32, preset: 'ncse', mont: 'bip' }, hl: { t0: 0, t1: 10, el: ['F3', 'F4', 'Fz', 'C3', 'C4', 'Cz', 'Fp1', 'Fp2'] },
       qs: [
         // 査読：脳波上の発作と重積は区別し、重積には持続時間や累積時間の評価が要る（ACNS 2021）。
@@ -3798,10 +3879,10 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
         ['身体所見', '体温 38.6℃。項部硬直は軽い。日付と場所がわからない。言葉が出にくい（失語）。'],
         ['検査所見', '髄液：細胞数 85/μL（単核球が主）、蛋白 72 mg/dL、糖は正常。頭部 CT に異常はない。']],
       eegNote: '脳波検査を行った。記録の一部を示す。',
-      anim: { props: 'bed', loop: 11, steps: [
+      anim: { props: 'bed', loop: 8, steps: [
         [0, 'drowsy', 'R:本人:変なにおいが|…する', '熱と頭痛。変なにおいがすると言う（嗅覚の幻覚）。'],
-        [3.5, 'look', 'L:医師:ここはどこか|わかりますか？', 'つじつまの合わないことを言い、場所がわからない。'],
-        [7.5, 'stare jerkR', '', '右手がぴくぴくと動き、ぼんやりする（焦点発作）。']] },
+        [2.4, 'look', 'L:医師:ここはどこか|わかりますか？', 'つじつまの合わないことを言い、場所がわからない。'],
+        [5, 'stare jerkR', '', '右手がぴくぴくと動き、ぼんやりする（焦点発作）。']] },
       spec: { seed: 45, preset: 'hsv', mont: 'bip' }, hl: { t0: 0, t1: 10, el: ['F7', 'T3', 'T5'] },
       qs: [
         { q: '脳波所見として正しいのはどれか。', a: ['左側頭部にくり返す鋭い波（LPDs）', '全般性 3Hz 棘徐波複合（欠神の波）', '前頭部優位の三相波（代謝性脳症）', '全般性の周期性同期性放電（PSD）', '後頭部優位の正常なα律動'],
@@ -3822,10 +3903,10 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
         ['身体所見', '体温 37.8℃、脈拍 128/分。血圧が大きく変わる。汗が多い。呼びかけへの反応が乏しい。口と顔に、勝手に動く運動（口部ジスキネジア）がある。'],
         ['検査所見', 'CK 1,850 U/L。']],
       eegNote: '脳波検査を行った。記録の一部を示す。',
-      anim: { who: 'fem', props: 'bed', loop: 12, steps: [
+      anim: { who: 'fem', props: 'bed', loop: 8, steps: [
         [0, 'look', 'R:本人:誰かに|見張られてる…', '（2週間前）不安で落ち着かず、被害的なことを言う。'],
-        [3.5, 'stare chew grimace', '', '（いま）反応が鈍く、口をもぐもぐさせ、顔をしかめる動きが続く（口部ジスキネジア）。'],
-        [8, 'stare chew grimace', 'L:看護師:熱と脈が|上がっています', '発熱、頻脈、血圧の変動（自律神経の症状）。']] },
+        [2.4, 'stare chew grimace', '', '（いま）反応が鈍く、口をもぐもぐさせ、顔をしかめる動きが続く（口部ジスキネジア）。'],
+        [5.3, 'stare chew grimace', 'L:看護師:熱と脈が|上がっています', '発熱、頻脈、血圧の変動（自律神経の症状）。']] },
       spec: { seed: 40, preset: 'normal', mont: 'ref', auto: false, bg: { alpha: 4, beta: 4, theta: 10, delta: 6 }, ev: [['brush', -0.5, { dur: 11, f: 1.6, amp: 110, beta: 30 }]] }, hl: { t0: 0, t1: 10, el: ['Fp1', 'Fp2', 'F3', 'F4', 'Fz', 'C3', 'C4', 'Cz'] },
       qs: [
         { q: '脳波所見として正しいのはどれか。', a: ['律動的なδ波に、速い波が重なっている', '全般性 3Hz 棘徐波複合', '前頭部優位の三相波', '左側頭部の一側性周期性放電（LPDs）', '前頭〜中心部優位の速波だけ'],
@@ -3846,11 +3927,11 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
         ['生活歴', '職場の人間関係で悩んでいる。'],
         ['身体所見', '発作のないときの神経学的所見に異常はない。'], ['検査所見', '頭部 MRI に異常はない。']],
       eegNote: 'ビデオ脳波で、ふだんと同じ発作をとらえた。発作中の記録を示す。',
-      anim: { who: 'fem', props: 'bed', loop: 12, steps: [
+      anim: { who: 'fem', props: 'bed', loop: 8, steps: [
         [0, '', 'L:検査技師:発作が来たら、|ボタンを押して|くださいね', 'ビデオ脳波の検査中。'],
-        [2.5, 'thrash shut', '', '目を固く閉じ、手足を左右ばらばらに振る。頭を左右に振る。'],
-        [6, 'thrash shut', 'L:検査技師:目を開けて|みてください', 'まぶたを開けようとすると、ぎゅっと閉じて抵抗する。'],
-        [9.5, '', 'R:本人:…終わりました', '終わるとすぐに話せる。（実際は10分以上続く）']] },
+        [1.7, 'thrash shut', '', '目を固く閉じ、両腕を左右ばらばらに動かし、頭を左右に振る。'],
+        [4, 'thrash shut', 'L:検査技師:目を開けて|みてください', '声をかけても、目を固く閉じたまま。'],
+        [6.4, '', 'R:本人:…終わりました', '終わるとすぐに話せる。（実際は10分以上続く）']] },
       spec: { seed: 41, preset: 'normal', mont: 'bip', auto: false, ev: [['move', 0.4, { dur: 2.6, amp: 70 }], ['emg', 0.3, { dur: 2.9, amp: 24 }], ['move', 5.2, { dur: 3.4, amp: 80 }], ['emg', 5.0, { dur: 3.8, amp: 26 }]], ann: [[0.05, '発作中（ビデオで確認）']] },
       hl: { t0: 3.0, t1: 5.1, el: ['O1', 'O2', 'P3', 'P4'], txt: 'α波が残っている' },
       qs: [
@@ -3873,11 +3954,11 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
         ['既往歴', '高血圧、前立腺肥大症。もの忘れを指摘されたことはない。'], ['内服薬', '術後から、不眠時にトリアゾラムが使われている。'],
         ['身体所見', '体温 37.9℃。注意が続かず、日付と場所を間違える。'], ['検査所見', '白血球 12,800/μL、CRP 8.2 mg/dL。尿は混濁している。']],
       eegNote: '脳波検査を行った。日中、目を閉じた状態の記録を示す。',
-      anim: { who: 'old', props: 'bed', loop: 12, steps: [
+      anim: { who: 'old', props: 'bed', loop: 8, steps: [
         [0, 'night drowsy', '', '夜の病棟。うとうとしている。'],
-        [2, 'night look', 'R:本人:ここは駅だ。|電車が来る', '急に目を覚まし、落ち着きなくあたりを見回す。場所を取り違えている。'],
-        [6, 'night look ivpick', 'L:看護師:点滴、|さわらないでね', '点滴の管を何度も引っぱろうとする。'],
-        [9.5, 'drowsy', '', '日中はうとうと。呼びかけてもすぐ眠ってしまう。（1日のなかで波がある）']] },
+        [1.2, 'night look', 'R:本人:ここは駅だ。|電車が来る', '急に目を覚まし、落ち着きなくあたりを見回す。場所を取り違えている。'],
+        [3.8, 'night look ivpick', 'L:看護師:点滴、|さわらないでね', '点滴の管を何度も引っぱろうとする。'],
+        [6.2, 'drowsy', '', '日中はうとうと。呼びかけてもすぐ眠ってしまう。（1日のなかで波がある）']] },
       spec: { seed: 31, preset: 'delirium', mont: 'ref' }, hl: { t0: 0, t1: 10, el: ['O1', 'O2', 'C3', 'C4', 'F3', 'F4'] },
       qs: [
         { q: '脳波所見として正しいのはどれか。', a: ['θ波・δ波の全般性の増加（びまん性徐波）', '後頭部優位の正常なα律動', '左側頭部にくり返す棘波', '前頭〜中心部優位の速波（β波）の増加', '周期性同期性放電（PSD）'],
@@ -3899,10 +3980,10 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
         ['身体所見', '皮膚と眼球結膜に黄染がある。腹部は膨隆している（腹水）。両腕を前に伸ばして手首を反らすと、手が羽ばたくように落ちる。'],
         ['検査所見', '総ビリルビン 4.2 mg/dL、アルブミン 2.6 g/dL、血中アンモニア 182 μg/dL（基準 80 以下）。']],
       eegNote: '脳波検査を行った。目を閉じた状態の記録を示す。',
-      anim: { props: 'exam', loop: 11, steps: [
+      anim: { props: 'exam', loop: 8, steps: [
         [0, 'jaundice drowsy', 'L:医師:両手を前に|伸ばし、手首を|反らしてください', '診察。皮膚と白目が黄色い（黄疸）。'],
-        [3, 'jaundice drowsy asterix', '', '手首を反らしたまま保てず、ときどきパタッと落ちる（羽ばたき振戦）。'],
-        [8, 'jaundice drowsy', 'R:本人:今日は…|何日だっけ…', '日付がわからず、ぼんやりしている。']] },
+        [2.2, 'jaundice drowsy asterix', '', '手首を反らしたまま保てず、ときどきパタッと落ちる（羽ばたき振戦）。'],
+        [6.1, 'jaundice drowsy', 'R:本人:今日は…|何日だっけ…', '日付がわからず、ぼんやりしている。']] },
       spec: { seed: 33, preset: 'hepatic', mont: 'ref' }, hl: { t0: 0, t1: 10, el: ['Fp1', 'Fp2', 'F3', 'F4', 'Fz'] },
       qs: [
         { q: '脳波所見として正しいのはどれか。', a: ['前頭部優位の三相波', '全般性 3Hz 棘徐波複合', '周期性同期性放電（PSD）', '後頭部優位の正常なα律動', '左側頭部の周期性放電（LPDs）'],
@@ -3923,10 +4004,10 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
         ['身体所見', '粗い手のふるえ（粗大振戦）、体幹の失調、構音障害がある。'],
         ['検査所見', '血清クレアチニン 1.6 mg/dL（半年前は 0.8 mg/dL）。血中リチウム濃度は結果待ち。']],
       eegNote: '脳波検査を行った。目を閉じた状態の記録を示す。',
-      anim: { who: 'fem', props: 'exam', loop: 10, steps: [
+      anim: { who: 'fem', props: 'exam', loop: 8, steps: [
         [0, 'tremor drowsy', '', '手が粗く、大きくふるえる（粗大振戦）。'],
-        [3, 'tremor sway drowsy', 'R:本人:ろれつが…|まわら…ない', '座っていても体がゆれる（失調）。言葉がもつれる（構音障害）。'],
-        [7, 'tremor drowsy', 'L:娘:話がかみ|合わないんです', '意識がぼんやりして、話がかみ合わない。']] },
+        [2.3, 'tremor sway drowsy', 'R:本人:ろれつが…|まわら…ない', '座っていても体がゆれる（失調）。言葉がもつれる（構音障害）。'],
+        [5.5, 'tremor drowsy', 'L:娘:話がかみ|合わないんです', '意識がぼんやりして、話がかみ合わない。']] },
       spec: { seed: 39, preset: 'hepatic', mont: 'ref', bg: { alpha: 12, alphaF: 6.5, theta: 18, delta: 22 } }, hl: { t0: 0, t1: 10, el: ['Fp1', 'Fp2', 'F3', 'F4', 'Fz', 'C3', 'C4', 'O1', 'O2'] },
       qs: [
         { q: '脳波所見として正しいのはどれか。', a: ['全般性の徐波化と、前頭部優位の三相波に似た波', '後頭部優位の正常なα律動', '左側頭部の棘波', '前頭〜中心部優位の速波（β波）の増加', '全般性 3Hz 棘徐波複合'],
@@ -3946,10 +4027,10 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
         ['既往歴', '特記すべきことはない。'], ['家族歴', '母がアルツハイマー型認知症（80歳で発症）。'],
         ['身体所見', '神経学的所見に異常はない。'], ['検査所見', '改訂長谷川式簡易知能評価スケール 27点。頭部 MRI に、年齢を超える萎縮はない。']],
       eegNote: '脳波検査を行った。目を閉じた状態の記録を示す。',
-      anim: { who: 'fem', props: 'pills', loop: 9, steps: [
+      anim: { who: 'fem', props: 'pills', loop: 8, steps: [
         [0, '', '', '自宅。テーブルに薬の箱がある。'],
-        [2, 'forget', 'R:本人:あれ、何を|取りに来たん|だっけ', 'ついさっきのことを忘れる。'],
-        [6, 'drowsy', '', '昼間もぼんやりして、眠気が残る。']] },
+        [1.5, 'forget', 'R:本人:あれ、何を|取りに来たん|だっけ', 'ついさっきのことを忘れる。'],
+        [5.2, 'drowsy', '', '昼間もぼんやりして、眠気が残る。']] },
       spec: { seed: 35, preset: 'benzo', mont: 'ref' }, hl: { t0: 0, t1: 10, el: ['Fp1', 'Fp2', 'F3', 'F4', 'Fz', 'C3', 'C4', 'Cz'] },
       qs: [
         { q: '脳波所見として正しいのはどれか。', a: ['前頭〜中心部優位の速波（β波）の増加', '全般性の徐波化（θ・δ波の増加）', '後頭部の光駆動（光刺激への反応）', '側頭部の筋電図だけ（くいしばり）', '周期性同期性放電（PSD）'],
@@ -3968,11 +4049,11 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
         ['既往歴', '特記すべきことはない。発達の遅れはない。'], ['家族歴', '特記すべきことはない。'],
         ['身体所見', '意識は清明。神経学的所見に異常はない。'], ['検査所見', '血液検査に異常はない。']],
       eegNote: '脳波検査を行った。過呼吸を始めて約1分後の記録を示す。',
-      anim: { who: 'fem child', props: 'desk', loop: 11, steps: [
+      anim: { who: 'fem child', props: 'desk', loop: 8, steps: [
         [0, 'write', '', '授業中。ノートに字を書いている。'],
-        [2.5, 'stare flutter', '', '急に手が止まり、一点を見つめる。まぶたが細かくピクピク動く（1秒に約3回）。'],
-        [3.6, 'stare flutter', 'L:先生:〇〇さん？', '呼びかけに返事をしない。倒れたりはしない。'],
-        [7.2, 'write', '', '約5秒で、何事もなかったように書き続ける。本人は覚えていない。']] },
+        [1.3, 'stare flutter', '', '急に手が止まり、一点を見つめる。まぶたが細かくピクピク動く（1秒に約3回）。'],
+        [2.4, 'stare flutter', 'L:先生:〇〇さん？', '呼びかけに返事をしない。倒れたりはしない。'],
+        [6, 'write', '', '約5秒で、何事もなかったように書き続ける。本人は覚えていない。']] },
       spec: { seed: 37, preset: 'normal', mont: 'bip', auto: false, init: { hv: 1 }, bg: { hvDelta: 14 }, ev: [['sw', 2.4, { f0: 3.3, f1: 2.8, dur: 6.2, amp: 340, spike: 1 }]], ann: [[0.05, '過呼吸中']] },
       hl: { t0: 2.3, t1: 8.7, el: ['F3', 'F4', 'Fz', 'C3', 'C4', 'Cz', 'Fp1', 'Fp2'] },
       qs: [
@@ -4016,11 +4097,11 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
         ['既往歴', '2歳のときに、長く続く熱性けいれん（30分以上）があった。'], ['生活歴', '飲酒は機会飲酒。車で通勤している。'],
         ['身体所見', '意識は清明。神経学的所見に異常はない。']],
       eegNote: '脳波検査を行った。発作のない時期（発作間欠期）の記録を示す。',
-      anim: { props: 'sofa', loop: 14, steps: [
+      anim: { props: 'sofa', loop: 8, steps: [
         [0, '', '', '自宅で、妻とテレビを見ている。'],
-        [1.4, 'aura', 'R:本人:胃のあたりから、|何かが|こみ上げてくる…', '前兆（上腹部の上昇感）。本人はここまで覚えている。'],
-        [4, 'stare chew fumble dyst', 'L:妻:どうしたの？', '一点を見つめ、口をもぐもぐ（口部自動症）。左手は服をまさぐり、右手は固まった姿勢（ジストニア肢位）。呼びかけに応じない。'],
-        [10, 'confused', 'R:本人:…あれ？|何の話だっけ', '1分ほどで終わるが、しばらくぼんやりする。発作中のことは覚えていない。（時間は縮めています）']] },
+        [0.7, 'aura', 'R:本人:胃のあたりから、|何かが|こみ上げてくる…', '前兆（上腹部の上昇感）。本人はここまで覚えている。'],
+        [2.5, 'stare chew fumble dyst', 'L:妻:どうしたの？', '一点を見つめ、口をもぐもぐ（口部自動症）。左手は服をまさぐり、右手は固まった姿勢（ジストニア肢位）。呼びかけに応じない。'],
+        [6.2, 'confused', 'R:本人:…あれ？|何の話だっけ', '1分ほどで終わるが、しばらくぼんやりする。発作中のことは覚えていない。（時間は縮めています）']] },
       spec: { seed: 44, preset: 'tle', mont: 'bip', auto: false, ev: [['spike', 2.1, { e: 'T3', amp: 150 }], ['spike', 5.6, { e: 'T3', amp: 135 }], ['spike', 8.3, { e: 'T3', amp: 160 }]] },
       hl: { t0: 1.6, t1: 9, el: ['F7', 'T3', 'T5'] },
       qs: [
@@ -4125,9 +4206,15 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
     '<g class="p-bedb"><rect x="92" y="22" width="116" height="116" rx="12"/></g>' +
     '<g class="p-iv"><path d="M262 18 V190 M250 190 H274"/><rect x="252" y="18" width="20" height="26" rx="4"/><path class="p-tube" d="M262 44 C262 110 230 140 190 140"/></g>' +
     '<g class="p-sofa"><rect x="40" y="92" width="220" height="74" rx="18"/><rect x="26" y="118" width="32" height="60" rx="12"/><rect x="242" y="118" width="32" height="60" rx="12"/></g>' +
+    '<g class="p-infant" stroke-width="1.5"><rect x="48" y="172" width="202" height="10" rx="5" fill="#d2deeb"/>' +
+    '<path d="M121 159 L163 151 L192 162" stroke="#7095b4" stroke-width="20" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse class="p-skin" cx="196" cy="160" rx="10" ry="12"/>' +
+    '<g class="p-trunk"><path class="p-shirt" d="M106 162 Q96 133 111 104 Q122 88 142 99 Q159 111 145 156 Q133 173 106 162Z"/>' +
+    '<g class="p-babyhead"><path class="p-skin" d="M108 87 A35 35 0 1 1 167 62 L172 69 Q173 72 166 73 Q163 99 136 96Z"/>' +
+    '<path class="p-hair" d="M99 60 Q97 28 133 26 Q154 26 163 43 Q132 34 111 62Z"/><circle class="p-skin" cx="118" cy="68" r="6"/><circle class="p-dot" cx="155" cy="61" r="3.3"/><path d="M154 81 h8" stroke="#99574a"/></g>' +
+    '<g class="p-babyarm"><path d="M127 108 L135 132 L154 143" stroke="#749fb9" stroke-width="18" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle class="p-skin" cx="157" cy="144" r="9"/></g></g></g>' +
     '<g class="p-person">' +
     '<path class="p-shirt" d="M112 128 Q112 100 140 98 L160 98 Q188 100 188 128 L192 194 L108 194 Z"/>' +
-    '<g class="p-armR"><rect class="p-sleeve" x="114" y="102" width="16" height="44" rx="8"/><circle class="p-hand" cx="122" cy="150" r="8"/><path class="p-pencil" d="M124 148 L132 134"/></g>' +
+    '<g class="p-armR"><rect class="p-sleeve" x="114" y="102" width="16" height="44" rx="8"/><circle class="p-hand" cx="122" cy="150" r="8"/><path class="p-flex" d="M116 144 Q119 154 130 154 L140 153 Q146 150 141 146 L133 145 L128 142 Z"/><path class="p-pencil" d="M124 148 L132 134"/></g>' +
     '<g class="p-armL"><rect class="p-sleeve" x="170" y="102" width="16" height="44" rx="8"/><circle class="p-hand" cx="178" cy="150" r="8"/></g>' +
     '<g class="p-head">' +
     '<path class="p-hairF" d="M117 60 Q110 86 118 100 L128 96 Q120 80 123 62 Z M183 60 Q190 86 182 100 L172 96 Q180 80 177 62 Z"/>' +
@@ -4135,10 +4222,10 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
     '<path class="p-hair" d="M116 60 A34 34 0 0 1 184 60 Q176 44 158 42 Q150 52 132 50 Q120 52 116 60 Z"/>' +
     '<g class="p-cap"><circle cx="134" cy="36" r="2.6"/><circle cx="150" cy="30" r="2.6"/><circle cx="166" cy="36" r="2.6"/><circle cx="122" cy="48" r="2.6"/><circle cx="178" cy="48" r="2.6"/><circle cx="150" cy="42" r="2.6"/></g>' +
     '<ellipse class="p-blush" cx="128" cy="75" rx="5.5" ry="3.2"/><ellipse class="p-blush" cx="172" cy="75" rx="5.5" ry="3.2"/>' +
-    '<g class="p-eye" transform="translate(137 64)"><g class="p-eyeIn"><ellipse class="p-dot" rx="3.4" ry="4.3"/></g><path class="p-shut" d="M-5 0 Q0 4 5 0"/><path class="p-flat" d="M-5 1 H5"/><path class="p-tight" d="M-4 -3 L3 0 L-4 3"/></g>' +
-    '<g class="p-eye" transform="translate(163 64)"><g class="p-eyeIn"><ellipse class="p-dot" rx="3.4" ry="4.3"/></g><path class="p-shut" d="M-5 0 Q0 4 5 0"/><path class="p-flat" d="M-5 1 H5"/><path class="p-tight" d="M4 -3 L-3 0 L4 3"/></g>' +
+    '<g class="p-eye" transform="translate(137 64)"><ellipse class="p-white" rx="5" ry="6"/><g class="p-eyeIn"><ellipse class="p-dot" rx="3.4" ry="4.3"/></g><path class="p-shut" d="M-5 0 Q0 4 5 0"/><path class="p-flat" d="M-5 1 H5"/><path class="p-tight" d="M-4 -3 L3 0 L-4 3"/></g>' +
+    '<g class="p-eye" transform="translate(163 64)"><ellipse class="p-white" rx="5" ry="6"/><g class="p-eyeIn"><ellipse class="p-dot" rx="3.4" ry="4.3"/></g><path class="p-shut" d="M-5 0 Q0 4 5 0"/><path class="p-flat" d="M-5 1 H5"/><path class="p-tight" d="M4 -3 L-3 0 L4 3"/></g>' +
     '<path class="p-brow" d="M128 52 L141 55 M172 52 L159 55"/>' +
-    '<path class="p-mouth p-m0" d="M145 79 Q150 83 155 79"/>' +
+    '<path class="p-neutral" d="M145 80 H155" stroke="#99574a" stroke-width="1.8"/><path class="p-mouth p-m0" d="M145 79 Q150 83 155 79"/>' +
     '<g class="p-mouth p-m1"><rect x="142" y="77" width="16" height="6" rx="2"/><path d="M146 77 V83 M150 77 V83 M154 77 V83"/></g>' +
     '<ellipse class="p-mouth p-m2" cx="150" cy="80" rx="3.6" ry="4"/>' +
     '<path class="p-mouth p-mw" d="M142 80 q2 -2 4 0 t4 0 t4 0 t4 0"/>' +
@@ -4151,6 +4238,9 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
     '<g class="p-table"><rect x="60" y="164" width="180" height="10" rx="3"/><g class="p-cup"><rect x="178" y="138" width="16" height="22" rx="4"/></g></g>' +
     '<g class="p-blanket"><rect x="68" y="146" width="174" height="54" rx="14"/></g>' +
     '<g class="p-pillbox"><rect x="60" y="164" width="180" height="10" rx="3"/><rect x="198" y="148" width="30" height="16" rx="3" class="p-box"/><circle cx="186" cy="161" r="2.5"/><circle cx="180" cy="162" r="2.5"/></g>' +
+    '<g class="p-detail"><circle cx="47" cy="126" r="41" fill="#fff" stroke="#587586"/><path d="M36 91 H54 L53 120 H36Z" fill="#a9d3e8" stroke="#86b8d1"/>' +
+    '<g class="p-wrist" fill="#fde3cc" stroke="#bb805e" stroke-width="1.3" stroke-linejoin="round"><path d="M37 117 H52 Q55 122 56 129 L62 135 Q63 141 58 139 L53 135 V140 H34 Q32 128 37 117Z"/>' +
+    '<path class="p-fingers" d="M34 137 V148 Q36 153 39 148 V140 V154 Q42 159 44 154 V140 V155 Q47 160 49 155 V140 V151 Q52 155 54 151 V136"/></g></g>' +
     '<g class="p-zoom"><circle cx="258" cy="150" r="36"/><rect class="p-zarm" x="222" y="144" width="36" height="12" rx="6"/><g class="p-zhand"><rect x="254" y="142" width="26" height="16" rx="8"/></g><text x="258" y="176">手のアップ</text></g>' +
     '<g class="p-bub p-bubL"><rect x="4" y="4" width="110" height="66" rx="10"/><text x="10" y="18" class="p-who"></text><text x="10" y="33" class="p-say"><tspan x="10"></tspan><tspan x="10" dy="14"></tspan><tspan x="10" dy="14"></tspan></text></g>' +
     '<g class="p-bub p-bubR"><rect x="186" y="4" width="110" height="66" rx="10"/><text x="192" y="18" class="p-who"></text><text x="192" y="33" class="p-say"><tspan x="192"></tspan><tspan x="192" dy="14"></tspan><tspan x="192" dy="14"></tspan></text></g>' +
@@ -4168,29 +4258,85 @@ body.eegfs.elecmode .el-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
     box.querySelectorAll('.an-caps span').forEach(function (c, n) { c.classList.toggle('on', n === i); });
     box.setAttribute('data-step', i);
   }
-  function anStop() {
+  // バーは図の再生時間。臨床上の発作の持続時間とは区別する。
+  var anRaf = 0;
+  function anProgress(box, elapsed, total) {
+    box.querySelector('.an-fill').style.transform = 'scaleX(' + Math.min(1, elapsed / total) + ')';
+    var clock = box.querySelector('.an-time');
+    var label = elapsed >= total ? '終了' : elapsed > 0 ? '残り' + Math.ceil(total - elapsed) + '秒' : total + '秒';
+    if (clock.textContent !== label) clock.textContent = label;
+  }
+  function anStop(done) {
+    cancelAnimationFrame(anRaf);
     anT.forEach(clearTimeout); anT = [];
     if (!anBox) return;
-    anShow(anBox, +anBox.getAttribute('data-step'), true);
-    anBox.classList.remove('playing'); anBox.querySelector('.an-play').textContent = '▶ もう一度';
+    // 途中で止めても、その時点の姿勢を残す。再生時に先頭から作り直す。
+    var svg = anBox.querySelector('svg');
+    if (svg.getAnimations) svg.getAnimations({subtree:true}).forEach(function (a) { a.pause(); });
+    else anShow(anBox, +anBox.getAttribute('data-step'), true);
+    var total = AN_LIST[+anBox.dataset.an].loop;
+    if (done === true) anProgress(anBox, total, total);
+    else anBox.querySelector('.an-time').textContent = '停止中';
+    anBox.classList.remove('playing'); anLabel(anBox, '▶ もう一度');
     anBox = null;
+  }
+  var anReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function anLabel(box, text) {
+    box.querySelector('.an-play').textContent = text;
+    box.querySelector('.an-fig').setAttribute('aria-label', text.replace('▶ ', ''));
+  }
+  function anFrame(box, first) {
+    var A = AN_LIST[+box.getAttribute('data-an')];
+    var i = first ? 0 : (+box.getAttribute('data-step') + 1) % A.steps.length;
+    anShow(box, i, false);
+    var svg = box.querySelector('svg');
+    svg.classList.add('an-frame');
+    // 各動作の特徴がわかる時点。静止画でも症状名や正答は出さない。
+    var at = { spasm: 430, jerk: 55, jerkR: 90, jerkAll: 68, tremor: 125,
+      clonic: 100, atonic: 350, faint: 1900, flutter: 200, subtle: 420,
+      asterix: 792, thrash: 350, blink: 780, chew: 220, nod: 2100 };
+    var key = Object.keys(at).find(function (k) { return svg.classList.contains(k); });
+    svg.style.setProperty('--pose', '-' + (key ? at[key] : 300) + 'ms');
+    box.querySelector('.an-fill').style.transform = 'scaleX(' + ((i + 1) / A.steps.length) + ')';
+    anLabel(box, (i + 1) + ' / ' + A.steps.length + (i === A.steps.length - 1 ? '　最初へ' : '　次の場面'));
   }
   function anPlay(box) {
     var same = anBox === box; anStop(); if (same) return;
+    if (anReduce.matches) { anFrame(box); return; }
+    // 同じ動きから始まる症例でも、途中で停止した位置を引き継がない。
+    box.querySelector('svg').outerHTML = ANIM_SVG;
+    anLabel(box, 'Ⅱ 停止');
     var A = AN_LIST[+box.getAttribute('data-an')];
     anBox = box; box.classList.add('playing');
     A.steps.forEach(function (s, i) { if (s[0]) anT.push(setTimeout(function () { anShow(box, i); }, s[0] * 1000)); else anShow(box, i); });
-    anT.push(setTimeout(anStop, A.loop * 1000));
+    var start = performance.now();
+    (function tick() {
+      if (anBox !== box) return;
+      if (!box.isConnected) { anStop(); return; }
+      anProgress(box, (performance.now() - start) / 1000, A.loop);
+      anRaf = requestAnimationFrame(tick);
+    })();
+    anT.push(setTimeout(function () { anStop(true); }, A.loop * 1000));
   }
+  function anResetMode() {
+    anStop();
+    document.querySelectorAll('.an-box[data-an]').forEach(function (box) {
+      if (anReduce.matches) anFrame(box, true);
+      else { anShow(box, 0, true); anProgress(box, 0, AN_LIST[+box.dataset.an].loop); anLabel(box, '▶ 再生'); }
+    });
+  }
+  if (anReduce.addEventListener) anReduce.addEventListener('change', anResetMode);
+  else anReduce.addListener(anResetMode);
   document.addEventListener('click', function (e) { var f = e.target.closest && e.target.closest('.an-fig'); if (f) anPlay(f.parentNode); });
 
   function observationHTML(anim, showNotes) {
     if (!anim) return '';
     var id = AN_LIST.indexOf(anim); if (id < 0) id = AN_LIST.push(anim) - 1;
     var box = document.createElement('div');
-    box.innerHTML = '<div class="an-box" data-an="' + id + '"><button type="button" class="an-fig" aria-label="症状の動きを再生">' + ANIM_SVG + '<span class="an-play">▶ 再生</span></button>' +
+    box.innerHTML = '<div class="an-box" data-an="' + id + '"><button type="button" class="an-fig" aria-label="症状の動きを再生、' + anim.loop + '秒">' + ANIM_SVG + '<span class="an-controls"><span class="an-play">▶ 再生</span><span class="an-track"><span class="an-fill"></span></span><span class="an-time">' + anim.loop + '秒</span></span></button>' +
       (showNotes ? '<p class="an-caps">' + anim.steps.map(function (s) { return '<span>' + esc(s[3]) + '</span>'; }).join('') + '</p>' : '') + '</div>';
-    anShow(box.firstChild, 0, true);
+    if (anReduce.matches) anFrame(box.firstChild, true);
+    else anShow(box.firstChild, 0, true);
     return box.innerHTML;
   }
 

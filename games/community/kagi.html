@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261225154350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=community">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="百二十年の鍵" data-where="games/community/kagi.html" data-group="community"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/community/kagi.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='百二十年の鍵',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>百二十年の鍵</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.app{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+.sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.opts button:hover:not(:disabled){border-color:var(--accent)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .good{border-color:var(--ok);background:var(--ok-soft)}.opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.opts .rest{opacity:.62}.opts .r{display:block;font-weight:400;font-size:.94rem;margin-top:4px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+.fig{display:block;width:100%;height:auto}.hero{border-radius:10px;margin-top:18px}
+.mn{margin-top:18px;border-top:1px solid var(--line)}.mn li{border-bottom:1px solid var(--line)}.mn button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;min-height:62px;padding:12px 4px;border:0;background:none;text-align:left}.mn b{font-family:var(--fd);font-weight:400;font-size:1.15rem;line-height:1.5}.mn span{grid-column:1;font-size:.88rem;color:var(--muted)}.mn em{grid-column:2;grid-row:1;font-style:normal;color:var(--ok);font-size:.86rem;align-self:center}
+.tx{font-size:1.04rem;line-height:1.9;margin-top:14px}.tx+.opts{margin-top:18px}
+.er{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin-top:8px}.er b{font-family:var(--fd);font-weight:400;font-size:1.9rem;line-height:1.3}.er span{color:var(--muted);font-size:.95rem}
+.hd{border:2px solid var(--ink);border-radius:9px;padding:12px 14px;margin-top:14px;font-family:var(--fd);font-size:1.12rem;line-height:1.6;background:var(--panel)}
+.tl{margin-top:16px}.tl li{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:10px;padding:7px 2px;line-height:1.55}.tl li b{font-family:var(--fd);font-weight:400}.tl li small{display:block;color:var(--muted);font-size:.86rem}.tl li.nw{background:var(--soft);border-radius:6px}.tl li.gp{display:block;padding:0}.gp button{width:100%;min-height:44px;border:1.5px dashed var(--muted);border-radius:7px;background:none;color:var(--muted);font-size:.9rem}
+</style>
+<main class="app" id="app"></main>
+<script>
+/* 新作の共通部品：保存・並べ替え・選択肢。各アプリの app.js より先に読み込む */
+function mkStore(key,def){var d;try{d=Object.assign(def,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){d=def}d.save=function(){try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};return d}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+/* 選択肢。opts は [文, 正しいか, 選んだあとに出る説明]。データでは正解を先頭に書き、ここで並べ替える */
+function choices(box,opts,done,two){
+  var o=shuffle(opts.map(function(x){return{t:x[0],ok:!!x[1],r:x[2]||''}}));
+  box.className='opts'+(two?' two':'');
+  box.innerHTML=o.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(x.ok?' data-ok="1"':'')+'>'+esc(x.t)+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){
+    var me=+b.dataset.i;
+    $$('button',box).forEach(function(c,i){var x=o[i];c.disabled=true;c.classList.add(x.ok?'good':i===me?'mine':'rest');if(x.r)c.insertAdjacentHTML('beforeend','<span class="r">'+esc(x.r)+'</span>')});
+    done(o[me].ok,o[me].t);
+  }});
+}
+function go(html,cls){var r=$('#app');r.innerHTML=html;r.className='app '+(cls||'');scrollTo(0,0);var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
+
+/* 百二十年の鍵：日本の精神医療の歴史 */
+var G=[['ge','もし、その年に','二十四歳の人を、八つの年へ'],['ca','年表を、組む','十二枚の札を、順に入れる'],['ku','二百九十九人の記録','呉秀三たちが、歩いて見たもの'],['ji','事件と、法律','何が、何を変えたか'],['ok','沖縄の、二十七年','同じ国の、ちがう時間'],['ci','治療の、来た道','広まり、消え、残ったもの'],['be','ベッドの山','増えたわけ、減るはやさ'],['as','八つの問い','ならべて、確かめる']];
+/* もしその年に [年, 所, 図, 鍵の持ち主, 場面, 問, 正, [誤], わけ] 図 0小屋 1病院閉 2病院開 3町 */
+var GE=[
+ ['1905','ある村',0,'監護義務者＝おもに家族（地方長官の許可）','声が聞こえ、夜に歩き回る。医者は一里先。家族は、眠れない。','当時の法律で、家族が許しを得て監置するなら、どこ？','家の敷地に作った、鍵のかかる小屋',['県が建てた、精神科の病院','役場がひらいた、療養のための寮','ふだんの部屋で、毎週の往診を受ける'],'1900年の<b>精神病者監護法</b>。家族などの「監護義務者」が、医師の診断書をつけて、警察を通して地方長官に願い出る。<b>私宅監置</b>（したくかんち）という。勝手な閉じこめを防ぐ決まりでもあったが、治療のことは書かれていなかった。'],
+ ['1935','ある県',0,'監護義務者＝おもに家族（地方長官の許可）','1919年に、精神病院法ができた。公立の病院を建てるための法律。それから十六年。','この県に、公立の精神科病院は？','まだ無い見こみが高い',['すべての県に、もうある','各県に、二つずつある','市や町ごとに、小さなものがある'],'戦争へ向かう国に、病院を建てるお金はまわらなかった。戦前にできた公立は、東京、鹿児島、大阪、神奈川、福岡、愛知だけ。私宅監置は、つづいた。'],
+ ['1945','東京の病院',1,'病院','空襲。米の配給が、とどかない。畑を作っても、足りない。','このころ、病院の患者の命を多く奪ったのは？','飢え',['治療の事故','新しい薬の副作用','患者どうしのけんか'],'食べものが足りず、松沢病院では、1945年の一年に478人が亡くなった。戦火で焼けた病院も多く、食べものが無いことを理由に、退院させられた人もいる。'],
+ ['1955','本土の町',1,'病院','五年前に、私宅監置の法律は廃止された。病院に、新しい薬がとどきはじめた。','入院のしかたとして、法律に<b>まだ書かれていない</b>のは？','本人の同意による入院',['知事の措置による入院','保護義務者の同意による入院','診断がつくまでの、短い仮入院'],'1950年の<b>精神衛生法</b>。家から病院へ、治療を受けられる場所は移った。鍵も、いっしょに移った。入院の要否は、二人以上の鑑定医が診ることになった。本人の同意で入る「任意入院」が法律に書かれるのは、1987年の改正。家に残った監置には一年の猶予があり、すぐ入院できないときの<b>保護拘束</b>（知事の許可、二か月まで）も、1965年まで残った。'],
+ ['1965','沖縄の島',0,'家族（政府の許可）','アメリカの統治の下。五年前に、沖縄にも精神衛生法ができた。病院のベッドは、足りない。','この島の、鍵のかかる小屋は？','許可を更新して、使いつづけられた',['法律ができた日に、すべて開けられた','はじめから、沖縄には無かった','米軍の病院が、全員を引きとった'],'沖縄では「保護拘束」という名で、1961年の改正から、許可を受ければ二か月をこえて続けられた。本土の保護拘束は、この1965年に廃止。沖縄では、復帰する1972年まで残った。'],
+ ['1970','本土の町',1,'病院','薬がきいて、声は遠くなった。畑の作業も、できる。入院して、六年。','この人が、まだ病院にいる大きなわけは？','帰る所と、支える所が、外に無い',['薬が、まだ無いから','病院が、足りないから','国が、一生の入院を義務づけたから'],'ベッドは1955年の4万4千から、1970年には24万2千へ。病院は増えたのに、町で暮らす支えは、ほとんど作られなかった。'],
+ ['1988','本土の町',2,'本人と、病院','七月に、新しい法律がはじまった。入院の日、看護師が一枚の紙を持ってきた。','その紙に、書いてあるのは？','退院や処遇の改善を、求められること',['病院の、一日の献立と起床の時刻','家族に、保護の義務があること','退院の日が、来月に決まったこと'],'<b>精神保健法</b>。本人の同意による<b>任意入院</b>、書面での告知、<b>精神医療審査会</b>、精神保健指定医。鍵のそばに、はじめて外からの目が入った。'],
+ ['2026','いまの町',3,'まず、本人','クリニック、訪問看護、デイケア、グループホーム。急に悪くなり、入院が要るのに、病気のために自分では決められない。指定医が診察し、家族等が同意して、医療保護入院になった。','入院のときに決める期間は？','三か月以内と、区切られている',['決まりはなく、病院が決める','家族が迎えに来る日まで','五年までと、決まっている'],'2024年4月から。つづけるときは、指定医の診察、退院支援の委員会での話し合い、家族等の同意があって、更新する。入院から六か月をすぎると、一回が六か月以内。']
+];
+/* 年表 [年, 札, ひとこと] */
+var CA=[[1900,'精神病者監護法','家族などの監護義務者が、地方長官の許しを得る。'],[1919,'精神病院法','公立の病院を。しかし、お金がなかった。'],[1950,'精神衛生法','私宅監置の法律を廃止。措置入院のはじまり。'],[1952,'クロルプロマジンが、精神科で使われる','フランスで。薬の時代へ。'],[1964,'ライシャワー大使の刺傷事件','「野放し」という言葉が、紙面にあふれた。'],[1965,'通院のお金の公費負担が、はじまる','同じ改正で、緊急措置入院も。本土の保護拘束は廃止。'],[1972,'沖縄の本土復帰','私宅監置（保護拘束）が、終わる。'],[1984,'宇都宮病院事件','国連でも、問題になった。'],[1987,'精神保健法','任意入院、審査会、指定医。'],[1995,'精神保健福祉法','「福祉」が入る。手帳のはじまり。'],[2003,'医療観察法','重大な他害行為のあとの、医療の手続き。施行は2005年。'],[2013,'保護者の制度の廃止を、決める','家族の、百十年の義務が終わる。施行は2014年4月。'],[2024,'医療保護入院に、期間の区切り','三か月以内。入院から六か月をすぎると、六か月以内。']];
+/* 呉 */
+var KU=[
+ ['sex','1910年から1916年、東京帝国大学の助手たちが、夏休みに一府十四県をまわった。小屋の中にいた299人。いちばん多かった年ごろは？','三十代の、働きざかり',['十代の、学生','五十代の、親の世代','七十歳より上の、年寄り'],'三十一歳から四十歳までで、九十一人。農家の人が多かった。家の働き手が病むと、暮らしごとくずれた。'],
+ ['term','閉じこめられていた長さを、棒にした。いちばん長い人は、何年だった？','二十七年',['二年','五年','十年'],'一年未満は31人。もっとも多いのは一年から五年で、103人。図の人数は、合わせて232人。'],
+ ['why','閉じこめた理由として、いちばん多く書かれていたのは？','家の人への暴力や、家の物をこわすこと',['仕事をせずに、家で寝ていること','近所の人へ、お金を借りて歩くこと','医師から、閉じこめるよう言われたこと'],'約28％。つぎが、外へ出て遠くまで歩くこと。家族だけで、二十四時間を支えていた。'],
+ ['room','部屋のようすを、呉たちは「佳良・普通・不良」に分けた。「不良」は？','約六割',['約一割','約二割','ほとんどない'],'光、風、暖房のない部屋。運動の機会はなく、入浴は三か月に一度という家もあった。'],
+ ['kure','1918年の報告に、呉秀三は書いた。「この病を受けたる不幸のほかに、＿＿＿の不幸を重ぬるものというべし」。','この邦（くに）に生まれたる',['貧しき村の家に生まれたる','医師を持たざる','病の名を知らざる'],'「我が邦十何万の精神病者は、実に」とはじまる一文。病気の不幸だけでなく、助ける仕組みがない国に生まれた不幸。救うことは「人道問題」で「目下の急務」だ、とつづく。翌年、精神病院法ができた。']
+];
+/* 事件と法律 */
+var JIL=['精神病者監護法（1900）','精神病院法（1919）','精神衛生法（1950）','1965年の改正','精神保健法（1987）','精神保健福祉法（1995）','医療観察法（2003）'];
+var JI=[
+ ['もと藩主の相馬氏が、家で閉じこめられ、のちに病院へ。「不当な監禁だ」と家臣が訴え、新聞が書き立てた。',0,'<b>相馬事件</b>。だれが、どんな手続きで閉じこめてよいのか。決まりが無いことが、知れわたった。'],
+ ['呉秀三と樫田五郎が、私宅監置の実況を報告した。「速やかに、これを廃止すべし」。',1,'公立の病院を建てる法律。それでも、私宅監置の決まりは残った。'],
+ ['戦争が終わり、新しい憲法ができた。健康で文化的な最低限度の生活。公衆衛生は、国の責任に。',2,'私宅監置の法律を廃止し、都道府県に病院を建てる義務。担い手は、警察から保健へ。'],
+ ['1964年、アメリカのライシャワー大使が、治療歴のある少年に刺された。首相は「急いで取り締まれるように」。',3,'警察官の通報の強化と、緊急措置入院。その一方で、保健所を地域の第一線にし、通院のお金の公費負担も入った。取り締まりと地域医療が、一つの改正に同居している。'],
+ ['1984年、職員の暴行で、入院中の患者が亡くなった。国際法律家委員会の調査団が、日本へ来た。',4,'<b>宇都宮病院事件</b>。人権の保護と社会復帰が、法律の目的に入った。'],
+ ['1993年の障害者基本法で、精神障害も「障害者」の福祉の対象だと、はっきり書かれた。',5,'<b>自立と社会参加</b>。精神障害者保健福祉手帳ができた。病気の医療と、障害の福祉の、両方へ。'],
+ ['2001年、小学校で、多くの児童が命を奪われる事件が起きた。重大な他害行為をした人の処遇は、その前から話し合われていた。',6,'重大な他害行為をして、心神喪失や心神耗弱（責任を問う力が、失われた・いちじるしく弱まった状態）と認められた人が対象。医療を受けさせるかを、裁判所が決める。2003年公布、2005年施行。なお、病気のある人の多くは、事件とは無縁に暮らしている。']
+];
+/* 沖縄 */
+var OK=[
+ [0,'1945年、戦争が終わった沖縄。精神科のベッドは、いくつ？','ひとつも無かった',['約五十床','約二百床','約千床'],'翌年、アメリカ軍の整備計画の助けで、宜野座に二十床ができた。戦場になった島の、精神医療のはじまり。'],
+ [2,'本土では1950年に廃止された、精神病者監護法。沖縄では、いつまで？','1960年まで',['1945年まで','1950年まで','1975年まで'],'本土の法律は、統治の下の沖縄にはとどかなかった。十年おくれて、琉球政府の精神衛生法ができた。'],
+ [3,'琉球政府の精神衛生法は、入院のお金を、原則として公が持つ、と決めた。本土より進んだ条文。実際は？','予算が足りず、入れない人が多かった',['希望した人は、すぐ全員が入院できた','本土から来た人にだけ、使われた','条文は、一度も使われなかった'],'一年ごとの申請や通報の数にくらべて、措置入院の数は、ならすと三割ほど。離島や、貧しい家の人ほど、待たされた。'],
+ [3,'1966年の調査では、当時の定義で、病気のある人の割合が本土の調査の約二倍と出た。調査団の長は、どう考えた？','治療を受けられず、放っておかれた人が多い',['島の気候が、病気を起こしている','調べる人が、数えまちがえた','島の人は、もともと病気になりやすい'],'数字は、体質の証拠ではない。医療の遅れ、貧しさ、戦争と統治。団長の中川四郎は、呉の言葉をかりて「<b>三重の不幸</b>」と書いた。'],
+ [4,'1972年、復帰。精神科の医療費に、どんな特別な決まりができた？','対象の人の医療費を、公費で支える',['対象の人の医療費を、本土の二倍にする','入院だけを、公費の外に置く','医療費を、すべて家族が持つ'],'復帰のときに、琉球政府の公費で医療を受けていた人などが対象。沖縄が先に持っていた「公が医療費を持つ」考えを、復帰で切らないためのもの。'],
+ [5,'そのあと、沖縄の人口あたりのベッドは？','1975年には、全国の平均を上回っていた',['2000年まで、全国でいちばん少ない','本土の半分のまま、変わらない','ふたたび、無くなった'],'無かった島が、多い島になった。同じころ、保健所の医師や保健師が島をまわり、病院の外で支える地域精神医療も育っていた。']
+];
+/* 治療 */
+var CIN=['広く使われなくなった','形を変えて、いまも使う'];
+var CI=[
+ ['1917年','マラリア発熱療法','梅毒による進行麻痺の人を、マラリアにかからせ、高い熱を出させる。1927年のノーベル賞。',0,'治療の無かった病気に、はじめて効いた。けれど、命の危険も大きい。のちに抗菌薬のペニシリンが使えるようになり、役目を終えた。'],
+ ['1930年代','インスリン昏睡療法','インスリンで血糖を下げ、昏睡にしてから、もどす。',0,'世界に広まった。薬の登場と、ほんとうに効くのかを確かめる研究のあとに、消えていった。広まっていることは、効くことの証拠ではない。'],
+ ['1938年','電気けいれん療法','ローマで、チェルレッティとビニが、はじめて人に行った。',1,'いまは、麻酔と、筋肉をゆるめる薬を使う。重いうつ病やカタトニアで、命を助けることがある。説明も同意もなく行われた時代があったことも、おぼえておく。'],
+ ['1935年','ロボトミー','脳の前のほうの、つながりを切る。1949年のノーベル賞。日本でも、1950年代を中心に行われた。',0,'静かになることを「よくなった」と呼んだ。意欲や、その人らしさが失われた。日本精神神経学会は1975年に、精神外科を否定する決議をした。'],
+ ['1952年','クロルプロマジン','麻酔を助ける薬を使った外科医ラボリが、心の変化に気づいた。同じ年、精神科で使われはじめた。',1,'抗精神病薬の時代へ。病棟が静かになり、退院や外来を考えられるようになった。日本では、同じころにベッドも増えつづけた。'],
+ ['1975年','クロザピン','フィンランドで、感染を防ぐ白血球が急に減って（無顆粒球症）、亡くなる人が出た。各国で、いったん止まった。',1,'ほかの薬が十分に効かない人にも効く、と分かり、血液検査をつづけるしくみとともに、もどってきた。日本での承認は2009年。ほかの薬が効かないか、副作用で十分に使えない統合失調症の人に使う。']
+];
+/* ベッド */
+var BE=[[1955,4.4],[1970,24.2],[1975,27.5],[1980,30.4],[1985,33.4],[1995,36.2],[1998,36.0],[2007,35.2],[2012,33.8]];
+var BEQ=[
+ [1,'1955年に、4万4千。1970年には？','24万2千',['4万8千','9万','80万'],'十五年で、五倍をこえた。'],
+ [1,'増やす力になった、国の決まりは？','医師や看護が少なくてよい特例と、融資',['入院した人に、国がお金をくばる制度','病院を、すべて国のものにする法律','通院を、禁止する法律'],'医療法の<b>精神科特例</b>と、医療金融公庫の融資。民間の病院が、つぎつぎに建った。人手がうすいまま、大ぜいが入院する形ができた。'],
+ [1,'同じころ、アメリカやイギリスでは？','大きな精神科病院を、小さくしはじめた',['日本よりはやく、ベッドを増やした','精神科の病院を、はじめて建てた','入院を、すべて有料にした'],'1963年、ケネディ大統領の教書。<b>脱施設化</b>。ただし、町の支えが足りず、住まいを失う人も出た。病院を閉じるだけでは、足りない。'],
+ [5,'山のてっぺんは、いつごろ？','1990年代',['1960年代','1970年代','2010年代'],'1990年に35万8千、1995年に36万2千。そのあとは、すこしずつ減っている。'],
+ [8,'2004年に、国がかかげた言葉は？','入院医療中心から、地域生活中心へ',['病床を、人口に合わせて倍に','薬物療法から、精神療法へ','すべての入院を、任意入院へ'],'<b>改革ビジョン</b>。「受け入れ条件が整えば退院できる人」約七万人を、十年でなくす、とした。'],
+ [8,'2023年、精神病床に入院している人は25万5千人。そのうち、一年以上の人は？','約六割',['約一割','約三割','約九割'],'約15万2千人。五年以上の人は、はっきり減ってきた。入院している人の約64％は、65歳以上。']
+];
+var ASK=[
+ ['私宅監置を、はじめて全国の法律として定めたのは？','精神病者監護法（1900年）',['精神病院法（1919年）','精神衛生法（1950年）','東京番人規則（1873年）'],'廃止したのは、1950年の精神衛生法。本土では、五十年つづいた。'],
+ ['措置入院が、法律に入ったのは？','精神衛生法（1950年）',['精神病者監護法（1900年）','精神保健法（1987年）','精神保健福祉法（1995年）'],'自傷他害のおそれがあるとき、知事の権限で。二人以上の鑑定医の、診察の結果が一致することが要った。'],
+ ['任意入院が、法律に入ったのは？','精神保健法（1987年）',['精神衛生法（1950年）','1965年の改正','精神保健福祉法（1995年）'],'いまは、入院の基本。本人の同意にもとづく入院に努めることが、病院に求められている。'],
+ ['緊急措置入院と、通院の公費負担。同じ年にできた。いつ？','1965年',['1950年','1987年','1999年'],'ライシャワー事件の翌年。'],
+ ['精神医療審査会の仕事は？','入院の必要や処遇を、審査する',['病院の、診療報酬を計算する','精神保健指定医を、養成する','障害年金の等級を、決める'],'退院や処遇改善の請求も、ここで審査する。1987年の法律で作られ、都道府県に置かれた。'],
+ ['家族の「保護者」の義務がなくなった、法律の改正は？','2013年',['1965年','1987年','1995年'],'施行は2014年4月。監護義務者、保護義務者、保護者と、名まえを変えながら、1900年からつづいていた。医療保護入院の「家族等の同意」は、残った。'],
+ ['「精神病院」という法律の用語が「精神科病院」に変わったのは？','2006年',['1950年','1972年','1987年'],'閉じこめる所、という印象をあらためるため。統合失調症への名まえの変更は、その四年前の2002年。'],
+ ['2024年に入った、入院中の人に会いに行くしくみは？','入院者訪問支援事業',['保護者訪問制度','巡回監査制度','精神衛生相談員の回診'],'市町村長の同意で入院した人などのうち、希望する人のところへ、訪問支援員が行く。話を聞き、情報をとどける。鍵の外から、人が来る。']
+];
+
+(function(){
+'use strict';
+var S=mkStore('kagi-v1',{d:{}}),NOTE='<p class="note">「もし、その年に」の人は架空です。当時の言葉は、法律や書物の名としてだけ使っています。<br>歴史は、藤野ヤヨイ（新潟青陵大学紀要 5, 2005）、横倉聡（東洋英和女学院大学 人文・社会科学論集 35, 2017）、横藤田誠（同志社法学 72巻4号, 2020）、豊田謙二（熊本学園大学論集 総合科学 22巻1号, 2017）、諸澄邦彦（Isotope News 782, 2022）。沖縄は、橋本明（愛知県立大学 社会福祉研究 24）と、久貝興徳「沖縄における精神保健―先駆者たちの教え―」（沖縄大学地域研究所年報 18, 2004）。昔の法律の条文は衆議院、施行の通知は厚生労働省の法令のページ。治療は、丸山雅夫（南山大学 社会と倫理 37）、髙橋一志（日本医事新報, 2016）、ノーベル財団、PBS。病床の数は、厚生労働省の病院報告と資料、久貝、横倉。2023年の入院の人数は、患者調査。2024年の改正は、厚生労働省と秋田県の案内による。</p>';
+function did(k){S.d[k]=1;S.save()}
+function bar(t){return '<div class="bar"><button class="sub" id="bk">やめる</button><span>'+(t||'')+'</span></div>'}
+function end(k,h,t){did(k);go('<h1>'+h+'</h1>'+t+'<div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home)}
+function nx(html,f){$('#e').innerHTML='<div class="fade"><p class="sec">'+html+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div></div>';on('#nx',f);$('#nx').scrollIntoView({block:'nearest'})}
+function fixed(box,op,done,two){
+  box.className='opts'+(two?' two':'');box.innerHTML=op.map(function(x){return '<button type="button"'+(x[1]?' data-ok="1"':'')+'>'+x[0]+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){$$('button',box).forEach(function(c){c.disabled=true;c.classList.add(c.dataset.ok?'good':c===b?'mine':'rest')});done(!!b.dataset.ok)}});
+}
+function lanes(n,k){return n.map(function(t,j){return [t,j===k?1:0]})}
+function mk(a,b){return [[a,1]].concat(b.map(function(t){return [t,0]}))}
+function run(k,a,i,ok,draw,fin){
+  if(i>=a.length)return end(k,a.length+'のうち '+ok,fin);
+  var x=draw(a[i],i);go(bar((i+1)+' / '+a.length)+x.top+'<div id="o"></div><div id="e"></div>');on('#bk',home);
+  (x.fix?fixed:choices)($('#o'),x.op,function(g){x.after&&x.after(g);nx(x.r,function(){run(k,a,i+1,ok+(g?1:0),draw,fin)})},x.two);
+}
+function svg(w,h,s,l,m){return '<svg class="fig" style="'+(m?'max-width:'+m+'px;':'')+'margin-top:10px" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+l+'">'+s+'</svg>'}
+function key(x,y,k,c){return '<g transform="translate('+x+' '+y+') scale('+k+')" fill="none" stroke="'+(c||'var(--now)')+'" stroke-width="5" stroke-linecap="round"><circle cx="14" cy="14" r="10"/><path d="M24 14H62M50 14v11M60 14v9"/></g>'}
+/* 時代の家 */
+function place(t){
+  var s='<rect width="360" height="120" rx="8" fill="var(--soft)"/><path d="M0 104H360" stroke="var(--ink)" stroke-width="2"/>',W=function(x,y,w,h,f){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+(f||'var(--panel)')+'" stroke="var(--ink)" stroke-width="2"/>'},H=function(x,w,r){return W(x,64,w,40)+'<path d="M'+(x-8)+' 66L'+(x+w/2)+' '+(66-r)+' '+(x+w+8)+' 66z" fill="var(--muted)" stroke="var(--ink)" stroke-width="2"/>'};
+  if(t===0){s+=H(40,110,34)+W(78,76,24,28)+H(236,64,22);s+='<path d="M244 74h48v30h-48z" fill="var(--ink)" opacity=".18"/>';for(var i=0;i<7;i++)s+='<path d="M'+(246+i*7.6)+' 72v32" stroke="var(--ink)" stroke-width="3"/>';s+='<path d="M242 88h54" stroke="var(--ink)" stroke-width="3"/>'}
+  if(t===1||t===2){s+=W(70,24,220,80);for(var r=0;r<2;r++)for(var c=0;c<7;c++){if(r&&c===3)continue;var x=82+c*30,y=34+r*34;s+=W(x,y,18,20,'var(--soft)');if(t===1)s+='<path d="M'+(x+6)+' '+y+'v20M'+(x+12)+' '+y+'v20" stroke="var(--ink)" stroke-width="2"/>'}s+=t===1?W(168,70,24,34,'var(--ink)'):W(168,70,24,34,'var(--panel)')+'<path d="M168 70l-15 6v34l15-6z" fill="var(--accent)" stroke="var(--ink)" stroke-width="2"/>'}
+  if(t===3){s+=H(20,52,20)+W(94,40,58,64)+W(116,82,14,22,'var(--accent)')+'<path d="M123 50v18M114 59h18" stroke="var(--accent)" stroke-width="5"/>'+H(176,46,18)+W(192,82,14,22,'var(--accent)')+W(246,28,92,76);for(i=0;i<3;i++)s+=W(256+i*27,38,17,18,'var(--soft)');s+=W(282,72,20,32,'var(--accent)')+W(38,82,14,22,'var(--accent)')+'<path d="M52 112H292" stroke="var(--accent)" stroke-width="3" stroke-dasharray="7 6"/>'}
+  return svg(360,120,s,['家と、鍵のかかる小屋','窓に格子のある病院','扉の開いた病院','家、診療所、住まい、病院が道でつながる町'][t],520);
+}
+function home(){
+  var n=G.filter(function(g){return S.d[g[0]]}).length,s='<rect width="640" height="180" fill="var(--soft)"/><path d="M24 132H616" stroke="var(--ink)" stroke-width="3"/>';
+  [1900,1919,1950,1965,1987,1995,2013,2024].forEach(function(y,i){var x=48+(y-1900)*4.3;s+='<path d="M'+x+' 122v20" stroke="var(--ink)" stroke-width="3"/><text x="'+x+'" y="'+(i===5?112:162)+'" text-anchor="middle" font-size="14" fill="var(--ink)">'+y+'</text>'});
+  s+=key(60+n*52,30,1.35);
+  go('<h1>百二十年の鍵</h1><p class="lead">家の小屋から、病院へ。病院から、町へ。鍵は、だれが持っていたか。</p><svg class="fig hero" viewBox="0 0 640 180" role="img" aria-label="1900年から2024年までの年表と鍵">'+s+'</svg><ul class="mn">'+G.map(function(g){return '<li><button data-g="'+g[0]+'"><b>'+g[1]+'</b><span>'+g[2]+'</span>'+(S.d[g[0]]?'<em>済</em>':'')+'</button></li>'}).join('')+'</ul>'+(n?'<div class="next"><button class="sub" id="rs">はじめから</button></div>':'')+NOTE);
+  on('[data-g]',function(b){OPEN[b.dataset.g]()});on('#rs',function(){S.d={};S.save();home()});
+}
+function years(){run('ge',GE,0,0,function(x){return {top:'<p class="er"><b>'+x[0]+'年</b><span>'+x[1]+'</span></p><div id="pl"></div><p class="tx">'+x[4]+'</p><h2 class="ask">'+x[5]+'</h2>',op:mk(x[6],x[7]),r:x[8],after:function(){$('#pl').innerHTML=place(x[2])+'<p class="key"><span>鍵を持つ人：<b>'+x[3]+'</b></span></p>'}}},'<p class="lead">同じ病気でも、生まれた年と場所で、一生が変わった。百年後の人は、2026年を、どう書くだろう。</p>')}
+/* 年表 */
+function cards(){
+  var line=[2],deck=shuffle(CA.map(function(c,i){return i}).filter(function(i){return i!==2})),ok=0,all=deck.length;
+  function li(i,c){return '<li'+(c?' class="nw"':'')+'><b>'+CA[i][0]+'</b><span>'+CA[i][1]+(c?'<small>'+CA[i][2]+'</small>':'')+'</span></li>'}
+  function t(nw,msg){
+    if(!deck.length&&!nw&&nw!==0)return fin();
+    var q=nw==null?deck[0]:null;
+    go(bar((all-deck.length+(q!=null?1:0))+' / '+all)+(q!=null?'<p class="hd" id="cd" data-y="'+CA[q][0]+'">'+CA[q][1]+'</p>':'<p class="lead">'+msg+'</p>')+'<ul class="tl">'+(q!=null?gp(0):'')+line.map(function(i,j){return li(i,i===nw)+(q!=null?gp(j+1):'')}).join('')+'</ul>'+(q==null?'<div class="next"><button class="btn" id="nx">つぎへ</button></div>':''));
+    on('#bk',home);on('#nx',function(){t()});
+    if(q==null)$('.nw').scrollIntoView({block:'center'});
+    on('[data-p]',function(b){var p=+b.dataset.p,r=line.filter(function(i){return i<q}).length;line.splice(r,0,q);deck.shift();if(p===r)ok++;t(q,p===r?'そこ。':'ここに入る。')});
+  }
+  function gp(j){return '<li class="gp"><button data-p="'+j+'">ここへ</button></li>'}
+  function fin(){end('ca',all+'枚のうち '+ok,'<ul class="tl">'+CA.map(function(c,i){return '<li><b>'+c[0]+'</b><span>'+c[1]+'<small>'+c[2]+'</small></span></li>'}).join('')+'</ul>')}
+  t();
+}
+/* 呉の図 */
+function bars(a,u,l){var m=Math.max.apply(null,a.map(function(x){return x[1]})),s='';a.forEach(function(x,i){var y=4+i*26;s+='<text x="104" y="'+(y+15)+'" text-anchor="end" font-size="12.5" fill="var(--ink)">'+x[0]+'</text><rect x="112" y="'+y+'" width="'+x[1]/m*196+'" height="20" fill="var(--accent)"/><text x="'+(118+x[1]/m*196)+'" y="'+(y+15)+'" font-size="12.5" fill="var(--muted)">'+x[1]+u+'</text>'});return svg(360,a.length*26+6,s,l,560)}
+var KF={sex:function(o){return bars([['男',241],['女',58]],'人','男女の数')},term:function(o){return bars([['1年未満',31],['1〜5年',103],['6〜10年',56],['11〜15年',38],['16年から',4]],'人','監置の期間')},why:function(o){return o?bars([['家の中の暴力',112],['外を歩き回る',67],['他人へ暴力',37],['火の扱い',31],['自殺の企て',9]],'件','監置の理由'):''},room:function(o){return o?bars([['「不良」の部屋',6],['それ以外',4]],'割','部屋のようす'):''},kure:function(){return ''}};
+function kure(){run('ku',KU,0,0,function(x){return {top:'<h2 class="ask">'+x[1]+'</h2><div id="kf">'+(x[0]==='sex'||x[0]==='term'?KF[x[0]]():'')+'</div>',op:mk(x[2],x[3]),r:x[4],after:function(){$('#kf').innerHTML=KF[x[0]](1)}}},'<p class="lead">呉たちは、写真と間取りと、一人ずつの話を残した。数字だけでも、話だけでもなく。それが、国を動かした。</p>')}
+function law(){run('ji',JI,0,0,function(x){return {top:'<p class="tx">'+x[0]+'</p><h2 class="ask">この出来事と、関わりの深い法律は？</h2>',op:lanes(JIL,x[1]),fix:1,r:x[2]}},'<p class="lead">法律は、ほとんどいつも、だれかの大きな痛みのあとに動いた。安全を求める声と、人権を求める声が、同じ条文の中で引きあっている。</p>')}
+/* 沖縄の線 */
+var OB=[[1945,0],[1946,20],[1960,229],[1961,400],[1972,2069],[1981,3671]];
+function oki(k){
+  var X=function(y){return 40+(y-1945)*8.3},Y=function(v){return 122-v/3671*98},s='<path d="M36 122H350" stroke="var(--ink)" stroke-width="1.5"/>',p=OB.slice(0,k+1);
+  [1945,1950,1960,1972,1981].forEach(function(y){s+='<text x="'+X(y)+'" y="138" text-anchor="middle" font-size="11.5" fill="var(--muted)">'+y+'</text>'});s+='<path d="M'+X(1972)+' 14V122" stroke="var(--now)" stroke-dasharray="4 4"/><text x="'+(X(1972)-5)+'" y="22" text-anchor="end" font-size="12" fill="var(--now)">復帰</text>';
+  s+='<polyline points="'+p.map(function(a){return X(a[0])+','+Y(a[1])}).join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="3"/>'+p.map(function(a,i){return '<circle cx="'+X(a[0])+'" cy="'+Y(a[1])+'" r="4.5" fill="var(--accent)"/>'+(i===p.length-1?'<text x="'+(X(a[0])+(a[0]>1970?-9:4))+'" y="'+(Y(a[1])-9)+'" text-anchor="'+(a[0]>1970?'end':'start')+'" font-size="13" fill="var(--ink)">'+(a[1]===400?'約400':a[1])+'床</text>':'')}).join('');
+  return svg(360,144,s,'沖縄の精神病床の数の移り変わり',560);
+}
+function okinawa(){run('ok',OK,0,0,function(x,i){return {top:'<div id="kf">'+(i?oki(OK[i-1][0]):'')+'</div><h2 class="ask">'+x[1]+'</h2>',op:mk(x[2],x[3]),r:x[4],after:function(){$('#kf').innerHTML=oki(x[0])}}},oki(5)+'<p class="lead">沖縄の昭和は、1945年に切れて、1972年につながった。いまも外来で会う高齢の人の、若い日のことでもある。</p>')}
+function cure(){run('ci',CI,0,0,function(x){return {top:'<p class="er"><b>'+x[1]+'</b><span>'+x[0]+'</span></p><p class="tx">'+x[2]+'</p><h2 class="ask">いまは？</h2>',op:lanes(CIN,x[3]),fix:1,two:1,r:x[4]}},'<p class="lead">その時代の、まじめな医師たちが行った。効いたかを確かめる方法と、本人に聞くことが、足りなかった。いまの治療も、いつか同じ目で見られる。</p>')}
+function beds(k){
+  var s='<path d="M22 128H352" stroke="var(--ink)" stroke-width="1.5"/>';BE.forEach(function(b,i){var x=28+i*36,h=b[1]*2.9;s+='<text x="'+(x+13)+'" y="142" text-anchor="middle" font-size="10.5" fill="var(--muted)">'+b[0]+'</text>';if(i<=k)s+='<rect x="'+x+'" y="'+(128-h)+'" width="26" height="'+h+'" fill="var(--accent)"/><text x="'+(x+13)+'" y="'+(123-h)+'" text-anchor="middle" font-size="11" fill="var(--ink)">'+b[1].toFixed(1)+'</text>'});
+  return svg(360,148,s,'精神病床の数（万床）',560)+'<p class="key"><span>精神病床（万床）</span></p>';
+}
+function mount(){run('be',BEQ,0,0,function(x,i){return {top:'<div id="kf">'+beds(i?BEQ[i-1][0]:0)+'</div><h2 class="ask">'+x[1]+'</h2>',op:mk(x[2],x[3]),r:x[4],after:function(){$('#kf').innerHTML=beds(x[0])}}},beds(8)+'<p class="lead">十五年で積んだ山を、三十年かけて、まだおりている。数を減らすことより先に、帰る部屋と、会いに来る人を。</p>')}
+function ask(){run('as',ASK,0,0,function(x){return {top:'<h2 class="ask">'+x[0]+'</h2>',op:mk(x[1],x[2]),r:x[3]}},'<p class="lead">いま病棟で使っている書類の一枚一枚に、わけがある。</p>')}
+var OPEN={ge:years,ca:cards,ku:kure,ji:law,ok:okinawa,ci:cure,be:mount,as:ask};
+home();
+})();
+</script>
+
+</body>
+</html>

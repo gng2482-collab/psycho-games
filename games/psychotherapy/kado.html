@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261225154350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=psychotherapy">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="あの交差点まで" data-where="games/psychotherapy/kado.html" data-group="psychotherapy"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/psychotherapy/kado.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='あの交差点まで',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>あの交差点まで</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.app{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+.sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.opts button:hover:not(:disabled){border-color:var(--accent)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .good{border-color:var(--ok);background:var(--ok-soft)}.opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.opts .rest{opacity:.62}.opts .r{display:block;font-weight:400;font-size:.94rem;margin-top:4px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+:root{--step:#d7c7a3;--done:#e6a23c;--sky:#dfe9ea}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--step:#4c4636;--done:#d99a3d;--sky:#1c2a2e}}:root[data-theme="dark"]{--step:#4c4636;--done:#d99a3d;--sky:#1c2a2e}
+.fig{display:block;width:100%;height:auto}.stp{border-radius:10px;margin-top:18px}
+.mn{margin-top:18px;border-top:1px solid var(--line)}.mn li{border-bottom:1px solid var(--line)}.mn button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;min-height:62px;padding:12px 4px;border:0;background:none;text-align:left}.mn b{font-family:var(--fd);font-weight:400;font-size:1.15rem;line-height:1.5}.mn span{grid-column:1;font-size:.88rem;color:var(--muted)}.mn em{grid-column:2;grid-row:1;font-style:normal;color:var(--ok);font-size:.86rem;align-self:center}
+.tx{font-size:1.06rem;line-height:1.9;margin-top:14px}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 30px;margin-top:14px}@media(max-width:700px){.lab{grid-template-columns:minmax(0,1fr)}}
+.tk{display:grid;gap:8px;align-content:start}.tk button{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-height:54px;padding:9px 14px 9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);line-height:1.55}.tk i{font-style:normal;font-family:var(--fd);font-size:1.25rem;text-align:center}.tk .dn{border-color:var(--ok)}.tk .dn i{color:var(--ok)}
+.say{font-family:var(--fd);font-size:1.12rem;line-height:1.75;min-height:5.3em;margin-top:8px}.go3{display:grid;gap:8px;align-content:start}.go3 .sub,.go3 .btn{min-height:54px;text-align:left}
+.log{margin-top:22px;border-top:1px solid var(--line)}.log li{padding:9px 0;border-bottom:1px solid var(--line);font-size:.94rem;line-height:1.65}
+.tx+.opts{margin-top:18px}
+</style>
+<main class="app" id="app"></main>
+<script>
+/* 新作の共通部品：保存・並べ替え・選択肢。各アプリの app.js より先に読み込む */
+function mkStore(key,def){var d;try{d=Object.assign(def,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){d=def}d.save=function(){try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};return d}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+/* 選択肢。opts は [文, 正しいか, 選んだあとに出る説明]。データでは正解を先頭に書き、ここで並べ替える */
+function choices(box,opts,done,two){
+  var o=shuffle(opts.map(function(x){return{t:x[0],ok:!!x[1],r:x[2]||''}}));
+  box.className='opts'+(two?' two':'');
+  box.innerHTML=o.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(x.ok?' data-ok="1"':'')+'>'+esc(x.t)+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){
+    var me=+b.dataset.i;
+    $$('button',box).forEach(function(c,i){var x=o[i];c.disabled=true;c.classList.add(x.ok?'good':i===me?'mine':'rest');if(x.r)c.insertAdjacentHTML('beforeend','<span class="r">'+esc(x.r)+'</span>')});
+    done(o[me].ok,o[me].t);
+  }});
+}
+function go(html,cls){var r=$('#app');r.innerHTML=html;r.className='app '+(cls||'');scrollTo(0,0);var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
+
+/* あの交差点まで：トラウマの治療（持続エクスポージャー療法・PFA・薬・となりの治療） */
+var G=[['ha','はりめぐらされた糸','危ないものと、思い出すだけのもの'],['ka','階段をのぼる','避けていた場所へ、低い段から'],['as2','片足だけ、過去に','記憶を話してもらうときの、ちょうどよい近さ'],['im','いま、始める？','九人'],['pf','その日のうちに','出来事のすぐあとの、心の応急処置'],['to','となりの治療','どの治療の、一場面？'],['as','九つの問い','薬のことも']];
+/* 糸 [もの, 危ない1, わけ, 図の短い名] */
+var TH=[
+ ['道ばたに止まっている、白い車',0,'事故の車と同じ色。色は、ぶつかってこない。','白い車'],
+ ['酒を飲んだ人が運転する車に、乗る',1,'これは、ほんとうに危ない。避けてよい。','飲酒運転'],
+ ['雨の日の、窓をつたう水のすじ',0,'あの日も雨だった。それだけ。','雨のすじ'],
+ ['シートベルトの、カチッという音',0,'守ってくれるものの音。','ベルトの音'],
+ ['赤信号で、交差点に入る',1,'だれにとっても危ない。','赤信号'],
+ ['事故のとき、流れていた歌',0,'歌と事故は、たまたまいっしょにあった。','あの歌'],
+ ['信号のない夜の道を、黒い服で横切る',1,'車から見えない。','夜の横断'],
+ ['移動図書館の、エンジンの音',0,'好きだった仕事の音。いまは、いちばん遠い。','エンジン'],
+ ['病院の待合室の、消毒のにおい',0,'運ばれた日のにおい。いまは、治すために来ている。','消毒']
+];
+/* 階段 [課題, はじめの苦痛, 短い名, つづけるときのボタン] */
+var LD=[
+ ['車の部品の広告を、手に取って見る',28,'広告','十分、見ている'],
+ ['ピクニックの写真を見る。すみに、車が止まっている',35,'写真','十分、見ている'],
+ ['止まっている友人の車の、助手席にすわる',48,'助手席'],
+ ['昼間、バス停のベンチで、車の流れを見る',55,'車の流れ'],
+ ['友人の運転で、家のまわりを、何周かする',68,'家のまわり','十分、まわりつづける'],
+ ['雨の日に、助手席で買いものに行く',80,'雨の日','十分、乗っている'],
+ ['青信号で、あの交差点を、何度か歩いて渡る',90,'交差点','十分、渡って、またもどる'],
+ ['移動図書館に乗って、あの交差点を、何度か通る',100,'移動図書館','十分、乗っている']
+];
+var BADT=[['夜、車道のはしに立ってみる','ほんとうに危ないことは、課題にしない。こわさに慣れるのではなく、事故にあう。'],['ネットで、事故の映像をさがしつづける','思いがけない映像に当たると、手におえなくなる。使うなら、印刷した、事故と関係のない写真から。']];
+/* 片足：0 近づける 1 そのまま聞く 2 いまへもどす */
+var FT=['もっと近づける','そのまま聞く','いまへ、もどす'];
+var FO=[
+ ['「十月九日の午後四時、交差点で、白い車でした」。ニュースを読むような声。目は、時計を見ている。',0,'両足とも、いまにある。「目を閉じて、いま見えているように話してみてください。何が見えますか」と、短くうながす。'],
+ ['声がふるえている。なみだをふきながら、それでも順番に話している。',1,'泣くのは、ふつうのこと。片足が過去に、片足がこの部屋にある。さえぎらない。「よく話せています」と、ひとことだけ。'],
+ ['返事がない。体が、助手席のときのようにのけぞっている。ここがどこか、分かっていない。',2,'両足が、過去に行った。目を開けてもらい、名前を呼び、足のうらが床についていることをたしかめる。「ここは、わたしの部屋です。事故は、もう終わっています」。'],
+ ['いちばんつらい所に来ると、「それで、まあ、いろいろあって」と飛ばした。',0,'飛ばした所が、いちばん話せていない所。「いま、飛ばした所へ、少しもどれますか」。'],
+ ['「ブレーキの音がして……私、声が出なかった」。手をにぎり、つづけている。苦痛は80。',1,'80でも、話せていて、治療者の声もとどいている。止めない。五分ごとに、苦痛の点数だけ聞く。'],
+ ['「こわい、こわい」と二十分泣きつづけ、何がこわいのかは、出てこない。苦痛は100のまま。',2,'はげしく泣いていても、記憶にふれているとは限らない。目を開け、過去形で、短い一場面だけ。声に出すかわりに、書く方法もある。'],
+ ['「先生は、どう思いますか」と何度も聞く。話は、止まっている。',0,'会話にすると、記憶からはなれる。「いまは、わたしがどう思うかは気にしないで。そのあと、どうなりましたか」。質問は少なく。'],
+ ['二度目を話しおえた。苦痛は70から45へ。水を飲んで、窓の外を見た。',1,'下がらない回も、ある。このあと十五分は、話してみて気づいたことや気持ちを、いっしょに振り返る。']
+];
+var FQ=[
+ ['話しおえた岸本さんに、はじめに言うことは？','「つらい記憶に、よく向き合いましたね」',['「事故の原因は、相手の信号無視です」','「では次に、相手の運転手の気持ちを」','「もう思い出さなくて、大丈夫ですよ」'],'まず、勇気と力を認める。まだふるえが残るときは、ゆっくり吐く呼吸で落ちついてから。'],
+ ['「あの道を行こうと言ったのは、私なんです」','「いま話してみて、そのことをどう思いますか」',['「あなたのせいでは、まったくありません」','「たしかに、別の道のほうが安全でしたね」','「それは、考えないようにしましょう」'],'治療者の考えを先に言わない。くり返し話すうちに、「信号は青だった。私は道を言っただけだ」と、本人が見つけることが多い。'],
+ ['五回目。全体は話せるようになったが、ブレーキの音の所だけ、苦痛が高い。','そこだけを取り出し、くり返し話してもらう',['そこは飛ばして、ほかの所を話してもらう','はじめから、別の出来事に変える','苦痛が消えるまで、治療を休む'],'これを<b>ホットスポット</b>という。下がったら、最後の回までに、もう一度全体を通して話す。']
+];
+/* 始める？ 0 始める 1 先にすること 2 しない */
+var BG=['始められる','まだ。先にすることがある','この治療は、使わない'];
+var CA=[
+ ['岸本さん（34歳）。八か月前の事故。悪夢と、車を避ける暮らしがつづき、診察でPTSDと分かった。出来事は、順に話せる。本人も、治療を望んでいる。',0,'八か月たっても症状がつづき、出来事を覚えていて話せる。本人と相談して選べる治療の、一つ。'],
+ ['事故から十日の人（41歳）。眠れず、音にびくっとする。',1,'まだ、自然に治っていく途中かもしれない。症状の強さと、暮らしへのさしつかえを見る。安全と眠りを支え、つぎに会う日を決める。とても強いときは、早めに専門の評価へ。'],
+ ['同居の人に、いまも殴られている人（29歳）。悪夢が毎晩。',1,'安全が、すべてに優先する。はなれる手だてと、相談先が先。'],
+ ['「今夜、死のうと思っています」と言う人（38歳）。五年前の災害の悪夢。',1,'命を守る治療が先。治療の途中で分かったときも、いったん止める。'],
+ ['「何かあったはずなのに、思い出せない。引き出してほしい」という人（26歳）。',2,'記憶をとりもどす道具として、使ってはいけない。覚えていて、話せる出来事があることが条件。'],
+ ['統合失調症で、薬で一年落ちついている人（45歳）。三年前の火事のことで、診察でPTSDと分かった。本人も、治療を望んでいる。',0,'病気が落ちついていれば、行われてきた。ただし、よく調べた研究はまだ少ない。主治医と相談しながら。'],
+ ['診断の基準に、ひとつだけ足りない人（52歳）。でも、事故から一年、外出ができない。',0,'基準を全部みたさなくても、はっきりした症状があって、暮らしにさしつかえていれば、適応になる。'],
+ ['毎晩、酒で眠る人（48歳）。朝は手がふるえる。二年前の事故の悪夢。',1,'朝のふるえは、酒が切れたときの<b>離脱症状</b>かもしれない。まず、離脱と体の安全をたしかめて、治療する。安全になったら、依存症の治療とならべて、PTSDの治療も考えられる。'],
+ ['「やらされるのは、いやです。まだ、できる気がしない」という人（33歳）。',1,'自分で決められることが、この治療の土台。「準備ができたら、また来てください」と言って、待つ。']
+];
+/* PFA ○1 */
+var PF=[
+ ['安全な所へいっしょに移り、水と毛布をわたす。',1,'まず<b>見る</b>。安全か、急いで助けが要る人はいないか。'],
+ ['「何があったのか、はじめから話してください」とすすめる。',0,'無理に話をさせてはいけない。話したい人の話を、聞く。'],
+ ['「いま、いちばん困っていることは、何ですか」',1,'<b>聞く</b>。出来事のくわしい話ではなく、いま要るものと、気がかりを。'],
+ ['「助かって、よかったじゃないですか」',0,'その人の感じ方を、かわりに決めない。'],
+ ['「それは、分かりません。調べてきます」',1,'知らないことは、知らないと言う。できない約束をしない。'],
+ ['その日のうちに全員を集めて、体験を語り合ってもらう。',0,'<b>心理的デブリーフィング</b>。世界保健機関は、これではなく心理的応急処置をすすめている。'],
+ ['家族に連絡がとれるように、電話をさがす。',1,'<b>つなぐ</b>。人と、情報と、助けに。'],
+ ['泣いている人を見たら、まず肩を抱く。',0,'ふれてよいか、確信がなければ、ふれない。そばにいる。'],
+ ['ことわった人に、「あとからでも、受けられます」と伝える。',1,'押しつけない。でも、道は残す。']
+];
+/* となりの治療 */
+var TR=['持続エクスポージャー療法（PE）','認知処理療法（CPT）','EMDR','STAIR と NST'];
+var TS=[
+ ['つらい記憶を話した録音を、毎日一度、家で聞いてくる。',0,'くり返しふれて、「思い出すこと」と「また被害にあうこと」を分けていく。'],
+ ['つらい場面を思いうかべながら、治療者の指を、目で左右に追う。',2,'眼球運動による脱感作と再処理法。記憶と、いまの感覚の両方に、同時に注意を向ける。'],
+ ['「私のせいだ」という考えを紙に書き、ほんとうにそうかを、問いで確かめていく。',1,'出来事のあとで固まった考え（<b>スタックポイント</b>）に取り組む。'],
+ ['幼いころから、家で傷つけられてきた人。まず、気持ちに名前をつけ、人とのつきあい方を練習する。',3,'前半の STAIR で、いまを生きる力をつける。'],
+ ['避けている場所を書き出し、苦痛の点数をつけて、低い順に並べる。',0,'現実エクスポージャーの、不安階層表。'],
+ ['左右の手を、かわるがわる軽くたたく方法を使うこともある。',2,'目の動きだけでなく、音や振動でもよいとされる。どうして効くのかは、まだはっきりしていない。'],
+ ['前半は、気持ちの整え方と、人づきあいの練習。後半で、記憶を語る。',3,'段をふむ治療。後半の NST で記憶を語り、その意味を整理する。前半を八回とした研究があり、回数は、組み立てによって変わる。'],
+ ['「だれも信じられない」「自分には力がない」。出来事のあとで変わった見方を、ひとつずつ調べる。',1,'一人でも、集団でも行われる。']
+];
+var ASK=[
+ ['PTSDを、長引かせることがあるのは？','思い出させるものを、避けつづけること',['事故のことを、人に話してしまうこと','事故の前から、気が弱かったこと','事故のあと、すぐに仕事へもどったこと'],'避けると、その場は楽。でも「もう危なくない」と知る機会がなくなる。もうひとつは、「世界は危ない」「自分は無力だ」という思いこみ。'],
+ ['不安なときの呼吸法で、教えるのは？','ふつうに吸って、とてもゆっくり吐く',['胸いっぱいに、大きく速く吸いこむ','できるだけ長く、息を止めつづける','紙の袋を口にあて、吐いた息を吸う'],'一回十分、一日三回。落ちついているときに練習しておく。'],
+ ['現実エクスポージャーで、はじめに選ぶ課題は？','苦痛が40から50くらいで、安全なもの',['苦痛が100の、いちばんつらいもの','苦痛が0の、もう平気なもの','苦痛は問わず、治療者が決めたもの'],'不安がとても強い人は、25から30でもよい。同じ課題を、何度もくり返す。'],
+ ['日本で、PTSDの薬を使うとき、第一に選ぶのは？','パロキセチンやセルトラリンなどのSSRI',['ジアゼパムなどのベンゾジアゼピン系薬','オランザピンなどの抗精神病薬','炭酸リチウムなどの気分安定薬'],'パロキセチンは、ふつうの錠剤。CR錠はPTSDに使えると認められていない。一剤を少量から。反応の目安は四〜六週（2013年の日本の指針）。おさまったあとも、ぶり返しやすさと副作用を見ながら、つづけるかどうかを、ときどき見直す。'],
+ ['ベンゾジアゼピン系薬を、長く使わないほうがよいのは？','中心の症状に効かず、依存しやすいから',['のむと、かならず悪夢がふえるから','トラウマの記憶を、消してしまうから','日本では、処方がゆるされていないから'],'すぐに不安は下がる。でも、侵入や回避には効かない。やむを得ず使うときも、必要な最小限に。'],
+ ['「夜道を歩いた私にも、すきがあったんです」。性被害にあった人に、返すことばは？','「あなたが悪いのではありません」',['「次からは、明るい道を通りましょう」','「なぜ、すぐに逃げなかったのですか」','「大したことがなくて、よかったです」'],'責めること、軽く見ることは、二つ目の傷になる（二次被害）。話せる範囲でよいと伝え、一人で聞ける場所を用意する。'],
+ ['ICD-11の「複雑性PTSD」で、ふつうのPTSDの症状に加わるのは？','気持ちをおさめにくく、人との関係がつづきにくい',['現実にはない声が、毎日はっきり聞こえる','気分が高ぶり、眠らずに動きまわる時期がある','手足の力が、急にぬけてたおれる'],'長くくり返された虐待などのあとに多い。PTSDの症状に、三つが加わる。気持ちをおさめにくい。自分を価値がないと思いつづける。人との関係が、つづきにくい。'],
+ ['けがで外来に来た人が、配偶者から暴力を受けていた。医師が、まずすることは？','安全をたしかめ、相談支援センターの使い方を伝える',['守秘義務があるので、だれにも知らせてはならない','配偶者を呼んで、二人いっしょに話を聞く','暴力の話は、心の治療がすんでからにする'],'<b>配偶者暴力防止法</b>。医師は、相談先の情報をわたすよう努める。センターや警察官に、通報することもできる。そのときは、本人の意思を尊重するよう努める。守秘義務は、通報のさまたげにならない。診察は、本人だけと。'],
+ ['つらい話を聞きつづけ、治療者が眠れなくなってきた。','仲間に相談し、定期的に話し合う場をもつ',['プロなので、だれにも言わずにがまんする','患者に、つらさを打ち明けて分かち合う','つらい話は、これから聞かないようにする'],'聞く側にも、反応は起こる。ベテランでも、一人では抱えない。']
+];
+
+(function(){
+'use strict';
+var L0=LD.map(function(x){return x[1]}),S=mkStore('kado-v1',{d:{},s:null,ok:[],log:[],wk:0}),NOTE='<p class="note">岸本さんたちは架空の人です。階段の点数と、その動きは、岸本さんの例として作った模式です。実際の課題は、安全なものを、本人と相談して選びます。この編だけで治療はできません。持続エクスポージャー療法は、正規の研修とスーパービジョンを受けて行います。<br>治療の流れは、金吉晴・小西聖子「PTSDの認知行動療法マニュアル（治療者用）」（厚生労働科学研究）、金・大滝「指導用マニュアルの作成に向けて」と STAIR の概要（同 2014・2015年度）、伊藤・堀越ほか「認知処理療法の実施可能性に関する研究」（同 2015年度）、薬と診察は日本トラウマティック・ストレス学会「PTSDの薬物療法ガイドライン」（2013）、EMDRは山内（2024, 大阪大学『生老病死の行動科学』28:11-18）、応急処置は世界保健機関「心理的応急処置フィールド・ガイド」（日本語版 2012）による。</p>';
+if(!S.s)S.s=L0.slice();
+function did(k){S.d[k]=1;S.save()}
+function bar(t){return '<div class="bar"><button class="sub" id="bk">やめる</button><span>'+(t||'')+'</span></div>'}
+function end(k,h,t){did(k);go('<h1>'+h+'</h1>'+t+'<div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home)}
+function nx(html,f){$('#e').innerHTML='<div class="fade"><p class="sec">'+html+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div></div>';on('#nx',f);$('#nx').scrollIntoView({block:'nearest'})}
+function fixed(box,op,done,two){
+  box.className='opts'+(two?' two':'');box.innerHTML=op.map(function(x){return '<button type="button"'+(x[1]?' data-ok="1"':'')+'>'+x[0]+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){$$('button',box).forEach(function(c){c.disabled=true;c.classList.add(c.dataset.ok?'good':c===b?'mine':'rest')});done(!!b.dataset.ok)}});
+}
+function lanes(n,k){return n.map(function(t,j){return [t,j===k?1:0]})}
+function four(x){return [[x[1],1]].concat(x[2].map(function(t){return [t,0]}))}
+function run(k,a,i,ok,draw,fin,mid,pre){pre=pre||0;
+  if(i>=a.length)return mid?mid(a.length,ok):end(k,(pre+a.length)+'のうち '+ok,fin);
+  var x=draw(a[i],i);go(bar((i+1)+' / '+a.length)+x.top+'<div id="o"></div><div id="e"></div>');on('#bk',home);
+  (x.fix?fixed:choices)($('#o'),x.op,function(g){x.after&&x.after(g);nx(x.r,function(){run(k,a,i+1,ok+(g?1:0),draw,fin,mid,pre)})},x.two);
+}
+/* 階段の絵 */
+function van(x,y,k){return '<g transform="translate('+x+' '+y+') scale('+k+')"><path d="M0 0h74l20 20v26H0z" fill="var(--accent)"/><path d="M72 6v16h16z" fill="var(--sky)"/><path d="M8 8h48v18H8z" fill="var(--panel)"/><path d="M14 10v16M20 12v14M25 10v16M32 13v13M38 10v16M44 12v14M50 10v16" stroke="var(--now)" stroke-width="3.4"/><circle cx="20" cy="47" r="9" fill="var(--ink)"/><circle cx="74" cy="47" r="9" fill="var(--ink)"/><circle cx="20" cy="47" r="3.5" fill="var(--panel)"/><circle cx="74" cy="47" r="3.5" fill="var(--panel)"/></g>'}
+function home(){
+  var s='<rect width="640" height="230" fill="var(--sky)"/>';G.forEach(function(g,i){var h=24+i*20;s+='<rect x="'+(24+i*62)+'" y="'+(230-h)+'" width="62" height="'+h+'" fill="'+(S.d[g[0]]?'var(--done)':'var(--step)')+'" stroke="var(--ink)" stroke-width="2"/>'});
+  s+='<rect x="458" y="66" width="190" height="170" fill="var(--step)" stroke="var(--ink)" stroke-width="2"/>'+van(506,12,1);
+  var n=G.filter(function(g){return S.d[g[0]]}).length;
+  go('<h1>あの交差点まで</h1><p class="lead">トラウマの治療。移動図書館の職員、岸本さんは、助手席で事故にあってから、車に乗れなくなりました。けがの場面は出てきません。</p><svg class="fig stp" viewBox="0 0 640 230" role="img" aria-label="七つの段の上に、移動図書館の車">'+s+'</svg><ul class="mn">'+G.map(function(g){return '<li><button data-g="'+g[0]+'"><b>'+g[1]+'</b><span>'+g[2]+'</span>'+(S.d[g[0]]?'<em>済</em>':'')+'</button></li>'}).join('')+'</ul>'+(n||S.wk?'<div class="next"><button class="sub" id="rs">はじめから</button></div>':'')+NOTE);
+  on('[data-g]',function(b){OPEN[b.dataset.g]()});on('#rs',function(){S.d={};S.s=L0.slice();S.ok=[];S.log=[];S.wk=0;S.save();home()});
+}
+/* 糸 */
+function web(cut,now){
+  var c=[180,120],s='';TH.forEach(function(t,i){var a=(i/TH.length*360-90)*Math.PI/180,x=c[0]+134*Math.cos(a),y=c[1]+92*Math.sin(a),k=cut[i];
+    if(k!==0)s+='<path d="M'+c[0]+' '+c[1]+'L'+x+' '+y+'" stroke="'+(k===1?'var(--now)':'var(--muted)')+'" stroke-width="'+(k===1?4:2)+'"/>';
+    s+='<circle cx="'+x+'" cy="'+y+'" r="'+(i===now?11:8)+'" fill="'+(k===0?'var(--ok)':k===1?'var(--now)':'var(--panel)')+'" stroke="var(--ink)" stroke-width="'+(i===now?3.5:2)+'"/><text x="'+x+'" y="'+(y>c[1]+20?y+25:y-15)+'" text-anchor="middle" font-size="12.5" fill="var(--ink)">'+t[3]+'</text>'});
+  return '<svg class="fig" style="max-width:460px;margin:10px auto 0" viewBox="0 0 360 252" role="img" aria-label="事故の記憶から、まわりのものへのびた糸">'+s+'<circle cx="180" cy="120" r="25" fill="var(--ink)"/><text x="180" y="125" text-anchor="middle" font-size="14" font-weight="700" fill="var(--paper)">事故</text></svg>';
+}
+function threads(){
+  var cut=TH.map(function(){return null});
+  run('ha',TH,0,0,function(x,i){return {top:'<div id="w">'+web(cut,i)+'</div><h2 class="ask">'+x[0]+'</h2>',op:lanes(['ほんとうに危ない','思い出すだけ'],x[1]?0:1),fix:1,two:1,r:x[2],after:function(){cut[i]=x[1];$('#w').innerHTML=web(cut,i)}}},'<div>'+web(TH.map(function(t){return t[1]}),-1)+'</div><p class="lead">事故のあとは、糸がのびすぎる。危なくないものまで事故につながり、世界じゅうが危なく見える。治療は、記憶を消すことではない。危なくない糸だけを、ほどいていく。</p>');
+}
+/* 階段 */
+var F;
+function face(v){return v>=70?'とてもつらい':v>=45?'つらい':v>=25?'少しつらい':'だいじょうぶ'}
+function ladder(){
+  if(S.ok.indexOf(LD.length-1)>=0){return end('ka','移動図書館が、着いた','<svg class="fig stp" viewBox="0 0 640 190" role="img" aria-label="団地の前に止まった移動図書館"><rect width="640" height="190" fill="var(--sky)"/><path d="M0 158H640V190H0z" fill="var(--muted)"/><path d="M40 60h150v98H40z" fill="var(--step)" stroke="var(--ink)" stroke-width="2"/><path d="M58 76h22v18H58zM98 76h22v18H98zM138 76h22v18h-22zM58 110h22v18H58zM98 110h22v18H98zM138 110h22v18h-22z" fill="var(--panel)"/>'+van(300,46,2)+'</svg><p class="lead">'+S.wk+'回の練習。あの交差点は、青信号で、ふつうに過ぎた。岸本さんは少し汗をかいて、返ってきた本を棚にもどしはじめた。</p><ul class="log">'+S.log.map(function(l){return '<li>'+l+'</li>'}).join('')+'</ul><div class="next"><button class="sub" id="ag">もう一度、下から</button></div>'),on('#ag',function(){S.s=L0.slice();S.ok=[];S.log=[];S.wk=0;S.save();ladder()})}
+  var all=LD.map(function(x,i){return {i:i,t:x[0],s:Math.round(S.s[i])}}).concat(BADT.map(function(b,j){return {b:j,t:b[0],s:55}})).sort(function(a,b){return a.s-b.s});
+  go(bar(S.wk?S.wk+'回 練習した':'')+'<h2 class="sec">今日は、どれをする？</h2><p class="small">左の数は苦痛の点数。0が落ちついているとき、100がこれまでで最もつらいとき。</p><div class="tk sec" style="margin-top:14px">'+all.map(function(x){return '<button '+(x.b!=null?'data-b="'+x.b+'"':'data-i="'+x.i+'"')+(S.ok.indexOf(x.i)>=0?' class="dn"':'')+'><i>'+x.s+'</i><span>'+x.t+'</span></button>'}).join('')+'</div>'+(S.log.length?'<ul class="log">'+S.log.slice(-4).reverse().map(function(l){return '<li>'+l+'</li>'}).join('')+'</ul>':''));
+  on('#bk',home);
+  on('[data-b]',function(b){var x=BADT[+b.dataset.b];go(bar()+'<h2 class="ask">「'+x[0]+'」は、しない</h2><p class="tx">'+x[1]+'</p><div class="next"><button class="btn" id="nx">選びなおす</button></div>');on('#bk',home);on('#nx',ladder)});
+  on('[data-i]',function(b){var i=+b.dataset.i;F={i:i,s0:S.s[i],h:[S.s[i]],d:0};S.wk++;if(F.s0>=62){F.big=1;F.h.push(Math.min(100,F.s0+15));return leave(1)}stay('「'+(F.s0>45?'……手に、汗をかいています」':'少し、どきどきします」'))});
+}
+function curve(){
+  var X=function(k){return 34+(F.big&&k===1?15:k*50)},Y=function(v){return 140-v*1.2},h=F.h,half=F.s0/2,s='<path d="M34 14V140H356" fill="none" stroke="var(--line)" stroke-width="1.5"/>';[0,50,100].forEach(function(v){s+='<text x="28" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+v+'</text>'});
+  for(var k=0;k<7;k+=2)s+='<text x="'+X(k)+'" y="156" text-anchor="middle" font-size="11" fill="var(--muted)">'+k*10+'分</text>';
+  s+='<path d="M34 '+Y(half)+'H356" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="5 5"/><text x="356" y="'+(Y(half)-5)+'" text-anchor="end" font-size="11.5" fill="var(--ok)">はじめの半分（目安）</text><polyline points="'+h.map(function(v,k){return X(k)+','+Y(v)}).join(' ')+'" fill="none" stroke="var(--now)" stroke-width="3.2" stroke-linejoin="round"/><circle cx="'+X(h.length-1)+'" cy="'+Y(h[h.length-1])+'" r="6" fill="var(--now)"/>';
+  return '<svg class="fig" viewBox="0 0 364 162" role="img" aria-label="苦痛の点数の移り変わり。いま'+Math.round(h[h.length-1])+'">'+s+'</svg>';
+}
+function stay(say){
+  var v=F.h[F.h.length-1],low=v<=F.s0/2,end_=F.h.length>=7;
+  go(bar((F.h.length-1)*10+'分たった')+'<h2 class="sec">'+LD[F.i][0]+'</h2><div class="lab"><div>'+curve()+'<p class="say" aria-live="polite">'+say+'</p></div><div class="go3">'+(end_?'':'<button class="'+(low?'sub':'btn')+'" id="st">'+(LD[F.i][3]||'十分、そこにいる')+'</button><button class="sub" id="ds">好きな歌を頭で流して、やりすごす</button>')+'<button class="'+(low||end_?'btn':'sub')+'" id="lv">'+(low?'今日は、ここまで':'もう帰る')+'</button></div></div>');
+  on('#bk',home);on('#lv',function(){leave(0)});
+  on('#st',function(){var k=F.h.length,n=k===1?v+6:v*.76;F.h.push(Math.max(4,n));n=F.h[k];stay(k===1?'「さっきより、つらいです。帰りたい」':n<=F.s0/2?'「あれ。さっきより、らくです。……まだ、ここにいるのに」':n<=F.s0*.7?'「どきどきは、しています。でも、何も起きないですね」':'「まだつらい。でも、息はできています」')});
+  on('#ds',function(){F.d++;F.h.push(Math.max(8,v-14));stay('点数は、すっと下がった。でも岸本さんは、まわりを見ていない。')});
+}
+function leave(big){
+  var v=F.h[F.h.length-1],i=F.i,nm=LD[i][2],good=v<=F.s0/2&&!F.d&&!big,mid=v<=F.s0/2&&F.d,t,o=S.s[i];
+  if(good){S.s[i]=Math.max(8,F.s0*.5);if(S.ok.indexOf(i)<0)S.ok.push(i);LD.forEach(function(_,k){if(k!==i&&S.ok.indexOf(k)<0)S.s[k]=Math.max(18,S.s[k]-(k>i?9:14))});t='「どんどんつらくなる、と思っていました。逃げなくても、下がるんですね」。何が起きると思っていたか、ほんとうは何が起きたかを、二人で振り返る。ほかの段も、少し低くなった。'}
+  else if(mid){S.s[i]=Math.max(12,F.s0*.92);t='帰り道で、岸本さんが言った。「今日は大丈夫だったけど、歌があったからだと思います」。目をそらすのも、小さな回避。次は、歌なしで。'}
+  else if(big){S.s[i]=Math.min(100,F.s0+2);t='三分で、岸本さんは引き返した。高すぎる段だった。失敗ではなく、段の選び方の問題。もっと低い段から。'}
+  else{S.s[i]=Math.min(100,F.s0+3);t='帰ると、すっと楽になった。だから、次も帰りたくなる。「いたら、どうなったか」は、分からないまま。'}
+  S.log.push(S.wk+'回目　'+nm+'　'+Math.round(o)+' → '+Math.round(v)+(good?'　下がるまで、いた':mid?'　歌でやりすごした':big?'　三分で帰った':'　途中で帰った'));S.save();
+  go(bar()+'<h2 class="sec">'+LD[i][0]+'</h2><div class="lab"><div>'+curve()+'</div><p class="tx">'+t+'</p></div><div class="next"><button class="btn" id="nx">つぎへ</button></div>');on('#bk',home);on('#nx',ladder);
+}
+/* 片足 */
+function feet(k){
+  var f=function(x,y,r){return '<g transform="translate('+x+' '+y+') rotate('+r+')"><ellipse cx="0" cy="-10" rx="11" ry="17" fill="var(--ink)"/><ellipse cx="1" cy="18" rx="8.5" ry="11" fill="var(--ink)"/></g>'},p=k<0?null:[[[236,82,6],[290,76,10]],[[96,80,-8],[258,80,8]],[[62,82,-10],[118,76,-6]]][k];
+  return '<svg class="fig" style="max-width:460px;margin:12px auto 0" viewBox="0 0 360 150" role="img" aria-label="'+['両足とも、いまの部屋','片足は過去、片足はいまの部屋','両足とも、過去','足は、どこにある？'][k<0?3:k]+'"><rect x="4" y="4" width="172" height="142" rx="10" fill="var(--soft)"/><rect x="184" y="4" width="172" height="142" rx="10" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/><text x="90" y="136" text-anchor="middle" font-size="14" fill="var(--muted)">あの日</text><text x="270" y="136" text-anchor="middle" font-size="14" fill="var(--muted)">いまの、この部屋</text>'+(p?f.apply(null,p[0])+f.apply(null,p[1]):'')+'</svg>';
+}
+function foot(){run('as2',FO,0,0,function(x){return {top:'<div id="w">'+feet(-1)+'</div><p class="tx">'+x[0]+'</p><h2 class="ask">治療者は、どうする？</h2>',op:lanes(FT,x[1]),fix:1,r:x[2],after:function(){$('#w').innerHTML=feet(x[1])}}},'',function(a,b){
+  run('as2',FQ,0,b,function(x){return {top:'<h2 class="ask">'+x[0]+'</h2>',op:four(x),r:x[3]}},'<div>'+feet(1)+'</div><p class="lead">片足だけ過去に入れ、もう片足はこの部屋に置いておく。あの出来事は危なかった。でも、記憶は、つらくても危なくない。</p>',null,a)})}
+function begin(){run('im',CA,0,0,function(x){return {top:'<p class="tx">'+x[0]+'</p><h2 class="ask">持続エクスポージャー療法は？</h2>',op:lanes(BG,x[1]),fix:1,r:x[2]}},'<p class="lead">順番は、命、安全、それから記憶。始めるかどうかを決めるのは、本人。</p>')}
+function first(){run('pf',shuffle(PF),0,0,function(x){return {top:'<p class="tx">'+x[0]+'</p><h2 class="ask">事故の日の夜。待合室で、これは？</h2>',op:lanes(['する','しない'],x[1]?0:1),fix:1,two:1,r:x[2]}},'<p class="lead">見る、聞く、つなぐ。専門家でなくてもできる。聞き出さないで、そばにいて、いま要るものを手わたす。</p>')}
+function next_(){run('to',shuffle(TS),0,0,function(x){return {top:'<p class="tx">'+x[0]+'</p><h2 class="ask">どの治療？</h2>',op:lanes(TR,x[1]),fix:1,r:x[2]}},'<p class="lead">入口はちがう。記憶に入る、考えに入る、体の感覚を足す、暮らしの力から始める。どれも、避けてきたものに、安全な所でもう一度ふれる。</p>')}
+function ask(){run('as',ASK,0,0,function(x){return {top:'<h2 class="ask">'+x[0]+'</h2>',op:four(x),r:x[3]}},'<p class="lead">話してもらう前に、安全をつくる。薬は、眠りと不安の土台を支える。</p>')}
+var OPEN={ha:threads,ka:ladder,as2:foot,im:begin,pf:first,to:next_,as:ask};
+home();
+})();
+</script>
+
+</body>
+</html>

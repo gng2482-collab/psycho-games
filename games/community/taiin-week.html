@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261225154350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=community">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="退院後の一週間" data-where="games/community/taiin-week.html" data-group="community"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/community/taiin-week.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='退院後の一週間',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>退院後の一週間</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.app{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+.sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.opts button:hover:not(:disabled){border-color:var(--accent)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .good{border-color:var(--ok);background:var(--ok-soft)}.opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.opts .rest{opacity:.62}.opts .r{display:block;font-weight:400;font-size:.94rem;margin-top:4px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+.men{border-top:1px solid var(--line);margin-top:22px}
+.men button{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:16px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:16px 2px}
+.men button:hover{background:var(--soft)}.men b{font-size:1.1rem}.men span{display:block;font-size:.92rem}
+.mini{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.mini i{height:17px;background:var(--soft);border-radius:2px}.mini i.f{background:var(--accent)}.mini i.o{background:var(--now)}.mini i.r{background:var(--ok)}
+@media(max-width:560px){.men button{grid-template-columns:minmax(0,1fr) 104px}}
+.want{margin-top:12px;display:grid;gap:4px}.want li{font-family:var(--fd);font-size:1.08rem;line-height:1.55}.want li::before{content:"「"}.want li::after{content:"」"}
+.week{display:grid;grid-template-columns:2em repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
+.week .h{text-align:center;font-size:.84rem;color:var(--muted)}.week .s{font-size:.84rem;color:var(--muted);align-self:center}
+.week button{min-height:58px;min-width:0;border:1px dashed var(--line);border-radius:4px;background:var(--panel);padding:2px;font-size:.78rem;font-weight:700;line-height:1.25;word-break:break-all;overflow:hidden}
+.week button:disabled{opacity:.35;cursor:default}
+.week button.can{border:2px solid var(--accent)}
+.week button.f{border-style:solid;border-color:transparent;background:var(--accent);color:var(--accent-ink)}.week button.o{border-style:solid;border-color:transparent;background:var(--now);color:var(--paper)}.week button.r{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
+@media(max-width:560px){.week{grid-template-columns:1.2em repeat(7,minmax(0,1fr));gap:3px}.week button{font-size:.66rem;min-height:54px;padding:0}}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+@media(max-width:560px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cards button{min-height:50px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;padding:6px 8px;line-height:1.4}
+.cards button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.info{min-height:7.6em;margin-top:12px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.info b{display:block}.info .small{display:block}
+.tired{margin-top:14px}.tired .g{height:12px;border-radius:6px;background:var(--soft);overflow:hidden;margin-top:4px}.tired .g i{display:block;height:100%;background:var(--accent);transition:width .25s}.tired .g i.over{background:var(--bad)}
+.ev{margin-top:16px;border-left:3px solid var(--line);padding-left:18px;display:grid;gap:18px}
+.ev li{position:relative}.ev li::before{content:"";position:absolute;left:-26px;top:.5em;width:13px;height:13px;border-radius:50%;background:var(--ok)}.ev li.ng::before{background:var(--bad)}
+.ev b{font-family:var(--fd);font-weight:400;font-size:1.05rem;display:block}.ev .tip{display:block;margin-top:4px;color:var(--bad);font-size:.92rem;font-weight:700}
+.net{margin-top:14px}.net svg{display:block;width:100%;height:auto;max-width:640px;margin:0 auto}
+.done .week button:disabled{opacity:1}.done .week button:not(.f):not(.o):not(.r){opacity:.4}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}.two .week button{min-height:34px;font-size:0;pointer-events:none}
+@media(max-width:620px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="app" id="app"></main>
+<script>
+/* 新作の共通部品：保存・並べ替え・選択肢。各アプリの app.js より先に読み込む */
+function mkStore(key,def){var d;try{d=Object.assign(def,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){d=def}d.save=function(){try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};return d}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+/* 選択肢。opts は [文, 正しいか, 選んだあとに出る説明]。データでは正解を先頭に書き、ここで並べ替える */
+function choices(box,opts,done,two){
+  var o=shuffle(opts.map(function(x){return{t:x[0],ok:!!x[1],r:x[2]||''}}));
+  box.className='opts'+(two?' two':'');
+  box.innerHTML=o.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(x.ok?' data-ok="1"':'')+'>'+esc(x.t)+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){
+    var me=+b.dataset.i;
+    $$('button',box).forEach(function(c,i){var x=o[i];c.disabled=true;c.classList.add(x.ok?'good':i===me?'mine':'rest');if(x.r)c.insertAdjacentHTML('beforeend','<span class="r">'+esc(x.r)+'</span>')});
+    done(o[me].ok,o[me].t);
+  }});
+}
+function go(html,cls){var r=$('#app');r.innerHTML=html;r.className='app '+(cls||'');scrollTo(0,0);var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
+
+/* 1週間の表に札を置く。days=月〜日、枠=朝・昼・夜。人物はすべて架空。
+   札：[名前, 迎える人, 使う制度, 枠(d=朝+昼, a=朝か昼, n=夜, x=どこでも), 疲れ, 人に会うか, 説明] */
+var DAYS=['月','火','水','木','金','土','日'],SLOT=['朝','昼','夜'];
+var CARDS={
+ dc:{n:'デイケア',s:'デイケア',w:'作業療法士・看護師・心理師など',sys:'医療保険',fit:'d',load:3,meet:1,t:'朝から昼すぎまで（標準6時間）。話す、作る、体を動かす。休んだ日の連絡も、前もって決めておける。',wk:1},
+ sc:{n:'ショートケア',s:'ショート',w:'作業療法士・看護師など',sys:'医療保険',fit:'a',load:1,meet:1,t:'半日だけの通い（標準3時間）。体力が戻る前の入口に。',wk:1},
+ hk:{n:'訪問看護',s:'訪問看護',w:'看護師・作業療法士など',sys:'医療保険',fit:'a',load:0,meet:1,t:'主治医の指示書で、家に来る。残った薬、冷蔵庫、眠りを一緒に見る。退院から3か月は週5日まで、そのあとは週3日までが基本。',wk:1},
+ b:{n:'就労継続支援B型',s:'B型',w:'職業指導員・生活支援員',sys:'障害福祉',fit:'a',load:2,meet:1,t:'雇用契約を結ばずに、自分のペースで働いて工賃を得る。初めての人は、50歳以上などを除き、先に就労選択支援で働き方を整理する。',wk:1},
+ ik:{n:'就労移行支援',s:'就労移行',w:'就労支援員',sys:'障害福祉',fit:'a',load:2,meet:1,t:'会社で働くための練習と職場さがし。原則2年まで。',wk:1},
+ gr:{n:'外来',s:'外来',w:'医師・精神保健福祉士',sys:'医療保険',fit:'a',load:1,meet:1,t:'診察。困りごとは精神保健福祉士にも話せる。',wk:1},
+ pe:{n:'当事者の集まり',s:'集まり',w:'ピアサポーター・仲間',sys:'地域の活動',fit:'a',load:1,meet:1,t:'同じ経験のある人と話す。「先輩」に会える。'},
+ su:{n:'好きなこと',s:'好きなこと',w:'自分',sys:'―',fit:'x',load:0,meet:0,t:''},
+ ya:{n:'休む',s:'休む',w:'自分',sys:'―',fit:'x',load:-1,meet:0,t:'何も入れないと決めた時間。空いているのとは違う。'}
+};
+/* rule: f(x) が真のとき text を出す。x は board の集計（app.js の sum を参照）。good=うまくいった話 */
+var MEN=[
+ {id:'ao',name:'青木さん',age:'52歳',line:'統合失調症。14年の入院のあと、グループホームへ。',like:'釣り堀',likeT:'釣り堀に行く。入院前の、いちばんの楽しみ。',
+  want:['朝は、ゆっくりしたい','釣り堀に、また行きたい','薬は、たぶん飲めます'],
+  phases:[
+   {t:'退院した週',cap:5,hk:5,cards:['sc','dc','hk','b','gr','pe','su','ya'],hint:'グループホームでは、夕食と掃除の手伝い、夜の見守りがある。',
+    ev:[
+     {when:'3日目',f:function(x){return x.load>5},g:0,t:'木曜の朝、起きられない。「入院中より忙しいです」。金曜から全部休んでしまった。',tip:'疲れの合計が大きい。まず半日から。'},
+     {when:'3日目',f:function(x){return x.load<=5&&x.load>=1},g:1,t:'「半分くらい寝てました。でも、来週も行きます」。疲れても、次の日に戻れている。'},
+     {when:'2週目',f:function(x){return !x.has.hk},g:0,t:'世話人が、机の引き出しに薬の袋を見つけた。11日分あった。本人は「言いそびれました」。',tip:'飲み忘れを誰に言うかが、決まっていなかった。外来、訪問看護、世話人で、役割を分けておく。'},
+     {when:'2週目',f:function(x){return x.has.hk},g:1,t:'看護師と一緒に薬を数えると、夜の分だけ3つ残っていた。夕食のあとに置き場を変えた。'},
+     {when:'3週目',f:function(x){return x.gap>=4},g:0,t:'誰とも約束のない日が続き、昼まで寝て、夜は眠れなくなった。病棟に「戻りたい」と電話が来た。',tip:'人に会わない日が4日以上続いている。'},
+     {when:'3週目',f:function(x){return x.gap<4},g:1,t:'「今日は誰に会う日だっけ」。朝、壁の表を見るのが習慣になった。'},
+     {when:'1か月',f:function(x){return x.has.su},g:1,t:'釣り堀で小さな鯉を釣った。写真を看護師に見せながら、「来月も行けるように、金を残します」。'},
+     {when:'1か月',f:function(x){return !x.has.su},g:0,t:'「予定はあるんですけどね。何のために退院したんだったかな」。',tip:'本人のしたいことが、1つも入っていない。'}]},
+   {t:'半年後',cap:9,hk:3,cards:['sc','dc','hk','b','gr','pe','su','ya'],hint:'昼まで起きていられるようになった。「少し、かせいでみたい」。',
+    ev:[
+     {when:'1か月',f:function(x){return x.has.b},g:1,t:'封筒折りの作業。初めての工賃で、釣り堀の回数券を買った。'},
+     {when:'1か月',f:function(x){return !x.has.b},g:0,t:'「働くの、だめって言われたのかと思って」。口に出さないまま、集まりにも来なくなった。',tip:'本人が言った「かせいでみたい」が、表のどこにもない。'},
+     {when:'2か月',f:function(x){return x.load>9},g:0,t:'作業所の帰りにバス停で座りこんだ。声が増えていた。3日休んで、回数を減らした。',tip:'新しいことを足した分、どこかを引く。'},
+     {when:'2か月',f:function(x){return x.load<=9&&x.has.b},g:1,t:'疲れた週は、自分から作業所に「1回休みます」と電話できた。'},
+     {when:'3か月',f:function(x){return !x.has.hk},g:0,t:'薬が合わず、手がふるえて作業がしにくい。誰にも言わず、自分で半分に減らしていた。',tip:'ふるえや飲みにくさを、誰に言うかが決まっていなかった。元気になった時期こそ、相談先を残しておく。'},
+     {when:'3か月',f:function(x){return x.has.hk},g:1,t:'「手がふるえて、封筒がうまく折れない」。訪問した看護師から医師に伝わり、薬を見直した。'},
+     {when:'1年',f:function(x){return x.has.pe},g:1,t:'集まりで、これから退院する人に話をした。「最初は半日でいいですよ」。'},
+     {when:'1年',f:function(x){return !x.has.pe},g:1,t:'グループホームで一人暮らしの話が出た。「同じことをした人に、話を聞いてみたい」。'}]}]},
+ {id:'ha',name:'原さん',age:'24歳',line:'初めての精神病エピソード。3か月の入院のあと、両親の家へ。',like:'ギター',likeT:'ギターを弾く。友だちとは、入院から連絡していない。',
+  want:['早く働いて、家を出たい','病院の人ばかりの所は、いやだ','親には心配をかけたくない'],
+  phases:[
+   {t:'退院した週',cap:5,hk:5,cards:['sc','dc','hk','ik','gr','pe','su','ya'],hint:'両親は昼は仕事。原さんは昼、家に一人。',
+    ev:[
+     {when:'1週目',f:function(x){return x.load>5},g:0,t:'月曜から飛ばした。木曜の夜、眠れなくなり、金曜は布団から出られない。「やっぱり自分はだめだ」。',tip:'回復の途中は、頭が疲れやすい。早く始めるより、続く量から。'},
+     {when:'1週目',f:function(x){return x.load<=5},g:1,t:'「ひまです」と言いながら、夜は眠れている。予定を詰めないことが、いまは助けになる。日中も眠くて困るなら、外来で薬のことを話す。'},
+     {when:'2週目',f:function(x){return x.n.ya>=1||x.n.su>=1},g:1,t:'母が「一日中ごろごろして」と言いかけて、表を見た。「あ、今日は休む日か」。'},
+     {when:'2週目',f:function(x){return !(x.n.ya>=1||x.n.su>=1)},g:0,t:'何もない日に、母と言い合いになった。母には、休みと「なまけ」の区別がつかなかった。',tip:'休む時間も、札にして置くと家族に伝わる。'},
+     {when:'1か月',f:function(x){return x.talk<=1},g:0,t:'一日中スマホを見ている。「外で笑っている人が、自分のことを言っている気がする」。言えたのは3週間後だった。',tip:'「前みたいに気になる」と思ったら、次の予定を待たずに誰へ言うか。前もって、本人と決めておく。'},
+     {when:'1か月',f:function(x){return x.talk>=2},g:1,t:'「外の笑い声が、前みたいに気になる」。退院の日に決めた相手に、その週のうちに言えて、早めに診察になった。'}]},
+   {t:'半年後',cap:9,hk:3,cards:['sc','dc','hk','ik','b','gr','pe','su','ya'],hint:'眠りは整った。「そろそろ、ちゃんと働きたい」。目標は会社で働くこと。',
+    ev:[
+     {when:'1か月',f:function(x){return x.has.ik},g:1,t:'就労支援員と、履歴書の空白をどう書くか考えた。病気のことを伝えるかどうかも、応募の前に一緒に考えられると知って、少し楽になった。'},
+     {when:'1か月',f:function(x){return !x.has.ik&&x.has.b},g:0,t:'作業には慣れた。でも、「会社で働く話は、いつするんですか」。',tip:'目標は会社で働くこと。就労移行支援がその練習の場になる。'},
+     {when:'1か月',f:function(x){return !x.has.ik&&!x.has.b},g:0,t:'相談しないまま、夜勤の仕事に応募していた。眠りがくずれ、2週間で辞めた。',tip:'「働きたい」に応える場所が、表にない。'},
+     {when:'2か月',f:function(x){return x.load>9},g:0,t:'通う日を増やしすぎて、薬を飲み忘れた。集中が切れ、面接の日をまちがえた。',tip:'新しいことを足した分、休む日も足す。'},
+     {when:'2か月',f:function(x){return x.load<=9},g:1,t:'予定を詰めすぎずに、通えている。「休む時間があるほうが、続くんですね」。'},
+     {when:'4か月',f:function(x){return x.has.su},g:1,t:'ギターの動画を見た高校の友だちから、連絡が来た。'},
+     {when:'4か月',f:function(x){return !x.has.su},g:0,t:'「働くことと病院のことしか、話すことがないんです」。',tip:'友だちにつながる時間が、入っていない。'},
+     {when:'1年',f:function(x){return x.has.ik},g:1,t:'週20時間の事務の仕事。就職のあとも半年は、就労移行支援の事業所が相談にのる。その先も支えが要れば、市町村に就労定着支援を申しこめる。'},
+     {when:'1年',f:function(x){return !x.has.ik},g:1,t:'相談支援専門員が、就労移行支援の見学に誘った。ここからでも遅くない。'}]}]}
+];
+/* だれに電話する？ [場面, 答え, ほか, 説明] */
+var CALLS=[
+ ['工賃と障害年金で暮らせるか、計算したい','精神保健福祉士',['作業療法士','薬剤師','管理栄養士'],'お金と制度の相談は精神保健福祉士。病院にも地域にもいる。'],
+ ['サービスを組み合わせた計画を作り直したい','相談支援専門員',['看護師','医師','公認心理師'],'障害福祉の「サービス等利用計画」を作る。介護保険のケアマネジャーにあたる人。'],
+ ['料理の手順でつまずく。どこを工夫すればいい？','作業療法士',['薬剤師','精神保健福祉士','ピアサポーター'],'動作と手順を分けて見て、やり方や道具を変える。'],
+ ['「また入院するのが怖い」。同じ経験の人と話したい','ピアサポーター',['相談支援専門員','管理栄養士','薬剤師'],'自分の経験を生かして支える人。'],
+ ['記憶や集中のくせを調べて、仕事に生かしたい','公認心理師',['管理栄養士','ヘルパー','薬剤師'],'検査と面接で、得意と苦手を整理する。'],
+ ['統合失調症の息子と、家族が毎晩けんかになる。病気のことを知りたい','家族への心理教育',['就労移行支援','傷病手当金','障害支援区分'],'家族が病気と接し方を学び、家族の困りごとも話せる場。統合失調症では、再発を減らすことが知られている。'],
+ ['夜中の2時、声が強くなって眠れない。救急車を呼ぶほどではないが、今夜の受診を相談したい','精神科救急の電話窓口',['就労支援員','管理栄養士','年金事務所'],'都道府県ごとに窓口がある。受付の時間と番号を、退院の前に渡しておく。救急車が要るときは119番、事件や事故で警察が要るときは110番。'],
+ ['まだ入院中。アパートを一緒に探してほしい','地域移行支援',['就労定着支援','訪問看護','デイケア'],'入院しているうちから、外出や部屋さがしに付きそう障害福祉のサービス。']
+];
+
+(function(){
+'use strict';
+var S=mkStore('taiin-week-v1',{b:{}});
+/* 前の版の表に、いまは無い札があれば外す */
+Object.keys(S.b).forEach(function(k){Object.keys(S.b[k]).forEach(function(c){var v=S.b[k][c];if(v!=='-'&&!CARDS[v])delete S.b[k][c]})});
+var NOTE='<p class="note">登場する人はすべて架空です。「疲れ」の数は、この画面の中だけの目安です。使えるサービスと回数は、本人の希望・計画・市町村の決定で変わります。この表では、通う所を1日に1つにしています。就労移行支援とB型は同じ日に使えず、デイケアと就労の支援を同じ日に使えるかは市町村への確認が要ります。制度は2026年12月時点。<br>参考：厚生労働省「介護給付費等に係る支給決定事務等について」（令和8年7月）、「訪問看護療養費の実施上の留意事項」（令和8年）、「地方公共団体による精神障害者の退院後支援に関するガイドライン」。</p>';
+function key(m,p){return m.id+p}
+function cls(k){return k==='su'?'o':k==='ya'?'r':'f'}
+function cname(m,k){return k==='su'?m.like:CARDS[k].s}
+function sum(b){
+  var x={load:0,meet:0,talk:0,has:{},n:{},gap:0},day=[0,0,0,0,0,0,0],tk=[0,0,0,0,0,0,0];
+  Object.keys(CARDS).forEach(function(k){x.n[k]=0});
+  for(var d=0;d<7;d++)for(var s=0;s<3;s++){var k=b[d+'-'+s];if(!k||k==='-')continue;var c=CARDS[k];x.load+=c.load;x.n[k]++;x.has[k]=1;if(c.meet){day[d]=1;x.meet++;if(k!=='pe')tk[d]=1}}
+  x.load=Math.max(0,x.load);x.talk=tk.filter(Boolean).length; /* 職員に会う日の数 */
+  /* 週はくり返すので、2週つなげて人に会わない日の続きを数える */
+  var r=0,all=day.concat(day);all.forEach(function(v){r=v?0:r+1;x.gap=Math.max(x.gap,Math.min(7,r))});
+  return x;
+}
+function mini(b){var h='';for(var s=0;s<3;s++)for(var d=0;d<7;d++){var k=b&&b[d+'-'+s];h+='<i class="'+(k?(k==='-'?'f':cls(k)):'')+'"></i>'}return '<span class="mini" aria-hidden="true">'+h+'</span>'}
+function grid(m,b,sel,still,mx){
+  var h='<span></span>'+DAYS.map(function(d){return '<span class="h">'+d+'</span>'}).join('');
+  for(var s=0;s<3;s++){h+='<span class="s">'+SLOT[s]+'</span>';for(var d=0;d<7;d++){var k=b[d+'-'+s],real=k==='-'?b[d+'-0']:k;
+    h+='<button type="button" data-c="'+d+'-'+s+'" aria-label="'+DAYS[d]+'曜の'+SLOT[s]+(real?'、'+(real==='su'?m.like:CARDS[real].n):'、空き')+'" class="'+(real?cls(real):sel&&fits(sel,d,s,b,mx)?'can':'')+'"'+(still?' disabled':'')+'>'+(real?(k==='-'?'〃':cname(m,real)):'')+'</button>'}}
+  return '<div class="week">'+h+'</div>';
+}
+/* 通う所（デイケア・ショートケア・B型・就労移行）は1日に1つ。訪問看護は1日1回、週の上限は時期で変わる */
+var GO={dc:1,sc:1,b:1,ik:1};
+function fits(k,d,s,b,mx){var c=CARDS[k],on=[0,1,2].map(function(t){return b[d+'-'+t]});if(GO[k]&&on.some(function(q){return GO[q]}))return false;if(k==='hk'&&(on.indexOf('hk')>=0||Object.keys(b).filter(function(q){return b[q]==='hk'}).length>=mx))return false;if(c.wk&&d>4)return false;if(c.fit==='x')return !b[d+'-'+s];if(s===2)return false;if(c.fit==='d')return !b[d+'-0']&&!b[d+'-1'];return !b[d+'-'+s]}
+function home(){
+  go('<h1>退院後の一週間</h1><p class="lead">退院は、終わりではなく始まり。通う所、来てくれる人、休む時間を1週間の表に置くと、そのあとの1年が動き出す。</p><div class="men">'+MEN.map(function(m){return '<button type="button" data-m="'+m.id+'"><span><b>'+m.name+'　'+m.age+'</b><span>'+m.line+'</span></span>'+mini(S.b[key(m,1)]||S.b[key(m,0)])+'</button>'}).join('')+'</div><div class="next"><button class="sub" id="cl">困ったとき、だれに頼む？</button></div>'+NOTE);
+  on('[data-m]',function(b){plan(MEN.filter(function(m){return m.id===b.dataset.m})[0],0)});on('#cl',function(){calls(shuffle(CALLS),0,0)});
+}
+function plan(m,p,keep){
+  var ph=m.phases[p],b=keep||(p&&S.b[key(m,p-1)]?Object.assign({},S.b[key(m,p-1)]):{}),sel=ph.cards[0];
+  go('<div class="bar"><button class="sub" id="bk">もどる</button><span>'+m.name+'　'+ph.t+'</span></div><h2 class="ask">'+m.name+'の、'+ph.t+'</h2><p>'+(p?'':m.line)+ph.hint+'</p><ul class="want">'+(p?[]:m.want).map(function(w){return '<li>'+w+'</li>'}).join('')+'</ul><div id="g"></div><div class="tired"><span class="small">1週間の疲れ</span><div class="g"><i id="ti"></i></div></div><div class="cards">'+ph.cards.map(function(k){return '<button type="button" data-k="'+k+'" aria-pressed="false">'+(k==='su'?m.like:CARDS[k].n)+'</button>'}).join('')+'</div><div class="info" id="inf" aria-live="polite"></div><div class="next"><button class="btn" id="run">この一週間で暮らす</button><button class="sub" id="clr">表を空にする</button></div>');
+  function draw(){
+    $('#g').innerHTML=grid(m,b,sel,0,ph.hk);var x=sum(b),i=$('#ti');i.style.width=Math.min(100,x.load/(ph.cap*1.5)*100)+'%';i.className=x.load>ph.cap?'over':'';
+    $$('.cards button').forEach(function(c){c.setAttribute('aria-pressed',String(c.dataset.k===sel))});
+    var c=CARDS[sel];$('#inf').innerHTML='<b>'+(sel==='su'?m.like:c.n)+'</b>'+(sel==='su'?m.likeT:c.t)+(c.sys==='―'?'':'<span class="small">'+c.w+'　／　'+c.sys+'</span>');
+    $('#run').disabled=!Object.keys(b).length;
+    on('.week button',function(q){var a=q.dataset.c.split('-'),d=+a[0],s=+a[1],k=b[d+'-'+s];
+      if(k){if(k==='-'||k==='dc'){delete b[d+'-0'];delete b[d+'-1']}else delete b[d+'-'+s]}
+      else if(fits(sel,d,s,b,ph.hk)){if(sel==='dc'){b[d+'-0']='dc';b[d+'-1']='-'}else b[d+'-'+s]=sel}
+      else return;
+      draw()});
+  }
+  on('.cards button',function(c){sel=c.dataset.k;draw()});on('#bk',home);on('#clr',function(){b={};draw()});
+  on('#run',function(){S.b[key(m,p)]=b;S.save();result(m,p,b)});draw();
+}
+function result(m,p,b){
+  var ph=m.phases[p],x=sum(b),ev=ph.ev.filter(function(e){return e.f(x)}),bad=ev.filter(function(e){return !e.g}).length;
+  go('<div class="bar"><button class="sub" id="bk">一覧へ</button><span>'+m.name+'</span></div><h2 class="ask">'+ph.t+'からの暮らし</h2><div class="done">'+grid(m,b,null,true)+'</div><ul class="ev">'+ev.map(function(e){return '<li class="'+(e.g?'':'ng')+'"><b>'+e.when+'</b>'+e.t+(e.tip?'<span class="tip">'+e.tip+'</span>':'')+'</li>'}).join('')+'</ul><section class="sec"><h2>この一週間に関わる人</h2>'+net(m,b,p)+'</section><div class="next">'+(p<m.phases.length-1?'<button class="btn" id="nx">半年後の表をつくる</button>':'<button class="btn" id="cp">2つの一週間を並べる</button>')+(bad?'<button class="sub" id="re">表を直してみる</button>':'')+'</div>');
+  on('#bk',home);on('#re',function(){plan(m,p,Object.assign({},b))});on('#nx',function(){plan(m,p+1)});on('#cp',function(){compare(m)});
+}
+/* 関わる人の図：本人を中心に、医療・福祉・地域を分けて置く */
+function net(m,b,p){
+  var ks=Object.keys(sum(b).has).filter(function(k){return k!=='su'&&k!=='ya'}),g=[['医療','医療保険'],['福祉','障害福祉'],['地域','地域の活動']],W=innerWidth<560?340:640,cx=W/2;
+  var rows=g.map(function(q){return [q[0],ks.filter(function(k){return CARDS[k].sys===q[1]}).map(function(k){return [CARDS[k].n,CARDS[k].w]})]});
+  if(m.id==='ao')rows[1][1].push(['グループホーム','世話人・生活支援員']);else rows[2][1].push(['家','両親']);
+  rows[1][1].push(['計画をまとめる','相談支援専門員']);if(!sum(b).has.gr)rows[0][1].push(['外来（毎週とは限らない）','医師・精神保健福祉士']);
+  var y=34,s='';rows.forEach(function(r){if(!r[1].length)return;s+='<text x="0" y="'+(y+18)+'" font-size="15" font-weight="700" fill="var(--accent)">'+r[0]+'</text>';r[1].forEach(function(t){s+='<line x1="46" x2="60" y1="'+(y+13)+'" y2="'+(y+13)+'" stroke="var(--accent)" stroke-width="2"/><text x="68" y="'+(y+12)+'" font-size="14" font-weight="700" fill="var(--ink)">'+t[0]+'</text><text x="68" y="'+(y+29)+'" font-size="12.5" fill="var(--muted)">'+t[1]+'</text>';y+=42});y+=10});
+  return '<div class="net"><svg viewBox="0 0 '+W+' '+(y+4)+'" role="img" aria-label="関わる人の一覧図"><text x="0" y="16" font-size="15" font-weight="700" fill="var(--now)">'+m.name+'</text><line x1="46" x2="46" y1="24" y2="'+(y-10)+'" stroke="var(--line)" stroke-width="2"/>'+s+'</svg></div>';
+}
+function compare(m){
+  var a=S.b[key(m,0)]||{},b=S.b[key(m,1)]||{};
+  go('<div class="bar"><button class="sub" id="bk">一覧へ</button><span>'+m.name+'</span></div><h2 class="ask">変わったのは、病気だけではない</h2><div class="two done"><div><b>'+m.phases[0].t+'</b>'+grid(m,a,null,true)+'</div><div><b>'+m.phases[1].t+'</b>'+grid(m,b,null,true)+'</div></div><p class="small"><span style="color:var(--accent)">■</span> 通う・来てもらう　<span style="color:var(--now)">■</span> '+m.like+'　<span style="color:var(--ok)">■</span> 休む</p><p class="sec">最初は少なく、続いたら足す。足したら、どこかを引く。医療の札は減ってよいが、薬と変化に気づく人は一度に全部はずさない。本人の「したいこと」は、最初の週から入れておく。</p><div class="next"><button class="btn" id="ot">もう一人の一週間へ</button><button class="sub" id="cl">困ったとき、だれに頼む？</button></div>'+NOTE);
+  on('#bk',home);on('#ot',function(){plan(MEN[(MEN.indexOf(m)+1)%MEN.length],0)});on('#cl',function(){calls(shuffle(CALLS),0,0)});
+}
+function calls(a,i,ok){
+  if(i>=a.length){go('<h1>'+a.length+'問中 '+ok+'問</h1><p class="lead">全部を覚えなくても、病院なら精神保健福祉士、地域なら相談支援専門員に「だれに頼めばいいですか」と聞けば、つながる。</p><div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home);return}
+  var x=a[i];go('<div class="bar"><button class="sub" id="bk">やめる</button><span>'+(i+1)+' / '+a.length+'</span></div><h2 class="ask">'+x[0]+'</h2><div id="o"></div><div id="e"></div>');on('#bk',home);
+  choices($('#o'),[[x[1],1]].concat(x[2].map(function(y){return [y,0]})),function(g){$('#e').innerHTML='<p class="sec">'+x[3]+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div>';on('#nx',function(){calls(a,i+1,ok+(g?1:0))});$('#nx').scrollIntoView({block:'nearest'})},true);
+}
+home();
+})();
+</script>
+
+</body>
+</html>

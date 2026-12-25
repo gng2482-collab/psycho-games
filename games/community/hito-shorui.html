@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261225154350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=community">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="同じひと、ちがう書類" data-where="games/community/hito-shorui.html" data-group="community"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/community/hito-shorui.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='同じひと、ちがう書類',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>同じひと、ちがう書類</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.app{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+.sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.opts button:hover:not(:disabled){border-color:var(--accent)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .good{border-color:var(--ok);background:var(--ok-soft)}.opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.opts .rest{opacity:.62}.opts .r{display:block;font-weight:400;font-size:.94rem;margin-top:4px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+.fold{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:620px){.fold{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fold button{position:relative;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:3px;min-height:112px;padding:14px 12px 10px;font-weight:700;line-height:1.5;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.fold button:hover{border-color:var(--accent)}
+.fold .k{font-weight:400;font-size:.8rem;color:var(--muted);line-height:1.5}
+.seal{display:inline-grid;place-items:center;width:46px;height:46px;border:2px solid var(--now);border-radius:50%;color:var(--now);font-family:var(--fd);font-size:.86rem;line-height:1;transform:rotate(-9deg)}
+.fold .seal{position:absolute;right:8px;bottom:8px;background:var(--panel)}
+.who{margin-top:26px;display:grid;gap:4px}.who .say{font-family:var(--fd);font-size:1.15rem;line-height:1.6}
+.paper{margin-top:16px;border:1px solid var(--line);background:var(--panel);padding:16px 16px 18px;border-radius:3px}
+.paper h2{border-bottom:2px solid var(--ink);padding-bottom:8px}
+.row{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.row dt{color:var(--muted);font-size:.86rem;line-height:1.9}.row dd{margin:0;font-weight:700}
+dl{margin:0}
+.slips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.slips{grid-template-columns:minmax(0,1fr)}}
+.slips button{text-align:left;min-height:56px;padding:10px 12px;border:1px solid var(--line);border-radius:3px;background:var(--panel);line-height:1.6}
+.slips button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);box-shadow:inset 5px 0 0 var(--accent)}
+.slips button:disabled{cursor:default;color:var(--ink)}
+.slips button.yes{border-color:var(--ok);background:var(--ok-soft);box-shadow:inset 5px 0 0 var(--ok)}
+.slips button.no{background:var(--panel);border-color:var(--bad);box-shadow:inset 5px 0 0 var(--bad)}
+.slips .r{display:block;font-size:.88rem;margin-top:3px;color:var(--ink)}.slips .miss{opacity:.72}
+.count{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
+.btn:disabled{opacity:.4;cursor:default}
+.got{margin-top:18px;display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;align-items:start}
+.got .seal{animation:stamp .4s cubic-bezier(.2,1.6,.4,1)}@keyframes stamp{from{opacity:0;transform:rotate(-9deg) scale(2)}}
+.memo{margin-top:16px;border-top:1px solid var(--line)}.memo li{padding:7px 0;border-bottom:1px solid var(--line);font-size:.94rem}
+.when{margin-top:12px}.when input{width:100%;height:44px;accent-color:var(--accent)}
+.when .m{font-family:var(--fd);font-size:1.5rem}
+.when li{display:grid;grid-template-columns:8.4em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);opacity:.34}
+.when li.on{opacity:1}.when li b{line-height:1.6}.when li span{font-size:.92rem}
+.tbl{overflow-x:auto;margin-top:14px}.tbl table{border-collapse:collapse;font-size:.88rem;width:100%}@media(max-width:560px){.tbl table{font-size:.78rem}}
+.tbl th{font-weight:700;padding:8px 4px;border-bottom:2px solid var(--ink);vertical-align:bottom;line-height:1.35}.tbl th:first-child,.tbl td:first-child{text-align:left;width:40%;padding-right:10px}
+.tbl td{border-bottom:1px solid var(--line);padding:8px 4px;text-align:center;line-height:1.5}.tbl .d{color:var(--ok);font-size:1.1rem}.tbl .h{color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.got .seal{animation:none}}
+</style>
+<main class="app" id="app"></main>
+<script>
+/* 新作の共通部品：保存・並べ替え・選択肢。各アプリの app.js より先に読み込む */
+function mkStore(key,def){var d;try{d=Object.assign(def,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){d=def}d.save=function(){try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};return d}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+/* 選択肢。opts は [文, 正しいか, 選んだあとに出る説明]。データでは正解を先頭に書き、ここで並べ替える */
+function choices(box,opts,done,two){
+  var o=shuffle(opts.map(function(x){return{t:x[0],ok:!!x[1],r:x[2]||''}}));
+  box.className='opts'+(two?' two':'');
+  box.innerHTML=o.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(x.ok?' data-ok="1"':'')+'>'+esc(x.t)+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){
+    var me=+b.dataset.i;
+    $$('button',box).forEach(function(c,i){var x=o[i];c.disabled=true;c.classList.add(x.ok?'good':i===me?'mine':'rest');if(x.r)c.insertAdjacentHTML('beforeend','<span class="r">'+esc(x.r)+'</span>')});
+    done(o[me].ok,o[me].t);
+  }});
+}
+function go(html,cls){var r=$('#app');r.innerHTML=html;r.className='app '+(cls||'');scrollTo(0,0);var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
+
+/* 事実は1人ぶんを共有し、書類ごとに「効く事実」が変わる。人物はすべて架空。
+   根拠：日本年金機構「障害年金の診断書（精神の障害用）記載要領」、厚生労働省「自立支援医療」資料・「主治医意見書記入の手引き」・「障害支援区分に係る研修資料〈医師意見書編〉」 */
+var PEOPLE={
+ mi:{name:'三浦さん',age:'29歳',line:'統合失調症。母と二人暮らし。初診は3年前。',say:'「ふつうに暮らせてます。母がいるので。」',facts:{
+  tsuin:'2週間に1回、休まず通院している',
+  gohan:'食事は三食とも母が作る。母が留守の週、電話で手順を聞いた日は用意して食べ、ほかの日は菓子パンだけ',
+  furo:'母が声をかけると風呂に入る。声がないと10日入らない',
+  kane:'小遣いは3日ごとに母が渡す。まとめて渡すと1日で使った',
+  kusuri:'薬は母がカレンダーに入れる。母の留守中、4日分残っていた',
+  yoru:'去年の秋、薬が抜けて声が強まり、夜に外を歩き回った',
+  sagyo:'週2回、午前だけ作業所へ。午後は疲れて寝ている',
+  oto:'大勢の話し声の中では、手が止まる。静かな席なら続く',
+  shogi:'将棋が好きで、夜にスマホで指している'}},
+ is:{name:'石井さん',age:'58歳',line:'アルツハイマー型認知症。夫と二人暮らし。診断から1年。',say:'「わたしは困ってません。夫が大げさなんです。」',facts:{
+  mo:'50代半ばから、同じことを何度もきく。画像と検査で診断がついた',
+  nabe:'火をつけたまま忘れ、この3か月で鍋を2つ焦がした',
+  michi:'買い物の帰りに道に迷い、夫が週1回ほど迎えに行く',
+  fuku:'服の前後をまちがえる。夫が並べて渡すと着られる',
+  okoru:'夕方になると「家に帰る」と言い、夫が30分ほど一緒に歩く。週に4回ほど',
+  asi:'足腰は丈夫で、階段も一人でのぼる',
+  hana:'庭の花の名前は、よく覚えている'}}
+};
+/* pick=効く事実（3つ）。why は全部の事実に付ける。line は [書き方, 正しいか, 説明] */
+var DOCS=[
+ {id:'jiritsu',p:'mi',name:'自立支援医療（精神通院）の診断書',short:'自立支援医療',mark:'通院',
+  reader:'都道府県・指定都市',decide:'通院の医療費の負担を下げるか',
+  others:['年金の額をいくらにするか','どのくらい介護が必要か'],
+  lens:'これからも通院を続ける必要があるか',
+  pick:['tsuin','kusuri','yoru'],
+  why:{tsuin:'続けて通っていることが、そのまま土台になる。',kusuri:'薬が抜けやすい。通院で支える理由になる。',yoru:'薬が切れると悪くなった。続ける必要を示す。',gohan:'暮らしの力の話。年金や区分で効く。',furo:'暮らしの力の話。',kane:'暮らしの力の話。',sagyo:'働き方の話。',oto:'職場への配慮の話。',shogi:'大事な一面だが、この書類は聞いていない。'},
+  ask:'いまは落ち着いている三浦さん。どう書く？',
+  line:[['症状は軽くなったが、服薬が途切れると再燃しやすく、通院の継続が必要',1,'落ち着いていても、続ける必要があれば対象になり得る。'],
+        ['現在は症状が落ち着いているため、今後の治療は不要と考えられる',0,'落ち着いているのは、続けているから。事実とも合わない。'],
+        ['日常生活のすべてに、常に他人の介助が必要な状態である',0,'実際より重く書いている。この書類が聞いている所でもない。']],
+  got:'受給者証にある病院・薬局・訪問看護の自己負担が、原則1割に。所得などに応じて月の上限もつく。',
+  memo:['入院の費用には使えない','有効期間は原則1年。毎年更新する','使えるのは、指定を受けていて、受給者証に書かれた所だけ']},
+ {id:'techo',p:'mi',name:'精神障害者保健福祉手帳の診断書',short:'手帳',mark:'手帳',
+  reader:'都道府県・指定都市',decide:'1級から3級のどれに当たるか',
+  others:['通院の費用を1割にするか','作業所で週に何日働けるか'],
+  lens:'病気のために、暮らしや社会参加にどれだけ制限があるか',
+  pick:['gohan','kane','oto'],
+  why:{gohan:'助けがないと食事がくずれる。生活の制限。',kane:'お金のやりくりに助けがいる。生活の制限。',oto:'人の中で手が止まる。社会参加の制限。',tsuin:'続けて通えているのは母の支えもある。制限の中身ではない。',furo:'これも生活の制限。選んでもよい。',kusuri:'これも生活の制限。選んでもよい。',yoru:'経過として書く。いまの制限そのものとは分ける。',sagyo:'続けられる時間も、社会参加の手がかり。選んでもよい。',shogi:'できることも書いてよい。等級を決める中心ではない。'},
+  also:['furo','kusuri','sagyo'],
+  ask:'手帳の診断書を書けるのは、いつから？',
+  line:[['精神疾患の初診日から6か月たってから',1,'三浦さんは初診から3年。いつでも書ける。'],
+        ['精神疾患の初診日から1年6か月たってから',0,'それは障害年金の「障害認定日」の原則。'],
+        ['診断がついたその日から、すぐに書ける',0,'すぐ申請できるのは自立支援医療のほう。']],
+  got:'税の控除、交通や携帯電話の割引。障害者雇用で働く道も開く。割引の中身は地域と会社で違う。',
+  memo:['有効期限は2年','精神の障害で年金を受けていれば、年金証書などで申請する方法もある','条件がそろえば、手帳用の診断書1部で自立支援医療も同時に申請できる']},
+ {id:'nenkin',p:'mi',name:'障害年金の診断書（精神の障害用）',short:'障害年金',mark:'年金',
+  reader:'日本年金機構',decide:'障害の状態が何級に当たるか',
+  others:['ヘルパーを週に何回使えるか','会社がどんな配慮をするか'],
+  lens:'支援がない一人暮らしだったら、どこまでできるか',
+  pick:['gohan','furo','kane'],
+  also:['kusuri'],
+  why:{gohan:'「適切な食事」の欄。母がいない週の姿が手がかり。',furo:'「身辺の清潔保持」の欄。',kane:'「金銭管理と買い物」の欄。',kusuri:'「通院と服薬」の欄。選んでもよい。',tsuin:'母の支えがあって通えている。「できる」とだけ書くと軽く見える。',yoru:'1年ほどの変動として書く。7つの場面の判定では中心にならない。',sagyo:'就労の欄に、日数・支援の中身とあわせて書く。',oto:'就労の欄や「対人関係」で補う。',shogi:'一人の楽しみができていても、暮らしの力とは別。'},
+  ask:'母が作るごはんを、毎日食べている三浦さん。「適切な食事」の欄は？',
+  line:[['自発的にはできないが、助言や指導があればできる',1,'支援がない一人暮らしを想定し、用意も含めて見る。手順を聞いた日は、自分で用意して食べられた。'],
+        ['できる。毎日三食を、残さずに食べている',0,'母の支えがある暮らしを見ている。力を高く見積もってしまう。'],
+        ['助言や指導をしても、まったくできない',0,'手順を聞けば用意できる。重く書くのも事実と違う。']],
+  got:'2か月に1回、年金が振り込まれる。暮らしの土台になり、作業所を休んだ月もあわてずにすむ。',
+  memo:['確かめるのは、初診日とその時の加入、保険料の納付、障害の程度。20歳前の未加入の時期に初診日があれば、納付は問われない','障害の状態は、原則として初診日から1年6か月の時点で見る','3級があるのは、初診日に厚生年金だった人']},
+ {id:'kubun',p:'mi',name:'医師意見書（障害支援区分）',short:'障害支援区分',mark:'区分',
+  reader:'市町村の審査会',decide:'どのくらい支援が必要か（区分1〜6）',
+  others:['通院の費用を1割にするか','税金の控除を受けられるか'],
+  lens:'どんな場面で、どんな支援がどのくらい必要か',
+  pick:['gohan','furo','kusuri'],
+  also:['kane'],
+  why:{gohan:'食事は、生活障害評価の項目。',furo:'保清は、生活障害評価の項目。',kusuri:'服薬管理は、生活障害評価の項目。',kane:'金銭管理も項目にある。選んでもよい。',tsuin:'できていること。支援の度合いを示す所ではない。',yoru:'「サービスを使うときに気をつけること」に書くと役に立つ。',sagyo:'日中の様子として参考になる。中心ではない。',oto:'「気をつけること」に書くと役に立つ。',shogi:'楽しみは、相談支援専門員の計画で生きる。'},
+  ask:'審査会には、医療職でない委員もいる。どう書く？',
+  line:[['風呂は、声かけがあれば入れる。声かけがないと10日ほど入らない',1,'ふだんの言葉で、場面と支援の量が分かる。'],
+        ['陰性症状により意欲発動性が低下し、保清に障害を認める',0,'言葉が難しく、どのくらい手伝えばよいかも分からない。'],
+        ['入浴はできる。身体機能に問題はない',0,'声かけという支援が抜け落ちている。']],
+  got:'市町村が家事の支援を使えると決め、ヘルパーが週2回来る。一緒に台所に立ち、母が休める日ができた。',
+  memo:['作業所（就労継続支援）に通うだけなら、区分の認定は原則いらない','使うサービスは、本人の希望と計画をもとに市町村が決める','介護保険とは別の制度']},
+ {id:'houkan',p:'mi',name:'精神科訪問看護指示書',short:'訪問看護指示書',mark:'訪看',
+  reader:'訪問看護ステーション',decide:'家で何を見て、何を手伝うか',
+  others:['障害の等級をどうするか','医療費の上限をいくらにするか'],
+  lens:'家で見てほしいことと、連絡してほしい変化',
+  pick:['kusuri','yoru','gohan'],
+  also:['furo'],
+  why:{kusuri:'残った薬は、家でしか見えない。',yoru:'悪くなる前ぶれ。どうなったら連絡するかを決めておける。',gohan:'冷蔵庫と体重を見てもらえる。',furo:'家での様子が分かる。選んでもよい。',tsuin:'病院で分かること。',kane:'使い道は、まず相談支援や家族と話す。',sagyo:'知っていると訪ねる時間を選べる。見てほしいことの中心ではない。',oto:'作業所に伝えると生きる。',shogi:'話の糸口になる。訪問が続くきっかけにも。'},
+  ask:'「変わりなければ様子見で」とだけ書きそうになった。どう直す？',
+  line:[['残薬が3日分を超えるか、夜の外出が始まったら連絡してください',1,'見る所と、連絡する線がはっきりした。'],
+        ['ふだんと違うことが何かあったら、すぐに連絡してください',0,'「何か」が人によって違う。小さな前ぶれが届かない。'],
+        ['薬を必ず飲むように、訪問のたびにきびしく指導してください',0,'責められると、残った薬を隠すことがある。']],
+  got:'毎週水曜、看護師が来る。11月、残薬が4日分になった日に電話が入り、早めの受診で入院せずにすんだ。',
+  memo:['精神科の医師が書く。有効期間は最長6か月','急に悪くなり、一時的に回数を増やす必要があるときは、特別指示書。14日まで','三浦さん本人の同意と希望が先']},
+ {id:'shigoto',p:'mi',name:'就労のための主治医の意見書',short:'就労の意見書',mark:'就労',
+  reader:'ハローワークなど',decide:'どんな条件なら働けるか',
+  others:['年金を何級にするか','介護が必要かどうか'],
+  lens:'働ける時間と、続けるための工夫',
+  pick:['sagyo','oto','tsuin'],
+  why:{sagyo:'いま続いている時間が、始める時間の目安になる。',oto:'必要な配慮が具体的に分かる。',tsuin:'通院の時間を確保してもらう。',gohan:'仕事を紹介するための書類。働く条件にかかわることを書く。',furo:'本人が知られたくないことかもしれない。',kane:'働く条件とは関係がない。',kusuri:'伝えるかどうかは、本人と相談する。',yoru:'去年の細かい経過まで書かない。前ぶれと対応は、本人と相談して。',shogi:'集中できる作業の手がかりにはなる。'},
+  ask:'本人は「すぐ週5日で働きたい」。どう書く？',
+  line:[['週10時間ほどから始めて延ばす。静かな席が望ましい',1,'いまの事実から始める。働きたい気持ちも止めていない。'],
+        ['症状は安定しており、週5日のフルタイムが可能',0,'いまは週2回の午前。続かずに自信をなくすことがある。'],
+        ['統合失調症で治療を続けているため、就労は困難',0,'病名だけでは決まらない。条件を書くのがこの書類。']],
+  got:'スーパーの品出しを、週3日・朝の4時間から。耳せんを使ってよいことになった。',
+  memo:['何を職場に伝えるかは、本人と決める','精神の手帳を持つ人は、週10時間以上20時間未満の契約でも、雇用率に0.5人と数えられる','ジョブコーチや障害者就業・生活支援センターも相談先']},
+ {id:'kaigo',p:'is',name:'主治医意見書（介護保険）',short:'介護保険の意見書',mark:'介護',
+  reader:'市町村の介護認定審査会',decide:'要支援・要介護のどれに当たるか',
+  others:['通院の費用を1割にするか','障害年金を何級にするか'],
+  lens:'介護に、どんな手間がどのくらいかかっているか',
+  pick:['nabe','michi','okoru'],
+  also:['fuku','mo'],
+  why:{nabe:'目が離せない理由。回数まで書くと伝わる。',michi:'週1回の迎え。手間の量が分かる。',okoru:'週4回、30分ずつの付き添い。手間の量が分かる。',fuku:'並べて渡す手間。選んでもよい。',mo:'石井さんは65歳未満。初老期の認知症と分かる診断の根拠が、別の欄で必要になる。',asi:'歩けるからこそ迷う。足腰の欄には書く。',hana:'かかわりの糸口になる。手間の話ではない。'},
+  ask:'石井さんは58歳。会社員の夫の健康保険に入っている。介護保険は使える？',
+  line:[['初老期の認知症は特定疾病なので、申請できる',1,'40歳から64歳で医療保険に入っている人は、特定疾病が原因で介護や支援が要るときに使える。'],
+        ['65歳になるまでは、どんな病気でも使えない',0,'40歳から64歳でも、特定疾病なら使える。'],
+        ['診断がついていれば、年齢に関係なく使える',0,'40歳未満は介護保険の対象にならない。']],
+  got:'週3回のデイサービスへ。花の世話を任され、夫は昼に眠れる日ができた。',
+  memo:['「足腰は丈夫」だけでは、手間が軽く見える','夫の話を聞かないと、夕方のことは分からない','暮らしへの影響が大きければ、障害年金も。初診日の時の加入を確かめる']}
+];
+/* 困りごと → 使うもの。[困りごと, 答え, まちがい3つ, 説明] */
+var TROUBLE=[
+ ['薬代と通院代が、毎月重い','自立支援医療',['障害支援区分','介護保険','障害年金'],'通院の費用に直接効く。'],
+ ['仕事以外の病気で会社を休んで2か月。給料が出ない','傷病手当金',['障害年金','自立支援医療','介護保険'],'勤め先の健康保険から出る。続けて3日休んだあとの4日目から、通算1年6か月まで。'],
+ ['入院費が高くて払えない','高額療養費',['自立支援医療','手帳','障害支援区分'],'自立支援医療（精神通院）は、入院には使えない。'],
+ ['初めての受診から2年。助けの要る暮らしが続き、傷病手当金も終わった','障害年金',['傷病手当金','手帳','訪問看護'],'初診日から1年6か月が過ぎている。初診日と加入、納付、障害の程度を確かめる。'],
+ ['一人暮らしで、料理と掃除を手伝ってほしい（35歳）','障害支援区分',['介護保険','訪問看護','手帳'],'障害福祉の家事援助を使う入口になる。'],
+ ['火の消し忘れが増えた（72歳・認知症）','介護保険',['障害支援区分','手帳','傷病手当金'],'65歳以上は、原因の病気を問わず申請できる。'],
+ ['退院後、薬を飲めているか心配','訪問看護',['介護保険','手帳','傷病手当金'],'家で一緒に確かめられる。精神科の医師が指示書を書く。'],
+ ['バスの運賃を安くしたい','手帳',['障害年金','自立支援医療','障害支援区分'],'割引の有無は、地域とバス会社で違う。'],
+ ['障害者雇用の枠で働きたい','手帳',['障害支援区分','自立支援医療','障害年金'],'雇用率に数えるのは、精神障害では手帳を持つ人。'],
+ ['アルツハイマー型認知症の55歳、会社の健康保険に加入。昼は見守りのある所に通いたい','介護保険',['傷病手当金','自立支援医療','訪問看護'],'初老期の認知症は特定疾病。医療保険に入っている人なら、40歳から申請できる。']
+];
+/* 初診からの月。[月, 書類, 説明] */
+var WHEN=[[0,'自立支援医療','通院を続ける必要があれば、初診のあとすぐ'],[0,'訪問看護','必要になったとき、いつでも'],[6,'手帳','初診から6か月で申請できる'],[18,'障害年金','原則、初診から1年6か月で障害の状態を見る']];
+
+(function(){
+'use strict';
+var S=mkStore('shorui-hito-v1',{done:{}});
+var NOTE='<p class="note">登場する人はすべて架空です。制度は2026年12月時点。金額・割引・様式は自治体で違うので、実際に書くときは窓口の記入要領を見てください。<br>参考：日本年金機構「障害年金の診断書（精神の障害用）記載要領」、厚生労働省「自立支援医療（精神通院医療）」「主治医意見書記入の手引き」「障害支援区分に係る研修資料〈医師意見書編〉」、協会けんぽ「傷病手当金」。</p>';
+function seal(d){return '<span class="seal">'+d.mark+'</span>'}
+function home(){
+  var card=function(d){return '<button type="button" data-d="'+d.id+'"><span>'+d.short+'</span>'+(S.done[d.id]?seal(d):'<span class="k">'+d.reader+'へ</span>')+'</button>'};
+  var who=function(p){var x=PEOPLE[p];return '<div class="who"><h2>'+x.name+'　'+x.age+'</h2><p>'+x.line+'</p><p class="say">'+x.say+'</p></div><div class="fold">'+DOCS.filter(function(d){return d.p===p}).map(card).join('')+'</div>'};
+  go('<h1>同じひと、<br>ちがう書類</h1><p class="lead">書類が変わると、見る所が変わる。一人の暮らしの中から、その書類に効く事実を3つ選ぶ。</p>'+who('mi')+who('is')+
+   '<section class="sec"><h2>初診から何か月で、何が使える？</h2><div class="when"><label><span class="m" id="mm"></span><input type="range" id="mon" min="0" max="24" value="0" aria-label="初診からの月数"></label><ul id="wl"></ul></div></section>'+
+   '<div class="next"><button class="btn" id="tr">困りごとから選ぶ</button><button class="sub" id="tb">事実の行き先を見る</button></div>'+NOTE);
+  on('[data-d]',function(b){doc(b.dataset.d)});on('#tr',function(){trouble(shuffle(TROUBLE),0,0)});on('#tb',table);
+  var r=$('#mon'),f=function(){var m=+r.value;$('#mm').textContent=m===0?'初診の日':m<12?m+'か月':Math.floor(m/12)+'年'+(m%12?m%12+'か月':'');$('#wl').innerHTML=WHEN.map(function(w){return '<li class="'+(m>=w[0]?'on':'')+'"><b>'+w[1]+'</b><span>'+w[2]+'</span></li>'}).join('')};r.oninput=f;f();
+}
+function doc(id){
+  var d=DOCS.filter(function(x){return x.id===id})[0],p=PEOPLE[d.p],sel=[];
+  go('<div class="bar"><button class="sub" id="bk">もどる</button><span>'+p.name+'　'+p.age+'</span></div><div class="paper"><h2>'+d.name+'</h2><dl><div class="row"><dt>読む人</dt><dd>'+d.reader+'</dd></div><div class="row"><dt>何の判断に</dt><dd id="dec">？</dd></div><div class="row"><dt>見る所</dt><dd id="len">？</dd></div></dl></div><div id="q"><p class="ask">この書類は、何を判断するために使う？</p><div id="o"></div></div><div id="b"></div>');
+  on('#bk',home);
+  choices($('#o'),[[d.decide,1]].concat(d.others.map(function(x){return [x,0]})),function(){
+    $('#dec').textContent=d.decide;$('#len').textContent=d.lens;slips()});
+  function slips(){
+    $('#b').innerHTML='<div class="fade"><p class="ask">'+p.name+'の暮らしから、効く事実を3つ</p><div class="slips">'+shuffle(Object.keys(p.facts)).map(function(k){return '<button type="button" aria-pressed="false" data-k="'+k+'"'+(d.pick.indexOf(k)>=0?' data-ok="1"':'')+'>'+p.facts[k]+'</button>'}).join('')+'</div><div class="count"><span id="n">あと3つ</span><button class="btn" id="dec2" disabled>これで書く</button></div></div><div id="c"></div>';
+    on('.slips button',function(b){var k=b.dataset.k,i=sel.indexOf(k);if(i>=0)sel.splice(i,1);else if(sel.length<3)sel.push(k);else return;b.setAttribute('aria-pressed',String(i<0));$('#n').textContent=sel.length<3?'あと'+(3-sel.length)+'つ':'';$('#dec2').disabled=sel.length!==3});
+    on('#dec2',function(){
+      $$('.slips button').forEach(function(b){var k=b.dataset.k,good=d.pick.indexOf(k)>=0||(d.also||[]).indexOf(k)>=0,mine=sel.indexOf(k)>=0;b.disabled=true;b.className=mine?(good?'yes':'no'):d.pick.indexOf(k)>=0?'yes':'miss';b.insertAdjacentHTML('beforeend','<span class="r">'+(mine&&good?'○ ':mine?'× ':'')+d.why[k]+'</span>')});
+      $('.count').remove();write()});
+  }
+  function write(){
+    $('#c').innerHTML='<div class="fade"><p class="ask">'+d.ask+'</p><div id="o2"></div></div><div id="e"></div>';
+    choices($('#o2'),d.line,function(){
+      S.done[d.id]=1;S.save();var i=DOCS.indexOf(d),nx=DOCS[i+1];
+      $('#e').innerHTML='<div class="fade"><div class="got">'+seal(d)+'<p><b>届いたあとの暮らし</b><br>'+d.got+'</p></div><ul class="memo">'+d.memo.map(function(m){return '<li>'+m+'</li>'}).join('')+'</ul><div class="next">'+(nx?'<button class="btn" id="nx">つぎの書類へ</button>':'<button class="btn" id="nt">事実の行き先を見る</button>')+'<button class="sub" id="hm">一覧へ</button></div></div>';
+      on('#nx',function(){doc(nx.id)});on('#nt',table);on('#hm',home)});
+  }
+}
+function table(){
+  var t=function(p){var ds=DOCS.filter(function(d){return d.p===p}),f=PEOPLE[p].facts;return '<h2 class="sec">'+PEOPLE[p].name+'</h2><div class="tbl" tabindex="0"><table><thead><tr><th>暮らしの事実</th>'+ds.map(function(d){return '<th>'+d.mark+'</th>'}).join('')+'</tr></thead><tbody>'+Object.keys(f).map(function(k){return '<tr><td>'+f[k]+'</td>'+ds.map(function(d){return '<td>'+(d.pick.indexOf(k)>=0?'<span class="d" aria-label="中心">●</span>':(d.also||[]).indexOf(k)>=0?'<span class="h" aria-label="書いてもよい">○</span>':'')+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'};
+  go('<div class="bar"><button class="sub" id="bk">もどる</button></div><h1>事実の行き先</h1><p class="lead">● その書類の中心　○ 書いてもよい</p>'+t('mi')+t('is')+'<p class="sec">三浦さんの「ふつうに暮らせてます」だけでは、どの書類も書けない。「家では、誰が何をしていますか」が、書類の最初の問いになる。</p>'+NOTE);on('#bk',home);
+}
+function trouble(a,i,ok){
+  if(i>=a.length){go('<h1>'+a.length+'問中 '+ok+'問</h1><p class="lead">まちがえた困りごとは、窓口の名前と一緒に覚える。通院費・手帳・区分・介護は市町村、年金は年金事務所か市区町村、傷病手当金は勤め先の健康保険。</p><div class="next"><button class="btn" id="ag">もう一度</button><button class="sub" id="hm">一覧へ</button></div>');on('#ag',function(){trouble(shuffle(TROUBLE),0,0)});on('#hm',home);return}
+  var x=a[i];go('<div class="bar"><button class="sub" id="bk">やめる</button><span>'+(i+1)+' / '+a.length+'</span></div><h2 class="ask">「'+x[0]+'」</h2><div id="o"></div><div id="e"></div>');on('#bk',home);
+  choices($('#o'),[[x[1],1]].concat(x[2].map(function(y){return [y,0]})),function(g){$('#e').innerHTML='<p class="sec">'+x[3]+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div>';on('#nx',function(){trouble(a,i+1,ok+(g?1:0))});$('#nx').scrollIntoView({block:'nearest'})},true);
+}
+home();
+})();
+</script>
+
+</body>
+</html>

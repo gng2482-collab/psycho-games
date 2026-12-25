@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261225154350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=psychotherapy">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="波の高い日" data-where="games/psychotherapy/namitakai.html" data-group="psychotherapy"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/psychotherapy/namitakai.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='波の高い日',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>波の高い日</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.app{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+.sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.opts button:hover:not(:disabled){border-color:var(--accent)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .good{border-color:var(--ok);background:var(--ok-soft)}.opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.opts .rest{opacity:.62}.opts .r{display:block;font-weight:400;font-size:.94rem;margin-top:4px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+.fig{display:block;width:100%;height:auto}.hero{border-radius:10px;margin-top:18px}
+.mn{margin-top:18px;border-top:1px solid var(--line)}.mn li{border-bottom:1px solid var(--line)}.mn button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;min-height:62px;padding:12px 4px;border:0;background:none;text-align:left}.mn b{font-family:var(--fd);font-weight:400;font-size:1.15rem;line-height:1.5}.mn span{grid-column:1;font-size:.88rem;color:var(--muted)}.mn em{grid-column:2;grid-row:1;font-style:normal;color:var(--ok);font-size:.86rem;align-self:center}
+.tx{font-size:1.04rem;line-height:1.9;margin-top:14px}.tx+.opts{margin-top:18px}
+.say{font-size:1.06rem;line-height:1.9;margin-top:4px}
+.hs{max-width:620px;margin:10px auto 0}
+.kn{display:grid;gap:10px;margin-top:14px}.kn>div{display:grid;grid-template-columns:minmax(0,1fr) 48px 5.2em 48px;gap:8px;align-items:center}.kn button{min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:1.3rem;line-height:1}.kn i{font-style:normal;display:flex;gap:3px}.kn i b{flex:1;height:16px;border:1px solid var(--ink);border-radius:2px}.kn i b.f{background:var(--ink)}
+.kk{margin-top:14px;border-top:1px solid var(--line)}.kk li{border-bottom:1px solid var(--line);padding:11px 2px;line-height:1.75}.kk b{font-family:var(--fd);font-weight:400;font-size:1.08rem;display:block}.kk span{display:block}
+.pk{display:grid;gap:7px;margin-top:14px;grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:620px){.pk{grid-template-columns:minmax(0,1fr)}}.pk button{min-height:48px;padding:9px 12px;border:1px solid var(--line);border-radius:7px;background:none;text-align:left;line-height:1.5}.pk button[aria-pressed=true]{border:2px solid var(--ink);background:var(--panel);font-weight:700}
+.ch{margin-top:12px;display:grid;gap:8px}.ch p{justify-self:end;max-width:88%;background:var(--ok-soft);border-radius:12px 12px 2px 12px;padding:9px 13px;line-height:1.65}.ch .o{justify-self:start;background:var(--panel);border:1px solid var(--line);border-radius:12px 12px 12px 2px}
+</style>
+<main class="app" id="app"></main>
+<script>
+/* 新作の共通部品：保存・並べ替え・選択肢。各アプリの app.js より先に読み込む */
+function mkStore(key,def){var d;try{d=Object.assign(def,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){d=def}d.save=function(){try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};return d}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+/* 選択肢。opts は [文, 正しいか, 選んだあとに出る説明]。データでは正解を先頭に書き、ここで並べ替える */
+function choices(box,opts,done,two){
+  var o=shuffle(opts.map(function(x){return{t:x[0],ok:!!x[1],r:x[2]||''}}));
+  box.className='opts'+(two?' two':'');
+  box.innerHTML=o.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(x.ok?' data-ok="1"':'')+'>'+esc(x.t)+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){
+    var me=+b.dataset.i;
+    $$('button',box).forEach(function(c,i){var x=o[i];c.disabled=true;c.classList.add(x.ok?'good':i===me?'mine':'rest');if(x.r)c.insertAdjacentHTML('beforeend','<span class="r">'+esc(x.r)+'</span>')});
+    done(o[me].ok,o[me].t);
+  }});
+}
+function go(html,cls){var r=$('#app');r.innerHTML=html;r.className='app '+(cls||'');scrollTo(0,0);var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
+
+/* 波の高い日：ボーダーラインパーソナリティ症と弁証法的行動療法（DBT）。選択肢は正解が先頭 */
+var G=[
+['wv','波の形','三つのつまみで、澪さんの一日をなぞる'],
+['kn','三十一通の、鎖','あの夜を、輪に分けてほどく'],
+['cr','今夜を渡る','波は消せない。悪くせずに、朝まで'],
+['wm','ふたつの心','感情の心、理性の心、その重なり'],
+['sk','四つの引き出し','どんな時に、どの道具か'],
+['op','反対に、動く','気持ちが事実に合っている時、いない時'],
+['va','シーソー','「分かります」と「変えましょう」のつりあい'],
+['dm','日曜の休み','頼みごとを、四つの部品で組み立てる'],
+['dx','ほかの波','似た揺れと、どこがちがうか'],
+['as','問い','八つ']];
+/* 鎖：[場面, 輪の種類, わけ] */
+var KNN=['弱っていた訳','きっかけ','つながり','したこと','あとに来たもの'];
+var KN=[
+['前の晩は、三時間しか眠れなかった。',0,'眠り、食事、体調。これが減っていると、同じ言葉でも高い波になる。鎖は、前の日から始まっている。'],
+['忙しくて、昼を抜いた。',0,'ふたつめ。責めるためでなく、次に手を打てる所を増やすために書く。'],
+['18時2分。航さんから「今日は疲れたから、また」。',1,'きっかけは、一行。いつ、どこで、何が。録画のように書く。'],
+['胸がつまる。「きらわれた」。',2,'体の感じと、考え。「きらわれた」は起きたことではなく、浮かんだ言葉。ここを分けて書けると、輪がひとつ見える。'],
+['「なんで？」と打った。まだ送っていない。すぐ送りたい。',2,'送りたくなる力。「二十分で三十一通」へつながる輪で、まだ戻れる場所。'],
+['二十分で、三十一通、送った。',3,'ほどきたい一点。「暴れた」「重かった」ではなく、数と時間で。'],
+['航さんが電話をくれて、あやまった。すっと、楽になった。',4,'これが、次の三十一通につながるかもしれない。すぐに楽になったことは、またくり返しやすくなる。澪さんがずるいからではなく、だれでもそう学ぶ。'],
+['翌朝、仕事に行けなかった。航さんから、二日、返事がない。',4,'遅れて来る代金。すぐの「楽」と、あとの「苦」。並べて、はじめて見くらべられる。']];
+/* 今夜：[名, すぐの下がり, 翌朝の重さ, ひとこと] */
+var CR=[
+['冷たい水で、顔を洗う',2,0,'体のほうから下げる。心臓の病気、脈を遅くする薬、寒さのアレルギー、摂食症がある人は、先に主治医へ。'],
+['航さんに、つながるまで電話',1,3,'つながれば、すっと下がる。だから、次の夜もかける。'],
+['短く、体を動かす',2,0,'高ぶった体に、行き先をつくる。体調に合う場所と強さで。持病のある人は、先に主治医へ。'],
+['酒を飲む',0,3,'まぎれることはある。でも、考える力も、止める力も落ちる。危ない夜の道具には、ならない。'],
+['「なぜ、わたしだけ」を考えつづける',-1,1,'答えは出ない。波に、風を送っている。'],
+['吐く息を、吸う息より長く',1,0,'五分だけ。どこにいてもできる。'],
+['「いまの波、9」と書く。三十分後に、また書く',1,0,'数字にすると、下がっているのが見える。'],
+['友人に一行。「しんどい。返事は明日でいい」',1,0,'ひとりではなくなる。相手を起こさない。'],
+['好きな曲を、一枚、最後まで',1,0,'耳を、ほかの所へ。四十分が過ぎる。']];
+/* 心：[言葉, 0感情 1理性 2賢い, わけ] */
+var WMN=['感情の心','理性の心','賢い心'];
+var WM=[
+['「返事がない。終わった。いまから、確かめに行く」',0,'気持ちが、そのまま運転席にいる。気持ちが悪いのではない。ひとりで運転しているのが、あぶない。'],
+['「四時間の未読は、めずらしくない。泣く理由はない」',1,'正しい。でも、さみしさの置き場がない。押しこめた分は、あとで来る。'],
+['「さみしい。それは本当。航が夜勤明けなのも、本当。朝まで待つ」',2,'ふたつの本当を「でも」で消さず、「も」で並べた。'],
+['「好きだから、貸したお金の話は、しない」',0,'静かでも、感情の心。怒りや涙だけが目じるしではない。こわさも、よく運転する。'],
+['「やめたら年収がいくら減るか、表にした。以上」',1,'数字はそろった。「やめたい」と思った朝のことが、どこにも書いていない。'],
+['「くやしい。今夜は何も送らない。明日、店長にひとつだけ聞く」',2,'くやしさを使って、明日することを決めた。感情は、消すものではなく、向きを教えるもの。'],
+['「こわい。でも、三万円のことは、日曜に聞く」',2,'こわいまま、する。落ちついてから動く、とはかぎらない。']];
+/* 四つの引き出し */
+var SKN=['いまに気づく','つらさを、やり過ごす','感情を整える','人に伝える'];
+var SK=[
+['気づくと、先月の言い合いを、頭の中で三周している。',0,'「いま、皿を洗っている」に戻る。戻って、それて、また戻る。それる回数が多いほど、戻る練習も増える。'],
+['夜中の二時。何かを壊したい。話せる相手は、みんな寝ている。',1,'いまは解けない。解こうとすると、悪くなる。水、体、息、数字。朝まで渡る。'],
+['寝不足と空腹の日ほど、ささいなことで爆発する。',2,'波が来てからでは遅い。眠り、食事、体。高い波が立ちにくい体を、先につくる。'],
+['六連勤。休みたいのに、店長に言えない。',3,'言えないのは、弱いからではなく、言い方を習っていないから。部品に分けて練習する。'],
+['検査の結果は、金曜まで分からない。',1,'変えられない時間。変えようともがくほど、苦しみが足される。受けいれるのは、賛成することとは違う。'],
+['はずかしくて、練習会を三回休んだ。行けば、みんな喜ぶのに。',2,'隠れたくなる気持ちと、反対のことをする。気持ちは、あとからついてくる。'],
+['ひと月、楽しいことが、ひとつもない。',2,'小さな楽しみを、予定に入れる。よい時間の貯金は、次の波の高さを変える。'],
+['「お金貸して」。断ったら、きらわれそうで断れない。',3,'言いたいことを通す、相手との関係を守る、自分を大事にする。三つのうち、今日はどれを一番にするかを決めてから話す。']];
+/* 反対の行動：[気持ち, 場面, したくなること, 0合う/1反対, すること, わけ] */
+var OP=[
+['こわい','暗い道。うしろの足音が、急に速くなった。','走って、店に入る',0,'走って、店に入る','こわさは、命を守るためにある。危ないことが本当にある時は、安全をとる。'],
+['こわい','練習会に、三回休んだあと。みんなは「また来て」と言っている。','行かずに、帰る',1,'行って、五分だけいる','逃げるほど、次はもっとこわい。あぶなくない場所なら、近づく。中途はんぱでなく、顔を上げて。'],
+['怒り','先輩が、自分の予約の記録を、無断で消した。','やめてほしいと言う',0,'やめてほしいと言う','境目をこえられた。怒りは合っている。使い道は、どなることではなく、言うこと。'],
+['怒り','航さんの返事が「了解」だけ。いつもの短さ。','どなる',1,'その場を離れる。あとで、ひとつ親切にする','ばかにされた証拠はない。いつもの短さ。攻めるほど、怒りは燃える。'],
+['はずかしい','色を失敗したけれど、もう直した。お客さんは笑っていた。','裏に、かくれる',1,'店に出て、背すじを伸ばす','もう、つぐないは終わっている。かくれると、はずかしさだけが残る。'],
+['悲しい','十四年いっしょにいた犬が、死んだ。','泣く',0,'泣く','失くした大きさと、合っている。止めなくていい悲しみ。'],
+['悲しい','三週間、休みは布団の中。友人のさそいも、断りたい。','断って、横になる',1,'三十分だけ、会ってくる','はじめは合っていた悲しみも、動かずにいると長くなる。小さく動く。'],
+['すまない','友人の秘密を、うっかり話してしまった。','あやまる',0,'あやまる','自分の大事にしていることを破った。合っている。あやまって、直して、一度で終える。']];
+/* シーソー：[澪さんの言葉, 正, 認めるだけ, 変えるだけ, わけ] */
+var VA=[
+['三十一通も送って。わたし、頭おかしいですよね','返事のない夜は苦しい。どこで止められそうか、見ませんか','返事のない夜は、だれだって苦しい。送って当然ですよ','次からは、送るまえに六つ数える練習をしましょう',
+ '「苦しい」は、ほんとうのこと。「三十一通が当然」は、ちがう。認めるのは気持ちであって、したことの全部ではない。'],
+['先生も、どうせ、いなくなるんでしょ','何度もあったなら、そう思いますね。三月までは毎週います','そう思わせて、ごめんなさい。いつでも、ずっといます','いなくなる、という考えの証拠を書き出しましょう',
+ 'これまでの暮らしを知れば、もっともな心配。そのうえで、できない約束はしない。いる日を、はっきり言う。'],
+['宿題、やってません','やれない週もある。どの日の、何がじゃましました？','いいんですよ。無理しないで。今週はなしにしましょう','やらなければ、よくなりません。来週までに二枚です',
+ 'やれなかったことも、鎖にできる。責めも、見のがしもしないで、じゃまをした輪をさがす。'],
+['薬を増やしてください。もう、何も感じたくない','そこまでなんですね。薬にできる事と、できない事を分けて話しませんか','そこまでつらいなら、増やしましょう。今日から倍にしておきます','薬では、生き方は変わりません。技能の練習にもどりましょう',
+ '願いの底にある苦しさは、受けとめる。答えを「はい」にするかは、別のこと。'],
+['この一週間、一度も爆発してない。でも、どうせまた','また来ますね、波だから。今週は、何が効いたんでしょう','無理に喜ばなくていいですよ。こわいままで、いいんです','すごい。その調子で、次は二週間をめざしましょう',
+ 'こわさも、進んだことも、どちらも本当。ほめすぎると「もう助けてもらえない」と聞こえることがある。'],
+['死にたいって言ったら、入院になりますか','言ってくれてよかった。どのくらい近いか、聞かせてください','つらいですね。言いたくなければ、言わなくていいですよ','まず、死なないと、ここで約束してもらえますか',
+ '話すと入院、になると、次から言えない。いますぐ動きそうか、計画や用意があるか、頼れる人や支えはあるかを、まっすぐ聞く。さしせまっていれば、その場で安全を守り、チームで急ぎの評価へ。入院が要る時は、わけも話す。「死なない」の約束だけでは、安全は分からない。']];
+/* 頼みごと：[部品, 正, [誤], ひとこと] */
+var DM=[
+['起きていること','十一月から、日曜の休みがありませんでした',['いつも、わたしばかり働かされてます','みんなは、日曜に休んでますよね'],'数えられることだけ。「いつも」「みんな」を入れると、そこで言い争いになる。'],
+['気持ち','疲れがたまって、失敗しないか心配です',['もう限界です。見れば分かりますよね','べつに、不満ってわけじゃないんですけど'],'相手は、言わなければ気づかない。大きくも、小さくもしないで。'],
+['頼みごと','来月、日曜を一日、休ませてください',['少し、考えてもらえたらうれしいです','来月は、日曜をぜんぶ休みます'],'何を、いつ、いくつ。「はい」か「いいえ」で答えられる形にする。'],
+['相手にも、よいこと','そのかわり、土曜は最後まで入れます',['だめなら、やめるつもりです','すみません、やっぱり、いいです'],'おどしでも、引っこめるのでもなく。相手が「うん」と言う理由を、ひとつ渡す。'],
+['店長「日曜は、忙しいんだよなあ」','忙しいですよね。二週目か三週目なら、どうでしょう',['じゃあ、いいです。すみませんでした','なんで、わたしの時だけ、だめなんですか'],'いったん受けて、頼みごとに戻る。ゆずれる所を、ひとつ出す。']];
+/* ほかの波：[話, 波の種類, 横じく, 正, わけ] */
+var DXN=['ボーダーラインパーソナリティ症','双極症','うつ病','PTSD','注意欠如多動症','ふだんの揺れに、うつが重なった'];
+var DX=[
+['前から、一日に何度も上がって下がる。きっかけは、たいてい人とのこと。見すてられるのがこわく、ひとりだと空っぽに感じる。',0,'一日',0,'数時間の波。長くても、数日はめったに続かない。きっかけが、人との近さや遠さにある。'],
+['五日つづけて三時間しか寝ていない。なのに元気で、朝から三つの計画。きっかけは、思いあたらない。',1,'二週間',1,'眠らなくても疲れず、よく動ける日が、何日も続く。軽躁や躁を考え、ほかの症状と、これまでの経過を確かめる。きっかけの有る無しだけでは、分けられない。'],
+['二週間、ずっと底。好きな人からのよい知らせにも、動かない。',2,'二週間',2,'落ちこみや、楽しめないことが、ほぼ毎日続いている。うつ病でも、よい知らせで少し明るくなる人はいるので、そこだけでは決めない。'],
+['サイレンが鳴ると、あの日に戻る。ふだんは、その道を通らない。',3,'一日',3,'決まった合図で、出来事がもう一度起きる。避けて暮らす。ボーダーラインの人に、重なっていることも多い。'],
+['小さいころから、待てない、忘れる。腹を立てても、十分で忘れて笑っている。相手は人とかぎらない。',4,'一日',4,'高いけれど、すぐ戻る。子どものころから、どの場面でも。空しさや、見すてられるこわさは目立たない。'],
+['ふだんから一日に何度も揺れる。この三週間は、そのまま全体が沈んで、食べられない。',5,'三週間',5,'波は残ったまま、海の高さが下がった。「いつもの波」と片づけると、うつ病の治療がおくれる。ふだんの揺れのほうも、それだけでは病名は決まらない。']];
+/* 問い */
+var ASK=[
+['ボーダーラインの人は、年をとると？','診断にあてはまらなくなる人が多い',['五十歳をすぎるまで、ほぼ変わらない','年ごとに、少しずつ重くなっていく'],'アメリカで入院した290人を追った研究では、10年で93％が、2年つづけて診断にあてはまらない時期をもった。人づきあいと仕事も保てた「回復」は、50％。衝動は、先に静まっていく。空しさや人づきあいの苦しさは、残ることがある。だから若い時期の治療でいちばん大事なのは、生きのびること。'],
+['標準のDBTに、入っているのは？','治療者どうしの、毎週の会議',['家族全員での、毎月の面接','指導者との、一週間の合宿'],'四本の柱。個人の面接、技能を習う教室、面接の間の電話での助言、治療者の会議。支える側も揺れるので、支えがいる。'],
+['面接で、先に取りあげる順は？','命、治療のじゃま、暮らし',['暮らし、命、治療のじゃま','治療のじゃま、暮らし、命'],'まず、命にかかわること。次が、休みがちなど、治療が切れてしまうこと。三つめに、暮らし。順番が決まっていると、嵐の中でも迷わない。'],
+['日本で、DBTを受けるには？','教室を中心に、形を変えて行う所がある',['どの病院でも、標準の形で受けられる','国内では、まだ一か所も行っていない'],'2026年度の診療報酬に、標準のDBTひとそろいの項目はない。何をしているか、お金はどのくらいかは、受ける所に聞く。技能の教室だけでも役に立つかが、調べられている。'],
+['薬の位置づけは？','重なる病気に。中心にはしない',['気分安定薬を、全員に長く続ける','抗不安薬を、波のたびに飲む'],'この病気そのものに適応のある薬はない。使うなら、ねらいの症状と期間を決め、効きめと副作用を確かめる。効かなければ、医師とへらす・やめるを決める（急にはやめない）。ベンゾジアゼピンは、抑えがきかなくなることがあり、控える。'],
+['心理療法の効果は？　コクランの2020年のまとめ（75の試験）では','効果はある。確かさは、項目でちがう',['確かな差があり、ほぼ全員が治る','ふだんの治療と、差はなかった'],'ふだんの治療とくらべて、症状の重さがよくなる、の確かさは中くらい。自傷と、暮らしの力は、低い。いろいろな心理療法をまとめた結果で、DBTだけの数字ではない。DBTと、心を思いえがく力を育てるMBTが、いちばん多く調べられた。'],
+['新人の看護師が、澪さんと、夜中まで個人の電話で話している。','チームで、できる範囲を決めなおす',['情がうつったと注意し、担当をはずす','落ちつくまでは、そのまま続けてもらう'],'善意が、続かない約束になる。急に切れると、いちばんこわい「いなくなる」が起きる。だれが、いつ、どこまで。澪さんにも、同じことを伝える。'],
+['診断を、本人に伝える？','伝える。よくなる見こみも、いっしょに',['傷つくので、聞かれるまでふせておく','名前だけを、紙に書いて渡す'],'「わがまま」「操作的」と言われてきた苦しさに、名前と、道すじがつく。名前だけ渡すと、ラベルになる。']];
+
+(function(){
+'use strict';
+var S=mkStore('nami-v1',{d:{}}),NOTE='<p class="note">澪さんと航さんは架空の人です。ここにある道具は、治療のかわりにはなりません。<b>いますぐ自分やだれかを傷つけそうな時、けがをしている時は、朝まで待たずに119へ。</b>さしせまっていない時も、主治医や、よりそいホットライン（0120-279-338）、#いのちSOS（0120-061-338）へ。<br>ワシントン大学 行動研究・治療クリニックのDBTの解説、岸竜馬「弁証法的行動療法の有効性と問題点」（Rikkyo Clinical Psychology Research 5巻、2011年）、中野敬子「認知行動療法の新しい波における治療効果と森田療法の影響」（跡見学園女子大学文学部紀要50号、2015年）、科研費「感情調節困難患者を対象とした弁証法的行動療法スキル訓練」報告書（2016年度）、林直樹「自傷からの回復と治療」、MSDマニュアル プロフェッショナル版、池田暁史「境界性パーソナリティ障害［私の治療］」（日本医事新報社）、今日の臨床サポート（2025年12月改訂の公開部分）、コクラン・レビュー CD012955（2020年）、Zanarini ほか（2010年、10年の追跡）、日本精神科救急学会「精神科救急医療ガイドライン2022年度版」、日本うつ病学会の双極症・うつ病のガイドラインによる。</p>';
+function did(k){S.d[k]=1;S.save()}
+function bar(t){return '<div class="bar"><button class="sub" id="bk">やめる</button><span>'+(t||'')+'</span></div>'}
+function end(k,h,t){did(k);go('<h1>'+h+'</h1>'+t+'<div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home)}
+function nx(html,f){$('#e').innerHTML='<div class="fade"><p class="sec">'+html+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div></div>';on('#nx',f);$('#nx').scrollIntoView({block:'nearest'})}
+function fixed(box,op,done,two){
+  box.className='opts'+(two?' two':'');box.innerHTML=op.map(function(x){return '<button type="button"'+(x[1]?' data-ok="1"':'')+'>'+x[0]+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){$$('button',box).forEach(function(c){c.disabled=true;c.classList.add(c.dataset.ok?'good':c===b?'mine':'rest')});done(!!b.dataset.ok)}});
+}
+function lanes(n,k){return n.map(function(t,j){return [t,j===k?1:0]})}
+function mk(a,b){return [[a,1]].concat(b.map(function(t){return [t,0]}))}
+function run(k,a,i,ok,draw,fin){
+  if(i>=a.length)return end(k,a.length+'のうち '+ok,fin);
+  var x=draw(a[i],i);go(bar((i+1)+' / '+a.length)+x.top+'<div id="o"></div><div id="e"></div>');on('#bk',home);
+  (x.fix?fixed:choices)($('#o'),x.op,function(g,w){x.after&&x.after(g,w);nx(x.r,function(){run(k,a,i+1,ok+(g?1:0),draw,fin)})},x.two);
+}
+function T(x,y,t,z,o,a){return '<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'" font-size="'+z+'" fill="'+(o||'var(--ink)')+'">'+t+'</text>'}
+function kk(a){return '<ul class="kk">'+a.map(function(q){return '<li><b>'+q[0]+'</b><span>'+q[1]+'</span></li>'}).join('')+'</ul>'}
+function curve(f,x0,x1,y0,h,n){var d='';for(var i=0;i<=n;i++){var t=i/n;d+=(i?'L':'M')+(x0+(x1-x0)*t).toFixed(1)+' '+(y0-h*Math.max(0,Math.min(1,f(t)))).toFixed(1)}return d}
+function home(){
+  var n=G.filter(function(g){return S.d[g[0]]}).length,s='<rect width="640" height="180" fill="var(--soft)"/>';
+  [[46,.0,'.25'],[34,2.1,'.45'],[22,4.4,'.9']].forEach(function(q,i){var a=q[0]*(1-n/G.length*.62),b=104+i*22;s+='<path d="'+curve(function(t){return .5+.5*Math.sin(t*17+q[1])*(.45+.55*Math.sin(t*5+q[1]))},0,640,b+a/2,a,90)+'V180H0z" fill="var(--accent)" opacity="'+q[2]+'"/>'});
+  go('<h1>波の高い日</h1><p class="lead">澪さんは24歳、美容師。ひとことで、海がひっくりかえる。</p><svg class="fig hero" viewBox="0 0 640 180" role="img" aria-label="海の波">'+s+'</svg><ul class="mn">'+G.map(function(g){return '<li><button data-g="'+g[0]+'"><b>'+g[1]+'</b><span>'+g[2]+'</span>'+(S.d[g[0]]?'<em>済</em>':'')+'</button></li>'}).join('')+'</ul>'+(n?'<div class="next"><button class="sub" id="rs">はじめから</button></div>':'')+NOTE);
+  on('[data-g]',function(b){OPEN[b.dataset.g]()});on('#rs',function(){S.d={};S.save();home()});
+}
+/* 波の形。t は 9時〜24時を0〜1で */
+var EV=[[1/15,.35,'店長「そこ、ちがう」'],[5/15,.22,'客がだまる'],[9/15,.55,'「また今度」']],MIO=[3,3,4];
+function wave(c){var th=[.5,.4,.3,.2,.1][c[0]],g=[.5,.75,1,1.3,1.6][c[1]],tau=[.02,.045,.09,.17,.32][c[2]];
+  return function(t){return EV.reduce(function(a,e){return a+(t>=e[0]&&e[1]>th?e[1]*g*Math.min(1,(t-e[0])/.012)*Math.exp(-(t-e[0])/tau):0)},.04)}}
+function wfig(c){
+  var s='<path d="M34 12V150H352" fill="none" stroke="var(--ink)" stroke-width="1.6"/>'+T(30,24,'高い',11,'var(--muted)','end').replace('x="30"','x="31"')+T(31,150,'凪',11,'var(--muted)','end');
+  [9,12,15,18,21,24].forEach(function(h){s+=T(34+(h-9)/15*318-(h===24?8:0),166,h+'時',11,'var(--muted)')});
+  EV.forEach(function(e,i){var x=34+e[0]*318;s+='<path d="M'+(x-5)+' 158L'+x+' 151L'+(x+5)+' 158z" fill="var(--now)"/><path d="M'+x+' 172V'+(181+(i===1?0:15))+'" stroke="var(--now)" stroke-width="1.4"/>'+T(x+4,182+(i===1?0:15),e[2],11,'var(--ink)','start')});
+  s+='<path d="'+curve(wave(MIO),34,352,150,132,240)+'" fill="none" stroke="var(--now)" stroke-width="2.4" stroke-dasharray="3 5"/><path d="'+curve(wave(c),34,352,150,132,240)+'V150H34z" fill="var(--accent)" fill-opacity=".22"/><path d="'+curve(wave(c),34,352,150,132,240)+'" fill="none" stroke="var(--accent)" stroke-width="2.6"/>';
+  return '<svg class="fig hs" viewBox="0 0 360 212" role="img" aria-label="気持ちの波。点線が澪さん、実線がつまみで動かした波">'+s+'</svg>';
+}
+function shape(){
+  var c=[1,1,1],n=['感じやすさ','波の高さ','下りにくさ'],done=0;
+  function kn(){return n.map(function(t,i){return '<div><span>'+t+'</span><button data-k="'+i+'" data-v="-1" aria-label="'+t+'を下げる">−</button><i aria-label="'+(c[i]+1)+'">'+[0,1,2,3,4].map(function(j){return '<b'+(j<=c[i]?' class="f"':'')+'></b>'}).join('')+'</i><button data-k="'+i+'" data-v="1" aria-label="'+t+'を上げる">＋</button></div>'}).join('')}
+  function put(){$('#fg').innerHTML=wfig(c);$('#kn').innerHTML=kn();on('[data-k]',function(b){var i=+b.dataset.k,v=+b.dataset.v;c[i]=Math.max(0,Math.min(4,c[i]+v));put();var f=$('[data-k="'+i+'"][data-v="'+v+'"]');f&&f.focus({preventScroll:true});chk()})}
+  function chk(){var a=wave(c),b=wave(MIO),e=0;for(var i=0;i<=60;i++)e+=Math.abs(Math.min(1,a(i/60))-Math.min(1,b(i/60)))/61;
+    if(e<.02&&!done){done=1;did('wv');$('#e').innerHTML='<div class="fade"><p class="lead">重なった。小さなことにも立ち、高く上がり、なかなか下りない。夜の「また今度」は、朝と昼の波の上に乗っていた。</p><p class="lead">DBTでは、こういう生まれつきの感じやすさと、「大げさだ」「そんなはずない」と打ち消されつづけた環境が、おたがいに育てあって、この波になると考える。</p><p class="lead">「下りにくさ」だけを、ひとつ下げてみる。夜が、変わる。</p><div class="next"><button class="btn" id="hm">一覧へ</button></div></div>';on('#hm',home)}}
+  go(bar()+'<p class="tx">点線は、澪さんのきのう。同じ日を過ごした同僚は、実線だった。つまみを動かして、点線に重ねる。</p><div id="fg"></div><div class="kn" id="kn"></div><div id="e"></div>');on('#bk',home);put();
+}
+/* 鎖 */
+function chain(n,cur){
+  var c=['var(--soft)','var(--now)','var(--panel)','var(--ink)','var(--soft)'],s='';
+  KN.forEach(function(k,i){var x=26+i*44,on=i<n;s+='<ellipse cx="'+x+'" cy="30" rx="25" ry="'+(i%2?13:17)+'" fill="'+(on?c[k[1]]:'none')+'" fill-opacity="'+(on?.9:0)+'" stroke="var(--ink)" stroke-width="'+(i===cur?3.4:1.8)+'"'+(on?'':' stroke-dasharray="4 4"')+'/>';s+=T(x,34,i+1,12,on&&k[1]===3?'var(--panel)':'var(--ink)')});
+  return '<svg class="fig hs" viewBox="0 0 360 60" role="img" aria-label="八つの輪の鎖">'+s+'</svg>';
+}
+function knot(){run('kn',KN,0,0,function(x,i){return {top:'<div id="lk">'+chain(i,i)+'</div><p class="tx">'+x[0]+'</p><h2 class="ask">この輪は？</h2>',op:lanes(KNN,x[1]),fix:1,r:x[2],after:function(){$('#lk').innerHTML=chain(i+1,i)}}},chain(8,-1)+kk([['1・2','眠る。食べる。波の低い日を、先につくる'],['4','「きらわれた」を、「きらわれた、と思った」に'],['5','一通目のあと、画面をふせて、十五分'],['7','航さんは、落ちついてからの電話に出る']])+'<p class="lead">手を打てそうな輪をひとつ選んで、次の夜に試すことを決める。うまくいかなければ、また鎖を書く。</p>')}
+/* 今夜を渡る */
+function crossfig(p){
+  var drop=p.reduce(function(a,i){return a+CR[i][1]},0),cost=p.reduce(function(a,i){return a+CR[i][2]},0),s='<path d="M34 10V130H262" fill="none" stroke="var(--ink)" stroke-width="1.6"/>';
+  function f(t){return (.9-.26*t)-Math.min(.62,Math.max(-.12,drop*.085))*Math.min(1,t*2.2)*(1-.12*t)}
+  s+=T(31,26,'9',12,'var(--muted)','end')+T(31,130,'0',12,'var(--muted)','end')+T(34,147,'23時40分',11,'var(--muted)','start')+T(262,147,'1時40分',11,'var(--muted)','end')+'<path d="'+curve(function(t){return .9-.26*t},34,262,130,120,20)+'" fill="none" stroke="var(--now)" stroke-width="2" stroke-dasharray="3 5"/>';
+  if(p.length)s+='<path d="'+curve(f,34,262,130,120,60)+'V130H34z" fill="var(--accent)" fill-opacity=".22"/><path d="'+curve(f,34,262,130,120,60)+'" fill="none" stroke="var(--accent)" stroke-width="2.8"/>';
+  var h=Math.min(100,8+cost*15);s+='<rect x="290" y="20" width="46" height="110" fill="none" stroke="var(--line)"/><rect x="290" y="'+(130-h)+'" width="46" height="'+h+'" fill="'+(cost>2?'var(--bad)':'var(--muted)')+'"/>'+T(313,147,'翌朝の重さ',11,'var(--muted)');
+  return '<svg class="fig hs" viewBox="0 0 360 156" role="img" aria-label="これから二時間の波と、翌朝の重さ">'+s+'</svg>';
+}
+function cross(){
+  var p=[];
+  go(bar()+'<p class="tx">23時40分。波は9。航さんは寝ている。けがはなく、いますぐ動きそうな危なさもない。三つ選んで、二時間を渡る。</p><div id="fg">'+crossfig(p)+'</div><div class="pk">'+CR.map(function(c,i){return '<button data-c="'+i+'" aria-pressed="false">'+c[0]+'</button>'}).join('')+'</div><div id="e"></div>');on('#bk',home);
+  on('[data-c]',function(b){var i=+b.dataset.c,j=p.indexOf(i);if(j>=0)p.splice(j,1);else{if(p.length>2)p.shift();p.push(i)}
+    $$('[data-c]').forEach(function(x){x.setAttribute('aria-pressed',p.indexOf(+x.dataset.c)>=0)});$('#fg').innerHTML=crossfig(p);
+    if(p.length<3){$('#e').innerHTML='';return}
+    var c=p.reduce(function(a,i){return a+CR[i][2]},0);did('cr');$('#e').innerHTML='<div class="fade">'+kk(p.map(function(i){return [CR[i][0],CR[i][3]]}))+'<p class="lead">'+(c?'今夜は越えた。そのつけが、朝に来る。':'問題は、ひとつも解けていない。それでいい。解くのは、波の低い朝。')+'</p><p class="lead">点線は、何もしなかった時。架空の例で、下がり方もかかる時間も、人と場面でちがう。危なくなったら、道具をつづけず、119か救急へ。</p><div class="next"><button class="btn" id="hm">一覧へ</button></div></div>';on('#hm',home)});
+}
+/* 心の重なり */
+function venn(k){
+  var s='<circle cx="130" cy="76" r="66" fill="var(--now)" fill-opacity="'+(k===0?.55:.14)+'" stroke="var(--ink)" stroke-width="1.8"/><circle cx="230" cy="76" r="66" fill="var(--accent)" fill-opacity="'+(k===1?.55:.14)+'" stroke="var(--ink)" stroke-width="1.8"/><path d="M180 32.9A66 66 0 0 1 180 119.1A66 66 0 0 1 180 32.9z" fill="var(--ok)" fill-opacity="'+(k===2?.75:.16)+'" stroke="var(--ink)" stroke-width="1.8"/>';
+  return '<svg class="fig" style="max-width:440px;margin:4px auto 0" viewBox="0 0 360 150" role="img" aria-label="感情の心と理性の心の重なりに、賢い心">'+s+T(104,80,'感情の心',13)+T(256,80,'理性の心',13)+T(180,74,'賢い',13)+T(180,91,'心',13)+'</svg>';
+}
+function mind(){run('wm',WM,0,0,function(x){return {top:'<div id="lk">'+venn()+'</div><p class="tx">'+x[0]+'</p>',op:lanes(WMN,x[1]),fix:1,r:x[2],after:function(){$('#lk').innerHTML=venn(x[1])}}},venn(2)+'<p class="lead">賢い心は、まん中の点数ではない。気持ちも、事実も、どちらも消さないで決めた時の、静かな感じ。だれの中にもある。見つけにくい日があるだけ。</p>')}
+/* 引き出し */
+function chest(k){
+  var s='';SKN.forEach(function(t,i){var c=i<2?0:1,r=i%2,x=8+c*176,y=26+r*44,on=k===i;s+='<rect x="'+x+'" y="'+(y+(on?5:0))+'" width="168" height="38" rx="4" fill="'+(on?'var(--ok-soft)':'var(--panel)')+'" stroke="'+(on?'var(--ok)':'var(--ink)')+'" stroke-width="'+(on?2.8:1.4)+'"/>'+T(x+84,y+(on?28:23),t,12.5)+'<path d="M'+(x+74)+' '+(y+(on?35:30))+'h20" stroke="var(--ink)" stroke-width="2"/>'});
+  return '<svg class="fig hs" viewBox="0 0 360 118" role="img" aria-label="四つの引き出し。左が受けいれる技能、右が変える技能">'+T(92,16,'受けいれる',12.5,'var(--muted)')+T(268,16,'変える',12.5,'var(--muted)')+s+'</svg>';
+}
+function skill(){run('sk',SK,0,0,function(x){return {top:'<div id="lk">'+chest()+'</div><p class="tx">'+x[0]+'</p>',op:lanes(SKN,x[1]),fix:1,two:1,r:x[2],after:function(){$('#lk').innerHTML=chest(x[1])}}},kk([['いまに気づく','マインドフルネス。ほかの三つの土台'],['つらさを、やり過ごす','苦悩耐性。いまは解けない時に'],['感情を整える','感情調節。波が立ちにくい体と、暮らし'],['人に伝える','対人関係。頼む、断る、関係と自分を守る']]))}
+/* 反対に動く */
+function arrow(x,rev){
+  var a='<svg class="fig hs" style="margin-top:14px" viewBox="0 0 360 '+(rev?104:58)+'" role="img" aria-label="気持ちと、動く向き"><rect x="130" y="8" width="100" height="38" rx="19" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.6"/>'+T(180,32,x[0],14);
+  a+='<path d="M232 27H330M318 18L332 27 318 36" fill="none" stroke="'+(rev?'var(--line)':'var(--ok)')+'" stroke-width="4"/>';if(rev)a+='<path d="M128 27H30M42 18L28 27 42 36" fill="none" stroke="var(--ok)" stroke-width="4"/>'+T(352,64,x[2],12.5,'var(--muted)','end')+T(8,90,x[4],12.5,0,'start');
+  return a+'</svg>';
+}
+function oppo(){run('op',OP,0,0,function(x){return {top:'<p class="tx"><b>'+x[0]+'。</b>'+x[1]+'</p><p class="tx">したくなること：'+x[2]+'</p>',op:lanes(['したくなったとおりに','反対に、動く'],x[3]),fix:1,two:1,r:x[5]+arrow(x,x[3])}},'<p class="lead">まず聞く。この気持ちは、いまの事実に合っているか。したくなったとおりに動くと、役に立つか。どちらかがちがえば、反対を、中途はんぱでなく。怒るのがもっともでも、どなって損をする場面なら、反対を選ぶ。気持ちにうそをつくのではなく、気持ちに新しい経験をさせる。</p>')}
+/* シーソー */
+function saw(d){
+  var a=(d||0)*13;return '<svg class="fig" style="max-width:440px;margin:2px auto 0" viewBox="0 0 360 122" role="img" aria-label="認めると変えるのシーソー"><path d="M180 74L158 112H202z" fill="var(--muted)"/><path d="M60 113H300" stroke="var(--ink)" stroke-width="2"/><g transform="rotate('+a+' 180 72)"><path d="M46 72H314" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><rect x="46" y="32" width="84" height="37" rx="5" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.8"/><rect x="230" y="32" width="84" height="37" rx="5" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.8"/>'+T(88,56,'認める',14)+T(272,56,'変える',14)+'</g></svg>';
+}
+function seesaw(){run('va',VA,0,0,function(x){return {top:'<div id="lk">'+saw(0)+'</div><p class="tx">「'+x[0]+'」</p><h2 class="ask">気持ちを受けとめ、次も一緒に考える返しは？</h2>',op:mk(x[1],[x[2],x[3]]),r:x[4],after:function(g,w){$('#lk').innerHTML=saw(w===x[2]?-1:w===x[3]?1:0)}}},saw(0)+'<p class="lead">認めるだけだと、苦しさはそのまま続く。変えるだけだと、「また、だめだと言われた」になる。受けとめて、相手と場面に合わせて、次を一緒に考える。弁証法（対立するふたつを、どちらも捨てずに先へ進む考え方）という名前は、ここから来ている。</p>')}
+/* 日曜の休み */
+function ask4(){
+  var i=0,ok=0,m=[];
+  function ch(){return '<div class="ch">'+m.map(function(t,j){return (j===4?'<p class="o">日曜は、忙しいんだよなあ</p>':'')+'<p>'+t+'</p>'}).join('')+(i===4&&m.length===4?'<p class="o">日曜は、忙しいんだよなあ</p>':'')+'</div>'}
+  function t(){if(i>=DM.length)return end('dm','三週目の、日曜',ch()+'<div class="ch"><p class="o">三週目なら、いいよ</p></div><p class="lead">五つのうち '+ok+'。断られる日もある。それでも、頼めた自分は残る。</p>');
+    var x=DM[i];go(bar((i+1)+' / '+DM.length)+'<p class="tx">店長に、日曜の休みを頼む。</p><div id="ch">'+ch()+'</div><h2 class="ask">'+(i===4?'返事は？':x[0])+'</h2><div id="o"></div><div id="e"></div>');on('#bk',home);
+    choices($('#o'),mk(x[1],x[2]),function(g){ok+=g?1:0;m.push(x[1]);$('#ch').innerHTML=ch();nx(x[3],function(){i++;t()})})}
+  t();
+}
+/* ほかの波 */
+function other(x){
+  var F=[function(t){return .5+.42*Math.sin(t*31)*Math.cos(t*13)},function(t){return t<.25?.42:t<.32?.42+(t-.25)*7:t<.72?.9+.03*Math.sin(t*60):t<.8?.9-(t-.72)*6:.42},function(t){return .1+.02*Math.sin(t*50)},function(t){var a=.4;[.28,.7].forEach(function(e){if(t>=e)a+=.55*Math.min(1,(t-e)/.01)*Math.exp(-(t-e)/.09)});return a+.02*Math.sin(t*40)},function(t){var a=.4;[.1,.24,.41,.55,.7,.86].forEach(function(e){if(t>=e)a+=.5*Math.min(1,(t-e)/.008)*Math.exp(-(t-e)/.013)});return a},function(t){return .62-.42*Math.min(1,t*2.2)+.16*Math.sin(t*70)}][x[1]],s='<path d="M20 10V104H350M20 57H350" fill="none" stroke="var(--line)" stroke-width="1.4"/><path d="'+curve(F,20,350,104,92,260)+'" fill="none" stroke="var(--accent)" stroke-width="2.6"/>'+T(350,120,x[2],12,'var(--muted)','end')+T(22,120,'この人の例',12,'var(--muted)','start');
+  if(x[1]===3)[.28,.7].forEach(function(e){s+='<path d="M'+(20+e*330)+' 104v8" stroke="var(--now)" stroke-width="3"/>'+T(20+e*330,124,'サイレン',11)});
+  return '<svg class="fig hs" viewBox="0 0 360 128" role="img" aria-label="気分の波の図">'+s+'</svg>';
+}
+function others(){run('dx',DX,0,0,function(x){return {top:'<p class="tx">'+x[0]+'</p><h2 class="ask">まず、何を考える？</h2>',op:lanes(DXN,x[3]),fix:1,two:1,r:x[4]+other(x)}},'<p class="lead">聞くのは三つ。どのくらい続くか。何がきっかけか。もとの高さは変わったか。診断は一回の面接で決めきらない。若い人では、とくに。</p>')}
+function ask(){run('as',ASK,0,0,function(x){return {top:'<h2 class="ask">'+x[0]+'</h2>',op:mk(x[1],x[2]),r:x[3]}},'<p class="lead">春、澪さんが言う。「波、来てます。いま6。でも、これ、下りるやつです」</p>')}
+var OPEN={wv:shape,kn:knot,cr:cross,wm:mind,sk:skill,op:oppo,va:seesaw,dm:ask4,dx:others,as:ask};
+home();
+})();
+</script>
+
+</body>
+</html>

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261209154411">
+<meta name="app-version" content="20261225154350">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -47,13 +47,14 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', function () 
 </script>
 <script src="../../ipad-update.js" defer></script>
 <title>当直の入院判定 深掘り｜精神科道場</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
 <!-- 会話アドベンチャーの土台（Claude 2026-11-29、12-09 一般化）。build.py が img.js・scenario.js・meta.js を下の SCENARIO の印に入れて1つの HTML にする。
      scenario.js（STAGES・CODES・SLOTS）は会話の中身、meta.js（META）は表紙・やり直し・最後の一言・話し手・絵の名前。
      META.people があると、せりふの頭の「名前「…」」を話し手に、「（…）」で始まる行を地の文にする。META.img があると、ドット絵の代わりに img.js の絵を出す。 -->
 <style>
 :root{--bg:#f4f1ea;--panel:#fffdf8;--ink:#23262b;--sub:#6b6f76;--line:#d9d2c3;--accent:#2f7d74;--good:#2f8f4e;--mid:#b48a1c;--bad:#c2473a;--chip:#fff1c2;--chipink:#5a4300;--win:#1d2433;--wink:#f5f2ea}
 @media (prefers-color-scheme:dark){:root{--bg:#15181d;--panel:#1e2228;--ink:#eceae4;--sub:#a3a7ad;--line:#363b43;--accent:#5cc2b5;--good:#5fc27d;--mid:#e2b84a;--bad:#ef7a6c;--chip:#4a3f1b;--chipink:#ffe9a3;--win:#0e1118;--wink:#f0ede6}}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit}
 .wrap{max-width:720px;margin:0 auto;padding:12px 16px 40px}
 .top{display:flex;align-items:center;gap:8px;min-height:44px}
@@ -69,21 +70,28 @@ canvas#scene{width:100%;aspect-ratio:2/1;image-rendering:pixelated;border-radius
 .msg .next{position:absolute;right:14px;bottom:6px;font-size:13px;opacity:.7;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.15}}
 .chip{background:var(--chip);color:var(--chipink);border-radius:4px;padding:0 3px;border-bottom:2px dashed var(--chipink);cursor:pointer}
+.said+.said{margin-top:4px}
+.ask{margin-top:8px;padding-top:6px;border-top:1px solid #3a4560;font-size:14px;opacity:.8}
+.replay{max-height:46vh;overflow:auto;margin:8px 0 14px;padding:10px 14px;border-radius:12px;background:var(--win);color:var(--wink);font-size:15px;line-height:1.75}
+.replay .said b{font-size:12px;font-weight:400;opacity:.75;margin-right:6px}
+.replay .chip{padding-block:4px}
 .chip.got{background:transparent;color:inherit;border-bottom:2px solid #7fd1c6}
 .choices{display:grid;gap:10px;margin-top:12px}
 .choice{text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;font-size:16px;line-height:1.6;cursor:pointer}
 .choice:hover{border-color:var(--accent)}
 .fb{margin-top:12px;border-radius:12px;padding:12px 14px;background:var(--panel);border:2px solid var(--line);font-size:15px;line-height:1.7}
+.reply-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.reply-actions .btn{flex:1 1 9em;padding:10px}
 .fb .tag{display:inline-block;font-weight:700;border-radius:6px;padding:1px 8px;margin-right:6px;color:#fff}
 .tag.g{background:var(--good)}.tag.m{background:var(--mid)}.tag.b{background:var(--bad)}
 .btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:12px 20px;min-height:48px;font-weight:700;cursor:pointer;font-size:16px}
 .btn.sub{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
-.stage{display:flex;gap:12px;align-items:center;width:100%;text-align:left;cursor:pointer}
+.stage{line-height:1.6;display:flex;gap:12px;align-items:center;width:100%;text-align:left;cursor:pointer}
 .stage .n{font-weight:800;color:var(--accent);min-width:2.5em}
 .stage[disabled]{opacity:.5;cursor:default}
-.muted{color:var(--sub);font-size:14px}
-h1{font-size:28px;margin:8px 0 4px}h2{font-size:20px;margin:6px 0}
+.muted{color:var(--sub);font-size:14px;line-height:1.6}
+h1{font:400 28px/1.35 "DotGothic16","BIZ UDPGothic","Hiragino Sans",sans-serif;margin:8px 0 4px}h2{font-size:20px;margin:6px 0}
 .slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .slots button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;min-height:44px;cursor:pointer;font-size:14px}
 .slots button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -108,11 +116,34 @@ h1{font-size:28px;margin:8px 0 4px}h2{font-size:20px;margin:6px 0}
 .scene-img .bg{inset:0;width:100%;height:100%;object-fit:cover}
 .scene-img .pp{right:4%;bottom:0;height:92%;aspect-ratio:1/1;object-fit:cover;border-radius:10px 10px 0 0;border:3px solid var(--win);border-bottom:0}
 </style>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
 </head>
 <body>
 <nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=law">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
 <script src="../../review-note.js" data-app="当直の入院判定 深掘り" data-where="games/law/touchoku_deep.html" data-group="law"></script>
-<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);})();
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/law/touchoku_deep.html');}catch(e){}})();
 /* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
 (function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='当直の入院判定 深掘り',a=document.getElementById('ipadFbk');if(!a)return;
 function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
@@ -123,7 +154,7 @@ function upd(){a.href=FB+encodeURIComponent(where());}
 upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
 
 <div class="wrap">
-  <label class="option-setting"><input type="checkbox" id="autoOpts"> 選択肢を最初から表示</label>
+  <label class="option-setting"><input type="checkbox" id="autoOpts"> 選択肢を最初から出す</label>
   <div id="app"></div>
 </div>
 <div class="toast" id="toast"></div>
@@ -622,6 +653,168 @@ const STAGES = [
       why: '躁状態で休息と食事が取れず、家庭や外来で今夜必要な治療を支えられません。指定医が入院の必要性と、躁状態のため任意入院ができる状態にないことを判定し、説明を聞いた夫が同意したため、病院の管理者が医療保護入院を決めます。本人と夫には入院の理由や退院を求める手続きを書面で知らせます。職場への連絡は、本人の希望を聞いて相談します。',
       vis: '「今夜の治療が必要」「本人の同意で入院できるか」「指定医の判定と家族等の同意」の順に並べ、最後に本人への説明を置く。'
     }
+  },
+  {
+    id: 's4', title: '自分で入ったのに', sub: '任意入院の人が、夜に退院を申し出たとき',
+    who: '倉持 直也さん（46歳・ビルの設備点検員）', level: 4,
+    skill: '任意入院の人の退院の申出を受け止め、理由と今の危険を本人に確かめ、退院させない場合は法の手続きと説明を欠かさない。',
+    intro: [
+      '入院して2日目の夜。倉持直也さんは、本人の同意による任意入院で病棟にいる。',
+      '看護師から内線が入る。倉持さんが「今夜のうちに家へ帰りたい」と言っている。',
+      '当直のあなたは精神保健指定医。病棟へ向かう。'
+    ],
+    vis: '夜の病棟の廊下。上着を着た倉持さんが、まとめた荷物を足元に置いて詰所の前の椅子に座る。看護師は少し離れて立つ。',
+    slots: {
+      request: '退院の申出',
+      risk: '今の危険',
+      support: '帰った後の支え',
+      procedure: '法の手続き'
+    },
+    frags: {
+      request: { t: '本人が「今夜のうちに退院させてほしい」とはっきり申し出た', k: 'KEY', slot: 'request',
+        hint: '任意入院の人からの退院の申出です。申出があれば、原則は退院させます。' },
+      reason: { t: '帰りたい理由は「部屋を片付けて、誰にも迷惑がかからないようにしておきたい」', k: 'KEY', slot: 'request',
+        hint: '申出の理由を本人の言葉で聞いたメモです。言葉の意味は、続けて確かめます。' },
+      prep: { t: 'お世話になった人への手紙を書き、部屋の解約も済ませるつもりでいる', k: 'KEY', slot: 'risk',
+        hint: '片付けの中身です。自殺の意思と合わせて、身辺を整える準備として読みます。' },
+      now: { t: '自殺したい気持ちは来院した日と同じくらいあり、自宅には使うつもりだった物がそのまま置いてある', k: 'KEY', slot: 'risk',
+        hint: '今の意思と、帰れば手段に近づける状況です。病棟での様子とは別に、本人に直接聞いて分かりました。' },
+      friend: { t: '成瀬さんは迎えには行けるが今夜は泊まれず、明日の昼に部屋へ寄るのがやっと。ほかに頼める人はいない', k: 'KEY', slot: 'support',
+        hint: '帰った場合に、今夜から明日まで実際に使える支えです。' },
+      designated: { t: '指定医が診察し、医療と保護のため入院を続ける必要があると認めた', k: 'KEY', slot: 'procedure',
+        hint: '任意入院の人を72時間退院させない措置には、指定医の診察と、この判定が要ります。' },
+      notice: { t: '72時間を限り退院させないこと、その理由、退院等の請求ができることなどを書面で本人に知らせた', k: 'KEY', slot: 'procedure',
+        hint: '退院させない措置を採るときに、本人へ書面で知らせる中身です。指定医は措置の日時と症状を診療録に書きます。' },
+      improved: { t: '病棟では食事をとり、昼に看護師へ「もう大丈夫です」と話した', k: 'X',
+        why: '大事な観察ですが、今の意思と準備を本人に確かめるまでは、危険が下がったとは言えません。' },
+      friendview: { t: '成瀬さんは「顔色もよかったし、帰っても大丈夫だと思う」と話した', k: 'X',
+        why: '心配からの見立てとして受け止め、判断には本人の話した意思と準備、成瀬さんが実際にできることを使います。' },
+      room: { t: '4人部屋で、隣の人のいびきが気になる', k: 'X',
+        why: '眠りやすさは別に整えます。今夜帰りたい理由の中心ではありません。' }
+    },
+    start: 'n1',
+    nodes: {
+      n1: {
+        face: 'down', vis: '詰所の前。倉持さんは上着を着たまま、荷物に手を置いている。医師は隣の椅子に座る。',
+        lines: [
+          '（看護師によると、{improved|病棟では食事をとり、昼には「もう大丈夫です」と話していた}。夜になって急に荷物をまとめ始めた。）',
+          '倉持「{request|今夜のうちに退院させてください}。自分で入ったんだから、帰れますよね。」'
+        ],
+        ch: [
+          { t: '入って2日です。帰るのは無理なので、今夜は休んでください。', code: 'PRE', e: -1,
+            note: '理由を聞く前に、指定医の診察もせず退院を断っています。倉持さんには、自分で入った入院なのに申し出が聞かれないと映ります。',
+            resp: ['倉持「無理って、誰が決めたんですか。……理由くらい言わせてください。」'], face: 'sad', next: 'n2' },
+          { t: '帰りたいと決めたのは、何があったからですか？', code: 'OQ', e: 1,
+            resp: ['倉持「順番に言えばいいですか。……部屋のことが、ずっと気になっていて。」'], face: 'ok', next: 'n2' },
+          { t: '今夜帰るとしたら、どうやって家まで行くつもりですか？', code: 'CQ', e: 0,
+            resp: ['倉持「タクシーを呼びます。……どうして帰りたいかは聞かないんですか。」'], face: 'down', next: 'n2' }
+        ]
+      },
+      n2: {
+        vis: '倉持さんが荷物から目を上げる。医師は話を遮らず、手元に何も持たない。',
+        lines: [
+          '倉持「{room|4人部屋で、隣のいびきも気になります}。でも、それより、{reason|部屋を片付けておきたいんです。誰にも迷惑がかからないように}。」'
+        ],
+        ch: [
+          { t: '昼は「もう大丈夫」と話したそうですね。今はどうですか？', code: 'OBS', e: 0,
+            resp: ['倉持「大丈夫です。……もう、決めたので。」'], face: 'down', next: 'n3' },
+          { t: '「誰にも迷惑がかからないように」とは、どういうことですか？', code: 'SR', e: 1,
+            resp: ['倉持「……来た日に話したのと、同じ意味です。」'], face: 'ok', next: 'n3' },
+          { t: '食事も取れて、昼は大丈夫と言えたなら、良くなってきていますね。', code: 'JD', e: -1,
+            note: '病棟での様子だけで良くなったと見ています。倉持さんには、片付けたい理由をこれ以上話さなくてよいと映ります。',
+            resp: ['倉持「ええ、まあ。だから帰ります。」'], face: 'sad', next: 'n3' }
+        ]
+      },
+      n3: {
+        vis: '倉持さんが上着の胸ポケットを押さえる。中に封筒の角が見える。',
+        lines: [
+          '倉持「{prep|世話になった人に手紙を書いて、部屋の解約も済ませておくつもりです}。」'
+        ],
+        ch: [
+          { t: '手紙は、誰に宛てて書くつもりですか？', code: 'CQ', e: 0,
+            resp: ['倉持「成瀬と、前の職場の人に。……それで終わりにしようと。」'], face: 'down', next: 'n4' },
+          { t: '身の回りを整えたくなるのは、前向きになった証拠かもしれませんね。', code: 'MIN', e: -1,
+            note: '手紙と解約の話を前向きな変化と受け取っています。倉持さんには、その意味を打ち明けても伝わらないと映ります。',
+            resp: ['倉持「……そう見えるなら、それでいいです。」'], face: 'sad', next: 'n4' },
+          { t: '今、自殺したい気持ちはありますか？ 実行するつもりは？', code: 'DQ', e: 1,
+            resp: ['倉持「……あります。隠しても仕方ないですね。」'], face: 'ok', next: 'n4' }
+        ]
+      },
+      n4: {
+        vis: '看護師が手の届く距離に移る。倉持さんは床を見たまま話す。',
+        lines: [
+          '倉持「{now|死にたい気持ちは、来た日と同じくらいあります。家には、あのとき話した物がそのまま置いてあります}。」',
+          '（看護師に、そばでの見守りを続けてもらう。）',
+          '倉持「成瀬に頼めば、迎えには来てくれると思います。」'
+        ],
+        ch: [
+          { t: '成瀬さんが迎えに来てくれるなら、帰り道の心配はなさそうですね。', code: 'PRE', e: -1,
+            note: '友人に何ができるかを確かめる前に、帰る前提で話しています。倉持さんには、いま話した気持ちより迎えの都合が大事にされたように映ります。',
+            resp: ['倉持「……来てくれるかは、聞いてみないと分かりません。」'], face: 'sad', next: 'n5' },
+          { t: '成瀬さんに電話していいですか？ 話してよい範囲も決めましょう。', code: 'PLAN', e: 1,
+            resp: ['倉持「入院のことと、帰りたいと言ったことなら、話していいです。」'], face: 'ok', next: 'n5' },
+          { t: '成瀬さんは、今夜こちらまで来られる距離に住んでいますか？', code: 'CQ', e: 0,
+            resp: ['倉持「車なら来られます。電話してもらっていいです。」'], face: 'down', next: 'n5' }
+        ]
+      },
+      n5: {
+        vis: '当直医が詰所の電話で話す。電話の先は、自宅の玄関で上着を手に取った成瀬さん。',
+        lines: [
+          '（本人の了解を得て、成瀬さんに電話する。話すのは、入院中であることと、今夜帰りたいと言っていることだけ。）',
+          '成瀬「{friendview|昨日見舞ったら顔色もよかったし、帰っても大丈夫だと思いますよ}。」'
+        ],
+        ch: [
+          { t: 'もし今夜帰るとしたら、明日まで誰がそばにいられそうですか？', code: 'PLAN', e: 1,
+            resp: ['成瀬「少しなら付き合えます。でも、夜通しは無理です。」'], face: 'ok', next: 'n6' },
+          { t: 'ご友人から見て大丈夫なら、帰っても心配はなさそうですね。', code: 'JD', e: -1,
+            note: '友人の印象で危険を見積もっています。成瀬さんには、自分の一言で帰すかどうかが決まる重さを背負わされたように映ります。',
+            resp: ['成瀬「いや、僕は医者じゃないので……。夜通しは付き合えませんよ。」'], face: 'sad', next: 'n6' },
+          { t: '昨日の倉持さんは、どんな様子で、どんな話をしていましたか？', code: 'OBS', e: 0,
+            resp: ['成瀬「仕事の話を少し。手紙のことは聞いてないです。夜通しの付き添いは無理ですけど。」'], face: 'down', next: 'n6' }
+        ]
+      },
+      n6: {
+        vis: '医師が倉持さんの正面に戻って座る。成瀬さんとの電話は切れている。',
+        lines: [
+          '成瀬「{friend|迎えには行けます。でも今夜は泊まれないし、明日の昼に部屋へ寄るのがやっとです}。」',
+          '（電話の内容を倉持さんに伝える。倉持さんは「それでも帰ります」と繰り返す。）',
+          '（あなたは精神保健指定医として倉持さんを診察する。今も自殺の意思があり、自宅には手段が残り、今夜を支える人はいない。{designated|医療と保護のため、入院を続ける必要があると認めた}。）',
+          '倉持「帰れないってことですか。自分で入ったのに。」'
+        ],
+        ch: [
+          { t: '帰りたい気持ちは記録に残します。今夜は病棟で過ごしてもらえませんか？', code: 'SR', e: 0,
+            resp: ['倉持「頼まれても、気持ちは変わりません。帰れないなら、その理由をちゃんと聞きたいです。」'], face: 'down', next: 'n7' },
+          { t: '今夜は遅いので、手続きの話は明日にして、まず休んでください。', code: 'DET', e: -1,
+            note: '退院させない理由と手続きの説明を後回しにしています。倉持さんには、申し出が理由も告げられずに止められたように映ります。',
+            resp: ['倉持「明日じゃなくて、今です。どうして帰れないんですか。」'], face: 'sad', next: 'n7' },
+          { t: '72時間を限り、退院を待ってもらいます。理由と手続きは書面でも渡します。', code: 'PLAN', e: 1,
+            resp: ['倉持「……書面で、ですか。読んでから、また聞いてもいいですか。」'], face: 'ok', next: 'n7' }
+        ]
+      },
+      n7: {
+        vis: '医師が書面を倉持さんの前に置き、一緒に見る。紙の文字は読めない距離で描く。',
+        lines: [
+          '（{notice|72時間を限り退院させないこと、その理由、都道府県知事に退院等を請求できることなどを書面で知らせた}。措置を採った日時と、その時の症状を診療録に書く。）',
+          '倉持「……72時間たったら、どうなるんですか。」'
+        ],
+        ch: [
+          { t: '72時間たっても帰りたいままなら、医療保護入院に切り替えるだけです。', code: 'PRE', e: -1,
+            note: '本人と話し合う前に次の入院の形を決めています。倉持さんには、何を話しても結論が変わらないように映ります。',
+            resp: ['倉持「じゃあ、何を話しても同じですね。」'], face: 'sad', next: 'end' },
+          { t: 'その間に、主治医も入って入院の続け方を話し合います。今の説明は、どう伝わりましたか？', code: 'TB', e: 1,
+            resp: ['倉持「今は帰さない。理由は、死にたい気持ちと家の物。紙の所に請求もできる。……明日、主治医と話します。」'], face: 'ok', next: 'end' },
+          { t: '明日の朝、主治医と話す時間を取ります。今夜は看護師がそばにいます。', code: 'PLAN', e: 0,
+            resp: ['倉持「……分かりました。手紙のことも、そのとき話します。」'], face: 'down', next: 'end' }
+        ]
+      }
+    },
+    goal: {
+      view: 'record', recordTitle: '退院の申出への対応メモ',
+      ask: '退院の申出、今の危険、帰った後の支え、法の手続きをメモで整理しよう。',
+      note: '指定医の診察で、72時間を限り退院を制限し、書面で知らせる。その間に本人と入院の続け方を話し合う。',
+      why: '任意入院の人から退院の申出があれば、原則は退院です。倉持さんは自殺の意思が続き、手紙と解約という準備をして、自宅には手段が残り、今夜を支える人がいません。指定医が診察して医療と保護のため入院を続ける必要があると認めたので、病院の管理者は72時間を限り退院させないことができます。その旨と理由、退院等の請求ができることなどを書面で知らせ、指定医は措置の日時と症状を診療録に書きます。72時間のうちに、本人の同意で任意入院を続けられるかを話し合い、続けられないときは別の入院の形の要件を改めて確かめます。',
+      vis: '「退院の申出」→「原則は退院」→「指定医の診察」→「72時間を限り退院を制限」→「書面で知らせる・診療録に書く」の順に並べ、最後に「72時間のうちに話し合う」を置く。'
+    }
   }
 ];
 /* 当直の入院判定 深掘りの表紙・やり直し・最後の一言・話し手・絵（Claude 2026-12-09）。
@@ -654,7 +847,8 @@ const META = {
   stages: {
     s1: { speaker: '依子' },
     s2: { speaker: '倉持', broke: { text: '倉持さんは院内にいて、看護師の見守りと診療は続いています。決めつけや軽く扱う言い方が続くと、本人も友人も大事なことを話さなくなります。もう一度、聞き直しましょう。' } },
-    s3: { speaker: '夫' }
+    s3: { speaker: '夫' },
+    s4: { speaker: '倉持', broke: { text: '倉持さんは病棟にいて、看護師の見守りは続いています。申し出を聞かずに断る、様子だけで安心する、説明を後回しにする言い方が続くと、本人は理由や今の気持ちを話さなくなります。もう一度、聞き直しましょう。' } }
   }
 };
 </script>
@@ -771,26 +965,30 @@ function title(){
 
 var G;
 function start(i){
-  var S=STAGES[i];G={i:i,S:S,hearts:3,memo:[],log:[],queue:[],face:'ok',node:null};partner=stageMeta().speaker||'';
+  var S=STAGES[i];G={i:i,S:S,hearts:3,memo:[],log:[],heard:[],queue:[],face:'ok',node:null};partner=stageMeta().speaker||'';
   app.innerHTML='<div class="top"><button class="ib" id="back">← 戻る</button><div class="t">'+esc(S.title)+'</div><button class="ib" id="snd">'+(store.sound?'🔊':'🔇')+'</button></div>'+
    '<div class="hud"><span class="hearts" title="'+esc(META.heartsLabel)+'"><span id="hp"></span></span><button class="memo-btn" id="mbtn">📝 メモ <b id="mc">0</b></button></div>'+
    sceneHTML()+'<div class="msg" id="msg"></div><div id="below"></div>';
   $('#back').onclick=function(){if(confirm(META.quit))title()};
   $('#snd').onclick=function(){store.sound=!store.sound;save(store);this.textContent=store.sound?'🔊':'🔇'};
   $('#mbtn').onclick=showMemo;hud();
-  say(S.intro.map(function(t){return {who:'',t:t}}),function(){go(S.start)});
+  say(S.intro.map(function(t){return {who:'',t:t}}),function(){G.heard=[];go(S.start)});
 }
 function hud(){$('#hp').textContent=hearts(G.hearts);$('#mc').textContent=G.memo.length}
 function rich(t){return esc(t).replace(/\{(\w+)(?:\|([^}]*))?\}/g,function(m,id,disp){var f=G.S.frags[id];if(!f)return m;var got=G.memo.indexOf(id)>=0;return '<span class="chip'+(got?' got':'')+'" data-f="'+id+'">'+(disp||esc(f.t))+'</span>'})}
+function bindChips(root){root.querySelectorAll('.chip').forEach(function(ch){ch.onclick=function(ev){ev.stopPropagation();grab(ch.dataset.f,ch)}})}
+/* せりふを並べて見せる（選ぶとき・最後の読み返し）。名前は話し手が変わった所だけ */
+function saidHTML(list){var last=null;return list.map(function(it){var sp=speaker(it),name=sp.who!==last&&sp.who?'<b>'+esc(sp.who)+'</b>':'';last=sp.who;return '<div class="said">'+name+rich(sp.t)+'</div>'}).join('')}
 function say(list,done){G.queue=list.slice();G.after=done;step()}
 function step(){
   var m=$('#msg');var it=G.queue.shift();
   if(!it){var d=G.after;G.after=null;d&&d();return}
+  G.heard.push(it);
   var sp=speaker(it),who=sp.who;
   drawScene(it.face||G.face,sp.tag);
   m.innerHTML=(who?'<div class="who">'+esc(who)+'</div>':'')+'<div>'+rich(sp.t)+'</div><span class="next">▼ タップ</span>';
   blip(520,.04);
-  m.querySelectorAll('.chip').forEach(function(ch){ch.onclick=function(ev){ev.stopPropagation();grab(ch.dataset.f,ch)}});
+  bindChips(m);
   m.onclick=function(){step()};
 }
 /* 話し手：META.people が無ければ、地の文も含めて META.defaultWho（CBT のアオキさん）。
@@ -807,7 +1005,7 @@ function speaker(it){
 }
 function grab(id,el){
   if(G.memo.indexOf(id)>=0){toast('もうメモにあります');return}
-  G.memo.push(id);el.classList.add('got');hud();blip(880,.06);toast('📝 メモに拾った：'+G.S.frags[id].t);
+  G.memo.push(id);el.classList.add('got');hud();blip(880,.06);toast('📝 メモに拾った：'+G.S.frags[id].t);redrawChips();G.onMemo&&G.onMemo();
 }
 function showMemo(){
   var d=document.createElement('div');d.className='sheet';
@@ -815,10 +1013,10 @@ function showMemo(){
   if(!G.memo.length)h+='<p>まだありません。相手の言葉の、下線の所をタップすると拾えます。</p>';
   G.memo.forEach(function(id){h+='<div class="res-row"><span>'+esc(G.S.frags[id].t)+'</span><button class="ib" data-x="'+id+'">外す</button></div>'});
   h+='<p><button class="btn sub" id="cl">閉じる</button></p></div>';d.innerHTML=h;document.body.appendChild(d);
-  d.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){G.memo.splice(G.memo.indexOf(b.dataset.x),1);hud();d.remove();showMemo();redrawChips()}});
+  d.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){G.memo.splice(G.memo.indexOf(b.dataset.x),1);hud();d.remove();showMemo();redrawChips();G.onMemo&&G.onMemo()}});
   d.onclick=function(e){if(e.target===d||e.target.id==='cl')d.remove()};
 }
-function redrawChips(){document.querySelectorAll('#msg .chip').forEach(function(c){c.classList.toggle('got',G.memo.indexOf(c.dataset.f)>=0)})}
+function redrawChips(){document.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('got',G.memo.indexOf(c.dataset.f)>=0)})}
 function go(id){
   if(id==='end')return board();
   var n=G.S.nodes[id];G.node=n;if(n.face)G.face=n.face;
@@ -826,24 +1024,47 @@ function go(id){
 }
 function choose(n){
   var b=$('#below');var cs=shuffle(n.ch);
-  $('#msg').innerHTML='<div class="who">あなた</div><div>（どう返す？）</div>';$('#msg').onclick=null;drawScene(G.face,'me');
+  // 相手の言葉を残したまま選ぶ。下線もここで拾える（12-24）
+  var lines=n.lines.map(function(t){return {t:t}}),m=$('#msg'),one=lines.length&&speaker(lines[0]).who;
+  m.innerHTML=(one&&lines.every(function(it){return speaker(it).who===one})?'<div class="who">'+esc(one)+'</div>'+lines.map(function(it){return '<div class="said">'+rich(speaker(it).t)+'</div>'}).join(''):saidHTML(lines))+'<div class="ask">どう返す？</div>';
+  bindChips(m);m.onclick=null;drawScene(G.face,'me');
   revealed=false;
   b.innerHTML=optionsHTML('<div class="choices">'+cs.map(function(c,i){return '<button class="choice" data-i="'+i+'">'+esc(c.t)+'</button>'}).join('')+'</div>');
   syncOptions();
   b.querySelectorAll('.choice').forEach(function(btn){btn.onclick=function(){pick(cs[+btn.dataset.i])}});
 }
 function pick(c){
-  var b=$('#below');G.log.push({node:G.node,c:c});
-  G.hearts=Math.max(0,Math.min(5,G.hearts+c.e));hud();
-  var cls=c.e>0?'g':c.e<0?'b':'m',mark=c.e>0?'いい返し':c.e<0?'まずい':'ふつう';
-  blip(c.e>0?990:c.e<0?220:600,.08);
-  b.innerHTML='<div class="fb"><span class="tag '+cls+'">'+mark+'</span><b>'+esc(CODES[c.code]||c.code)+'</b>'+(c.note?'<div style="margin-top:6px">'+esc(c.note)+'</div>':'')+'</div>';
-  if(c.face)G.face=c.face;
+  var b=$('#below'),m=$('#msg'),before={memo:G.memo.slice(),heard:G.heard.length,face:G.face,partner:partner};
+  b.innerHTML='';
+  // 反応を読み終えるまでは、評価音・ハート・講評を出さない。
   say([{who:'あなた',t:c.t}].concat(c.resp.map(function(t){return {t:t,face:c.face}})),function(){
-    b.innerHTML='';
-    if(G.hearts<=0){return broke()}
-    go(c.next);
+    m.onclick=null;
+    m.querySelector('.next').remove();
+    var cls=c.e>0?'g':c.e<0?'b':'m',mark=c.e>0?'よかった点':c.e<0?'見直す点':'別の視点';
+    blip(c.e>0?990:c.e<0?220:600,.08);
+    b.innerHTML='<div class="fb" role="status"><span class="tag '+cls+'">'+mark+'</span><b>'+esc(CODES[c.code]||c.code)+'</b>'+
+      (c.note?'<div style="margin-top:6px">'+esc(c.note)+'</div>':'')+'</div>'+
+      '<div class="reply-actions"><button class="btn sub" id="rephrase">別の返しを試す</button><button class="btn" id="proceed">このまま進む</button></div>';
+    // 選び直した経路の返事から拾ったメモを持ち越さない。
+    $('#rephrase').onclick=function(){
+      G.memo=before.memo;G.heard.length=before.heard;G.face=before.face;partner=before.partner;hud();
+      b.innerHTML='';
+      goBackToChoice();
+    };
+    $('#proceed').onclick=function(){
+      G.log.push({node:G.node,c:c});
+      G.hearts=Math.max(0,Math.min(5,G.hearts+c.e));hud();
+      if(c.face)G.face=c.face;
+      b.innerHTML='';
+      if(G.hearts<=0)return broke();
+      go(c.next);
+    };
+    b.scrollIntoView({block:'nearest'});
   });
+  function goBackToChoice(){
+    choose(G.node);
+    m.scrollIntoView({block:'nearest'});
+  }
 }
 function broke(){
   var B=Object.assign({},META.broke,stageMeta().broke);
@@ -859,18 +1080,22 @@ function board(){
   drawScene('ok');var S=G.S,SL=S.slots||SLOTS,place={};
   $('#msg').innerHTML='<div class="who">ふりかえり</div><div>'+esc(S.goal.ask)+'</div>';$('#msg').onclick=null;
   revealed=false;
+  var replay=!G.memo.length,top=0;   // 1枚も拾っていなければ、読み返しを開いておく
+  var pickable=G.heard.some(function(it){return /\{\w+/.test(it.t)});
   function draw(){
     var h='<div class="card"><p class="muted">メモ1枚ずつ、合う欄を選ぶ。'+(view(S)==='record'?'記録に書かない':'図に入れない')+'物は「入れない」。</p>';
-    if(!G.memo.length)h+='<p>メモがありません。</p>';
+    if(pickable)h+='<button class="btn sub" id="replay" aria-expanded="'+replay+'">会話を読み返す</button>'+(replay?'<div class="replay" id="said" tabindex="0">'+saidHTML(G.heard)+'</div>':'');
     var rows='';
     G.memo.forEach(function(id){rows+='<div style="margin:12px 0"><div>📝 '+esc(S.frags[id].t)+'</div><div class="slots">';
       Object.keys(SL).forEach(function(k){rows+='<button data-id="'+id+'" data-s="'+k+'" class="'+(place[id]===k?'on':'')+'">'+SL[k]+'</button>'});
       rows+='<button data-id="'+id+'" data-s="none" class="'+(place[id]==='none'?'on':'')+'">入れない</button></div></div>'});
     if(rows)h+=optionsHTML(rows);
-    var all=G.memo.every(function(id){return place[id]});
+    var all=(G.memo.length||!pickable)&&G.memo.every(function(id){return place[id]});
     h+='<button class="btn" id="done"'+(all?'':' disabled style="opacity:.5"')+'>'+(view(S)==='record'?'記録をまとめる':'図を描く')+'</button></div>';
     $('#below').innerHTML=h;
     syncOptions();
+    if(pickable)$('#replay').onclick=function(){replay=!replay;draw();$('#replay').focus()};
+    var box=$('#said');if(box){box.scrollTop=top;box.onscroll=function(){top=box.scrollTop};bindChips(box)}
     $('#below').querySelectorAll('.slots button').forEach(function(b){b.onclick=function(){
       place[b.dataset.id]=b.dataset.s;
       draw();
@@ -878,9 +1103,11 @@ function board(){
     }});
     $('#done').onclick=function(){if(all)result(place)};
   }
+  G.onMemo=draw;
   draw();
 }
 function result(place){
+  G.onMemo=null;
   var S=G.S,F=S.frags,SL=S.slots||SLOTS,keys=Object.keys(F).filter(function(k){return F[k].k==='KEY'});
   var okN=0,rows=[];
   keys.forEach(function(k){var got=G.memo.indexOf(k)>=0,right=got&&place[k]===F[k].slot;if(right)okN++;

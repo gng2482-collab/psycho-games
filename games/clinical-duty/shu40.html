@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261225154350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=clinical-duty">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="四十週と、そのあと" data-where="games/clinical-duty/shu40.html" data-group="clinical-duty"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/clinical-duty/shu40.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='四十週と、そのあと',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>四十週と、そのあと</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.app{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+.sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.opts button:hover:not(:disabled){border-color:var(--accent)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .good{border-color:var(--ok);background:var(--ok-soft)}.opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.opts .rest{opacity:.62}.opts .r{display:block;font-weight:400;font-size:.94rem;margin-top:4px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+figure{margin:0}
+.jump{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 22px}
+.jump button{display:grid;grid-template-columns:5.2em 1fr;width:100%;min-height:46px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:6px 2px;font-size:.94rem}
+.jump button:hover{background:var(--soft)}
+.when{margin-top:12px;font-weight:700;color:var(--now)}.tx{margin-top:8px}
+blockquote{margin:14px 0 0;padding:12px 16px;border-left:3px solid var(--now);background:var(--panel);font-family:var(--fd);font-size:1.1rem;line-height:1.65}
+.look{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.look button{min-height:50px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem;line-height:1.35}
+.look button:hover:not(:disabled){border-color:var(--accent)}.look button:disabled{background:var(--soft);border-color:transparent;color:var(--ink);cursor:default}
+.found{margin:12px 0 0}.found>div{display:grid;grid-template-columns:6.6em minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.found dt{font-weight:700;font-size:.9rem;color:var(--accent)}.found dd{margin:0}
+#wait{margin-top:14px}
+.why{margin-top:20px}.more{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:.95rem}
+.mech{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.mech svg{display:block;width:100%;max-width:470px;height:auto;margin:0 auto;overflow:hidden}
+.cap{margin-top:12px;font-weight:700}.mech p+p{margin-top:6px}
+.win{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px 14px}
+.wn{font-family:var(--fd);font-size:1.5rem;line-height:1.3;margin-bottom:8px}
+.lanes{display:block;width:100%;height:auto;margin-top:12px;overflow:hidden}.win .lanes{margin-top:0}
+.win input{width:100%;height:44px;margin:4px 0 0;accent-color:var(--now)}
+.win dl{margin:4px 0 0;min-height:8.6em}.win dl div{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.win dt{font-size:.88rem;color:var(--muted)}.win dd{margin:0;font-weight:700;line-height:1.55}
+.dz{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:8px}.dz div{display:grid;gap:4px;text-align:center}.dz span{font-size:.76rem;color:var(--muted)}.dz b{font-size:.95rem}
+.dz button{min-height:44px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-weight:700;font-size:1.15rem}.dz button:hover{border-color:var(--accent)}
+.mech svg{max-width:620px}#ds .mech{padding:12px 0 14px}#ds .dz{padding:0 6px}#ds .cap{padding:0 14px;min-height:5.4em}
+.paper{margin:20px 0 0;padding:18px 20px 18px 42px;background:var(--panel);border:1px solid var(--line);font-family:var(--fd);font-size:1.12rem;line-height:1.7;display:grid;gap:8px}
+</style>
+<main class="app" id="app"></main>
+<script>
+/* 新作の共通部品：保存・並べ替え・選択肢。各アプリの app.js より先に読み込む */
+function mkStore(key,def){var d;try{d=Object.assign(def,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){d=def}d.save=function(){try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};return d}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+/* 選択肢。opts は [文, 正しいか, 選んだあとに出る説明]。データでは正解を先頭に書き、ここで並べ替える */
+function choices(box,opts,done,two){
+  var o=shuffle(opts.map(function(x){return{t:x[0],ok:!!x[1],r:x[2]||''}}));
+  box.className='opts'+(two?' two':'');
+  box.innerHTML=o.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(x.ok?' data-ok="1"':'')+'>'+esc(x.t)+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){
+    var me=+b.dataset.i;
+    $$('button',box).forEach(function(c,i){var x=o[i];c.disabled=true;c.classList.add(x.ok?'good':i===me?'mine':'rest');if(x.r)c.insertAdjacentHTML('beforeend','<span class="r">'+esc(x.r)+'</span>')});
+    done(o[me].ok,o[me].t);
+  }});
+}
+function go(html,cls){var r=$('#app');r.innerHTML=html;r.className='app '+(cls||'');scrollTo(0,0);var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
+
+/* 四十週と、そのあと：双極症の水谷さん（架空）の、妊娠前から産後1年。
+   w=週（妊娠前は負、出産=40、産後は40+週）。see=[見る所, 見えたもの]。opts は正解を先頭に */
+var SC=[
+{w:-8,when:'妊娠の数か月前',ttl:'「子どもがほしいです」',tx:'水谷さん、31歳、水族館の飼育員。4年前に躁で入院した。今はバルプロ酸で2年落ち着いている。',say:'妊娠したら、薬はやめればいいんですよね。',
+ see:[['薬','バルプロ酸 600mg だけ。'],['これまで','躁で1回入院。その前に、うつが2回。薬をやめて3週で再発した。'],['夫','「できることは、手伝いたいです。何をすればいいか分からなくて」'],['時期','「できれば、来年くらいに」'],['葉酸','飲んでいない。']],
+ q:'どう進める？',opts:[['先に別の薬へ替えて、落ち着くまで避妊を続ける',1,'4か月かけてラモトリギンとクエチアピンに替えた。葉酸も始めた。'],['妊娠が分かった日に、バルプロ酸を止めてもらう',0,'神経のもとになる管は、妊娠6週ごろに閉じる。気づいたときには、もう終わりかけている。'],['今日で薬をすべてやめて、妊娠にそなえる',0,'双極症の人を追った研究では、妊娠の前後で気分安定薬をやめた人の85.5%が、妊娠中に再発した。続けた人は37.0%。'],['病気が悪くなるので、妊娠はやめるように話す',0,'決めるのは本人たち。医師は、決めるための材料を出す。']],
+ why:'話すのは、妊娠してからでは遅い。妊娠できる年齢の人には、薬を始める日に一度は聞いておく。',more:'バルプロ酸は、神経管の異常や、のちの知的発達への影響が用量とともに増える。ほかに効く薬がある人では避ける。'},
+{w:5,when:'妊娠5週',ttl:'検査薬の線',tx:'予約を早めて来た。うれしそうで、顔が青い。',say:'陽性でした。こわくて、薬はおとといから飲んでいません。',
+ see:[['眠り','「2日、あまり眠れてない。うれしいからかな」'],['飲んでいた薬','ラモトリギン 200mg、クエチアピン 150mg。'],['調べたこと','「薬の名前と『奇形』で検索したら、止まらなくなって」'],['夫','「やめさせたほうが、いいんでしょうか」'],['産科','来週、初めての予約。']],
+ q:'まず、何をする？',opts:[['眠りと気分を今日確かめ、薬の戻し方を一緒に決める',1,'「薬を飲まない人でも、2、3%はあるんですね」。やめた日数と、ほかの薬を確かめ、ラモトリギンは少ない量から段階をふんで戻した。'],['もうやめてしまったので、産後まで薬なしで見守る',0,'急にやめた人たちでは、およそ半分が2週間以内に再発した。'],['安全のため、量を半分にして飲んでもらう',0,'半分の量で効くとは限らない。薬と再発の両方にさらすことになる。'],['産科の先生が決めることなので、来週聞いてもらう',0,'2日眠れていない。来週まで待たず、今日の様子をここで診て、産科にも連絡する。']],
+ why:'体のつくりの生まれつきの病気は、薬を飲まない妊娠でも2〜3%にある。ラモトリギン1剤の研究では、はっきりした増加は見つかっていない。いまの2つの薬それぞれの情報と、やめたときの再発を、並べて考える。',more:'ラモトリギンは、間があいたら、やめる前の量ですぐ再開しない。重い発疹を防ぐため、少ない量から戻す。急にやめた理由を責めない。検索の画面を一緒に開くと、不安の中身が分かる。'},
+{w:10,when:'妊娠10週',ttl:'つわりの3週目',tx:'何を食べても吐く。体重は6kg減った。',say:'薬も、飲んだ10分後に出ちゃう。……なんか、床がゆれてる感じ。',
+ see:[['目','横を見ると、細かく揺れる。'],['口にしたもの','氷と、ぶどうを3粒。3週間ずっと。'],['吐く時間','朝から昼。夜9時すぎは、少し楽。'],['気分','「つらいけど、死にたいとかはないです」'],['尿','色が濃く、量が少ない。']],
+ q:'今日、することは？',opts:[['すぐ産科救急へ。ビタミンB1と水分の点滴を始める',1,'入院になった。目の揺れは、数日で消えた。吐き気が落ち着き、水が飲めてから、薬の戻し方を相談した。'],['つわりは誰にでもあるので、水を飲んで休んでもらう',0,'3週間食べず、目が揺れて、ふらつく。B1が切れている。'],['吐いてしまうので、薬は安定期まで休みにする',0,'薬の相談の前に、目の揺れ。今日、点滴と入院の話をする。'],['食べられないのは、うつの再発とみて薬を増やす',0,'気分は保たれている。目の揺れの説明がつかない。']],
+ why:'長く続く嘔吐に、目の揺れとふらつき。ウェルニッケ脳症を疑う。酒を飲まない人にも起きる。',more:'ブドウ糖の点滴だけを続けるのが、いちばん危ない。B1を先か、一緒に。'},
+{w:26,when:'妊娠26週',ttl:'同じ量、ちがう濃さ',tx:'薬は忘れず飲んでいる。なのに、朝が来ると涙が出る。',say:'水そうのガラス、拭けなくて。イルカのほうが心配して寄ってくるんです。',
+ see:[['血中濃度','ラモトリギンが、妊娠前の半分以下。'],['飲み忘れ','ない。シートも合っている。'],['EPDS','14点（うつを見つける質問票）。妊娠中期の国内の研究では、13点以上が目安。'],['死にたい気持ち','「ないです。でも、消えたらラクかなって」'],['高ぶり','この2週、眠らず元気な日はない。']],
+ q:'今日、何をする？',opts:[['「消えたら」のわけを聞き、濃さと症状で薬を見直す',1,'死ぬつもりや準備はなく、夫にも話せていた。ラモトリギンを少し増やし、2週間後にはガラスが拭けた。'],['うつなので、抗うつ薬を足して様子を見ていく',0,'双極症では、躁や混ざった状態を起こすことがある。'],['妊娠中の気分の波なので、産むまで待ってもらう',0,'「消えたら」と言っている。濃さも、妊娠前より下がっている。産むまでは待てない。'],['薬が合わなくなったとみて、別の薬に切りかえる',0,'濃さが下がっている。合わないと決める前に、濃さと症状を合わせて見直す。']],
+ why:'妊娠すると、ラモトリギンを片づける酵素（UGT1A4）の働きが上がる。同じ量を飲んでも、濃さは下がりやすい。「消えたい」は、強さ、計画、頼れる人を、その場で聞く。',more:'だから妊娠前に、「調子のよいときの濃さ」を一度測っておく。量を見直すときの、手がかりになる。'},
+{w:34,when:'妊娠34週',ttl:'産む前の会議',tx:'産科の会議室。助産師、保健師、夫も来た。',say:'母乳は、あげたいです。でも、夜に起きるのが、いちばんこわい。',
+ see:[['保健師','「宿泊型の産後ケアが使えます。産む前に申請できますよ」'],['助産師','「夜の1回を、ミルクにする手もあります」'],['夫','「0時から5時は、ぼくが起きます。育休、4週とれました」'],['小児科','生まれた日から、赤ちゃんの眠りと哺乳を見てくれる。'],['前ぶれ','「眠らなくても平気になる。字が細かくなる。買い物が増える」']],
+ q:'今日、決めておくことは？',opts:[['続けて眠る時間、薬、前ぶれ、夜の連絡先を紙に書く',1,'紙は冷蔵庫と、産科のカルテと、保健師のかばんに入った。'],['母乳をあげるなら、薬は産んだ日から全部やめる',0,'産んだ直後が、いちばん再発しやすい。続けながら授乳できる薬も多い。'],['産後の様子を見てから考えるので、今日は顔合わせ',0,'山は、産後すぐに来る。決めるひまはない。'],['母乳は体にさわるので、ミルクだけと決めておく',0,'本人の望みを、聞く前に消してしまう。']],
+ why:'双極症は、産後早くの再発が多い。続けて眠れる時間を作り、薬と、早めの連絡も合わせてそなえる。',more:'授乳できるかは、薬の種類と量、赤ちゃんの様子で決める。ラモトリギンなら、赤ちゃんの眠りすぎ、飲みの悪さ、発疹を見る。早く生まれた子では、とくに小児科と相談する。'},
+{w:40.4,when:'産後3日',ttl:'個室のカーテン',tx:'2900gの女の子。夕方になると、涙が止まらない。',say:'かわいいのに。うれしいのに。なんでだろう。',
+ see:[['眠り','4時間を2回。眠い、と言える。'],['気分','朝は笑っていた。夕方に泣く。'],['考え','まとまっている。こわい考えはない。'],['薬','産んだ日も飲んだ。ラモトリギンを元の量へ戻す手順は、産む前に決めてある。'],['赤ちゃん','よく飲み、よく起きる。']],
+ q:'涙を、どうみる？',opts:[['数日で引くことが多いと伝え、眠りを守って明日も会う',1,'涙は7日目に止まった。ラモトリギンは、産む前に決めた手順で、濃さを見ながら妊娠前の量へ戻していった。'],['産後うつ病が始まったとみて、薬を1つ増やす',0,'まだ3日目。この時期の涙の多くは、自然に引く。'],['だれにでもあるので、次の診察は1か月後にする',0,'この人は、産後すぐの再発が多い病気をもつ。明日も会う。'],['赤ちゃんと離したほうがよいので、個室に移す',0,'世話はできている。離す理由がない。']],
+ why:'マタニティブルーズ。産後数日から始まり、2週間ほどまでに引く。長引くとき、眠らなくなったときは、別のもの。',more:'産むと、薬を片づける速さは数週で元に戻る。増やした量のままだと、今度は濃くなりすぎる。めまい、物が二重に見える、に注意。'},
+{w:41.3,when:'産後9日',ttl:'夜11時の電話',tx:'夫から。「3日、ほとんど寝てません。でも元気で。ノートが、字でびっしりなんです」',say:'この子、特別な子だから。みんなが見にくるの。わたしが守らないと。',
+ see:[['ノート','授乳の時刻が、秒まで。余白に細かい字。'],['話','赤ちゃんの話から、海の話、警察の話へ飛ぶ。'],['熱と血圧','37.1度。血圧 118/74。首はやわらかい。'],['赤ちゃん','元気。おむつは、夫が替えている。'],['紙','冷蔵庫の紙の「前ぶれ」が、3つともそろった。']],
+ q:'今夜、どうする？',opts:[['今夜のうちに精神科で診て、入院の用意もする',1,'1時間後に着いた。娘は、夫と夫の母が家でみることになった。'],['マタニティブルーズなので、2週間は待ってもらう',0,'ブルーズは、涙。眠らず、話が飛び、人を疑うのは別のもの。'],['睡眠薬を取りに来てもらい、朝まで家で眠ってもらう',0,'家で二人になる時間ができる。今夜は、だれかの目がいる。'],['産後うつ病とみて、抗うつ薬を明日から始める',0,'躁をあおる。']],
+ why:'産褥精神病。産後早く、とくに最初の2週間に、急に始まることが多い。数時間で様子が変わる。多くは双極症の仲間。母と子を二人きりにしない。',more:'研究をまとめた報告では、双極症の産後の再発は、妊娠中に予防の薬を使った人で23%、使わなかった人で66%。防げなかったのではなく、早く気づけた。発熱・けいれん・意識のくもりがあれば、脳炎や子癇（しかん）も調べる。'},
+{w:46,when:'産後6週',ttl:'退院のあと',tx:'3週間で退院した。気分は落ち着いた。なのに、抱いていても遠い。',say:'かわいいって、思えないんです。みんなの子を預かってるみたいで。',
+ see:[['EPDS','10点。10番（自分を傷つける考え）は0。'],['世話','おむつも、ミルクも、できている。'],['たたきたい気持ち','「ないです。ただ、感じないだけ」'],['眠り','6時間。クエチアピンは続けている。'],['いちばん近い時間','「おふろ。この子、水が好きみたいで」']],
+ q:'何と返す？',opts:[['あとから育つこともあります。おふろの話を聞かせて',1,'「足で、ばしゃって。……あれは、ちょっと笑った」'],['母親なんですから、だんだんかわいくなりますよ',0,'言えたことを、閉じてしまう。'],['それは虐待の始まりなので、すぐ通告しておきます',0,'世話はでき、傷つける気持ちもない。まず支える。'],['気分は治ったので、もう気にしなくて大丈夫です',0,'気分が治っても残ることがある。続けて見ていく。']],
+ why:'赤ちゃんへの気持ち（ボンディング）は、産んだ瞬間にわくとは限らない。自分からは言い出しにくいので、こちらから聞く。',more:'国内では、産後4週ごろのEPDSは9点以上が目安。点数と面接を合わせて考える。怒りや拒む気持ちが強く、子どもの安全があやしいときは、児童福祉とつなぐ。'},
+{w:52,when:'産後1年',ttl:'二人で来た日',tx:'娘は、診察室のいすにつかまって立っている。',say:'……もう一人って、考えてもいいんでしょうか。',
+ see:[['仕事','週3日、水族館に戻った。'],['薬','ラモトリギン 200mg、クエチアピン 100mg。10か月、落ち着いている。'],['夫','「次も、ぼくが夜やります」'],['1年前の紙','冷蔵庫に、まだ貼ってある。'],['こわいこと','「また、あの夜になるのかな」']],
+ q:'最初にすることは？',opts:[['前の記録を一緒に開き、次は何を変えるかを話す',1,'「次は、産む前に入院する部屋を見ておきたいです」'],['一度あったことなので、二人目はやめておきましょう',0,'前より、分かっていることが多い。'],['落ち着いているので、薬をやめて待ってみましょう',0,'1年前の最初の質問と、同じ所に戻ってしまう。'],['妊娠が分かったら、また相談に来てください',0,'妊娠の前に話したから、ここまで来られた。']],
+ why:'一度起きた人は、次も起きやすい。だからこそ、前の紙が役に立つ。',more:'前ぶれの順番、効いた薬、眠れた工夫、助けてくれた人。次の妊娠のいちばんよい資料は、本人の記録。'}
+];
+/* 週の窓：赤ちゃん・体・気分 */
+var WK=[
+ [-9,-.5,'まだ、いない','薬を替えるなら、今。','落ち着いている時期に話す。'],
+ [-.5,4,'数えはじめ。まだ気づかない','ふだんと同じ。','ふだんと同じ。'],
+ [4,7,'神経の管が閉じ、心臓が動く','つわりが始まる。','急に薬をやめる人が多い。'],
+ [7,12,'手足、上あご、顔ができる','つわりの山。B1に注意。','研究では、妊娠中の再発のおよそ半分が、初期（13週まで）に起きた。'],
+ [12,20,'形はほぼできた。大きくなる','血の量が増え、薬がうすまり始める。','少し落ち着く。'],
+ [20,30,'音が聞こえる','腎臓と肝臓が、薬を速く片づける。','濃度が下がり、ぶり返すことがある。'],
+ [30,37,'肺ができあがっていく','濃度は、いちばん低いころ。','眠りが浅い。産後の計画を紙にする。'],
+ [37,40,'正期産の時期に入る','もうすぐ、片づける速さが元に戻る。','連絡先を確かめる。'],
+ [40,41.5,'生まれた。薬の影響は数日見る','濃度が上がりはじめる。量を戻す。','数日の涙は、引くことが多い。眠らなくても元気なら、すぐ相談。'],
+ [41.5,44,'昼も夜もない','元の体へ戻る途中。','双極症の再発が、いちばん多い4週間。'],
+ [44,53,'笑い、寝返りをうつ','元の速さに戻った。','うつは、ここからも始まる。']
+];
+/* 薬の濃さを保つ：cl=片づける速さ（妊娠前=1、模式） */
+var CL=[['妊娠前',1],['前期',1.4],['中期',2],['後期',2.4],['産後1週',1.5],['産後4週',1]];
+var TQ=[
+ ['産後4日。夕方になると泣く。眠れるし、笑いもする',['マタニティブルーズ','産後うつ病','産褥精神病','甲状腺の炎症'],'数日で始まり、2週間ほどで引く。それより長ければ見直す。'],
+ ['産後7週。ひと月、朝がつらい。何をしても楽しくない。「この子に申し訳ない」',['産後うつ病','マタニティブルーズ','産褥精神病','ふつうの疲れ'],'2週間以上、ほとんど毎日。双極症のうつではないかも、必ず聞く。'],
+ ['産後6日。2日寝ていないのに元気。話が飛び、「この子は神様」と言う',['産褥精神病','マタニティブルーズ','産後うつ病','強迫症'],'今夜の話。母子を二人にせず、入院を考える。'],
+ ['産後5週。「包丁を見ると、この子を刺す絵が浮かぶ。こわくて台所に行けない」',['強迫症','産褥精神病','産後うつ病だけ','虐待'],'望まない考えがくり返し浮かび、本人がいちばんこわがり、避けている（加害恐怖）。暮らしへのひびき、するつもりの有無、現実と分けられているか、子どもの安全を、落ち着いて聞く。虐待を疑うときは、通告する。'],
+ ['産後3か月。動悸、汗、体重が減り、いらいらする。首の前が少しはれている',['甲状腺の病気','躁の始まり','パニック症','マタニティブルーズ'],'産後の甲状腺炎か、バセドウ病。TSHと遊離T4を測り、要れば抗体で見分ける。甲状腺炎は、のちに働きが下がって「うつ」に見えることもある。'],
+ ['産後2か月。眠れて、食べられて、仕事の話では笑う。「この子だけ、かわいくない」',['ボンディングの問題','産後うつ病','産褥精神病','発達の問題'],'気分は保たれ、赤ちゃんへの気持ちだけが遠い。うつと重なることも多い。'],
+ ['緊急帝王切開から2か月。手術室の夢で起きる。病院の前を通れない',['出産の心的外傷','産後うつ病だけ','強迫症','マタニティブルーズ'],'出産も、心の傷になりうる。次の妊娠を避ける理由になっていることがある。'],
+ ['産後3週。初めてのうつ。混ざったようにいらいらし、父親は双極症。抗うつ薬の前に、まず確かめるのは？',['過去の躁・軽躁','甲状腺の病気','薬の好み','育児の経験'],'産後すぐの初めてのうつ、いらいら、家族歴。どれも双極症の手がかり。眠らなくても元気で、ふだんより動けた時期がなかったかを聞く。']
+];
+var DQ=[
+ ['妊娠を考えている人に、いちばん避けたい気分の薬は？',['バルプロ酸','ラモトリギン','クエチアピン','オランザピン'],'神経管の異常と、のちの知的発達への影響。用量が多いほど増える。'],
+ ['妊娠中に分解する酵素（UGT1A4）の働きが強まり、濃さが下がりやすいのは？',['ラモトリギン','オランザピン','ジアゼパム','ミルタザピン'],'妊娠前の濃さを手がかりに、症状と合わせて調節する。産んだあとは、上がりやすい。'],
+ ['妊娠後期までSSRIを飲んだ。生まれた子に見るのは？',['ふるえ、哺乳、呼吸','目の色','身長の伸び','髪の量'],'新生児の不適応。多くは数日で落ち着く。小児科と産む前に共有する。'],
+ ['リチウムを、やむを得ず妊娠中も使う。いちばん大事なのは？',['血中濃度をこまめに測る','塩分をひかえる','水分をひかえる','痛み止めを足す'],'2026年6月に、妊婦の「禁忌」から外れた。それでも、やむを得ない時だけ。お産をあつかえる施設と組んで使う。濃さは妊娠中に変わり、お産の直前に急に上がることもある。'],
+ ['「薬を飲んでいるから、母乳はだめ？」',['両立できることが多い','必ずやめる','最初の1日だけよい','薬を1日おきにする'],'薬の種類と量、赤ちゃんの月齢と様子で決める。母の眠りの負担も、一緒に考える。'],
+ ['ベンゾジアゼピン系を毎日2種類。妊娠8週と分かった',['要るかを見直し、減らすか相談','今日すべてやめる','産むまで量を増やす','相談せず、そのまま続ける'],'急にやめると、離脱や不安のぶり返し。母と赤ちゃんへの影響を比べ、減らすなら、様子を見ながら少しずつ。'],
+ ['妊娠中期のEPDS、国内の研究での目安は？',['13点以上','5点以上','20点以上','30点'],'産後4週ごろは9点以上が目安。点数だけで診断はしない。10番は、点によらず話を聞く。'],
+ ['授乳中の薬を患者さんと調べる窓口は？',['妊娠と薬情報センター','薬局のレシート','掲示板','製薬会社の広告'],'国立成育医療研究センターにある。本人から相談できる。']
+];
+
+(function(){
+'use strict';
+var S=mkStore('shu40-v1',{n:0,max:0,wk:5,rt:[100,100,100,100,100,100]});
+var NOTE='<p class="note">水谷さんと家族は架空です。線と濃さは、流れをつかむための模式図です。実際の量は、血中濃度と症状をみて決めます。<br>参考：日本精神神経学会・日本産科婦人科学会「精神疾患を合併した，或いは合併の可能性のある妊産婦の診療ガイド」総論編 第1.3版、各論編 第1.4版。日本産科婦人科学会ほか「産婦人科診療ガイドライン 産科編2023」。ラモトリギンの添付文書。厚生労働省「炭酸リチウム製剤の使用にあたっての留意事項について」（2026年6月16日）。</p>';
+var sm=function(){return innerWidth<560};
+/* ---- 三つの線 ---- */
+function X(w,W){var a=W*.1,b=W*.62;w=Math.max(-9,Math.min(53,w));return w<0?(w+9)/9*a:w<40?a+w/40*(b-a):b+(1-Math.pow(1-(w-40)/13,1.7))*(W-b-2)}
+function clr(w){return w<2?1:w<40?1+1.4*Math.min(1,(w-2)/32):1+1.4*Math.exp(-(w-40)/1.25)}
+function risk(w){return w<0?.18:w<40?.18+.16*(1-Math.exp(-w))/(1+Math.exp((w-14)*.8)):.18+.72*(1-Math.exp(-(w-40)*3))*(w<43?1:Math.exp(-Math.pow((w-43)/4,2)))}
+function weekName(w){return w<-.5?'妊娠の数か月前':w<40?'妊娠'+Math.max(0,Math.floor(w))+'週':w<42?'産後'+Math.max(0,Math.round((w-40)*7))+'日':w<51?'産後'+Math.floor(w-40)+'週':'産後3か月〜1年'}
+function lanes(w,baby){
+  var W=sm()?350:760,s='',i,p,x=X(w,W),B=baby?84:222;
+  s+='<rect x="'+X(0,W)+'" y="16" width="'+(X(40,W)-X(0,W))+'" height="'+(B-16)+'" fill="var(--soft)" opacity=".55"/>';
+  s+='<text x="'+(X(0,W)+4)+'" y="12" font-size="11.5" fill="var(--muted)">妊娠 0週</text><text x="'+(X(40,W))+'" y="12" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">出産</text><text x="'+(W-1)+'" y="12" text-anchor="end" font-size="11.5" fill="var(--muted)">産後1年</text>';
+  [['神経の管',4,6.8],['心臓',5,9.5],['上あご',8,12],['脳',6,53]].forEach(function(b,k){var y=22+k*15,a=X(b[1],W),e=X(b[2],W),on=w>=b[1]&&w<=b[2];s+='<rect x="'+a+'" y="'+y+'" width="'+(e-a)+'" height="11" rx="5" fill="'+(on?'var(--now)':'var(--line)')+'"/><text x="'+(k<3?e+5:a+8)+'" y="'+(y+(k<3?9.5:9.3))+'" font-size="'+(k<3?11.5:10.5)+'" font-weight="'+(on?700:400)+'" fill="'+(k===3?(on?'var(--paper)':'var(--ink)'):'var(--ink)')+'">'+b[0]+'</text>'});
+  [['数か月前',-9,'start'],['10',10],['20',20],['30',30],['4週',44]].forEach(function(t){s+='<text x="'+X(t[1],W)+'" y="'+(B+13)+'" text-anchor="'+(t[2]||'middle')+'" font-size="11" fill="var(--muted)">'+t[0]+'</text>'});s+='<path d="M'+(X(50,W)-4)+' '+(B+5)+'l4 -10m0 10l4 -10" stroke="var(--muted)" stroke-width="1.5"/>';
+  function line(f,y,h,c){p='';for(i=0;i<=160;i++){var ww=-9+62*i/160;p+=(i?'L':'M')+X(ww,W).toFixed(1)+' '+(y+h-f(ww)*h).toFixed(1)}s+='<path d="'+p+'" fill="none" stroke="'+c+'" stroke-width="3" stroke-linejoin="round"/><circle cx="'+x+'" cy="'+(y+h-f(w)*h)+'" r="6" fill="'+c+'"/>'}
+  if(!baby){s+='<text x="0" y="146" font-size="12" font-weight="700" fill="var(--accent)">ラモトリギンの濃さ（模式）</text>';line(function(q){return 1/clr(q)},92,56,'var(--accent)');
+  s+='<text x="0" y="170" font-size="12" font-weight="700" fill="var(--bad)">双極症の再発しやすさ（模式）</text>';line(risk,164,54,'var(--bad)')}
+  s+='<line x1="'+X(40,W)+'" x2="'+X(40,W)+'" y1="16" y2="'+B+'" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="'+x+'" x2="'+x+'" y1="16" y2="'+B+'" stroke="var(--now)" stroke-width="2"/>';
+  return '<svg class="lanes" viewBox="0 0 '+W+' '+(B+18)+'" role="img" aria-label="'+weekName(w)+'の、赤ちゃんの育ち'+(baby?'':'・薬の濃さ・再発しやすさ')+'">'+s+'</svg>';
+}
+function win(){
+  var w=S.wk,r=WK.filter(function(a){return w>=a[0]&&w<a[1]})[0]||WK[WK.length-1];
+  $('#fig').innerHTML=lanes(w);$('#wn').textContent=weekName(w);
+  $('#wt').innerHTML='<div><dt>赤ちゃん</dt><dd>'+r[2]+'</dd></div><div><dt>母の体</dt><dd>'+r[3]+'</dd></div><div><dt>母の気分</dt><dd>'+r[4]+'</dd></div>';
+}
+function home(){
+  var n=S.n,end=n>=SC.length;
+  go('<h1>四十週と、そのあと</h1><p class="lead">赤ちゃん、母の体、母の気分。三つの時間が、同時に進む。</p><div class="win"><p class="wn" id="wn"></p><div id="fig"></div><input type="range" id="wk" min="-9" max="52.9" step="0.1" value="'+S.wk+'" aria-label="週を動かす"><dl id="wt"></dl></div>'+
+  '<div class="next"><button class="btn" id="st">'+(n&&!end?SC[n].when+'から続ける':'水谷さんの2年')+'</button>'+(n&&!end?'<button class="sub" id="re">はじめから</button>':'')+'</div>'+
+  (S.max?'<div class="jump">'+SC.slice(0,S.max).map(function(x,i){return '<button type="button" data-j="'+i+'"><b>'+x.when+'</b><span>'+x.ttl+'</span></button>'}).join('')+'</div>':'')+
+  '<section class="sec"><h2>薬の濃さを保つ</h2><p>ラモトリギンの量を、妊娠前を100として、6つの時期で動かす。緑の帯は、妊娠前の濃さに近いところ。</p><div id="ds"></div></section>'+
+  '<section class="sec"><h2>産後の涙と、涙でないもの</h2><div class="next"><button class="btn" id="tq">8人を見分ける</button><button class="sub" id="dq">薬の8問</button></div></section>'+NOTE);
+  win();dose();
+  $('#wk').oninput=function(){S.wk=+this.value;win()};$('#wk').onchange=function(){S.save()};
+  on('#st',function(){scene(end?0:n)});on('#re',function(){S.n=0;S.save();scene(0)});on('[data-j]',function(b){scene(+b.dataset.j)});
+  on('#tq',function(){quiz(1,shuffle(TQ),0,0)});on('#dq',function(){quiz(0,shuffle(DQ),0,0)});
+}
+/* ---- 濃さを保つ ---- */
+function dose(){
+  var W=sm()?350:620,H=190,c=W/6,Y=function(v){return H-14-Math.min(1.9,v)/1.9*(H-26)},pts=CL.map(function(q,i){return S.rt[i]/100/q[1]}),s='',lo=0,hi=0;
+  s+='<rect x="0" y="'+Y(1.25)+'" width="'+W+'" height="'+(Y(.8)-Y(1.25))+'" fill="var(--ok-soft)"/><line x1="'+c*4+'" x2="'+c*4+'" y1="6" y2="'+(H-6)+'" stroke="var(--ink)" stroke-dasharray="4 3"/><text x="'+(c*4+5)+'" y="16" font-size="12" font-weight="700" fill="var(--ink)">出産</text><text x="4" y="'+(Y(1.25)-5)+'" font-size="12" fill="var(--muted)">濃すぎる</text><text x="4" y="'+(Y(.8)+15)+'" font-size="12" fill="var(--muted)">うすい</text>';
+  s+='<polyline points="'+pts.map(function(v,i){return (c*(i+.5))+','+Y(v)}).join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="3"/>';
+  pts.forEach(function(v,i){var ok=v>=.8&&v<=1.25;if(v<.8)lo++;if(v>1.25)hi++;s+='<circle cx="'+c*(i+.5)+'" cy="'+Y(v)+'" r="8" fill="'+(ok?'var(--ok)':'var(--bad)')+'" stroke="var(--panel)" stroke-width="2"/>'});
+  var post=pts[4]>1.25||pts[5]>1.25;
+  $('#ds').innerHTML='<div class="mech"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="6つの時期の血中濃度">'+s+'</svg><div class="dz">'+CL.map(function(q,i){return '<div><span>'+q[0]+'</span><button type="button" data-u="'+i+'" aria-label="'+q[0]+'の量を増やす">＋</button><b>'+S.rt[i]+'</b><button type="button" data-n="'+i+'" aria-label="'+q[0]+'の量を減らす">−</button></div>'}).join('')+'</div><p class="cap" aria-live="polite">'+(!lo&&!hi?'妊娠中は上げ、産んだら早めに戻す。6つとも帯に入った。下がり方は人でちがうので、じっさいは、医師が濃さと症状を合わせて決める。':lo&&hi?'うすい時期は、うつのぶり返し。濃すぎる時期は、めまい・ふらつき・物が二重に見える。':post&&hi?'産んだあとが濃すぎる。片づける速さは、数週で元に戻っている。めまい、ふらつき、物が二重に見える。':hi?'濃すぎる時期がある。めまい、ふらつき、物が二重に見える。':'同じ量でも、うすくなっていく時期がある。うつがぶり返す。')+'</p></div>';
+  function mv(i,d,k){S.rt[i]=Math.max(25,Math.min(350,S.rt[i]+d));S.save();dose();$('['+k+'="'+i+'"]').focus({preventScroll:true})}
+  on('[data-u]',function(b){mv(+b.dataset.u,25,'data-u')});on('[data-n]',function(b){mv(+b.dataset.n,-25,'data-n')});
+}
+function scene(i){
+  var x=SC[i],seen=0;
+  go('<div class="bar"><button class="sub" id="bk">やめる</button><span>'+(i+1)+' / '+SC.length+'</span></div>'+lanes(x.w,1)+'<p class="when">'+x.when+'</p><h2>'+x.ttl+'</h2><p class="tx">'+x.tx+'</p><blockquote>'+x.say+'</blockquote><div class="look">'+x.see.map(function(s,k){return '<button type="button" data-s="'+k+'">'+s[0]+'</button>'}).join('')+'</div><dl class="found" aria-live="polite"></dl><div id="qa" hidden><p class="ask">'+x.q+'</p><div id="o"></div><div id="e"></div></div><p class="small" id="wait">3つ見てから決める</p>');
+  on('#bk',home);
+  on('[data-s]',function(b){if(b.disabled)return;var s=x.see[+b.dataset.s];b.disabled=true;seen++;$('.found').insertAdjacentHTML('beforeend','<div class="fade"><dt>'+s[0]+'</dt><dd>'+s[1]+'</dd></div>');if(seen===3){$('#qa').hidden=false;$('#wait').hidden=true}});
+  choices($('#o'),x.opts,function(){S.n=i+1;S.max=Math.max(S.max,i+1);S.save();
+    $('#e').innerHTML='<div class="fade why">'+lanes(x.w)+'<p>'+x.why+'</p><p class="more">'+x.more+'</p><div class="next"><button class="btn" id="nx">'+(i<SC.length-1?SC[i+1].when+'へ':'おわりに')+'</button></div></div>';
+    on('#nx',function(){i<SC.length-1?scene(i+1):fin()})});
+}
+function fin(){
+  go('<h1>冷蔵庫の紙</h1><p class="lead">2枚目を作るとしたら、何を書くか。水谷さんは、こう書いた。</p><ol class="paper"><li>妊娠する前に、先生に言う。</li><li>薬は、自分でやめない。検索する前に電話する。</li><li>産んだら、0時から5時は眠る。</li><li>眠らなくても平気、と思ったら、その日のうちに電話。</li><li>かわいいと思えない日は、おふろに入れる。</li></ol><p class="sec">医師が決めたのは薬の量。それ以外は、本人と夫、助産師、保健師が決めた。</p><div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home);
+}
+function quiz(t,a,i,ok){
+  if(i>=a.length){go('<h1>'+a.length+'問中 '+ok+'問</h1><p class="lead">'+(t?'いつ始まったか。眠れているか。赤ちゃんをどう思うか。この3つで、大きく分かれる。':'妊娠の前に替える、途中で濃さを測る、産んだら戻す。')+'</p><div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home);return}
+  var x=a[i];go('<div class="bar"><button class="sub" id="bk">やめる</button><span>'+(i+1)+' / '+a.length+'</span></div><h2 class="ask">'+x[0]+'</h2><div id="o"></div><div id="e"></div>');on('#bk',home);
+  choices($('#o'),x[1].map(function(q,k){return [q,!k]}),function(g){$('#e').innerHTML='<p class="sec">'+x[2]+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div>';on('#nx',function(){quiz(t,a,i+1,ok+(g?1:0))});$('#nx').scrollIntoView({block:'nearest'})},true);
+}
+home();
+})();
+</script>
+
+</body>
+</html>

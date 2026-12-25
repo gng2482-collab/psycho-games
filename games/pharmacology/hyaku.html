@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261225154350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=pharmacology">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="百人の薬" data-where="games/pharmacology/hyaku.html" data-group="pharmacology"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/pharmacology/hyaku.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='百人の薬',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>百人の薬</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.app{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+.sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.opts button:hover:not(:disabled){border-color:var(--accent)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .good{border-color:var(--ok);background:var(--ok-soft)}.opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.opts .rest{opacity:.62}.opts .r{display:block;font-weight:400;font-size:.94rem;margin-top:4px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+:root{--fp:#d9a08b}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fp:#8a5442}}:root[data-theme="dark"]{--fp:#8a5442}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}.tabs button,.seg button{min-height:50px;padding:6px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.86rem;line-height:1.4}.tabs [aria-pressed="true"],.seg [aria-pressed="true"],.sub[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:20px;max-width:620px}.pair figure{margin:0}.crowd{display:block;width:100%;height:auto}.pair figcaption{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;border-top:2px solid var(--ink);margin-top:8px;padding-top:4px;font-size:.92rem}.pair figcaption b{font-family:var(--fd);font-weight:400;font-size:1.7rem;line-height:1.3}
+.crowd .g{fill:var(--ink);opacity:.62}.crowd .d{fill:var(--accent)}.crowd .n{fill:var(--line)}.crowd .b{fill:var(--now)}
+.key{font-size:.82rem;color:var(--muted);margin-top:8px}.key i{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin:0 5px 0 0}.key .g{background:var(--ink);opacity:.62}.key .d{background:var(--accent)}.key .n{background:var(--line)}.key .b,.key .w,.key .w2{background:var(--now)}.key .w{height:4px;border-radius:0;vertical-align:4px}.key .m{background:var(--muted)}.key .m2{background:var(--fp)}
+.first{margin-top:14px}.big2{font-family:var(--fd);font-size:1.12rem;line-height:1.75;margin-top:18px}.big{font-family:var(--fd);font-weight:400;font-size:1.6rem}#tx{min-height:5.3em}
+.harm{max-width:620px;margin:14px 0 10px}.harm h3{font-size:.95rem}.harm>div{padding:8px 0;border-top:1px solid var(--line);margin-top:6px}.harm span{font-size:.9rem}.harm em{display:flex;align-items:center;gap:8px;font-style:normal;height:20px}.harm em i{display:block;height:11px;background:var(--muted);border-radius:2px;max-width:60%}.harm em.t i{background:var(--now)}.harm em b{font-weight:400;font-size:.82rem;white-space:nowrap}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:12px}.rooms button{min-height:60px;padding:12px 16px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700}.rooms button:hover{border-color:var(--accent)}
+input[type=range]{width:100%;max-width:620px;height:44px;margin:4px 0;accent-color:var(--accent);display:block}
+.say{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 20px;margin-top:14px;max-width:760px}.say li{border-top:1px solid var(--line);padding:8px 0}.say span{display:block;font-size:.84rem;color:var(--muted)}.say b{font-family:var(--fd);font-weight:400;font-size:1.6rem;line-height:1.4;color:var(--accent)}.say .same b{color:var(--ink)}
+.pf{display:block;width:100%;max-width:620px;height:auto;margin-top:10px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:620px}.s4{grid-template-columns:repeat(4,minmax(0,1fr))}.s2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.set{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;align-items:center;margin-top:12px;font-size:.92rem;max-width:720px}@media(max-width:560px){.set{grid-template-columns:minmax(0,1fr);gap:4px}}
+.te{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px 28px;align-items:center;margin-top:8px}@media(max-width:700px){.te{grid-template-columns:minmax(0,1fr)}}.rg span{font-size:.92rem}
+#x{min-height:5em}
+blockquote{margin:16px 0 0;padding:12px 16px;border-left:3px solid var(--now);background:var(--panel);font-family:var(--fd);font-size:1.12rem;line-height:1.7}
+.key s{text-decoration:none;white-space:nowrap;display:inline-block;margin-right:12px}
+</style>
+<main class="app" id="app"></main>
+<script>
+/* 新作の共通部品：保存・並べ替え・選択肢。各アプリの app.js より先に読み込む */
+function mkStore(key,def){var d;try{d=Object.assign(def,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){d=def}d.save=function(){try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};return d}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+/* 選択肢。opts は [文, 正しいか, 選んだあとに出る説明]。データでは正解を先頭に書き、ここで並べ替える */
+function choices(box,opts,done,two){
+  var o=shuffle(opts.map(function(x){return{t:x[0],ok:!!x[1],r:x[2]||''}}));
+  box.className='opts'+(two?' two':'');
+  box.innerHTML=o.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(x.ok?' data-ok="1"':'')+'>'+esc(x.t)+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){
+    var me=+b.dataset.i;
+    $$('button',box).forEach(function(c,i){var x=o[i];c.disabled=true;c.classList.add(x.ok?'good':i===me?'mine':'rest');if(x.r)c.insertAdjacentHTML('beforeend','<span class="r">'+esc(x.r)+'</span>')});
+    done(o[me].ok,o[me].t);
+  }});
+}
+function go(html,cls){var r=$('#app');r.innerHTML=html;r.className='app '+(cls||'');scrollTo(0,0);var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
+
+/* 百人の薬：試験の数字の読み方。割合は開いて確かめた日本のガイドラインの値 */
+var TX=[
+ {n:'急性期の統合失調症',a:'偽薬',b:'抗精神病薬',g:'よくなった',p:[30,51],nx:'',h:[['鎮静',6,14],['抗パーキンソン薬を使った',10,19]],s:'統合失調症薬物治療ガイドライン2022と、そのもとのまとめ（Leucht ら、2017。全体で167試験、28,102人。よくなった＝最低限の改善で、46試験、8,918人の集計）'},
+ {n:'精神病症状のない、中等度〜重度のうつ病（日本の試験）',a:'偽薬',b:'新しい抗うつ薬',g:'よくなった',p:[44,55],nx:'',h:[['何かの有害事象',67,76],['有害事象で中断',4,6]],s:'うつ病診療ガイドライン2025（日本の9試験、3,984人のまとめ。よくなった＝反応で、3,454人の集計。困ったことは、項目ごとに人数がちがう）'},
+ {n:'初めての精神病が、薬で落ちついたあとの1年',a:'薬をやめた',b:'薬を続けた',g:'再発しなかった',p:[46,76],nx:'研究が報告した値は3人。まとめ方がちがうと、すこしずれる。',h:[],s:'統合失調症薬物治療ガイドライン2022（10試験、739人のまとめ。おもに統合失調症と、その仲間の病気。再発は54.3％と24.0％）'}
+];
+/* 論文の一文 [文, 正解, ほか3つ, わけ] */
+var PAPER=[
+ ['「主要評価項目で、両群に有意差はなかった（p＝0.20）」','差があるとは示せなかった',['二つの薬の効きめは、同じだと示された','薬は効かないことが、はっきり証明された','差が20％あることが、確かめられた'],'「差を示せない」と「同じだと示す」は別のこと。人数が足りないだけかもしれない。「同じ」と言うには、許せる差の幅を先に決めた<b>同等性試験</b>がいる。<b>非劣性試験</b>は、決めた幅をこえて劣らないかを見る試験。'],
+ ['「p＝0.04で、有意であった」','差がないと仮定すると、これ以上の差が出る確率が4％',['この薬が効かない確率は、ちょうど4％である','患者さんの4％に、大きな効果があらわれた','もう一度試験をしても、96％は同じ結果になる'],'p値は「差がないと仮定したとき」の話。計算の前提が合っていることも要る。薬が効く確率でも、効きめの大きさでもない。'],
+ ['「6週後の、点数の変化の差（デュロキセチン群−偽薬群）は1.39、95％信頼区間は−3.30〜6.08」（日本の児童・思春期うつ病。点は、下がるほどよい）','区間が0をまたぐので、優越性は示されていない',['差がプラスなので、薬のほうがよく効いた','95％の子どもに、効きめが見られている','区間が広いので、とても正確な結果である'],'区間の中に「薬が良い」も「差なし」も「偽薬が良い」も入っている。幅が広いほど、はっきり分からない。'],
+ ['「すべての理由による中断は、リスク比0.98（0.82〜1.18）」（日本の抗うつ薬の試験）','中断した人の割合に、はっきりした差はない',['中断した人が、98％もいたことになる','薬を飲むと、中断が0.98人だけ減る','薬は安全で、副作用も偽薬と同じである'],'リスク比は、1が「同じ」。区間が1をまたぐ。ただし、有害事象による中断だけを見ると5.7％と3.9％で、差があった。中断の理由を分けて見る。'],
+ ['「1,800人の試験で、評価尺度の差は1点。p＜0.001」','差はあるが、本人に分かるほどかは別に考える',['pがとても小さいので、効きめもとても大きい','1点の差は誤差なので、差はないと考える','人数が多すぎるので、試験は無効である'],'人数が多いと、小さな差でも有意になる。尺度の1点が、暮らしの何にあたるかを見る。'],
+ ['「途中でやめた38人を除き、最後まで続けた人だけで比べた」','やめたわけしだいで、効きめの見積もりがかたよる',['続けた人だけなので、いちばん正しい比べ方','やめた人は少ないので、結果は変わらない','かならず、偽薬のほうがよく見えている'],'効かない人がぬけたのか、副作用でぬけたのか。群ごとの人数とわけを見る。やめた人も、はじめに割り付けた群で数えるのが<b>ITT解析</b>。結果が取れなかった人を、どうあつかったかも見る。'],
+ ['「抗うつ薬を飲んでいる人は、飲んでいない人より自殺が多かった」（観察研究）','重い人ほど薬が出たのなら、薬のせいとは限らない',['抗うつ薬が自殺を増やすことが、証明された','人数さえ多ければ、原因まで決めてよい','観察研究なので、読む価値はまったくない'],'<b>適応による交絡</b>。くじ引きで分けた試験なら、重さは平均としてそろいやすい。その試験のまとめでも、24歳以下では、自殺を考える・企てることが増えたと報告されている。飲みはじめと、量を変えたときは、よく見る。'],
+ ['「主要評価項目では差がなく、12の副次項目の一つで有意差があった（多重性の調整はしていない）」','たまたま出た差かもしれず、次の試験で確かめる',['一つでも有意なら、薬は効くと言ってよい','主要評価項目のほうを、書きかえればよい','12も調べたので、かえって確かな結果である'],'差がなくても、5％の線なら20回に1回は「有意」が出る。12項目がたがいに無関係なら、一つ以上が当たる確率は約46％。調べる順番や調整が、先に決めてあったかを見る。'],
+ ['「新薬1日10mgは、ハロペリドール1日20mg（どちらも飲み薬）より、錐体外路症状が少なかった」','比べた相手の量が多すぎないかを見る',['新薬はどの量でも、副作用がないと言える','ハロペリドールは、もう使うべきではない','古い薬なので、量は気にしなくてよい'],'日本の添付文書では、ハロペリドールのふつうの維持量は1日3〜6mg。相手の量が多いと、新薬の副作用が少なく見えることがある。少なければ、効きめがよく見えることがある。'],
+ ['「二重盲検試験。終わりに聞くと、薬の群の8割が自分の薬を当てた」','副作用で気づき、期待が結果をよくしたかもしれない',['二重盲検と書いてあるので、心配はいらない','8割も当てたので、薬はよく効いたと言える','医師は知らないので、結果には影響しない'],'口のかわきや眠気で、薬だと気づくことがある。よくなったから、薬だと思った人もいるかもしれない。偽薬の群の答えと、点数をつける人が知らなかったかも見る。'],
+ ['「自殺の危険が高い人、アルコールの問題がある人は除いた」','目の前の人に当てはまるか、立ちどまって考える',['どんな患者さんにも、そのまま当てはまる','除いた人には、薬が効かないと示された','この除外だけで、質の低い試験だと分かる'],'試験の安全のために除くのは、ふつうのこと。除かれた人での効きめと危険は、この試験だけでは分かりにくい。']
+];
+/* 診察室で：患者さんの問い */
+var ASK=[
+ ['「この抗うつ薬、効くんですか」','100人のうち55人がよくなり、偽薬でも44人でした',['100人のうち55人がよくなり、45人には効きません','100人のうち11人だけがよくなり、89人はそのままです','偽薬の1.23倍も効くので、安心して飲んでください'],'両方の群の数を、同じ「100人あたり」で言う。偽薬の44人には、時間がたってよくなった分や、診てもらうことの力も入っている。55人のうちだれが薬でよくなったかは、分からない。'],
+ ['「よくなったので、もう薬をやめたい」（初めての精神病、落ちついて3か月）','研究では、やめると100人中54人、続けると24人が1年で再発しました',['やめたら必ず再発するので、症状がなくても一生飲みましょう','半分近い人は再発しないので、今日からやめて大丈夫です','あなたは軽いので、この数字とは関係ありません'],'この数字は、あなた個人の確率ではない。日本のガイドラインは、落ちついたあと、少なくとも2年は続けるのが望ましいとしている。まだ3か月。まず、続けるよさと負担を、いっしょに見る。やめるかどうかは、本人と医師で相談して決める。'],
+ ['「抗精神病薬の紙に『鎮静（眠気など）14％』とあって、こわいです」','100人のうち14人です。偽薬でも6人なので、差は8人ほどです',['14％なら、めったに出ないので、気にしないで飲んでください','心配すると出るので、紙は読まないでください','眠気が出たら、効いている印だと考えてください'],'引いた8人が、二つの群の差。眠気が暮らしにひびくときは、量や飲む時刻を変えられないか、処方した医師と相談できることも伝える。'],
+ ['「ネットに『再発が半分以下に』と書いてありました」','「何人が何人に」減るのかを、いっしょに見てみましょう',['半分以下は大きいので、すぐ飲みはじめましょう','ネットの話は、どれもうそなので信じないで','半分なら、もう半分の人には効かないですね'],'100人で54人が24人なら、30人ちがう。1,000人で2人が1人でも「半分」。もとの人数を聞くくせをつける。']
+];
+
+(function(){
+'use strict';
+var S=mkStore('hyaku-v1',{t:0,mix:0,br:54,d:.47}),NOTE='<p class="note">割合は「統合失調症薬物治療ガイドライン2022」（日本神経精神薬理学会ほか）と「うつ病診療ガイドライン2025」（日本うつ病学会）の本文の数字を、100人あたりに丸めたもの。一人一人の治療は、病状と希望で決まります。試験のくり返しと検査の図は、計算で作った模式です。論文の一文は、二つ（日本の試験）のほかは、作った例です。</p>';
+var bar=function(i,n){return '<div class="bar"><button class="sub" id="bk">やめる</button><span>'+(i+1)+' / '+n+'</span></div>'};
+function end(t,n,ok){go('<h1>'+n+'問中 '+ok+'問</h1><p class="lead">'+t+'</p><div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home)}
+function nxt(why,f){return function(g){$('#e').innerHTML='<p class="sec">'+why+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div>';on('#nx',function(){f(g)});$('#nx').scrollIntoView({block:'nearest'})}}
+/* 100人の絵。k=よくなる人の並び（cls を返す） */
+var ORD=(function(){var a=[],s=7;for(var i=0;i<100;i++)a.push(i);for(i=99;i>0;i--){s=(s*1103515245+12345)%2147483648;var j=s%(i+1),t=a[i];a[i]=a[j];a[j]=t}return a})();
+function crowd(cls,lab){var s='';for(var i=0;i<100;i++){var x=(i%10)*22+4,y=Math.floor(i/10)*30+2;s+='<g class="'+cls(i)+'" transform="translate('+x+' '+y+')"><circle cx="7" cy="5" r="4.6"/><path d="M0 25 V17 Q0 11 7 11 Q14 11 14 17 V25 Z"/></g>'}return '<svg class="crowd" viewBox="0 0 220 302" role="img" aria-label="'+lab+'">'+s+'</svg>'}
+function home(){
+  go('<h1>百人の薬</h1><p class="lead">薬の試験の結果を、100人あたりでくらべる。左の100人と、右の100人は、別の人。</p><div class="tabs">'+TX.map(function(x,i){return '<button type="button" data-t="'+i+'">'+x.n+'</button>'}).join('')+'</div><div id="m"></div>'+
+   '<section class="sec"><h2>数字のしくみ</h2><div class="rooms">'+[['br','「半分に減る」は、何人？'],['hl','重なる二つの山'],['tr','試験を、くり返してみる'],['te','陽性の人は、本当に病気？']].map(function(x){return '<button type="button" data-g="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></section>'+
+   '<section class="sec"><h2>読む、伝える</h2><div class="next first"><button class="btn" id="pa">論文の一文 11</button><button class="sub" id="as">患者さんの問い 4</button></div></section>'+NOTE);
+  main();on('[data-t]',function(b){S.t=+b.dataset.t;S.mix=0;S.save();main()});var G={br:half,hl:hills,tr:trial,te:test};on('[data-g]',function(b){G[b.dataset.g]()});
+  on('#pa',function(){quiz(shuffle(PAPER),0,0,'この文から言えることは？','差があるか、どれくらいか、だれの話か。三つを聞けば、たいていの一文は読める。')});on('#as',function(){quiz(ASK,0,0,'どう答える？','「何人のうち何人」で話すと、患者さんも選ぶ側に回れる。')});
+}
+function main(){
+  var x=TX[S.t],a=x.p[0],b=x.p[1],mix=S.mix;$$('[data-t]').forEach(function(q){q.setAttribute('aria-pressed',String(+q.dataset.t===S.t))});
+  var L=function(i){var k=mix?ORD[i]:i;return k<a?'g':'n'},R=function(i){var k=mix?ORD[(i+37)%100]:i;return k<a?'g':k<b?(mix?'g':'d'):'n'};
+  $('#m').innerHTML='<div class="pair"><figure>'+crowd(L,x.a+'の100人のうち'+a+'人が'+x.g)+'<figcaption>'+x.a+'<b>'+a+'人</b></figcaption></figure><figure>'+crowd(R,x.b+'の100人のうち'+b+'人が'+x.g)+'<figcaption>'+x.b+'<b>'+b+'人</b></figcaption></figure></div>'+
+   '<p class="key"><s><i class="g"></i>'+x.g+'</s>'+(mix?'':'<s><i class="d"></i>二つの群の差</s>')+'<s><i class="n"></i>そうでない</s></p><div class="next first"><button class="sub" id="mx">'+(mix?'100人あたりの差に、色をつける':'診察室での見え方')+'</button></div>'+
+   '<p class="big2" id="tx" aria-live="polite">'+(mix?x.b+'の'+b+'人。だれが、薬がなくても'+(S.t===2?'再発しなかった':'よくなった')+'人なのかは、本人にも医師にも見えない。分かるのは、'+x.a+'の'+a+'人との、人数の差だけ。':(b-a)+'人の差。'+'よい結果を1人ふやすのに、平均で'+Math.ceil(100/(b-a))+'人の治療が要る。これを治療必要数（NNT）という。'+x.nx)+'</p>'+
+   (x.h.length?'<div class="harm"><h3>困ったこと（100人あたり）</h3>'+x.h.map(function(h){return '<div><span>'+h[0]+'</span><em><i style="width:'+h[1]*.6+'%"></i><b>'+x.a+' '+h[1]+'</b></em><em class="t"><i style="width:'+h[2]*.6+'%"></i><b>'+x.b+' '+h[2]+'</b></em></div>'}).join('')+'</div>':'')+'<p class="small">'+x.s+'</p>';
+  on('#mx',function(){S.mix=S.mix?0:1;main();$('#mx').focus({preventScroll:true})});
+}
+function top(h){return '<div class="bar"><button class="sub" id="bk">一覧へ</button><span></span></div><h2 class="ask">'+h+'</h2>'}
+/* もとの危険×半分 */
+function half(){
+  go(top('「再発が半分に減る薬」')+'<p>もともと、100人のうち何人が再発する病気か。動かしてみる。</p><input type="range" id="r" min="2" max="80" step="2" aria-label="もとの再発"><div id="h"></div>');on('#bk',home);
+  $('#r').value=S.br;$('#r').oninput=function(){S.br=+this.value;up()};$('#r').onchange=function(){S.save()};
+  function up(){var b=S.br,h=b/2,n=Math.ceil(100/h);$('#h').innerHTML='<div class="pair"><figure>'+crowd(function(i){return i<b?'b':'n'},'薬なしで'+b+'人が再発')+'<figcaption>薬なし<b>'+b+'人</b></figcaption></figure><figure>'+crowd(function(i){return i<h?'b':i<b?'d':'n'},'薬ありで'+h+'人が再発')+'<figcaption>薬あり<b>'+h+'人</b></figcaption></figure></div><p class="key"><s><i class="b"></i>再発</s><s><i class="d"></i>二つの群の差</s></p><ul class="say"><li class="same"><span>リスク比</span><b>0.5</b></li><li class="same"><span>「再発を減らす率」</span><b>50％</b></li><li><span>再発が減った数（100人で）</span><b>'+h+'人</b></li><li><span>再発を1人減らすのに要る人数（NNT）</span><b>'+n+'人</b></li></ul><p class="big2">'+(b>=40?'100人あたり、平均で'+h+'人、再発が少ない。':b<=10?'同じ「半分」でも、100人あたりの差は、平均で'+h+'人。副作用と手間も、同じ「100人あたり」でくらべる。':'上の二つは、ずっと同じ。下の二つは、もとの人数で変わる。')+'</p>'}
+  up();
+}
+/* 標準化平均差 */
+function phi(z){var t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+function hills(){
+  go(top('薬の人たちと、偽薬の人たち')+'<div id="h"></div><input type="range" id="r" min="0" max="2" step="0.01" aria-label="標準化平均差"><div class="seg">'+[[.2,'日本の抗うつ薬の試験'],[.47,'急性期の抗精神病薬'],[1.5,'これくらい離れると？']].map(function(x){return '<button type="button" data-d="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><p id="x" class="big2" aria-live="polite"></p><p class="small">標準化平均差（SMD）は、差を「人によるばらつき」で割ったもの。違う尺度の試験どうしでも比べられる。左右対称で、ばらつきが同じ山と仮定した図。0.20 はうつ病診療ガイドライン2025（−0.20 を、よくなる向きを右にして表した）、0.47 は統合失調症薬物治療ガイドライン2022。</p>');on('#bk',home);$('#r').value=S.d;
+  function up(){var d=S.d,W=360,X=function(v){return 14+(v+3)/8*(W-28)},Y=function(p){return 150-p*300},c=function(m){var r=[];for(var v=-3;v<=5.001;v+=.1)r.push(X(v).toFixed(1)+','+Y(.3989*Math.exp(-(v-m)*(v-m)/2)).toFixed(1));return r},A=c(0),B=c(d);
+    $('#h').innerHTML='<svg class="pf hill" viewBox="0 0 360 186" role="img" aria-label="重なる二つの山">'+'<polygon points="'+X(-3)+',150 '+A.join(' ')+' '+X(5)+',150" fill="var(--line)" opacity=".75"/><polygon points="'+X(-3)+',150 '+B.join(' ')+' '+X(5)+',150" fill="var(--accent)" opacity=".5"/><line x1="'+X(0)+'" x2="'+X(0)+'" y1="24" y2="150" stroke="var(--ink)" stroke-dasharray="4 3"/><line x1="'+X(d)+'" x2="'+X(d)+'" y1="24" y2="150" stroke="var(--accent)" stroke-width="2"/><line x1="14" x2="346" y1="150" y2="150" stroke="var(--muted)"/><text x="'+(X(0)-6)+'" y="18" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink)">偽薬の平均</text><text x="'+(X(d)+6)+'" y="18" font-size="12" font-weight="700" fill="var(--accent)">薬の平均</text><text x="14" y="172" font-size="12" fill="var(--muted)">あまり変わらない</text><text x="346" y="172" text-anchor="end" font-size="12" fill="var(--muted)">よくなった</text></svg>';
+    $('#x').innerHTML='差は <b class="big">'+d.toFixed(2)+'</b>。薬の人の'+Math.round(phi(d)*100)+'％が、偽薬の平均より右にいる。'+(d<.05?'':d<.35?'山はほとんど重なる。偽薬でぐんとよくなる人も、薬で変わらない人もいる。':d<.8?'まだ、かなり重なる。平均の差は、一人一人の差ではない。':'山は、大きく離れる。それでも、重なる所は残る。');
+    $$('[data-d]').forEach(function(b){b.setAttribute('aria-pressed',String(Math.abs(+b.dataset.d-d)<.005))})}
+  $('#r').oninput=function(){S.d=+this.value;up()};$('#r').onchange=function(){S.save()};on('[data-d]',function(b){S.d=+b.dataset.d;$('#r').value=S.d;S.save();up()});up();
+}
+/* 試験のくり返し：偽薬の反応44%と置く */
+function trial(){
+  var T=[],d=11,n=40,pub=0;
+  go(top('神さまだけが、本当の差を知っている')+'<p>偽薬でよくなるのは44人。薬の本当の差を決めて、試験をする。</p><div class="set"><span>本当の差</span><div class="seg">'+[[0,'0人'],[11,'11人'],[20,'20人']].map(function(x){return '<button type="button" data-d="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><span>1群の人数</span><div class="seg s4">'+[20,40,150,350].map(function(x){return '<button type="button" data-n="'+x+'">'+x+'人</button>'}).join('')+'</div></div><div class="next first"><button class="btn" id="g1">試験をする</button><button class="sub" id="g2">20回する</button></div><div id="h"></div><p id="x" class="big2" aria-live="polite"></p><div class="next first"><button class="sub" id="pb" aria-pressed="false">有意な試験だけ、発表する</button></div>');on('#bk',home);
+  function bin(p,k){var c=0;for(var i=0;i<k;i++)if(Math.random()<p)c++;return c/k}
+  function wil(p){var z=1.96,q=z*z/n,m=(p+q/2)/(1+q),w=z*Math.sqrt(p*(1-p)/n+q/(4*n))/(1+q);return [m-w,m+w]}   /* 割合の区間（Wilson）。差の区間は Newcombe の方法 */
+  function one(){var a=bin(.44,n),b=bin(.44+d/100,n),A=wil(a),B=wil(b),D=b-a;T.push({D:D*100,l:100*(D-Math.hypot(b-B[0],A[1]-a)),h:100*(D+Math.hypot(B[1]-b,a-A[0]))});if(T.length>20)T.shift()}
+  function up(){
+    $$('[data-d]').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.d===d))});$$('[data-n]').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.n===n))});$('#pb').setAttribute('aria-pressed',String(!!pub));
+    var W=360,X=function(v){return 14+(Math.max(-48,Math.min(72,v))+48)/120*(W-28)},H=30+20*9.5+8,sig=T.filter(function(t){return t.l>0||t.h<0}),L=T.slice(-20),s='';
+    [-40,-20,0,20,40,60].forEach(function(v){s+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="18" y2="'+H+'" stroke="'+(v?'var(--line)':'var(--ink)')+'"/><text x="'+X(v)+'" y="12" text-anchor="middle" font-size="11" fill="var(--muted)">'+(v>0?'+':'')+v+'</text>'});
+    s+='<line x1="'+X(d)+'" x2="'+X(d)+'" y1="18" y2="'+H+'" stroke="var(--now)" stroke-width="2.5" stroke-dasharray="6 4"/>';
+    L.forEach(function(t,i){var g=t.l>0||t.h<0,y=28+i*9.5;if(pub&&!g)return;s+='<line x1="'+X(t.l)+'" x2="'+X(t.h)+'" y1="'+y+'" y2="'+y+'" stroke="'+(g?'var(--accent)':'var(--muted)')+'" stroke-width="'+(g?3:1.6)+'"/><circle cx="'+X(t.D)+'" cy="'+y+'" r="3.4" fill="'+(g?'var(--accent)':'var(--muted)')+'"/>'+(t.l<-48?'<path d="M6 '+y+'l7 -4v8z" fill="var(--muted)"/>':'')+(t.h>72?'<path d="M354 '+y+'l-7 -4v8z" fill="var(--muted)"/>':'')});
+    $('#h').innerHTML='<svg class="pf fo" viewBox="0 0 360 '+(H+6)+'" role="img" aria-label="'+T.length+'回の試験のうち'+sig.length+'回が有意">'+s+'</svg><p class="key"><s><i class="d"></i>有意（95％信頼区間に0が入らない）</s><s><i class="m"></i>有意でない</s><s><i class="w"></i>本当の差</s></p>';
+    var av=function(a){return Math.round(a.reduce(function(x,t){return x+t.D},0)/a.length)};
+    $('#x').innerHTML=!T.length?'線の長さが、信頼区間。':pub?(sig.length?'発表された'+sig.length+'回の平均は、100人あたり'+av(sig)+'人の差。本当は'+d+'人。'+(av(sig)>d+3?'机にしまわれた試験の分だけ、薬がよく見える。':''):'発表できる試験が、まだない。'):T.length+'回のうち、有意は'+sig.length+'回。'+(T.length<5?'':d===0?'差がないのに有意と出たら、それは、たまたま。20回に1回ほどが、目安。':sig.length/T.length<.5?'本当に'+d+'人の差があるのに、見のがした試験のほうが多い。人数が足りない。':'人数が多いほど、線は短く、見のがしが減る。');
+  }
+  on('[data-d]',function(b){d=+b.dataset.d;T=[];up()});on('[data-n]',function(b){n=+b.dataset.n;T=[];up()});on('#g1',function(){one();up()});on('#g2',function(){for(var i=0;i<20;i++)one();up()});on('#pb',function(){pub=!pub;up()});up();
+}
+/* 検査：1000人 */
+function test(){
+  var v={p:5,s:80,c:80};go(top('1,000人に、もの忘れの検査をする')+'<div class="seg s2"><button type="button" data-p="5">町の健診（病気5％）</button><button type="button" data-p="50">もの忘れ外来（病気50％）</button></div><div class="te"><div id="h"></div><div>'+[['p','病気の人',1,70,'％'],['s','感度',50,99,'％'],['c','特異度',50,99,'％']].map(function(x){return '<label class="rg"><span>'+x[1]+' <b id="o'+x[0]+'"></b></span><input type="range" min="'+x[2]+'" max="'+x[3]+'" data-r="'+x[0]+'"></label>'}).join('')+'</div></div><p id="x" class="big2" aria-live="polite"></p>');on('#bk',home);
+  function up(){var sick=v.p*10,tp=Math.round(sick*v.s/100),fp=Math.round((1000-sick)*(100-v.c)/100),fn=sick-tp,tr=sick*v.s,fr=(1000-sick)*(100-v.c),s='';
+    for(var i=0;i<1000;i++){var c=i<tp?'var(--accent)':i<sick?'var(--now)':i<sick+fp?'var(--fp)':'var(--line)';s+='<circle cx="'+(i%40*9+5)+'" cy="'+(Math.floor(i/40)*9+5)+'" r="3.6" fill="'+c+'"/>'}
+    $('#h').innerHTML='<svg class="pf thou" viewBox="0 0 362 228" role="img" aria-label="1000人のうち、本当の陽性'+tp+'人、まちがいの陽性'+fp+'人、見のがし'+fn+'人">'+s+'</svg><p class="key"><s><i class="d"></i>病気で陽性 '+tp+'</s><s><i class="m2"></i>病気でないのに陽性 '+fp+'</s><s><i class="w2"></i>見のがし '+fn+'</s></p>';
+    ['p','s','c'].forEach(function(k){$('#o'+k).textContent=v[k]+'％';$('[data-r='+k+']').value=v[k]});$$('[data-p]').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.p===v.p))});
+    var pp=Math.round(tr/(tr+fr)*100);$('#x').innerHTML='陽性の'+(tp+fp)+'人のうち、本当に病気なのは <b class="big">'+pp+'</b>％（陽性的中率）。'+(pp<40?'検査がよくても、病気の人が少ない所では、陽性の多くが外れる。':pp>75?'同じ検査でも、病気の多い所では、よく当たる。':'')}
+  $$('[data-r]').forEach(function(r){r.oninput=function(){v[r.dataset.r]=+r.value;up()}});on('[data-p]',function(b){v.p=+b.dataset.p;up()});up();
+}
+function quiz(a,i,ok,q,fin){
+  if(i>=a.length)return end(fin,a.length,ok);
+  var x=a[i];go(bar(i,a.length)+'<blockquote>'+x[0]+'</blockquote><h2 class="ask">'+q+'</h2><div id="o"></div><div id="e"></div>');on('#bk',home);
+  choices($('#o'),[[x[1],1]].concat(x[2].map(function(t){return [t,0]})),nxt(x[3],function(g){quiz(a,i+1,ok+(g?1:0),q,fin)}));
+}
+home();
+})();
+</script>
+
+</body>
+</html>

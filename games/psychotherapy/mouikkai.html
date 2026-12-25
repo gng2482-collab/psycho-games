@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261225154350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=psychotherapy">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="もう一回、どうぞ" data-where="games/psychotherapy/mouikkai.html" data-group="psychotherapy"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/psychotherapy/mouikkai.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='もう一回、どうぞ',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>もう一回、どうぞ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.app{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+.sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.opts button:hover:not(:disabled){border-color:var(--accent)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .good{border-color:var(--ok);background:var(--ok-soft)}.opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.opts .rest{opacity:.62}.opts .r{display:block;font-weight:400;font-size:.94rem;margin-top:4px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+.fig{display:block;width:100%;height:auto}.hero{margin-top:18px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.mn{margin-top:18px;border-top:1px solid var(--line)}.mn li{border-bottom:1px solid var(--line)}.mn button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;min-height:62px;padding:12px 4px;border:0;background:none;text-align:left}.mn b{font-family:var(--fd);font-weight:400;font-size:1.15rem;line-height:1.5}.mn span{grid-column:1;font-size:.88rem;color:var(--muted)}.mn em{grid-column:2;grid-row:1;font-style:normal;color:var(--ok);font-size:.86rem;align-self:center}
+.tx{font-size:1.06rem;line-height:1.9;margin-top:14px}.sc{margin-top:12px;padding:4px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.sc p{font-size:.86rem;color:var(--muted);margin:4px 0 0}
+.rep{font-family:var(--fd);font-size:1.14rem;line-height:1.7;margin-top:12px}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.84rem;color:var(--muted);margin-top:8px}.key svg{width:22px;height:18px;vertical-align:-4px;margin-right:4px}
+.id{display:grid;gap:8px;margin-top:14px}.id button{text-align:left;padding:12px 14px;min-height:56px;border:1px solid var(--line);border-radius:8px;background:var(--panel);display:grid;gap:4px;line-height:1.6}.id .on{border-color:var(--ink)}.id small{font-size:.9rem;color:var(--muted);line-height:1.6}.id svg{width:100%;max-width:300px;height:auto}
+.tp{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;margin-top:14px;align-items:start}.tp svg{width:92px;height:auto}
+.th{display:grid;gap:8px;margin-top:14px}.th .btn,.th .sub{min-height:52px;text-align:left}
+.tx+.opts{margin-top:18px}
+.sc .fig{max-width:560px}
+</style>
+<main class="app" id="app"></main>
+<script>
+/* 新作の共通部品：保存・並べ替え・選択肢。各アプリの app.js より先に読み込む */
+function mkStore(key,def){var d;try{d=Object.assign(def,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){d=def}d.save=function(){try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};return d}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+/* 選択肢。opts は [文, 正しいか, 選んだあとに出る説明]。データでは正解を先頭に書き、ここで並べ替える */
+function choices(box,opts,done,two){
+  var o=shuffle(opts.map(function(x){return{t:x[0],ok:!!x[1],r:x[2]||''}}));
+  box.className='opts'+(two?' two':'');
+  box.innerHTML=o.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(x.ok?' data-ok="1"':'')+'>'+esc(x.t)+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){
+    var me=+b.dataset.i;
+    $$('button',box).forEach(function(c,i){var x=o[i];c.disabled=true;c.classList.add(x.ok?'good':i===me?'mine':'rest');if(x.r)c.insertAdjacentHTML('beforeend','<span class="r">'+esc(x.r)+'</span>')});
+    done(o[me].ok,o[me].t);
+  }});
+}
+function go(html,cls){var r=$('#app');r.innerHTML=html;r.className='app '+(cls||'');scrollTo(0,0);var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
+
+/* もう一回、どうぞ：SST（社会生活スキルトレーニング） */
+var G=[['re','もう一回、どうぞ','リーダーの席にすわる'],['ut','受けとる、考える、送る','つまずいたのは、どこ？'],['wa','いま使った手は','五つの技法'],['ho','宿題の紙','練習の部屋の、外へ'],['mo','土曜日のシフト','問題を解く練習'],['ma','待て、考えろ、行え','おこった気持ちの温度計'],['ty','どの形でやる？','八人の希望'],['as','九つの問い','決まりと、効きめ']];
+/* 楽譜：言葉の段階ごとの5つの区切り */
+var W=[
+ ['いま、|いいですか','朝が、|その','薬が|あるので','すみま|せん','なんでも|ないです'],
+ ['いま、|いいですか','朝が|つらくて','薬で|眠くて','どうした|ものかと','思って|います'],
+ ['いま、|いいですか','薬で、朝|起きにくい','始まりを|十時に','してもら|えたら','とても|助かります']
+];
+var RP=['「うん？　なんでもないなら、いいけど」','「それは、つらいね。……で、どうしたいの？」','「十時からだね。分かった。勤務表を見てみるよ」'];
+var DM={
+ w:{n:'言葉',f:'してほしいことを、ひとつの文で言う',p:'「十時に」と、頼みたいことを言葉にできました',q:'朝がつらいことを、言葉にできました',x:'してほしいことを、はっきり言えていました'},
+ v:{n:'声',f:'声を、終わりまで同じ大きさで出す',p:'終わりまで、声がとどいていました',x:'終わりまで、大きな声が出ていました'},
+ e:{n:'目',f:'頼むところで、相手の顔を見る',p:'頼むところで、相手の顔を見ていました',q:'話のまん中で、相手の顔を見ていました',x:'ずっと、相手の顔を見て話せていました'},
+ g:{n:'間',f:'区切りで、ひと息おく',p:'ひと息おいたので、聞きとりやすかったです',x:'ゆっくり、間をとって話せていました'}
+};
+var OPEN1='はじめに顔を見て、「いま、いいですか」と聞けました';
+var VAG=['全体に、とてもよかったです','真柴さんは、まじめな人ですね','もう、練習しなくても大丈夫です'];
+/* 受信・処理・送信 */
+var UT3=['受けとる','考える','送る'];
+var UT=[
+ ['工房長は電話中で、手のひらをこちらに向けていた。真柴さんは、そのまま話しかけた。',0,'相手の「いまは待って」の合図を、見落とした。<b>受信技能</b>。合図の写真やまねで、「話してよい」と「いまは待つ」を見分ける練習をする。'],
+ ['「断りたい」と、心では決まっている。でも、口から出たのは「はい」だった。',2,'何を言うかは決まっていた。外に出すところでつまずいた。<b>送信技能</b>。'],
+ ['頼まれごとが重なった。相手の話は分かったが、断るか、あとにしてもらうか、手だてがひとつも浮かばない。',1,'手だてをいくつも出して、選ぶところ。<b>処理技能</b>。'],
+ ['「お願いします」と言ったつもりが、床に向かって、小さな声だった。',2,'言葉は合っていた。目と声がとどいていない。'],
+ ['「いつでもいいよ」と、笑って言われた。下を向いていて、笑っていることに気づかなかった。',0,'表情という手がかりが、入ってこなかった。話す練習の前に、顔を見て、読みとる練習を。'],
+ ['先輩にあいさつしたが、返事がない。「きらわれた」と決めて、昼休みもはなれていた。',1,'見たことは正しい。意味づけが、ひとつに決まってしまった。「考えごとをしていたのかも」と、ほかの見方を仲間に聞く。'],
+ ['三つつづけて言われた仕事の、二つ目が思い出せない。',0,'短いあいだ覚えておくのも、受けとる力のうち。「もう一度、お願いします」を練習し、メモを使う。'],
+ ['お礼を言うとき、顔がかたく、声が平らだった。相手は「いやだったのかな」と思った。',2,'言葉より先に、顔と声がとどく。うれしいときの顔を、鏡ではなく、仲間の前で。']
+];
+var WA4=['お手本を見せる（モデリング）','やってみる（ロールプレイ）','よい所を伝える（正のフィードバック）','少しずつ近づける（シェーピング）','外でも使えるようにする（般化）'];
+var WA=[
+ ['コ・リーダーが、真柴さんの役になって、頼む場面をやって見せた。',0,'見てまねることで、早く身につく。まねる所を先に伝えておくと、もっとよい。'],
+ ['まず顔を上げるだけ。できたら、顔を上げて名前を呼ぶ。次に、用件を言う。',3,'できることの、すぐとなりを目標にする。遠い目標は、おたがいにがっかりする。'],
+ ['仲間が言った。「頼むところで、ちゃんと目が合いました」',2,'見ていてよかった所を、そのまま伝えた。聞いている人にも、まねる手がかりになる。'],
+ ['「木曜の昼休みに、工房長に言ってみる」と、紙に書いて持ち帰った。',4,'宿題は、練習したことを、外でも使えるようにするための工夫。何を、だれに、いつ。本人と決める。'],
+ ['いすを二つ置いて、工房の入り口に見立て、相手役にいつもの口ぐせで話してもらう。',1,'場所、相手、口調を、ほんものに近づける。'],
+ ['だれが相手でも頼めるようになりたい。同じ頼み方を、次の週は、別の人の相手役でためした。',4,'していることはロールプレイ。ねらいは般化。相手や場面が変わっても、使えるようにする。'],
+ ['声が三歩先までとどいたら、次は五歩先。',3,'小さな段を、ひとつずつ。'],
+ ['「さっきより、間が長くなって、聞きとりやすかったです」',2,'「よかった」だけより、何が、どうよかったか。']
+];
+var HO=[
+ ['頼む練習が、部屋の中ではうまくいった。今週の宿題は？','木曜の昼休みに、工房長に言ってみる',['出会った人の全員に、何かを頼んでみる','言えそうな日が来たら、だれかに言ってみる','一か月で、だれとでも話せるようになる'],'だれに、いつ、何を。できそうな大きさで、紙に一行。'],
+ ['宿題を出す前に、もうひとつ練習しておくなら？','「いまは忙しい」と言われたときの、返し方',['一字もまちがえず、せりふを言うこと','工房長が、断れなくなる頼み方','ほかの人の、代わりに頼んであげること'],'「では、いつならいいですか」。本番は、台本どおりには進まない。'],
+ ['次の週。「言えませんでした。入り口まで行ったんですけど」','「入り口まで行けたんですね。何がありましたか」',['「では、来週こそ、必ず言ってきてください」','「練習が足りなかったようですね」','「この目標は、もうやめにしましょう」'],'できた所までを認めて、つまずいた所を、次の練習にする。課題が大きすぎたのかもしれない。'],
+ ['その次の週。「言えました。でも、十時は無理だって」','「言えましたね。次の手をみんなで」',['「それは残念。練習は、むだでしたね」','「言い方が悪かったのでしょう」','「私から電話して、頼んでおきますね」'],'頼むことと、かなうことは別。頼めたことを喜び、次は「九時半では」とゆずり合う練習へ。'],
+ ['母親が言う。「かわりに、わたしが工房へ電話しておきました」','「次は、電話の練習を、お二人でしてみませんか」',['「助かります。これからもお願いします」','「お母さんは、口を出さないでください」','「では、宿題はなしにしましょう」'],'かわりにすると、練習の機会がなくなる。親が相手役になって練習し、となりで見守る。']
+];
+/* 土曜日のシフト [案, 相手とのなか, 自分の体, 長所, 短所, 結果] */
+var MO=[
+ ['だまって、代わりつづける',1,-2,'言い合いにならない','土曜の休みがなくなり、眠れなくなる','三週間後、朝起きられなくなって、四日休んだ。'],
+ ['「もう話しかけないで」と言う',-2,1,'頼まれなくなる','ほかの用事でも、話せなくなる','頼まれなくなった。昼休みは、別々の部屋になった。'],
+ ['「今週は代われない。来月の一回なら」と言う',1,1,'断りながら、できることも伝わる','来月の一回は、はたらくことになる','「じゃあ、来月お願い」。二人で、勤務表に丸をつけた。'],
+ ['工房長に、シフトの決め方を相談する',0,1,'二人だけの話で終わらない','「言いつけた」と思われるかもしれない','工房長が、交代は月に一回まで、と決めた。先に本人に言ってほしかった、とは言われた。'],
+ ['宇宙人にさらわれた、と言って休む',-1,0,'みんなが笑って、案が出やすくなった','二度目は、使えない','「それ、来週も使う？」と笑われた。頼みごとは、次の週も来た。']
+];
+/* 温度計 [場面, 考え3(正解先頭), 行い3(正解先頭), 合う行いのあと, ほか2つのあと] */
+var MA=[
+ ['きれいにたたんだ手ぬぐいを、先輩が何も言わずにたたみ直した。',['急ぎの注文で、折り方が変わったのかも',['おれの仕事が、気に入らないんだ','みんなの前で、恥をかかせたいんだ']],['「折り方、変わりましたか」と聞く',['手ぬぐいを、たたんだまま床に置く','だまって帰って、次の日も休む']],'先輩は「あ、ごめん。今日から三つ折りなんだ」と言った。',['床に置いても、折り方が変わったわけは、分からないまま。','休んでいるあいだも、折り方のことは、分からないまま。']],
+ ['バスの運転手に、「整理券、とってくださいね」と強い声で言われた。',['後ろがつかえていて、急いでいたのかも',['おれだけに、きつく言ったんだ','あの運転手は、だれでもきらいなんだ']],['「とり忘れました。市民会館前からです」',['運転手の名札を、写真にとる','お金を投げるように入れて、降りる']],'「はい、二百十円です」。それだけだった。',['写真をとっても、後ろの人は待ったまま。','お金は入った。とり忘れたことは、伝わっていない。']],
+ ['家で、妹に「まだ寝てるの」と言われた。薬を飲みはじめてから、朝がつらい。',['薬のことを、妹は知らないのかも',['家族にも、なまけ者と思われている','妹は、おれを追い出したいんだ']],['「薬で、朝はまだつらい。十時には起きる」',['「うるさい」と言って、戸を強くしめる','何も言わず、夜まで部屋から出ない']],'「そうなんだ。じゃあ、十時に声かけるね」',['とどいたのは、戸の音だけ。薬のことは、知らないまま。','朝がつらいわけは、だれにも伝わらないまま。']]
+];
+var TY5=['基本訓練モデル','問題解決技能訓練','モジュール'],TYN=['少人数のグループで','一対一で'];   /* 3 は、人数を聞く問い */
+var TY=[
+ ['「妹の結婚式で、ひとこと祝いを言いたい」。言いたい場面が、はっきりしている。',0,'本人の希望から場面を決め、やってみる、ほめる、もう一度。いちばん基本の形。'],
+ ['「薬を自分で管理して、退院したい」という人が、六人いる。',2,'服薬自己管理モジュール。課題ごとに、進め方と教材がまとまっている。'],
+ ['「隣の部屋の音で眠れない。どうしていいか、分からない」',1,'手だてを出し、よい点と困る点をくらべ、選んで、ためす。'],
+ ['「みんなの前だと、声が出ません。人に聞かれたくない話です」',3,'集団で緊張する人、集団で話しにくいことに。診察や面接の中でもできる。'],
+ ['「また悪くなる前ぶれに、自分で気づけるようになりたい」人の集まり。',2,'症状自己管理モジュール。前ぶれと、気づいたときにすることを、順に学ぶ。'],
+ ['「同じ人に、いつも借金を頼まれる。断る、相談する、はなれる……迷っています」',1,'道がいくつもあるときは、ならべてくらべる。決めたら、断る場面をロールプレイで。'],
+ ['「復学した日に『どうしてた？』と聞かれたら、何と言おう」',0,'聞かれる場面が見えている。答えの案を仲間からもらい、本人が言いやすいものを選ぶ。'],
+ ['家から、まだ出られない人。訪問の看護師と、玄関先のあいさつから。',3,'訪問の場でもできる。仲間の拍手はないが、すぐ使う場所で練習できる。']
+];
+var ASK=[
+ ['ぶり返しを、「負担」と「対処の力」のつり合いから考えるモデルは？','ストレス―脆弱性―対処技能モデル',['学習性無力感のモデル','意識と無意識の、局所論モデル','家族システムの、円環モデル'],'脆弱性（ぜいじゃくせい）は、症状の出やすさのこと。薬の治療に加えて、負担に対処する力を練習し、まわりの支えも使う。練習の進め方は、見てまねる、ほめて伸ばす、という学習理論から。'],
+ ['グループのSSTは、ふつう何人くらい？','4〜8人と、リーダー・コ・リーダー',['1人と、医師・看護師・家族の全員','20〜30人と、講師がひとり','2人だけで、リーダーは置かない'],'いつも同じ流れで進む。先が見えると、変化に弱い人も安心できる。'],
+ ['入院生活技能訓練療法を、保険で行える形は？','経験のある二人以上で、一日一時間以上。算定は週一回まで',['医師が一人で、一日十五分以上。算定は毎日できる','経験を問わず一人で、一日三十分。算定は週五回まで','何人でもよく、時間の決まりはない。算定は月一回'],'精神科の、入院中の人が対象。時間は、患者一人につき。一人は看護師・准看護師か作業療法士、もう一人は精神保健福祉士・公認心理師・研修を終えた看護補助者。複数の患者なら、一回に15人まで。'],
+ ['その療法の、対象としないのは？','症状が安定しない、急性期の人',['退院の日が、もう決まっている人','服薬の習慣を、身につけたい人','入院して、半年をこえた人'],'半年をこえても行える。点数は、六か月以内が100点、こえると75点（令和8年度）。'],
+ ['統合失調症などの精神病に、SSTとその仲間の練習をした27の試験。効きめは？','意欲がわかないなどの陰性症状に、小さめの効果',['幻聴と妄想が、ほとんどの人で消える','薬をやめても、再発しなくなる','どの症状にも、差はまったくなかった'],'2018年のまとめで、全体は1,437人。通常の治療とくらべた、陰性症状への効果量は0.3ほど。薬の代わりではなく、薬といっしょに。'],
+ ['SSTの、いまも残る宿題は？','練習した力が、毎日の暮らしで使われつづけること',['効果がありすぎて、短くする必要があること','統合失調症のほかには、使えないこと','ロールプレイのほかに、やり方がないこと'],'だから、宿題、ちがう相手、ほんものの場所での練習を組みこむ。'],
+ ['「名前がこわい。難しいことはしたくない」と言う人に。','「まず見学して、それから決めませんか」',['「治療なので、出てもらわないと困ります」','「では、退院はしばらく先になります」','「簡単です。今日、最初にやってみましょう」'],'必要だと押しつけた練習は、身につかない。見て、「あれならできそう」と思えてから。'],
+ ['「何を練習したいか、分かりません」と言う人が多い。どうする？','決まった技能を、順に学ぶ形を使う',['希望が言えるまで、参加を待ってもらう','スタッフが、その人の欠点を選んで直す','練習はせず、感想だけを話してもらう'],'うれしい気持ちを伝える、頼みごとをする、耳をかたむける、不愉快な気持ちを伝える。この四つが基本。なぜ要るのかを話してから、お手本を見る。'],
+ ['「声をかけてくれなかった。無視されたんだ」と落ちこむ人に、グループでできることは？','「みなさんなら、どう考えますか」と聞く',['「無視なんて、気のせいです」と言う','「その人とは、もう話さないように」と言う','すぐに、あいさつのロールプレイを始める'],'考えごと、体調、気づかなかった。ちがう見方が仲間から出ると、受けとりやすい。']
+];
+
+(function(){
+'use strict';
+var S=mkStore('mouikkai-v1',{d:{}}),NOTE='<p class="note">真柴さんたちは架空の人です。楽譜の形と、温度計の動きは模式です。<br>進め方と技能の分け方は、皿田洋子「不登校支援にSSTを生かして」（福岡大学研究部論集 B5, 2012）、命婦恭子・竹川大介（西南女学院大学紀要 22, 2018）、話し方の見どころは、上村真紀ほか（長崎大学医療技術短期大学部紀要 7, 1993）、効果は Turner ら（Schizophr Bull 2018; PMC5890475）、保険の決まりは、厚生労働省の令和8年度 医科診療報酬点数表 I008 と、その留意事項による。</p>';
+function did(k){S.d[k]=1;S.save()}
+function bar(t){return '<div class="bar"><button class="sub" id="bk">やめる</button><span>'+(t||'')+'</span></div>'}
+function end(k,h,t){did(k);go('<h1>'+h+'</h1>'+t+'<div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home)}
+function nx(html,f){$('#e').innerHTML='<div class="fade"><p class="sec">'+html+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div></div>';on('#nx',f);$('#nx').scrollIntoView({block:'nearest'})}
+function fixed(box,op,done,two){
+  box.className='opts'+(two?' two':'');box.innerHTML=op.map(function(x){return '<button type="button"'+(x[1]?' data-ok="1"':'')+'>'+x[0]+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){$$('button',box).forEach(function(c){c.disabled=true;c.classList.add(c.dataset.ok?'good':c===b?'mine':'rest')});done(!!b.dataset.ok)}});
+}
+function lanes(n,k){return n.map(function(t,j){return [t,j===k?1:0]})}
+function four(x){return [[x[1],1]].concat(x[2].map(function(t){return [t,0]}))}
+function run(k,a,i,ok,draw,fin){
+  if(i>=a.length)return end(k,a.length+'のうち '+ok,fin);
+  var x=draw(a[i],i);go(bar((i+1)+' / '+a.length)+x.top+'<div id="o"></div><div id="e"></div>');on('#bk',home);
+  (x.fix?fixed:choices)($('#o'),x.op,function(g){x.after&&x.after(g);nx(x.r,function(){run(k,a,i+1,ok+(g?1:0),draw,fin)})},x.two);
+}
+/* 楽譜 d={w,v,e,g} */
+function eye(x,y,c){return '<path d="M'+(x-10)+' '+y+'q10 -10 20 0q-10 10 -20 0z" fill="none" stroke="'+c+'" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="3.4" fill="'+c+'"/>'}
+function notes(d,old){
+  var wds=W[d.w],gp=[0,9,18][d.g],bw=(360-4*gp-8)/5,s='',base=112;
+  wds.forEach(function(t,i){
+    var v=i===0?Math.max(1,d.v):d.v,h=[16,40,64][v]*(d.v===2&&i%2?0.94:1),x=4+i*(bw+gp),ee=i===0||(d.e>=1&&i===2)||(d.e===2&&i===4);
+    s+='<rect x="'+(x+1)+'" y="'+(base-h)+'" width="'+(bw-2)+'" height="'+h+'" rx="4" fill="var(--accent)" opacity="'+(old?.35:1)+'"/>';
+    if(ee)s+=eye(x+bw/2,base-h-15,'var(--now)');
+    t.split('|').forEach(function(l,j){s+='<text x="'+(x+bw/2)+'" y="'+(base+18+j*15)+'" text-anchor="middle" font-size="12" fill="var(--ink)">'+l+'</text>'});
+  });
+  return '<svg class="fig" viewBox="0 0 360 150" role="img" aria-label="声の大きさは'+['小さい','ふつう','よく出ている'][d.v]+'、相手の顔を見たのは'+(d.e+1)+'回、間は'+['ない','少し','ある'][d.g]+'"><path d="M0 112.5H360" stroke="var(--line)"/>'+s+'</svg>';
+}
+var KEY='<p class="key"><span><svg viewBox="0 0 22 18"><rect x="5" y="2" width="12" height="16" rx="2" fill="var(--accent)"/></svg>高いほど、声が出ている</span><span><svg viewBox="0 0 22 18">'+eye(11,9,'var(--now)')+'</svg>相手の顔を見た</span><span>すきま＝間</span></p>';
+function home(){
+  var n=G.filter(function(g){return S.d[g[0]]}).length,q=Math.min(2,Math.floor(n/3));
+  go('<h1>もう一回、どうぞ</h1><p class="lead">SST（社会生活スキルトレーニング）。染めもの工房ではたらきはじめた真柴さんが、工房長に、ひとつ頼みたいことがあります。</p><div class="hero">'+notes({w:q,v:q,e:q,g:q})+'</div><ul class="mn">'+G.map(function(g){return '<li><button data-g="'+g[0]+'"><b>'+g[1]+'</b><span>'+g[2]+'</span>'+(S.d[g[0]]?'<em>済</em>':'')+'</button></li>'}).join('')+'</ul>'+(n?'<div class="next"><button class="sub" id="rs">はじめから</button></div>':'')+NOTE);
+  on('[data-g]',function(b){OPEN[b.dataset.g]()});on('#rs',function(){S.d={};S.save();home()});
+}
+/* 練習 */
+var R;
+function start(){
+  go(bar()+'<p class="tx">火曜の午後、デイケアの小さな部屋。八人が輪になっている。「先週できたこと」を一人ずつ話して、体がほぐれたところ。</p><h2 class="ask">「真柴さん、今日は何を練習しましょう」。答えは「朝、薬で起きにくいんです。でも工房は、九時からで……」</h2><div id="o"></div><div id="e"></div>');on('#bk',home);
+  choices($('#o'),[['「工房長に、始まりをおそくしてほしいと頼む場面ですね」',1],['「朝早く起きる練習を、しましょう」',0],['「会話が苦手なので、まずあいさつから直しましょう」',0],['「では、だれとでも仲よくなる練習を」',0]],function(){nx('本人の希望から、だれに、何を言う場面かまで決める。相手役は、真柴さんがえらんだ染谷さん。工房長の口ぐせを教えてもらって、まず一回。',function(){R={d:{w:0,v:0,e:0,g:0},c:1,t:1,last:null,log:[]};take()})});
+}
+function take(msg){
+  var d=R.d;go(bar(R.t+'回目')+(msg?'<p class="tx">'+msg+'</p>':'')+(R.old?'<div class="sc"><p>まえの回</p>'+notes(R.old,1)+'</div>':'')+'<div class="sc"><p>'+(R.old?'いまの回':'一回目')+'</p>'+notes(d)+'</div>'+KEY+'<p class="rep">工房長役：'+(d.w===2&&!d.v?'「え、十時？　ごめん、何て言った？」':RP[d.w])+'</p><div class="next"><button class="btn" id="nx">拍手のあと、ひとこと</button></div>');
+  on('#bk',home);on('#nx',praise);
+}
+function okday(){var d=R.d;return d.w===2&&[d.v,d.e,d.g].filter(function(x){return x>0}).length>=2&&R.c>=1}
+function praise(){
+  var d=R.d,good=R.last&&d[R.last]?(d.w<2&&DM[R.last].q||DM[R.last].p):OPEN1,bad=shuffle(['w','v','e','g'].filter(function(k){return !d[k]})).slice(0,2).map(function(k){return DM[k].x}),i=0;while(bad.length<3)bad.push(VAG[i++]);
+  go(bar(R.t+'回目')+'<div class="sc">'+notes(d)+'</div><h2 class="ask">何を伝える？</h2><div id="o"></div><div id="e"></div>');on('#bk',home);
+  choices($('#o'),[[good,1]].concat(bad.map(function(t){return [t,0]})),function(g,b){
+    R.c=Math.max(0,Math.min(3,R.c+(g?1:-1)));R.log.push(g);
+    nx(g?'真柴さんは、少し顔を上げた。「見ていてくれたんだ」。見えたことを、そのまま言葉にすると、とどく。':'真柴さんは、首をかしげた。「そうでしたか……？」。起きていないことや、ぼんやりしたほめ言葉は、腑に落ちない。',function(){if(okday()||R.t>=6)fin();else fix()});
+  });
+}
+function fix(){
+  var d=R.d,L=['w','v','e','g'].filter(function(k){return d[k]<2});
+  go(bar(R.t+'回目')+'<div class="sc">'+notes(d)+'</div><h2 class="ask">「さらによくするなら」。どこを？</h2><div class="id">'+L.map(function(k){return '<button data-k="'+k+'">'+DM[k].f+'</button>'}).join('')+'<button data-k="all">気づいたことを、ぜんぶ伝える</button></div>');
+  on('#bk',home);on('[data-k]',function(b){how(b.dataset.k)});
+}
+function how(k){
+  go(bar(R.t+'回目')+'<h2 class="ask">'+(k==='all'?'ぜんぶ':DM[k].f)+'。どう伝える？</h2><div class="id"><button data-h="m">コ・リーダーが、やって見せる</button><button data-h="s">言葉で、ていねいに説明する</button><button data-h="p">短く切って、そこだけ何度かやってみる</button></div>');
+  on('#bk',home);on('[data-h]',function(b){go2(k,b.dataset.h)});
+}
+function go2(k,h){
+  var o=R.d,d={w:o.w,v:o.v,e:o.e,g:o.g},m;R.old=o;R.t++;
+  if(k==='all'){R.c=Math.max(0,R.c-1);['v','e','g'].forEach(function(x){d[x]=Math.max(0,d[x]-1)});m='「目と、声と、間と、言葉と……」。考えることが多すぎて、さっきできたことまで、小さくなった。一度に、ひとつ。';R.last=null}
+  else{var up=h==='m'?2:1;if(!R.c)up--;if(h==='p')R.c=Math.min(3,R.c+1);d[k]=Math.min(2,d[k]+up);R.last=d[k]>o[k]?k:null;
+    m=!up?'自信がしぼんでいて、体が動かない。まず、できている所から。':h==='m'?'お手本を見て、もう一回。「あ、そのくらいでいいんですね」':h==='s'?'説明を聞いて、もう一回。頭では分かった。体は、まだ半分。':'そこだけを三回。短いので、三回目には、笑う余裕が出た。'}
+  R.d=d;take(m);
+}
+function fin(){
+  var d=R.d,ok=okday(),g=R.log.filter(Boolean).length;
+  end('re',ok?'「これなら、言えそうです」':'「今日は、ここまで」','<div class="sc"><p>一回目</p>'+notes({w:0,v:0,e:0,g:0},1)+'</div><div class="sc"><p>'+R.t+'回目</p>'+notes(d)+'</div>'+KEY+'<p class="lead">'+(ok?'真柴さんは、せりふを紙に写して、胸のポケットに入れた。相手に伝わって、自分もむりなくできる言い方が、見つかった。':'六回で、みんな少しつかれた。できた所をたしかめて終わり、つづきは来週。')+'とどいたほめ言葉は、'+R.log.length+'回のうち '+g+'回。</p>');
+}
+/* 三つの箱 */
+function boxes(k){
+  var s='';UT3.forEach(function(n,i){var x=6+i*122,b=k===i,dn=k!=null&&i>k;s+='<rect x="'+x+'" y="22" width="104" height="54" rx="8" fill="'+(b?'var(--now)':'var(--panel)')+'" stroke="'+(dn?'var(--line)':'var(--ink)')+'" stroke-width="2"/><text x="'+(x+52)+'" y="55" text-anchor="middle" font-size="16" fill="'+(b?'var(--paper)':dn?'var(--muted)':'var(--ink)')+'">'+n+'</text>';if(i<2)s+='<path d="M'+(x+106)+' 49h12m-5 -5l5 5l-5 5" fill="none" stroke="'+(k!=null&&i>=k?'var(--line)':'var(--ink)')+'" stroke-width="2.4"/>'});
+  return '<svg class="fig" style="max-width:460px;margin:8px auto 0" viewBox="0 0 360 96" role="img" aria-label="受けとる、考える、送るの三つの箱">'+s+'</svg>';
+}
+function three(){run('ut',UT,0,0,function(x){return {top:'<div id="w">'+boxes(null)+'</div><p class="tx">'+x[0]+'</p>',op:lanes(UT3,x[1]),fix:1,r:x[2],after:function(){$('#w').innerHTML=boxes(x[1])}}},'<div>'+boxes(null)+'</div><p class="lead">「話すのが苦手」と言う人の、つまずく箱は、それぞれちがう。どこかを見つけてから、練習を選ぶ。</p>')}
+function tech(){run('wa',WA,0,0,function(x){return {top:'<p class="tx">'+x[0]+'</p>',op:lanes(WA4,x[1]),fix:1,r:x[2]}},'<p class="lead">やってみる、ほめる、見せる、もう一度、外で。教室で自転車を教える人も、同じことをしている。</p>')}
+function hw(){run('ho',HO,0,0,function(x){return {top:'<h2 class="ask">'+x[0]+'</h2>',op:four(x),r:x[3]}},'<svg class="fig" style="max-width:420px" viewBox="0 0 360 170" role="img" aria-label="宿題の紙"><rect x="20" y="8" width="320" height="154" rx="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text x="40" y="40" font-size="15" fill="var(--muted)">だれに</text><text x="110" y="40" font-size="17" fill="var(--ink)">工房長に</text><text x="40" y="74" font-size="15" fill="var(--muted)">いつ</text><text x="110" y="74" font-size="17" fill="var(--ink)">木曜の昼休み</text><text x="40" y="108" font-size="15" fill="var(--muted)">なにを</text><text x="110" y="108" font-size="17" fill="var(--ink)">始まりを九時半に</text><text x="40" y="142" font-size="15" fill="var(--muted)">けっか</text><text x="110" y="142" font-size="17" fill="var(--ok)">「それなら、いいよ」</text><path d="M40 50H320M40 84H320M40 118H320M40 152H320" stroke="var(--line)"/></svg><p class="lead">練習の部屋で終わらせない。紙は、部屋と工房をつなぐ。</p>')}
+/* 土曜 */
+function idea(){
+  go(bar()+'<p class="tx">同僚に、毎週「土曜、代わって」と頼まれる。真柴さんは、土曜は休みたい。でも、同僚とは仲よくしていたい。</p><h2 class="ask">案を出しているとき、一人が言った。「宇宙人にさらわれた、って言えば？」。リーダーは？</h2><div id="o"></div><div id="e"></div>');on('#bk',home);
+  choices($('#o'),[['笑って、そのまま黒板に書く',1],['「まじめに考えてください」と言う',0],['聞こえなかったことにして、次の人へ',0],['「それは無理です」と、わけを説明する',0]],function(){nx('案を出すときは、よしあしを言わない。数を出してから、くらべる。ひとつも否定されない場所だと、だまっていた人の案も出てくる。',function(){table({})})});
+}
+function lv(v,y,n){var s='<text x="0" y="'+(y+5)+'" font-size="13" fill="var(--muted)">'+n+'</text><path d="M190 '+(y-9)+'V'+(y+9)+'" stroke="var(--ink)" stroke-width="1.5"/>';if(v)s+='<rect x="'+(v>0?191:189+v*44)+'" y="'+(y-7)+'" width="'+Math.abs(v)*44+'" height="14" rx="3" fill="'+(v>0?'var(--ok)':'var(--now)')+'"/>';return s}
+function table(o){
+  var n=Object.keys(o).length;go(bar()+'<h2 class="ask">'+(n<MO.length?'ひとつずつ、よい点と困る点を出す':'真柴さんは、どれをためす？')+'</h2><div class="id">'+MO.map(function(m,i){return '<button data-m="'+i+'"'+(o[i]?' class="on"':'')+'><b>'+m[0]+'</b>'+(o[i]?'<svg viewBox="0 0 290 48" role="img" aria-label="仲と体への影響">'+lv(m[1],12,'同僚とのなか')+lv(m[2],36,'自分の体')+'</svg><small>よい点　'+m[3]+'</small><small>困る点　'+m[4]+'</small>':'')+'</button>'}).join('')+'</div><div id="e"></div>');
+  on('#bk',home);on('[data-m]',function(b){var i=+b.dataset.m;if(n<MO.length){o[i]=1;var y=scrollY;table(o);scrollTo(0,y);return}
+    var m=MO[i],g=i===2;did('mo');go('<h1>三週間後</h1><p class="rep">'+m[0]+'</p><p class="tx">'+m[5]+'</p><p class="lead">'+(g?'相手も自分も、けずりすぎない案だった。えらんだら、言う場面をロールプレイでためしてから。':i===3?'交代の決まりができた。相談の前に、本人にも伝えるか。それは、次に考える。':'うまくいかなければ、表にもどって、次の案。失敗は、くらべる材料になる。')+'</p><div class="next"><button class="sub" id="ag">表にもどる</button><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home);on('#ag',function(){table(o)})});
+}
+/* 温度計 */
+function temp(h){var y=150-h*1.2;return '<svg viewBox="0 0 92 200" role="img" aria-label="気持ちの温度 '+h+'"><rect x="22" y="14" width="26" height="150" rx="13" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><rect x="28" y="'+y+'" width="14" height="'+(166-y)+'" fill="var(--now)"/><circle cx="35" cy="172" r="21" fill="var(--now)" stroke="var(--ink)" stroke-width="2"/><text x="64" y="'+(y+5)+'" font-size="17" fill="var(--ink)">'+h+'</text></svg>'}
+function heat(i,ok){
+  if(i>=MA.length)return end('ma','待て、考えろ、行え','<div class="tp">'+temp(20)+'<p class="tx">おこるのは、自然なこと。おさえるのではなく、行いを決めるまでの時間をつくる。頭の文字をとって「マ・カ・オ」。</p></div>');
+  var m=MA[i],h=85,th=0,w=0;
+  function draw(t,after){go(bar((i+1)+' / '+MA.length)+'<p class="tx">'+m[0]+'</p><div class="tp">'+temp(h)+'<div><p class="tx" style="margin-top:0" aria-live="polite">'+t+'</p>'+(after?'':'<div class="th"><button class="sub" id="a1">待て</button><button class="sub" id="a2">考えろ</button><button class="sub" id="a3">行え</button></div>')+'</div></div><div id="o"></div><div id="e"></div>');on('#bk',home);
+    on('#a1',function(){w++;h=Math.max(20,h-(w===1?18:25));draw(w===1?'三歩さがって、ゆっくり息をはく。':h>45?'もう一度、はく。手のひらを開く。':'肩が下りた。相手の顔が、見えてきた。')});
+    on('#a2',function(){if(h>45){h=Math.min(100,h+5);return draw('「あいつが悪い」しか、出てこない。まだ熱い。')}
+      draw('ほかに、どんなわけがありうる？',1);choices($('#o'),[[m[1][0],1]].concat(m[1][1].map(function(t){return [t,0]})),function(g){nx(g?'たしかめていないことは、「かも」のままにしておく。':'そう思うと、また熱くなる。「かも」を、もうひとつ足してみる。',function(){th=1;h=g?25:40;draw('さて、どうする。')})})});
+    on('#a3',function(){if(h>45){return (go(bar((i+1)+' / '+MA.length)+'<div class="tp">'+temp(100)+'<p class="tx">大きな声が出た。まわりが静かになった。何におこっていたのかは、だれにも伝わらなかった。</p></div><div class="next"><button class="btn" id="nx">少し前から</button></div>'),on('#bk',home),on('#nx',function(){heat(i,ok)}))}
+      if(!th)return draw('静かに動けそう。でも、何をすればいいかは、まだ決まっていない。');
+      draw('何と言う？　何をする？',1);choices($('#o'),[[m[2][0],1]].concat(m[2][1].map(function(t){return [t,0]})),function(g,t){nx(g?m[3]:m[4][m[2][1].indexOf(t)]+'<br>言葉にするなら、'+m[2][0]+'。',function(){heat(i+1,ok)})})});
+  }
+  draw('顔が、かっと熱い。');
+}
+function type(){run('ty',TY,0,0,function(x){return {top:'<p class="tx">'+x[0]+'</p><h2 class="ask">'+(x[1]===3?'どんな人数で、始める？':'何を、どう練習する？')+'</h2>',op:x[1]===3?lanes(TYN,1):lanes(TY5,x[1]),fix:1,r:x[2]}},'<p class="lead">場面が見えていれば基本の形。道がいくつもあれば問題解決。同じ課題の人が集まればモジュール。大勢が苦手なら一対一でも、場面は本人の希望から決める。</p>')}
+function ask(){run('as',ASK,0,0,function(x){return {top:'<h2 class="ask">'+x[0]+'</h2>',op:four(x),r:x[3]}},'<p class="lead">話し上手にするためのものではない。その人が望む暮らしに、あと一言が足りないとき、その一言を練習する。</p>')}
+var OPEN={re:start,ut:three,wa:tech,ho:hw,mo:idea,ma:function(){heat(0,0)},ty:type,as:ask};
+home();
+})();
+</script>
+
+</body>
+</html>

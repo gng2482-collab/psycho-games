@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261225154350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=psych-testing">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="四つの数字" data-where="games/psych-testing/yottsu.html" data-group="psych-testing"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/psych-testing/yottsu.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='四つの数字',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>四つの数字</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.app{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+.sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.opts button:hover:not(:disabled){border-color:var(--accent)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .good{border-color:var(--ok);background:var(--ok-soft)}.opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.opts .rest{opacity:.62}.opts .r{display:block;font-weight:400;font-size:.94rem;margin-top:4px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 28px;margin-top:20px;align-items:center}@media(max-width:700px){.lab{grid-template-columns:minmax(0,1fr)}}
+.pf{display:block;width:100%;max-width:440px;height:auto}.pm{display:block;width:100%;max-width:170px;height:auto;margin:0 auto}
+.avg{text-align:center;color:var(--muted);font-size:.92rem}.avg b{font-family:var(--fd);font-weight:400;font-size:1.5rem;color:var(--ink)}
+.ctl{display:grid;gap:4px}.ctl label{display:block;border-top:1px solid var(--line);padding-top:8px}.ctl label>span{display:flex;justify-content:space-between;align-items:baseline}.ctl output{font-weight:700;color:var(--accent)}.ctl small{display:block;font-size:.8rem;color:var(--muted);line-height:1.5}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--accent)}
+.pre,.help{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px;margin-top:14px}
+.pre button,.help button{min-height:48px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.9rem;line-height:1.4}
+.pre button:hover,.help button:hover{border-color:var(--accent)}.help button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.day{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
+.day li{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:10px;padding:9px 10px 9px 12px;border-bottom:1px solid var(--line);border-left:6px solid var(--line)}
+.day time{font-family:var(--fd);color:var(--muted)}.day b,.day span{display:block;line-height:1.55}.day b{font-size:.94rem}.day span{font-size:.92rem;color:var(--muted)}
+.day .l1{border-left-color:var(--now)}.day .l2{border-left-color:var(--bad);background:var(--bad-soft)}.day .l2 span{color:var(--ink)}
+.eve{margin-top:14px;font-family:var(--fd);font-size:1.12rem;line-height:1.65;min-height:5em}
+.big{font-family:var(--fd);font-weight:400;font-size:1.6rem}.dots{display:block;width:100%;max-width:480px;height:auto;margin:10px 0}
+#dn{min-height:4.6em}
+.first{margin-top:12px}
+.forms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}@media(max-width:560px){.forms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.forms button{min-height:110px;padding:10px 6px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.forms span{display:block;font-size:.72rem;color:var(--muted);white-space:nowrap}
+.forms .good{border-color:var(--ok);background:var(--ok-soft)}.forms .mine{border-color:var(--bad);background:var(--bad-soft)}.forms .rest{opacity:.5}
+.tx,blockquote{margin:22px 0 0;font-family:var(--fd);font-size:1.15rem;line-height:1.7}blockquote{padding:12px 16px;border-left:3px solid var(--now);background:var(--panel)}
+.strip{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin:18px -4px 0;padding:8px 4px;background:var(--paper)}
+.strip i{font-style:normal;font-size:.78rem;font-weight:700;text-align:center;padding:8px 0;border-radius:4px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}.strip .l1{border-color:var(--now);box-shadow:inset 0 -4px 0 var(--now)}.strip .l2{background:var(--bad);border-color:var(--bad);color:var(--paper)}
+</style>
+<main class="app" id="app"></main>
+<script>
+/* 新作の共通部品：保存・並べ替え・選択肢。各アプリの app.js より先に読み込む */
+function mkStore(key,def){var d;try{d=Object.assign(def,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){d=def}d.save=function(){try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};return d}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+/* 選択肢。opts は [文, 正しいか, 選んだあとに出る説明]。データでは正解を先頭に書き、ここで並べ替える */
+function choices(box,opts,done,two){
+  var o=shuffle(opts.map(function(x){return{t:x[0],ok:!!x[1],r:x[2]||''}}));
+  box.className='opts'+(two?' two':'');
+  box.innerHTML=o.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(x.ok?' data-ok="1"':'')+'>'+esc(x.t)+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){
+    var me=+b.dataset.i;
+    $$('button',box).forEach(function(c,i){var x=o[i];c.disabled=true;c.classList.add(x.ok?'good':i===me?'mine':'rest');if(x.r)c.insertAdjacentHTML('beforeend','<span class="r">'+esc(x.r)+'</span>')});
+    done(o[me].ok,o[me].t);
+  }});
+}
+function go(html,cls){var r=$('#app');r.innerHTML=html;r.className='app '+(cls||'');scrollTo(0,0);var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
+
+/* 四つの数字：WAIS-IV の4つの指標を動かすと、図書館の一日が変わる。場面・点の境目は教材のための模式 */
+var IX=[
+ {k:'v',n:'言語理解',s:'言葉の意味を知り、言葉で考える',t:'類似・単語・知識'},
+ {k:'p',n:'知覚推理',s:'目で見て、形や並びを考える',t:'積木模様・行列推理・パズル'},
+ {k:'w',n:'ワーキングメモリー',s:'聞いたことを、頭に置いたまま使う',t:'数唱・算数'},
+ {k:'s',n:'処理速度',s:'簡単な作業を、速く正しく続ける',t:'記号探し・符号'}
+];
+/* 一日：n=時刻 t=場面 u=使う指標 h=効く工夫 r=[楽, がんばれば, こぼれる] */
+var DAY=[
+ {n:'8:50',t:'朝礼。今日の変更を、口で4つ',u:['w'],h:'memo',r:['4つとも覚えて、持ち場へ。','3つ目までは覚えた。4つ目は、隣の人に聞く。','席に着いたときには、1つ目も消えていた。']},
+ {n:'9:30',t:'「相続の本はどこ？」。探し方を言葉で説明',u:['v'],h:'photo',r:['三つの棚の違いを、ひと言で伝えた。','言い直しながら、伝わった。','「あっちの、あれです」。言葉が出てこない。']},
+ {n:'10:15',t:'返ってきた本、200冊を棚へ',u:['s'],h:'time',r:['11時前に、空のワゴン。','昼休みに少し食いこんだ。','半分で昼。「まだ？」と言われた。']},
+ {n:'11:00',t:'貸し出しをしながら、電話で伝言を受ける',u:['w','s'],h:'one',r:['カードを渡しながら、番号を復唱。','電話の間、列が少しのびた。','名前を書いた所で、番号が消えた。']},
+ {n:'13:00',t:'展示台を、図だけを見て組み立てる',u:['p'],h:'word',r:['図を一度見て、10分で立った。','板を2枚、裏返しにつけた。','どの板がどれか、図とつながらない。']},
+ {n:'14:30',t:'長い通知を読んで、要点を3行に',u:['v'],h:'photo',r:['3行。上司は、直さず回した。','5行になった。中身は合っている。','どこが大事か、分からないまま写した。']},
+ {n:'15:30',t:'新刊のデータを80件、打ちこむ',u:['s'],h:'time',r:['80件。見直す時間も残った。','60件。残りは明日の朝に。','30件。数字の打ちまちがいが4つ。']},
+ {n:'16:30',t:'机の並べかえを、頭の中で考える',u:['p'],h:'word',r:['車いすの通り道まで、見えていた。','紙に描いて、消して、描いた。','置いてみるまで、ぶつかるか分からない。']}
+];
+var HELP=[
+ {k:'memo',n:'口で言ったことを、紙でも渡す',f:['w']},
+ {k:'one',n:'仕事を一つずつ頼む',f:['w','s']},
+ {k:'time',n:'量をへらす、時間をのばす',f:['s']},
+ {k:'photo',n:'見本や写真を見せる',f:['v']},
+ {k:'word',n:'図に、言葉の手順をつける',f:['p']},
+ {k:'cheer',n:'「がんばれ」と声をかける',f:[]}
+];
+var PRE=[['どれも100',[100,100,100,100]],['言葉が高く、速さが低い',[128,108,88,76]],['聞いて覚えるのが苦手',[106,108,76,110]],['目で考えるのが得意',[80,124,94,102]],['全体に低め',[80,82,78,80]]];
+/* 人が変わる：[困りごと, 点(v,p,w,s), 正解, ほか3つ, わけ] */
+var CH=[
+ ['28歳、事務。「分かっているのに、締め切りに間に合わない。怠けていると言われる」',[126,112,104,74],'量をへらし、速さより正しさで見てもらう',['口での指示をふやし、こまめに声をかける','やさしい言葉に言いかえて、何度も説明する','図を多くした手順書に、作りかえてもらう'],'話すと速い人なので、書くのが遅いことに周りが気づきにくい。「怠け」に見えるのは、差が見えないから。'],
+ ['35歳、調理場。「一度に3つ言われると、最初のが消える」',[98,106,74,100],'頼むことを一つずつ、注文は書いて貼る',['同じことを、ゆっくり3回くり返して言う','速く動く練習をして、手をあけるようにする','忘れないように、罰として掃除を足していく'],'くり返して言っても、入れ物の大きさは変わらない。外に置く（紙、ホワイトボード）。'],
+ ['22歳、倉庫。「説明の紙が、読んでも頭に入らない。やって見せてもらうとできる」',[78,116,96,98],'実物で一度やって見せ、写真の手順を貼る',['くわしい文章の手順書を、読みこんでもらう','電話で、言葉をかえて説明しなおしてもらう','理解の問題なので、担当の仕事をへらしていく'],'目で見て考える力は、平均より高い。入口を、言葉から目に替える。'],
+ ['41歳、設計の補助。「説明はうまい。図面の向きを、いつもまちがえる」',[122,82,102,96],'「上から見て右」と、言葉の印を図に書きこむ',['図面の数をふやして、慣れるまで見てもらう','時間を短く区切って、集中してもらうように','口で言われたことを、メモにとる練習をする'],'得意な言葉で、苦手な図を支える。強い所から橋をかける。'],
+ ['19歳、専門学校。どの点も同じくらい低い。「みんなの冗談に、少し遅れて笑う」',[76,78,75,77],'具体的に、短く、一つずつ。相談できる人を決める',['どれも差がないので、困りごとはないと伝える','得意な所をさがすまで、支えは待ってもらう','努力でのびるので、まず1年様子を見てもらう'],'山や谷がなくても、困っていることはある。療育手帳の相談では、点のほかに、子どものころからの育ちと、暮らしにどんな支えが要るかを伝える。決め方は自治体でちがう。'],
+ ['46歳、うつで休職中。「前は速かったんです」',[118,108,86,78],'うつがよくなってから、もう一度くらべてみる',['処理速度が低いので、発達障害とみて伝える','今の点を、これからの力として復職を決める','認知症のはじまりとして、すぐ薬を始めていく'],'うつの間は、速さや、頭に置いて使う力が落ちることがある。「前は速かった」は、大事な手がかり。いつ変わったかを聞く。気分がよくなっても、しばらく残ることもある。']
+];
+/* 伝え方：[本人の言葉, 正解, ほか3つ, わけ] */
+var SAY=[
+ ['「IQ、86……。やっぱり、頭が悪かったんですね」',['数字より先に、朝の仕事の話をしてもいいですか',"86は平均の下なので、悪いとまでは言えません","気にしないでください。数字に意味はないです","努力すれば、100くらいまではのびますよ"],'数字は、暮らしの話に戻してから意味をもつ。打ち消しても、慰めても、本人は一人で数字を抱えて帰る。'],
+ ['「じゃあ、私はADHDってことですか」',['この検査だけでは決まりません。子どものころの話も聞かせてください','はい。ワーキングメモリーが低いので、そうなります','いいえ。全体の点が高いので、ちがいますね','決めるのは会社なので、診断書を先に書きますね'],'ADHDに決まった形の点はない。点が平らなADHDの人も、谷のある「ちがう人」もいる。'],
+ ['「会社に、この紙をそのまま出していいですか」',['会社には、困る場面と工夫だけを、1枚にまとめましょう','いいですよ。全部見せたほうが、早く分かります','だめです。会社には、何も言わないでください','数字の所だけ、大きく書きなおして出しましょう'],'数字は一人歩きする。必要なのは「口での指示は紙でも」のような、明日からできること。出すかどうかは、本人が決める。'],
+ ['母「得意なのは、どれですか。そこだけのばします」。本人は、口で順番を説明するのがうまい。朝の持ち物で、いつも困っている。',['言葉ですね。持ち物の順を、自分の言葉で言ってもらいましょう','どれも平均なので、得意なものはありません','言葉です。ほかは、あきらめてかまいません','得意より、いちばん低い所を毎日練習しましょう'],'得意は、のばすためだけでなく、苦手を支えるために使う。']
+];
+
+(function(){
+'use strict';
+var S=mkStore('yottsu-v1',{x:[128,108,88,76],h:[]}),NOTE='<p class="note">図書館の一日と点の境目は、考え方をつかむための模式です。実際の検査結果から、一日の様子をこのとおりに言い当てることはできません。検査の問題は載せていません。出てくる人は架空です。<br>指標の分け方は WAIS-IV（成人用）。子ども用の WISC-V は、知覚推理のかわりに「視空間」と「流動性推理」があり、おもな指標が5つ。日本文化科学社の両検査の案内による。</p>';
+var sm=function(){return innerWidth<560};
+function prof(x,small){
+  var W=small?120:340,H=small?66:190,L=small?4:30,B=H-(small?4:30),Y=function(v){return B-(v-60)/80*(B-(small?4:10))},X=function(i){return L+(W-L-(small?4:10))*(i+.5)/4},s='';
+  s+='<rect x="'+L+'" y="'+Y(115)+'" width="'+(W-L)+'" height="'+(Y(85)-Y(115))+'" fill="var(--soft)"/><line x1="'+L+'" x2="'+W+'" y1="'+Y(100)+'" y2="'+Y(100)+'" stroke="var(--muted)" stroke-dasharray="3 3"/>';
+  if(!small)[70,85,100,115,130].forEach(function(v){s+='<text x="'+(L-5)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+v+'</text>'});
+  s+='<polyline points="'+x.map(function(v,i){return X(i)+','+Y(v)}).join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="'+(small?2.5:3)+'"/>';
+  x.forEach(function(v,i){s+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="'+(small?4:7)+'" fill="var(--accent)"/>';if(!small)s+='<text x="'+X(i)+'" y="'+(Y(v)-12)+'" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">'+v+'</text><text x="'+X(i)+'" y="'+(H-10)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">'+['言語','知覚','記憶','速さ'][i]+'</text>'});
+  return '<svg class="'+(small?'pm':'pf')+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="言語理解'+x[0]+'、知覚推理'+x[1]+'、ワーキングメモリー'+x[2]+'、処理速度'+x[3]+'">'+s+'</svg>';
+}
+function lv(e,x,h){var v=Math.min.apply(null,e.u.map(function(k){var i='vpws'.indexOf(k),b=h.some(function(q){var H=HELP.filter(function(z){return z.k===q})[0];return q===e.h||H.f.indexOf(k)>=0&&e.u.length===1&&q!=='one'});return x[i]+(b?20:0)}));return v>=95?0:v>=80?1:2}
+function home(){
+  go('<h1>四つの数字</h1><p class="lead">知能検査の結果には、IQのほかに四つの数字がある。動かすと、同じ人の一日が変わる。</p><div class="strip" id="sp" aria-hidden="true"></div><div class="lab"><div><div id="pf"></div><p class="avg" id="av"></p></div><div class="ctl">'+IX.map(function(q,i){return '<label><span><b>'+q.n+'</b><output id="o'+i+'"></output></span><small>'+q.s+'（'+q.t+'）</small><input type="range" min="60" max="140" step="2" data-i="'+i+'" value="'+S.x[i]+'"></label>'}).join('')+'</div></div><div class="pre">'+PRE.map(function(q,i){return '<button type="button" data-p="'+i+'">'+q[0]+'</button>'}).join('')+'</div>'+
+  '<section class="sec"><h2>図書館の一日</h2><ol class="day" id="day"></ol><p class="eve" id="eve" aria-live="polite"></p></section><section class="sec"><h2>まわりが変える（3つまで）</h2><div class="help">'+HELP.map(function(q){return '<button type="button" data-h="'+q.k+'">'+q.n+'</button>'}).join('')+'</div></section>'+
+  '<section class="sec"><h2>その差は、めずらしいか</h2><div id="df"></div></section><section class="sec"><h2>もう一度測ったら</h2><div id="re"></div></section>'+
+  '<section class="sec"><h2>人にもどす</h2><div class="next first"><button class="btn" id="gu">この一日は、どの形？</button><button class="sub" id="ch">何を変える？ 6人</button><button class="sub" id="sa">結果を伝える 4場面</button></div></section>'+NOTE);
+  draw();diff(15);again([]);
+  $$('[data-i]').forEach(function(r){r.oninput=function(){S.x[+r.dataset.i]=+r.value;draw()};r.onchange=function(){S.save()}});
+  on('[data-p]',function(b){S.x=PRE[+b.dataset.p][1].slice();S.save();$$('[data-i]').forEach(function(r){r.value=S.x[+r.dataset.i]});draw()});
+  on('[data-h]',function(b){var k=b.dataset.h,i=S.h.indexOf(k);if(i>=0)S.h.splice(i,1);else{S.h.push(k);if(S.h.length>3)S.h.shift()}S.save();draw()});
+  on('#gu',function(){guess(shuffle([1,2,3,4,5]).concat(),0,0)});on('#ch',function(){who(shuffle(CH),0,0)});on('#sa',function(){say(shuffle(SAY),0,0)});
+}
+function dayHTML(x,h){return DAY.map(function(e){var l=lv(e,x,h);return '<li class="l'+l+'"><time>'+e.n+'</time><div><b>'+e.t+'</b><span>'+e.r[l]+'</span></div></li>'}).join('')}
+function draw(){
+  var x=S.x,h=S.h,ls=DAY.map(function(e){return lv(e,x,h)}),ef=ls.filter(function(l){return l===1}).length,dr=ls.filter(function(l){return l===2}).length,b0=DAY.map(function(e){return lv(e,x,[])}),drop0=b0.filter(function(l){return l===2}).length;
+  $('#pf').innerHTML=prof(x);x.forEach(function(v,i){$('#o'+i).textContent=v});
+  $('#av').innerHTML='四つの、ただの平均（IQは、別に計算する） <b>'+Math.round(x.reduce(function(a,b){return a+b},0)/4)+'</b>';
+  $('#day').innerHTML=dayHTML(x,h);$('#sp').innerHTML=ls.map(function(l,i){return '<i class="l'+l+'">'+['朝礼','案内','棚','電話','組立','要約','入力','配置'][i]+'</i>'}).join('');
+  $$('[data-h]').forEach(function(b){b.setAttribute('aria-pressed',String(h.indexOf(b.dataset.h)>=0))});
+  $('#eve').textContent=(dr===0&&ef===0?'17:15　帰りに、花屋に寄った。':dr===0?'17:15　仕事は全部できた。'+(ef>=4?'なのに、電車で立ったまま眠っていた。がんばった分は、点数に出ない。':'少しだけ、肩がこっている。'):dr<=2?'17:15　「どうしてあれだけ、できないの」と聞かれた。自分でも分からない。':'17:15　帰り道、「向いてないのかな」とつぶやいた。')+(h.length&&drop0>dr?' 四つの数字は、変わっていない。変わったのは、頼み方。':h.indexOf('cheer')>=0&&h.length===1?' 声はうれしかった。でも、消えたメモは戻らない。':'');
+}
+/* 差のめずらしさ：相関0.5・標準偏差15と置いた正規分布（差の標準偏差も15） */
+function erf(z){var t=1/(1+.3275911*z);return 1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-z*z)}
+function diff(d){
+  var n=Math.round(100*(1-erf(d/15/Math.SQRT2))),s='';for(var i=0;i<100;i++)s+='<circle cx="'+(9+i%20*16.9)+'" cy="'+(9+Math.floor(i/20)*17)+'" r="6.4" fill="'+(i<n?'var(--accent)':'var(--line)')+'"/>';
+  if(!$('#dd'))$('#df').innerHTML='<p id="dn"></p><div id="dg"></div><input type="range" id="dd" min="0" max="45" step="1" value="'+d+'" aria-label="二つの数字の差"><p class="small">二つの指標の相関を0.5と置いた、仮の計算。実際は、どの二つかで変わるので、検査の手引きの表で確かめる。</p>';
+  $('#dn').innerHTML='二つの数字が <b class="big">'+d+'</b> 点以上ちがう人は、100人に <b class="big">'+(n<1?'1人未満':n+'人')+'</b>'+(d>30?'。めずらしい差でも、これだけで診断は決まらない。暮らしで何が起きているか、くわしく聞く。':'。差だけでは、診断は決まらない。');
+  $('#dg').innerHTML='<svg class="dots" viewBox="0 0 340 86" role="img" aria-label="100人のうち'+n+'人">'+s+'</svg>';
+  $('#dd').oninput=function(){diff(+this.value)};
+}
+/* 同じ人をくり返し測る：本当の力100、測定の誤差（標準誤差）4.5 と置く */
+function again(a){
+  var X=function(v){return 14+(v-80)/40*308},s='<rect x="'+X(91)+'" y="8" width="'+(X(109)-X(91))+'" height="66" fill="var(--soft)"/><line x1="'+X(100)+'" x2="'+X(100)+'" y1="8" y2="74" stroke="var(--now)" stroke-width="2"/><line x1="10" x2="330" y1="74" y2="74" stroke="var(--muted)"/>',c={};
+  [80,90,100,110,120].forEach(function(v){s+='<text x="'+X(v)+'" y="91" text-anchor="middle" font-size="12" fill="var(--muted)">'+v+'</text>'});
+  a.forEach(function(v,i){c[v]=(c[v]||0)+1;s+='<circle cx="'+X(v)+'" cy="'+(74-c[v]*9+3)+'" r="'+(i===a.length-1?5.5:4.5)+'" fill="'+(i===a.length-1?'var(--ink)':'var(--accent)')+'"/>'});
+  var l=a[a.length-1];
+  $('#re').innerHTML='<p>'+(l==null?'本当の力が、ちょうど100の人がいるとする。':'今日の点は <b class="big">'+l+'</b>。'+(a.length>=8?'同じ人でも、これだけゆれる。だから報告書には、出た点から本当の力を見つもる幅（信頼区間）が書いてある。':''))+'</p><svg class="dots" viewBox="0 0 340 96" role="img" aria-label="くり返し測った点">'+s+'</svg><button class="sub" id="rb">'+(l==null?'測る':'もう一度測る')+'</button><p class="small">うすい帯は、100回測れば95回ほどが入る範囲（誤差を4.5点と置いた）。実際には、問題に慣れて2回目は上がりやすい。</p>';
+  $('#rb').onclick=function(){var g=0;for(var i=0;i<12;i++)g+=Math.random();again(a.concat(Math.max(82,Math.min(118,Math.round(100+(g-6)*4.5)))).slice(-40));$('#rb').focus({preventScroll:true})};
+}
+function bar(i,n){return '<div class="bar"><button class="sub" id="bk">やめる</button><span>'+(i+1)+' / '+n+'</span></div>'}
+function end(t,n,ok){go('<h1>'+n+'問中 '+ok+'問</h1><p class="lead">'+t+'</p><div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home)}
+var GP=[null,[126,110,102,74],[104,106,72,104],[76,118,100,102],[122,76,100,102],[100,102,100,100]];
+function guess(a,i,ok){
+  if(i>=a.length)return end('つまずいた時刻をならべると、数字の形が見えてくる。逆に、数字の形だけから一日は決まらない。だから、一日の話を先に聞く。',a.length,ok);
+  var r=a[i],o=shuffle([r].concat(shuffle([1,2,3,4,5].filter(function(q){return q!==r})).slice(0,3)));
+  go(bar(i,a.length)+'<h2 class="ask">この図書館の一日に合うのは、どの形？</h2><ol class="day">'+dayHTML(GP[r],[])+'</ol><div class="forms" id="o">'+o.map(function(q){return '<button type="button" data-q="'+q+'"'+(q===r?' data-ok="1"':'')+'>'+prof(GP[q],1)+'<span>言語　知覚　記憶　速さ</span></button>'}).join('')+'</div><div id="e"></div>');
+  on('#bk',home);on('#o button',function(b){var g=+b.dataset.q===r;$$('#o button').forEach(function(c){c.disabled=true;c.classList.add(+c.dataset.q===r?'good':c===b?'mine':'rest')});
+    $('#e').innerHTML='<p class="sec">'+['','本の片づけと打ちこみでつまずく。言葉の場面は、だれより楽。','朝礼と電話。耳で聞いて、頭に置く場面だけがこぼれる。','説明と通知。図の場面は、すいすい進む。','展示台と机の並べかえ。言葉の場面は得意。','どこもこぼれない。この中では、平らな形。どれも95点以上なら、山や谷があっても、この図書館では同じ一日になる。'][r]+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div>';on('#nx',function(){guess(a,i+1,ok+(g?1:0))});$('#nx').scrollIntoView({block:'nearest'})});
+}
+function who(a,i,ok){
+  if(i>=a.length)return end('低い数字を上げるのではなく、仕事の渡し方を替える。強い数字は、弱い所への橋になる。',a.length,ok);
+  var x=a[i];go(bar(i,a.length)+'<p class="tx">'+x[0]+'</p>'+prof(x[1])+'<h2 class="ask">明日から、何を変える？</h2><div id="o"></div><div id="e"></div>');on('#bk',home);
+  choices($('#o'),[[x[2],1]].concat(x[3].map(function(q){return [q,0]})),nxt(x[4],function(g){who(a,i+1,ok+(g?1:0))}));
+}
+function say(a,i,ok){
+  if(i>=a.length)return end('結果を伝える日は、検査の最後の日ではなく、工夫をはじめる最初の日。',a.length,ok);
+  var x=a[i];go(bar(i,a.length)+'<blockquote>'+x[0]+'</blockquote><h2 class="ask">何と返す？</h2><div id="o"></div><div id="e"></div>');on('#bk',home);
+  choices($('#o'),x[1].map(function(q,k){return [q,!k]}),nxt(x[2],function(g){say(a,i+1,ok+(g?1:0))}));
+}
+function nxt(why,f){return function(g){$('#e').innerHTML='<p class="sec">'+why+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div>';on('#nx',function(){f(g)});$('#nx').scrollIntoView({block:'nearest'})}}
+home();
+})();
+</script>
+
+</body>
+</html>

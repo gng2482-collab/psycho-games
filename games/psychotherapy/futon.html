@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261225154350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=psychotherapy">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="十時間のふとん" data-where="games/psychotherapy/futon.html" data-group="psychotherapy"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/psychotherapy/futon.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='十時間のふとん',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>十時間のふとん</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.app{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+.sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.opts button:hover:not(:disabled){border-color:var(--accent)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .good{border-color:var(--ok);background:var(--ok-soft)}.opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.opts .rest{opacity:.62}.opts .r{display:block;font-weight:400;font-size:.94rem;margin-top:4px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+:root{--awake:#efc9b4}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--awake:#6b4232}}:root[data-theme="dark"]{--awake:#6b4232}
+.lab,.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 30px;margin-top:22px;align-items:start}@media(max-width:700px){.lab,.two{grid-template-columns:minmax(0,1fr)}}
+.lab{scroll-margin-top:8px}.two{margin-top:12px;align-items:center}.two.rd{align-items:start}
+.dia{display:block;width:100%;max-width:480px;height:auto;margin-top:8px}
+.key{font-size:.82rem;color:var(--muted);margin-top:4px}.key i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 5px 0 12px}.key i:first-child{margin-left:0}
+.k1{background:var(--accent)}.k2{background:var(--awake)}.k3{background:var(--bad)}
+.eff{margin-top:10px;line-height:1.5}.eff span{display:block;font-size:.88rem;color:var(--muted)}.big{font-family:var(--fd);font-weight:400;font-size:1.6rem;line-height:1.4}.eff .big{font-size:2.6rem}
+.vo{font-family:var(--fd);font-size:1.12rem;line-height:1.7;min-height:5.1em}
+.rule{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 6px;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:.82rem;line-height:1.5;color:var(--muted)}.rule li{padding:8px 6px;text-align:center;border-left:1px solid var(--line)}.rule li:first-child{border-left:0}.rule b{display:block}.rule .on{background:var(--soft);color:var(--ink);font-weight:700}
+.stp{display:grid;grid-template-columns:1fr 48px 4.4em 48px;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.94rem}.stp b{text-align:center;font-family:var(--fd);font-weight:400;font-size:1.4rem}
+.stp button{min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:1.3rem;font-weight:700;line-height:1}.stp button:disabled{opacity:.35;cursor:default}
+.tib{padding:10px 0}.tib b{font-size:1.1rem}.tib span{display:block;font-size:.86rem;color:var(--muted)}
+.hab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hab button,.seg button{min-height:48px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.88rem;line-height:1.4}.hab button:last-child{grid-column:1/-1}
+.hab [aria-pressed="true"],.seg [aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.first{margin-top:14px}
+#hs h2{margin-top:26px}.his{list-style:none;margin:8px 0 10px;padding:0}.his li{display:grid;grid-template-columns:3em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:.86rem;padding:3px 0}.his div{position:relative;height:14px}.his i{position:absolute;top:0;height:14px;border-radius:3px}.his b{text-align:right}
+.ctl2 label{display:block;margin-top:8px}.ctl2 input{width:100%;height:44px;margin:0;accent-color:var(--accent)}.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.seg button{font-size:.82rem;padding:6px 4px}
+#at{min-height:7em}
+.tx,blockquote{margin:16px 0 0;font-family:var(--fd);font-size:1.12rem;line-height:1.7}blockquote{padding:12px 16px;border-left:3px solid var(--now);background:var(--panel)}
+.con{margin:16px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden}.con>b{grid-column:1/-1;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}.con div{padding:10px 14px;line-height:1.6}.con .lo{background:var(--awake)}.con span{display:block;font-size:.8rem;color:var(--muted)}.con .lo span{color:var(--ink)}
+.hl{paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+</style>
+<main class="app" id="app"></main>
+<script>
+/* 新作の共通部品：保存・並べ替え・選択肢。各アプリの app.js より先に読み込む */
+function mkStore(key,def){var d;try{d=Object.assign(def,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){d=def}d.save=function(){try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};return d}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+/* 選択肢。opts は [文, 正しいか, 選んだあとに出る説明]。データでは正解を先頭に書き、ここで並べ替える */
+function choices(box,opts,done,two){
+  var o=shuffle(opts.map(function(x){return{t:x[0],ok:!!x[1],r:x[2]||''}}));
+  box.className='opts'+(two?' two':'');
+  box.innerHTML=o.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(x.ok?' data-ok="1"':'')+'>'+esc(x.t)+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){
+    var me=+b.dataset.i;
+    $$('button',box).forEach(function(c,i){var x=o[i];c.disabled=true;c.classList.add(x.ok?'good':i===me?'mine':'rest');if(x.r)c.insertAdjacentHTML('beforeend','<span class="r">'+esc(x.r)+'</span>')});
+    done(o[me].ok,o[me].t);
+  }});
+}
+function go(html,cls){var r=$('#app');r.innerHTML=html;r.className='app '+(cls||'');scrollTo(0,0);var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
+
+/* 十時間のふとん：不眠の認知行動療法。1週間の眠りの計算は教材のための模式（係数は sim の中）。規則の数字は日本睡眠学会教育委員会監修の治療者ガイドによる */
+var HAB=[
+ {k:'nap',n:'夕方、1時間の昼寝',w:'夕方の昼寝'},
+ {k:'coffee',n:'夕食のあとのコーヒー',w:'夜のコーヒー'},
+ {k:'phone',n:'ふとんでスマホ',w:'ふとんのスマホ'},
+ {k:'sake',n:'寝る前のお酒',w:'寝酒'},
+ {k:'out',n:'眠れない間は、ふとんを出る',w:'眠れないまま、ふとんにいたこと'}
+];
+/* 病気の見分け。p=日誌の形（app.js の PAT） */
+var DX=[
+ {p:'delay',t:'19歳、大学生。「ふとんに入っても3時まで眠れない」。休みの日は昼まで、ぐっすり眠る。',a:'睡眠・覚醒相後退障害',o:['不眠症','うつ病','睡眠不足症候群'],w:'眠りの長さと深さは足りていて、時刻だけが後ろへずれている。朝の光、起きる時刻を少しずつ前へ。睡眠薬を強くしても、時刻は動きにくい。'},
+ {p:'free',t:'27歳。「2週間よく眠れたと思うと、次の2週間は夜に目がさえる」。仕事が続かない。',a:'非24時間睡眠・覚醒リズム障害',o:['双極症','睡眠・覚醒相後退障害','不眠症'],w:'眠る時刻が、毎日少しずつ遅れて一周する。数日の話だけでは気づけない。2週間以上の日誌で、眠る時刻が日ごとに遅れていくかを見る。'},
+ {p:'legs',t:'52歳、透析中。「夜になると、足の奥を虫がはうよう。歩くと、おさまる」。',a:'むずむず脚症候群',o:['不眠症','アカシジア','末梢神経障害'],w:'じっとしていると出て、動くと楽になり、夕方から夜に強い。鉄（フェリチン）、腎機能、薬、カフェインを調べる。「足のことで眠れないか」と、こちらから聞く。'},
+ {p:'apnea',t:'48歳、首が太い。「8時間ふとんにいるのに、昼に会議で眠る」。妻は、いびきが止まるのがこわいと言う。',a:'閉塞性睡眠時無呼吸',o:['特発性過眠症','睡眠不足症候群','うつ病'],w:'日誌だけでは、息の止まりは見えない。昼の眠気と、妻の話が手がかり。先に、眠っている間の呼吸を調べる。眠りを縮めると、昼の眠気と事故の危険が増える。ベンゾジアゼピン系の睡眠薬は、呼吸を悪くすることがある。'},
+ {p:'rbd',t:'68歳、男性。明け方に、大声でどなってなぐる。起こすとすぐ目がさめ、「熊に追われた夢」と話す。',a:'レム睡眠行動障害',o:['夜間せん妄','睡眠時遊行症','てんかん発作'],w:'レム睡眠の多い明け方に起き、すぐ目がさめて、夢と動きが合う。寝室の角や刃物を片づける。のちにパーキンソン病やレビー小体型認知症があらわれることがあり、長く見ていく。'},
+ {p:'early',t:'58歳。「3時に目がさめて、朝まで自分を責めている」。5キロやせ、好きな釣りにも行かない。',a:'うつ病',o:['不眠症','睡眠・覚醒相前進障害','睡眠不足症候群'],w:'早く目がさめるだけなら、年齢や体内時計でも起きる。体重がへり、楽しみも消えている。うつ病を疑い、気分、食欲、いつから続くかを聞く。眠りだけを治そうとしない。'},
+ {p:'mania',t:'31歳。「3時間で十分。頭がよく回る」。先週から新しい会社を二つ作る計画を立て、カードで80万円使った。',a:'躁状態',o:['不眠症','睡眠不足症候群','睡眠・覚醒相後退障害'],w:'「眠れない」と「眠らなくても平気」は別のもの。眠りの短さに、元気さと使いすぎがそろう。眠りを縮める治療はしない。'},
+ {p:'short',t:'34歳、二人の子の親。「ふとんに入れば、すぐ眠る。昼は眠くてたまらない」。土曜は11時まで眠る。',a:'睡眠不足症候群',o:['不眠症','ナルコレプシー','うつ病'],w:'眠る力は十分にある。足りないのは、眠るための時間。平日と休日の差が、足りない分をあらわす。薬ではなく、家事と仕事の分け方を相談する。'},
+ {p:'akath',t:'24歳、統合失調症。8日目に抗精神病薬を増やした。その晩から「じっとできない。歩いていたい」。',a:'アカシジア',o:['不眠症','精神症状の悪化','むずむず脚症候群'],w:'薬を増やした日から、昼も夜も続く。むずむず脚は、夕方から夜に強い。悪化とみて薬をさらに増やすと、もっとつらくなる。'},
+ {p:'narco',t:'17歳。授業中、急に眠って10分ですっきりする。友だちと笑うと、ひざの力がぬける。',a:'ナルコレプシー',o:['睡眠不足症候群','てんかん','睡眠・覚醒相後退障害'],w:'笑ったときに力がぬける「情動脱力発作」が手がかり。夜の眠りも、こまかく途切れやすい。10代は8〜10時間が目安なので、寝不足が重なっていないかも確かめて、検査へ。'},
+ {p:'insom',t:'61歳。ほかの病気は見つからない。「ゆうべも眠れなかった、と一日じゅう考える」。仕事の書きまちがいが増えた。',a:'不眠症',o:['睡眠・覚醒相後退障害','睡眠不足症候群','閉塞性睡眠時無呼吸'],w:'眠るための時間は十分あるのに眠れず、昼の暮らしに困りごとが出ている。早くふとんに入るほど、眠れない時間がのびている。'}
+];
+/* 縮めてよい人か。[人, 正解, ほか3つ, わけ] */
+var FIT=[
+ ['34歳、事務。ふとんに9時間、眠りは6時間。昼に集中できない。ほかの病気も薬もない。','日誌を1週間つけ、床の時間を6時間半にする',['まず睡眠薬を出し、眠れてから考えはじめる','9時間眠れるまで、もっと早く床に入ってもらう','昼に困っていても、様子を見るだけにとどめる'],'眠れた時間＋30分くらいが、最初の床の時間。起きる時刻を決め、そこから逆算する。'],
+ ['45歳、長距離トラックの運転手。ふとんに9時間、眠りは5時間半。「早く治したい」。','昼の眠気と勤務を聞き、安全を守れる時期に始める',['仕事を続けながら、一気に5時間まで縮める','運転中はコーヒーを増やし、眠気をおさえる','眠気は治っている印なので、運転は止めない'],'始めの数週は、眠気や疲れがふえ、反応が遅くなることがある。眠気のある間は、運転や危ない作業をしない。仕事に戻る前にも、もう一度たしかめる。'],
+ ['29歳、双極症。先月まで躁状態だった。「寝つきが悪いので、短く眠る方法を試したい」。','眠りは削らず、起きる時刻をそろえる所から始める',['床の時間を5時間にして、眠気をためてもらう','躁は治まったので、ふつうの人と同じに始める','徹夜を1日はさんで、リズムを作りなおす'],'眠りを削ると、躁がぶり返すことがある。てんかんでも、眠りの不足で発作が起きやすくなる。もとの病気の治療と合わせて考える。'],
+ ['82歳、一人暮らし。足もとがふらつく。20時に入って、2時に目がさめる。睡眠薬も飲んでいる。','眠りと昼の調子を聞き、薬とふらつきを確かめる',['眠れないたび、暗いろうかへ出て歩いてもらう','朝まで眠れるように、睡眠薬を1錠増やしておく','20時より早く床に入り、体を休めてもらう'],'睡眠薬は、ふらつきや転倒につながる。まず、そこから。早く入れば、早く目がさめることはある。時刻や夜中の過ごし方は、昼の困りごとと足もとの安全を見て決める。'],
+ ['38歳、看護師。月に8回の夜勤。「休みの日も眠れない」。','勤務表と日誌をならべ、休む時間の確保から考える',['夜勤の日も、毎朝6時半に必ず起きてもらう','どの日も同じ時刻に、床の時間を縮めていく','夜勤明けは眠らず、次の夜まで起きてもらう'],'起きる時刻をそろえられないので、床の時間を縮める方法は、そのままでは使えない。'],
+ ['72歳。「5時間しか眠れない」。昼は畑に出て元気で、困っていることはない。心配は、テレビで8時間と聞いたこと。','昼に困っていないなら、今の眠りでよいと伝える',['8時間眠れるように、睡眠薬を少量から始める','足りない3時間を、昼寝でおぎなってもらう','床の時間を4時間まで縮め、深く眠ってもらう'],'夜の眠りが短いだけでは、不眠症とは言わない。昼の困りごとがあるかどうかで決める。'],
+ ['55歳。睡眠薬2種類を6年。床の時間を整えて、8週よく眠れている。「薬を、もうやめたい」。','薬の種類と量を見て、どれからどう減らすか決める',['2種類とも、今夜からいっしょにやめてもらう','よく眠れているので、薬は一生やめないでおく','眠れない夜だけ、2倍の量を飲んでもらう'],'急にやめると、前より眠れない夜が来ることがある（反跳性不眠）。多くは一時のもの。4分の1ずつ、1〜2週ごとに、というのは一つの例。減らしたあとの様子を見て、次を決める。減らす前に、眠れる暮らし方を身につけておくと成功しやすい。'],
+ ['50歳、男性。ふとんに8時間、昼も眠い。家族は、大きないびきと、息の止まる時間に気づいている。','先に、眠っている間の呼吸を調べる',['床の時間を6時間にして、いびきを減らしていく','寝酒をすすめて、寝つきをよくしてもらう','睡眠薬を足して、深く眠ってもらうようにする'],'昼の強い眠気、いびき、息の止まり。無呼吸を見のがしたまま、眠りを縮めない。']
+];
+/* 宮本さんとの話：[言葉, 正解, ほか3つ, わけ, すぐの結果, ひと月後] */
+var TALK=[
+ ['「先生、つらいです。今夜は9時に入っていいですか」','つらいですね。1週間だけ試して、日誌を見て決めませんか',['だめです。決めた時刻を守れないなら、治りませんよ','つらい日は、好きな時刻に入ってかまいませんよ','では今夜は睡眠薬を倍にして、早く休みましょう'],'始めの2、3日は、つらいと感じる人が多い。つらさは認めて、短い期限を切る。守るかどうかでなく、試して確かめる形にする。','9時に入る','今夜は体が楽','眠れない時間が、またのびる'],
+ ['「夜中に時計を見て、あと3時間、と数えてしまう」','時計を裏返して、ひと晩ためしてみませんか',['正確に知るため、30分ごとに見て書いてください','数えるのは、気が弱いからです。気にしないことです','あと3時間は眠れるのだから、早く眠ってください'],'時刻を知ると、残りを数えて、また目がさえる。日誌も、朝に思い出して、およそで書けばよい。','時計を見る','残りが分かって、少し安心','見るたびに、目がさめる'],
+ ['「0時半になったので、眠くないけど入りました」','0時半は、入ってよい時刻。眠くなるまで待ちましょう',['時刻は決まりなので、眠くなくても入りましょう','眠くないなら、2時間前から入って慣らしましょう','眠くないときは、入る前にお酒を一杯どうぞ'],'決めた時刻は「これより早く入らない」という線。眠気が来てから入る。起きる時刻のほうは、動かさない。','眠くないまま入る','決まりは守れた','ふとんが、目のさえる場所になる'],
+ ['「ゆうべは2時間しか眠れなかった。もう失敗です」','ひと晩ではなく、1週間の平均で見てみましょう',['2時間はありえないので、思いちがいでしょう','失敗したので、最初の週からやりなおしましょう','その分、今日は昼に3時間眠ってきてください'],'眠れない夜は、だれにでもある。次の夜の眠気もたまる。点数は、週の平均でつける。','昼に3時間眠る','昼が楽になる','夜の眠気がなくなる'],
+ ['「休みの日くらい、10時まで寝ていたい」','起きる時刻はそのまま。昼の早い時間に短く休みましょう',['休みの日は別なので、好きなだけ眠ってください','10時に起きるなら、前の夜は徹夜にしましょう','平日も10時に起きるよう、仕事を替えましょう'],'起きる時刻が大きく遅れると、体の時計がずれて、日曜の夜に寝つきにくくなることがある。朝の光が、時計を合わせる。','10時まで眠る','休みの朝が幸せ','日曜の夜、眠れない'],
+ ['「8時間眠らないと、体をこわすんでしょう」','必要な長さは人によります。昼の調子で決めましょう',['そのとおりです。8時間になるまで続けましょう','眠りは体に関係ないので、短くて平気ですよ','年をとるほど、長く眠る必要が出てきますよ'],'調査で測った夜の眠りは、平均で25歳が約7時間、45歳が約6時間半、65歳が約6時間。人によってちがう。要る分より長く床にいると、眠りは途切れやすくなる。','8時間をめざす','がんばっている気がする','足りない夜ばかり数える'],
+ ['「調子がいいので、薬は今日で全部やめます」','うれしいですね。減らし方を、いっしょに決めましょう',['すばらしい。その勢いで、今夜からやめましょう','やめると必ずもどるので、ずっと飲んでください','残った薬は、ご家族の眠れない日のために取っておいて'],'急にやめた晩の眠れなさは、薬が抜けた反応のことが多い。それを「やっぱり薬がないと」と受け取ると、もどってしまう。','今夜、全部やめる','すっきりする','数日眠れず、薬にもどる']
+];
+
+(function(){
+'use strict';
+var B0={bed:21,wake:31,nap:1,phone:1,coffee:1,sake:0,out:0},S=mkStore('futon-v1',{q:null,w:[],a:.86,d:.7,z:{wake:7,nap:0,cof:0},age:56});
+if(!S.q)S.q=Object.assign({},B0);
+var NOTE='<p class="note">眠りの計算は、考え方をつかむための模式です。実際の眠りを、このとおりに予測することはできません。宮本さんは架空の人です。ここでは、ふとんの時間を6時間で止めてあります。実際の治療では、昼の眠気、持病、仕事を見て決めます。<br>床の時間の決め方と、すぐの結果・長い目の結果の考え方は「不眠の認知行動療法 実践マニュアル 治療者ガイド」（日本睡眠学会教育委員会監修）、年齢と眠りは「健康づくりのための睡眠ガイド2023」（厚生労働省）、眠気・運転・転倒への注意は「サスメド不眠障害用アプリ Medcle 適正使用指針」第3版、薬の減らし方は「睡眠薬の適正な使用と休薬のための診療ガイドライン」による。</p>';
+var hm=function(h){var m=Math.round(h*60);m=(m%1440+1440)%1440;return Math.floor(m/60)+':'+('0'+m%60).slice(-2)},dur=function(h){var m=Math.round(h*60);return (m>=60||!m?Math.floor(m/60)+'時間':'')+(m%60?m%60+'分':'')};
+/* ---- 1週間の計算（模式） a=ふとんで目がさえる癖 d=たまった眠気 ---- */
+function night(q,s,k){
+  var J=[0,.5,-.6,.9,-.3,.2,-.8][k%7],need=6.3,tib=q.wake-q.bed,cn=q.wake-7.4+(q.coffee?.3:0);
+  var sol=10+58*s.a+(q.coffee?18:0)+(q.phone?14:0)-(q.sake?14:0)+(q.nap?16:0)+Math.max(0,cn-q.bed)*15-s.d*18+J*10;sol=Math.max(5,sol)/60;
+  var wa=(10+44*s.a+(q.sake?38:0)+(q.phone?5:0))*(1-Math.min(.6,.22*s.d))/60,cap=need+.35*s.d-(q.nap?.5:0)-.45*s.a-(q.sake?.4:0)+J*.12;
+  var tst=Math.max(2.5,Math.min(tib-sol-wa,cap)),waso=tib-sol-tst,o1=q.out?Math.max(0,sol-.33)*.85:0,o2=q.out?Math.max(0,waso-.4)*.6:0,wb=sol+waso-o1-o2;
+  s.a=Math.max(.08,Math.min(.9,s.a+.022*(wb-1.25)+(q.phone?.004:-.004)));s.d=Math.max(0,Math.min(2.4,s.d*.55+(need-tst-(q.nap?.7:0))*.55));
+  return {b:q.bed,w:q.wake,sol:sol,tst:tst,waso:waso,o1:o1,o2:o2,nap:q.nap,k:k};
+}
+function week(q,s){var n=[],t=0;for(var k=0;k<7;k++){n.push(night(q,s,k));t+=n[k].tst}return {n:n,tst:t/7,tib:q.wake-q.bed,eff:Math.round(t/7/(q.wake-q.bed)*100)}}
+/* いちばん眠りを薄めたもの：1つずつ直して計算しなおし、差がいちばん大きいもの */
+function worst(q,s0){var e=week(q,Object.assign({},s0)).eff,b=null;HAB.forEach(function(h){if(h.k==='out'?q.out:!q[h.k])return;var p=Object.assign({},q);p[h.k]=h.k==='out'?1:0;var g=week(p,Object.assign({},s0)).eff-e;if(!b||g>b.g)b={g:g,n:h.w}});return b&&b.g>=3?b:null}
+/* ---- 日誌の絵 ---- */
+function segs(x){ /* 眠っている区間 */
+  var st=x.b+x.sol,parts=x.waso>.9?3:2,g=x.waso*.92/(parts-1),L=x.tst/parts,r=[],t=st,m=[1.15,.95,.9],f=parts===2?[1.1,.9]:m;
+  for(var i=0;i<parts;i++){r.push([t,t+L*f[i]]);t+=L*f[i]+g}return r;
+}
+function diary(w){
+  var W=360,L=26,T0=17,T1=33,X=function(h){return L+(h-T0)/(T1-T0)*(W-L-4)},R=20,H=22+7*R,s='';
+  [18,21,24,27,30,33].forEach(function(h){s+='<line x1="'+X(h)+'" x2="'+X(h)+'" y1="16" y2="'+(H-4)+'" stroke="var(--line)"/><text x="'+(h===33?X(h)-6:X(h))+'" y="11" text-anchor="middle" font-size="11" fill="var(--muted)">'+h%24+'時</text>'});
+  w.n.forEach(function(x,i){var y=20+i*R;s+='<text x="0" y="'+(y+12)+'" font-size="11" fill="var(--muted)">'+'月火水木金土日'[i]+'</text><rect x="'+X(x.b)+'" y="'+y+'" width="'+(X(x.w)-X(x.b))+'" height="14" rx="3" fill="var(--awake)"/>';
+    segs(x).forEach(function(g){s+='<rect x="'+X(g[0])+'" y="'+y+'" width="'+(X(g[1])-X(g[0]))+'" height="14" fill="var(--accent)"/>'});
+    if(x.o1>.1){var a=x.b+.33;s+='<rect x="'+X(a)+'" y="'+(y-1)+'" width="'+(X(a+x.o1)-X(a))+'" height="16" fill="var(--paper)"/>'}
+    if(x.nap)s+='<rect x="'+X(17.2)+'" y="'+y+'" width="'+(X(18.2)-X(17.2))+'" height="14" fill="var(--accent)"/>'});
+  return '<svg class="dia" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="1週間の睡眠日誌。平均で'+dur(w.tst)+'眠り、ふとんには'+dur(w.tib)+'いた">'+s+'</svg><p class="key"><i class="k1"></i>眠っている<i class="k2"></i>ふとんで起きている</p>';
+}
+function voice(w,s,q,i){
+  if(!i)return '「早く入らないと、眠れる時間が減ってしまう。だから9時には、ふとんに入るんです」';
+  if(w.tib<=6.3&&s.d>1.35)return '「会議で舟をこいだ。車は、妻に運転してもらっています」';
+  if(q.sake&&w.eff<80)return '「酒を飲むと、すとんと眠れる。でも2時に目がさめて、そのまま朝です」';
+  if(w.eff>=88&&w.tst>6)return '「入って、目をあけたら朝だった。昼に、眠りのことを考えなかった」';
+  if(w.eff>=85)return '「夜中に起きたのは、たぶん1回。まだ短いけれど、つながって眠った感じがする」';
+  if(w.eff>=80)return '「つらいけれど、寝つくのは早くなった。もう少し、続けてみます」';
+  if(w.tib>=9)return '「長く横になっているのに、朝がいちばん疲れている」';
+  if(q.nap&&w.tib<7.5)return '「夕方に眠ってしまう。夜になると、もう眠くない」';
+  return '「天井を見ている時間が、まだ長いです」';
+}
+function home(){
+  if(!S.w.length){var s={a:.86,d:.7};S.w=[pack(week(B0,s),B0,null)]}
+  go('<h1>十時間のふとん</h1><p class="lead">宮本さん、56歳。3年、眠れない。毎晩9時から朝7時まで、10時間ふとんにいて、眠れているのは5時間半。</p>'+
+   '<section class="lab"><div id="dg"></div><div id="ct"></div></section><section id="hs"></section>'+
+   '<section class="sec"><h2>眠気は、朝からたまっていく</h2><div id="tp"></div></section><section class="sec"><h2>年をとると、ふとんが余る</h2><div id="ag"></div></section>'+
+   '<section class="sec"><h2>人と会う</h2><div class="next first"><button class="btn" id="dx">日誌を読む 11人</button><button class="sub" id="ft">縮めてよい人？ 8人</button><button class="sub" id="tk">宮本さんと話す 7場面</button></div></section>'+NOTE);
+  lab();two();age();
+  on('#dx',function(){read(shuffle(DX),0,0)});on('#ft',function(){fit(shuffle(FIT),0,0)});on('#tk',function(){talk(TALK,0,0)});
+}
+function pack(w,q,b){return {n:w.n,tst:w.tst,tib:w.tib,eff:w.eff,q:Object.assign({},q),b:b}}
+function lab(){
+  var q=S.q,w=S.w[S.w.length-1],i=S.w.length-1,tib=q.wake-q.bed,e=w.eff,z=e>=85?2:e>=80?1:0;
+  $('#dg').innerHTML='<h2>'+(i?i+'週目の日誌':'はじめの日誌')+'</h2>'+diary(w)+'<p class="eff"><b class="big">'+e+'</b>％<span>睡眠効率。眠れた '+dur(w.tst)+' ÷ ふとんにいた '+dur(w.tib)+'</span></p>'+(w.b?'<p class="small">この週、眠りをいちばん薄めたのは、'+w.b.n+'（'+w.b.g+'ポイント）。</p>':'');
+  $('#ct').innerHTML='<p class="vo" aria-live="polite">'+voice(w,S,w.q,i)+'</p>'+(!i?'<p>最初の週は、眠れた時間の平均に30分を足して、起きる時刻から逆算する。</p>':'<ul class="rule">'+[['79％以下',tib<=6?'6時間で止める':'15分縮める'],['80〜84％','そのまま'],['85％以上','15分のばす']].map(function(r,k){return '<li'+(k===z?' class="on"':'')+'><b>'+r[0]+'</b>'+r[1]+'</li>'}).join('')+'</ul>')+
+   [['wake','起きる時刻'],['bed','ふとんに入る時刻']].map(function(r){return '<div class="stp"><span>'+r[1]+'</span><button type="button" data-t="'+r[0]+'" data-v="-1" aria-label="'+r[1]+'を15分早く">−</button><b>'+hm(q[r[0]])+'</b><button type="button" data-t="'+r[0]+'" data-v="1" aria-label="'+r[1]+'を15分遅く">＋</button></div>'}).join('')+
+   '<p class="tib">ふとんの時間 <b>'+dur(tib)+'</b>'+(tib<=6?'<span>ここでは、6時間まで。</span>':'')+'</p><div class="hab">'+HAB.map(function(h){return '<button type="button" data-h="'+h.k+'" aria-pressed="'+!!q[h.k]+'">'+h.n+'</button>'}).join('')+'</div><div class="next first"><button class="btn" id="go">1週間すごす</button>'+(i?'<button class="sub" id="rs">はじめから</button>':'')+'</div>';
+  $('#hs').innerHTML=i?'<h2>これまで</h2><ol class="his">'+S.w.map(function(x,k){var X=function(h){return (h-19)/14*100};return '<li><span>'+(k?k+'週':'前')+'</span><div><i class="k2" style="left:'+X(x.q.bed)+'%;width:'+x.tib/14*100+'%"></i><i class="k1" style="left:'+(X(x.q.bed)+(x.tib-x.tst)/28*100)+'%;width:'+x.tst/14*100+'%"></i></div><b>'+x.eff+'％</b></li>'}).join('')+'</ol>'+(S.w.length>3&&e>=80&&w.tst>=5.9?'<p>眠れた時間は、はじめと'+(w.tst-S.w[0].tst>=.5?dur(Math.round((w.tst-S.w[0].tst)*4)/4)+'しかちがわない':'ほとんど同じ')+'。なくなったのは、ふとんで天井を見ていた毎晩の'+dur(Math.round((S.w[0].tib-S.w[0].tst-w.tib+w.tst)*4)/4)+'。</p>':''):'';
+  $$('[data-t]').forEach(function(b){var k=b.dataset.t,v=+b.dataset.v,n=q[k]+v*.25,t=k==='wake'?n-q.bed:q.wake-n;b.disabled=t<6||t>12||(k==='wake'?n<28||n>33:n<20||n>26.5);b.onclick=function(){q[k]=n;S.save();lab();var c=$('[data-t='+k+'][data-v="'+v+'"]');if(!c.disabled)c.focus({preventScroll:true})}});
+  on('[data-h]',function(b){var k=b.dataset.h;q[k]=q[k]?0:1;S.save();lab();$('[data-h='+k+']').focus({preventScroll:true})});
+  on('#go',function(){var s={a:S.a,d:S.d},bb=worst(q,s),x=week(q,s);S.a=s.a;S.d=s.d;S.w.push(pack(x,q,bb));if(S.w.length>13)S.w.splice(1,1);S.save();lab();$('#dg').scrollIntoView({block:'start'})});
+  on('#rs',function(){S.q=Object.assign({},B0);S.w=[S.w[0]];S.a=.86;S.d=.7;S.save();lab()});
+}
+/* ---- 二つの波：たまる眠気と、体の時計 ---- */
+function two(){
+  var z=S.z,W=360,H=190,L=8,T0=4,T1=30,X=function(h){return L+(h-T0)/(T1-T0)*(W-2*L)},Y=function(v){return 158-v*140},s='',p=[],c=[],S0=.18,v=S0,cross=null,t,nap=z.nap===1?[14,14.33]:z.nap===2?[17.5,18.5]:null,cf=z.cof===1?8:z.cof===2?19.5:null;
+  var th=function(h){return .635+.13*Math.sin((h-14.2-(z.wake-7)*.6)/24*2*Math.PI)};
+  for(t=z.wake;t<=30;t+=.05){v=nap&&t>=nap[0]&&t<nap[1]?v*Math.exp(-.05/3.2):1-(1-v)*Math.exp(-.05/16);var m=cf&&t>=cf?.13*Math.pow(.5,(t-cf)/5):0,q=v-m;p.push([t,q]);if(cross==null&&t>19&&q>=th(t))cross=t;if(cross!=null&&t>=cross)break}
+  for(t=T0;t<=30;t+=.25)c.push(X(t)+','+Y(th(t)));
+  [6,12,18,24,30].forEach(function(h){s+='<line x1="'+X(h)+'" x2="'+X(h)+'" y1="10" y2="162" stroke="var(--line)"/><text x="'+(h===30?X(h)-8:X(h))+'" y="180" text-anchor="middle" font-size="12" fill="var(--muted)">'+h%24+'時</text>'});
+  if(nap)s+='<rect x="'+X(nap[0])+'" y="10" width="'+Math.max(4,X(nap[1])-X(nap[0]))+'" height="152" fill="var(--soft)"/>';
+  s+='<polyline points="'+c.join(' ')+'" fill="none" stroke="var(--now)" stroke-width="2.5" stroke-dasharray="6 4"/><polyline points="'+p.map(function(a){return X(a[0]).toFixed(1)+','+Y(a[1]).toFixed(1)}).join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="4"/><text x="'+X(4.4)+'" y="'+(Y(th(6))-12)+'" font-size="12" font-weight="700" class="hl" fill="var(--now)">目をさましておく力</text><text x="'+X(z.wake+4.2)+'" y="'+(Y(.3)+18)+'" font-size="12" font-weight="700" class="hl" fill="var(--accent)">たまった眠気</text>';
+  if(cross!=null)s+='<line x1="'+X(cross)+'" x2="'+X(cross)+'" y1="10" y2="162" stroke="var(--ink)" stroke-width="1.5"/><circle cx="'+X(cross)+'" cy="'+Y(th(cross))+'" r="6" fill="var(--ink)"/>';
+  if(!$('#tz'))$('#tp').innerHTML='<div class="two"><div id="tz"></div><div class="ctl2"><p id="tx" aria-live="polite"></p><label><span>起きた時刻 <b id="wo"></b></span><input type="range" id="wk" min="5" max="11" step="0.5" aria-label="起きた時刻"></label>'+[['nap',['昼寝なし','14時に20分','夕方に1時間']],['cof',['コーヒーなし','朝に1杯','19時半に1杯']]].map(function(r){return '<div class="seg">'+r[1].map(function(n,i){return '<button type="button" data-z="'+r[0]+'" data-i="'+i+'">'+n+'</button>'}).join('')+'</div>'}).join('')+'</div></div>';
+  $('#tz').innerHTML='<svg class="dia" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="眠気と体の時計が'+(cross?hm(cross):'朝まで重ならず')+'に重なる">'+s+'</svg>';
+  $('#tx').innerHTML='眠気が追いつくのは、<b class="big">'+(cross==null?'朝まで来ない':hm(Math.round(cross*4)/4)+' ごろ')+'</b>';$('#wk').value=z.wake;$('#wo').textContent=hm(z.wake);
+  $$('[data-z]').forEach(function(b){b.setAttribute('aria-pressed',String(z[b.dataset.z]===+b.dataset.i));b.onclick=function(){z[b.dataset.z]=+b.dataset.i;S.save();two()}});$('#wk').oninput=function(){z.wake=+this.value;two()};$('#wk').onchange=function(){S.save()};
+}
+/* 年齢：眠れる長さは睡眠ガイド2023の値（15・25・45・65歳）を直線でつなぐ。床の時間は同ガイドの 20〜30代7時間、45歳から増え、75歳で7.5時間 */
+function lin(a,x){for(var i=1;i<a.length;i++)if(x<=a[i][0])return a[i-1][1]+(a[i][1]-a[i-1][1])*(x-a[i-1][0])/(a[i][0]-a[i-1][0]);return a[a.length-1][1]}
+var SL=[[15,8],[25,7],[45,6.5],[65,6],[75,5.75]],BD=[[25,7],[45,7],[75,7.5]];
+function age(){
+  var a=S.age,W=360,H=176,X=function(v){return 34+(v-15)/60*(W-48)},Y=function(v){return 150-(v-5)*38},s='',pt=function(A,f,t){var r=[];for(var v=f;v<=t;v++)r.push(X(v)+','+Y(lin(A,v)));return r};
+  [5,6,7,8].forEach(function(v){s+='<line x1="34" x2="'+(W-14)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="0" y="'+(Y(v)+4)+'" font-size="11" fill="var(--muted)">'+v+'時間</text>'});[15,25,45,65,75].forEach(function(v){s+='<text x="'+X(v)+'" y="170" text-anchor="middle" font-size="11" fill="var(--muted)">'+v+'歳</text>'});
+  s+='<polygon points="'+pt(BD,25,75).concat(pt(SL,25,75).reverse()).join(' ')+'" fill="var(--awake)"/><polyline points="'+pt(SL,15,65).join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="4"/><polyline points="'+pt(SL,65,75).join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="4 4"/><polyline points="'+pt(BD,25,75).join(' ')+'" fill="none" stroke="var(--now)" stroke-width="2.5" stroke-dasharray="6 4"/><text x="'+X(50)+'" y="'+(Y(7.25)-10)+'" text-anchor="middle" font-size="12" font-weight="700" class="hl" fill="var(--now)">ふとんの時間</text><text x="'+X(50)+'" y="'+(Y(6.1)+20)+'" text-anchor="middle" font-size="12" font-weight="700" class="hl" fill="var(--accent)">夜の睡眠（平均）</text><line x1="'+X(a)+'" x2="'+X(a)+'" y1="8" y2="152" stroke="var(--ink)" stroke-width="1.5"/>';
+  if(!$('#av'))$('#ag').innerHTML='<div class="two"><div id="av"></div><div class="ctl2"><p id="at" aria-live="polite"></p><input type="range" id="ar" min="15" max="75" step="1" aria-label="年齢"></div></div>';
+  var sl=lin(SL,a),g=Math.round((lin(BD,a)-sl)*12)*5;
+  $('#av').innerHTML='<svg class="dia" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+a+'歳で、夜の睡眠の平均は約'+dur(Math.round(sl*12)/12)+'">'+s+'</svg>';
+  $('#at').innerHTML='<b class="big">'+a+'歳</b><br>調査で測った夜の睡眠は、平均で約'+dur(Math.round(sl*12)/12)+(a>=25&&g>0?'。ふとんにいる時間の平均とは、'+dur(g/60)+'ほどの差。要る長さは、人によってちがう。':a<25?'。部活と塾とスマホで、ここまで眠れていない人が多い。':'。ふとんの時間と、ほとんど同じ。')+(a>65?' 65歳から先の線は、傾きをのばしたもの。':'');
+  $('#ar').value=a;$('#ar').oninput=function(){S.age=+this.value;age()};$('#ar').onchange=function(){S.save()};
+}
+/* ---- 14日の日誌 ---- 時刻は昼12時から翌昼12時（12〜36）。[始まり,終わり] */
+var PAT={
+ delay:function(d,j){var h=d%7>4;return {b:[24.5,h?36:31.3],s:[[27.4+j*.4,h?35.6:31.2]]}},
+ free:function(d,j){var a=21.5+d*1.05,r=[[a+j*.2,a+7.4]];return {b:null,s:r,wrap:1}},
+ legs:function(d,j){return {b:[22.5,30.5],s:[[26+j*.6,30.3]],m:[[19.5+j*.3,20.6],[22.6,25.6+j*.5]]}},
+ apnea:function(d,j){return {b:[23,31],s:[[23.3,26.4+j*.5],[26.9+j*.5,30.8],[13.5+j*.3,14.4],[19.8,20.7+j*.3]]}},
+ rbd:function(d,j){var on=[1,2,4,7,8,11,13].indexOf(d)>=0;return {b:[22.3,30],s:[[22.6+j*.1,30]],m:on?[[28.2+j*.7,28.55+j*.7]]:[]}},
+ early:function(d,j){return {b:[22,30.5],s:[[22.6+j*.2,27+j*.35]]}},
+ mania:function(d,j){var L=d<7?6.8:Math.max(2.4,6-(d-6)*.75);var b=d<7?23.5:Math.min(27.5,24+(d-6)*.6);return {b:[b,b+L],s:[[b+.1,b+L]]}},
+ short:function(d,j){var h=d%7>4;return h?{b:[24.5,35],s:[[24.6,34.9]]}:{b:[24.7,29.5],s:[[24.75,29.45]].concat(d%3===1?[[13.1,13.5]]:[])}},
+ akath:function(d,j){return d<7?{b:[23,30.5],s:[[23.5+j*.2,30.3]]}:{b:[23,30.5],s:[[27+j*.6,29.6]],m:[[12.5,14.2+j*.4],[15.2,17+j*.5],[18,20.4],[21,22.7],[23.4,26.6+j*.4]]}},
+ narco:function(d,j){return {b:[23,31],s:[[23.1,25.4],[25.8,28.2+j*.3],[28.7,30.9],[13.2+j*.5,13.6+j*.5],[15.4-j*.4,15.8-j*.4],[18.6+j*.3,19+j*.3],[33.5+j*.3,33.9+j*.3]]}},
+ insom:function(d,j){return {b:[21+j*.3,31],s:[[23.6+j*.6,26.4],[27.7,30.1+j*.4]]}}
+};
+function acto(k){
+  var W=360,L=26,R=11,H=20+14*R+4,X=function(h){return L+(h-12)/24*(W-L-4)},s='',Z=[.2,-.7,.9,-.2,.5,-.9,.1,.7,-.4,1,-.6,.3,-1,.6];
+  for(var d=0;d<14;d++){var y=19+d*R,p=PAT[k](d,Z[d]);if(d%7>4)s+='<rect x="0" y="'+(y-1)+'" width="'+W+'" height="'+R+'" fill="var(--soft)"/>';
+    var put=function(a,b,c,h){if(b>36){put(a,36,c,h);if(p.wrap)over.push([d+1,12,b-24,c]);return}if(a>=36){if(p.wrap)over.push([d+1,a-24,b-24,c]);return}s+='<rect x="'+X(a).toFixed(1)+'" y="'+(y+(8-h)/2)+'" width="'+(X(b)-X(a)).toFixed(1)+'" height="'+h+'" fill="'+c+'"/>'},over=[];
+    if(p.b)put(p.b[0],p.b[1],'var(--awake)',8);p.s.forEach(function(g){var a=g[0],b=g[1];if(p.wrap){a=12+(a-12)%24;b=a+g[1]-g[0];if(b>36){put(a,36,'var(--accent)',8);if(d<13){y+=R;put(12,b-24,'var(--accent)',8);y-=R}return}}put(a,b,'var(--accent)',8)});(p.m||[]).forEach(function(g){put(g[0],g[1],'var(--bad)',8)});
+    if(d===0||d===7)s+='<text x="0" y="'+(y+9)+'" font-size="10" fill="var(--muted)">'+(d+1)+'日</text>'}
+  [12,18,24,30,36].forEach(function(h){s+='<line x1="'+X(h)+'" x2="'+X(h)+'" y1="14" y2="'+(H-3)+'" stroke="var(--line)" stroke-width=".8"/><text x="'+(h===36?X(h)-9:h===12?X(h)+6:X(h))+'" y="10" text-anchor="middle" font-size="11" fill="var(--muted)">'+h%24+'時</text>'});
+  return '<svg class="dia" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="2週間の睡眠日誌">'+s+'</svg><p class="key"><i class="k1"></i>眠っている'+'<i class="k2"></i>ふとんで起きている'+({legs:'<i class="k3"></i>足がつらい',rbd:'<i class="k3"></i>大声・なぐる',akath:'<i class="k3"></i>歩き回る'}[k]||'')+'</p>';
+}
+function bar(i,n){return '<div class="bar"><button class="sub" id="bk">やめる</button><span>'+(i+1)+' / '+n+'</span></div>'}
+function end(t,n,ok){go('<h1>'+n+'問中 '+ok+'問</h1><p class="lead">'+t+'</p><div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home)}
+function nxt(why,f){return function(g){$('#e').innerHTML='<p class="sec">'+why+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div>';on('#nx',function(){f(g)});$('#nx').scrollIntoView({block:'nearest'})}}
+function read(a,i,ok){
+  if(i>=a.length)return end('「眠れない」の中身は、2週間の日誌に出る。いつ、どれだけ、どう途切れているか。睡眠薬は、そのあとで考える。',a.length,ok);
+  var x=a[i];go(bar(i,a.length)+'<div class="two rd"><div>'+acto(x.p)+'</div><div><p class="tx">'+x.t+'</p><h2 class="ask">まず、何を疑う？</h2><div id="o"></div><div id="e"></div></div></div>');on('#bk',home);
+  choices($('#o'),[[x.a,1]].concat(x.o.map(function(q){return [q,0]})),nxt(x.w,function(g){read(a,i+1,ok+(g?1:0))}));
+}
+function fit(a,i,ok){
+  if(i>=a.length)return end('床の時間を縮めるのは、よく効く分、眠気という副作用のある治療。だれに、いつ始めるかまでが処方。',a.length,ok);
+  var x=a[i];go(bar(i,a.length)+'<p class="tx">'+x[0]+'</p><h2 class="ask">どうする？</h2><div id="o"></div><div id="e"></div>');on('#bk',home);
+  choices($('#o'),[[x[1],1]].concat(x[2].map(function(q){return [q,0]})),nxt(x[3],function(g){fit(a,i+1,ok+(g?1:0))}));
+}
+function talk(a,i,ok){
+  if(i>=a.length)return end('すぐに楽になることが、ひと月後の眠れなさを作っていた。責めずに、二つの結果をいっしょに見る。',a.length,ok);
+  var x=a[i];go(bar(i,a.length)+'<blockquote>'+x[0]+'</blockquote><h2 class="ask">何と返す？</h2><div id="o"></div><div id="e"></div>');on('#bk',home);
+  choices($('#o'),[[x[1],1]].concat(x[2].map(function(q){return [q,0]})),nxt(x[3]+'</p><div class="con"><b>'+x[4]+'</b><div><span>すぐの結果</span>'+x[5]+'</div><div class="lo"><span>長い目で見た結果</span>'+x[6]+'</div></div><p>',function(g){talk(a,i+1,ok+(g?1:0))}));
+}
+home();
+})();
+</script>
+
+</body>
+</html>

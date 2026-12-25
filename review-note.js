@@ -159,8 +159,13 @@
 
   function snapshot(name = player()) {
     const events = load(name);
-    const result = progress(events || [], day());
+    const today = day();
+    const result = progress(events || [], today);
     result.available = events !== null;
+    // 同じ問いを何度間違えても、直近の未解決の一件だけを表示する。
+    result.retryNow = Array.from(result.questions.values())
+      .filter(q => q.lastMiss && !q.resolved && q.due > today)
+      .map(q => q.lastMiss).reverse().sort((a, b) => b.at - a.at);
     result.overcome = Array.from(result.questions.values()).filter(q => q.overcome).length;
     return result;
   }

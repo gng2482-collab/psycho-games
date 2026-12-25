@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261225154350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=community">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="七つの目" data-where="games/community/nanatsu.html" data-group="community"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/community/nanatsu.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='七つの目',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>七つの目</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.app{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+.sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.opts button:hover:not(:disabled){border-color:var(--accent)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .good{border-color:var(--ok);background:var(--ok-soft)}.opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.opts .rest{opacity:.62}.opts .r{display:block;font-weight:400;font-size:.94rem;margin-top:4px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+.day{margin-top:14px;border-top:1px solid var(--line)}
+.day li button{width:100%;display:grid;grid-template-columns:8.4em minmax(0,1fr);gap:12px;align-items:center;min-height:44px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;padding:4px 0;font-weight:700;font-size:.94rem}
+.day li button:hover{background:var(--soft)}
+.track{position:relative;height:16px;background:var(--soft);border-radius:3px}.track i{position:absolute;top:0;bottom:0;min-width:3px;background:var(--accent);border-radius:2px}
+.day .dr .track i{background:var(--now)}.day .x{padding:8px 0 12px;font-size:.94rem;border-bottom:1px solid var(--line)}
+.hours{display:grid;grid-template-columns:8.4em minmax(0,1fr);gap:12px;font-size:.78rem;color:var(--muted)}.hours span:last-child{display:flex;justify-content:space-between}
+@media(max-width:560px){.day li button,.hours{grid-template-columns:7.2em minmax(0,1fr)}.day li button{font-size:.86rem}}
+.cs{border-top:1px solid var(--line);margin-top:14px}.cs button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:16px 2px;min-height:76px}
+.cs button:hover{background:var(--soft)}.cs b{font-family:var(--fd);font-weight:400;font-size:1.25rem;display:block;line-height:1.5}.cs .ok{color:var(--ok);font-weight:700}
+.seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(max-width:560px){.seats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.seats button{min-height:56px;border:1px solid var(--line);border-radius:28px;background:var(--panel);font-weight:700;padding:4px 8px;line-height:1.35;font-size:.94rem}
+.seats button:hover:not(:disabled){border-color:var(--accent)}.seats button:disabled{cursor:default;opacity:.45}.seats button.on{opacity:1;background:var(--soft);border-color:var(--accent)}
+.heard{margin-top:14px;display:grid;gap:0}.heard li{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:2px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.heard b{color:var(--accent);font-size:.92rem;line-height:1.95}.heard .key b::after{content:" ●";color:var(--ok)}.heard .not{opacity:.8}.heard .not b{color:var(--muted)}
+@media(max-width:560px){.heard li{grid-template-columns:minmax(0,1fr)}}
+.task{padding:14px 0;border-top:1px solid var(--line)}.task p{font-weight:700}.task .j{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.task .j button{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:22px;background:var(--panel);font-weight:700;font-size:.92rem}.task .j button:disabled{color:var(--ink);cursor:default}
+.task .j .good{border-color:var(--ok);background:var(--ok-soft)}.task .j .mine{border-color:var(--bad);background:var(--bad-soft)}
+.end{margin-top:18px;padding-left:16px;border-left:3px solid var(--ok);font-size:1.04rem}
+</style>
+<main class="app" id="app"></main>
+<script>
+/* 新作の共通部品：保存・並べ替え・選択肢。各アプリの app.js より先に読み込む */
+function mkStore(key,def){var d;try{d=Object.assign(def,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){d=def}d.save=function(){try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};return d}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+/* 選択肢。opts は [文, 正しいか, 選んだあとに出る説明]。データでは正解を先頭に書き、ここで並べ替える */
+function choices(box,opts,done,two){
+  var o=shuffle(opts.map(function(x){return{t:x[0],ok:!!x[1],r:x[2]||''}}));
+  box.className='opts'+(two?' two':'');
+  box.innerHTML=o.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(x.ok?' data-ok="1"':'')+'>'+esc(x.t)+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){
+    var me=+b.dataset.i;
+    $$('button',box).forEach(function(c,i){var x=o[i];c.disabled=true;c.classList.add(x.ok?'good':i===me?'mine':'rest');if(x.r)c.insertAdjacentHTML('beforeend','<span class="r">'+esc(x.r)+'</span>')});
+    done(o[me].ok,o[me].t);
+  }});
+}
+function go(html,cls){var r=$('#app');r.innerHTML=html;r.className='app '+(cls||'');scrollTo(0,0);var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
+
+/* 多職種の会議。1例に7つの目。全部は聞けない（4人まで）。人物はすべて架空 */
+/* 職種：[名前, その人が見ている時間（説明）, 帯=[[開始時,終了時]...] , 何をする人か, 資格] */
+var JOBS={
+ dr:['主治医','週に1〜2回、1回10〜20分',[[10,10.25]],'診断と治療の方針、薬、指示書','医師（業務独占）'],
+ ns:['看護師','交代で、24時間',[[0,24]],'療養の世話と診療の補助。夜の様子を知っている','看護師（業務独占）'],
+ ot:['作業療法士','週に数回、2時間ほど',[[13.5,15.5]],'手順、疲れ方、人との関わりを、活動の中で見る','作業療法士（名称独占）'],
+ sw:['精神保健福祉士','面談と、家族・役所への電話',[[9.5,10.2],[16,16.6]],'お金、住まい、制度、家族、退院先','精神保健福祉士（名称独占）'],
+ cp:['公認心理師','検査と面接、週に1回50分',[[11,11.85]],'心理検査、心理療法、家族への支援','公認心理師（名称独占）'],
+ ph:['薬剤師','薬の説明と、飲み方の確認',[[12.5,12.9]],'処方箋に沿って調剤する。飲み合わせ、副作用、飲み続けにくい理由を見る','薬剤師（調剤が業務独占）'],
+ nu:['管理栄養士','食事の時間と、栄養の面談',[[12,12.5],[18,18.4]],'食べる量、体重、血糖、飲みこみ','管理栄養士（名称独占）'],
+ vn:['訪問看護師','週に1回、家で40分ほど',[[14,14.7]],'家での暮らし。残った薬、部屋、家族','看護師など'],
+ dc:['デイケアの職員','週に2〜3日、朝から夕方',[[9,15]],'休み方、昼の眠気、仲間との関わり','多職種'],
+ fa:['家族','朝と夜、休みの日',[[6,8],[18,23]],'ふだんのその人。病気の前のその人','']
+};
+var CASES=[
+ {id:'taiin',title:'退院の話をすると、怒る人',who:'46歳　統合失調症　入院4か月',
+  said:'症状は落ち着いた。退院の話を出すと、「まだ無理です」と声を荒らげる。病棟では「病状がまだ不安定では」という声もある。',
+  eyes:{
+   ns:['夜10時すぎ、封筒の束を何度も数え直している。声をかけると、枕の下に隠した。',1],
+   ot:['調理では、段取りも火の始末もいい。食材の値段の話になると、手が止まった。',1],
+   sw:['アパートの大家から電話が1本。「先生には言わないで」と本人に頼まれている。',1],
+   cp:['面接では幻聴の話は減った。「帰ったら終わりだ」と小さく言った。死にたい気持ちがあるかをその場で聞くと、首をふり、「部屋がなくなる」とだけ。主治医と病棟に、その日に伝えた。',1],
+   ph:['薬の説明はよく聞く。「外来だと、薬代はいくらですか」と2回きかれた。',1],
+   nu:['食事は全量。体重も戻った。売店では何も買わない。',0],
+   fa:['兄「病気の前から、金のことは絶対に言わないやつでした」。',1]},
+  q:'怒りの下に、何がありそう？　まず本人に確かめたいのは',
+  a:[['家賃がたまり、帰る部屋を失うのが怖い',1,'封筒、値段、大家、薬代。どれも一つでは分からないが、並べるとお金と住まいを指す。「終わりだ」のような言葉は、家賃の話とは別に、死にたい気持ちがあるかを必ず聞く。'],
+     ['幻聴がまだ残り、退院を命令で止められている',0,'命令されているという話は出ていない。ただ、減ったから無い、とは言えない。声の有無と中身は、本人に聞く。'],
+     ['長く入院して、病院の暮らしに慣れてしまった',0,'入院の長さや料理の様子だけでは、決められない。「慣れ」で説明すると、封筒が見えなくなる。']],
+  tasks:[['本人と滞納の額を確かめ、同意をもらって大家と話し、生活保護や年金の条件を調べる','sw',''],['今夜、病棟で封筒を数えている本人に、「お金の心配は、言い出しにくいですよね」と声をかける','ns',''],['自分の予算で、1週間の買い物と料理を試す','ot','']],
+  secret:'「先生には言わないで」と頼まれた話を、会議でどう出す？',
+  sa:[['まず本人に「一緒に話しませんか」と相談し、同意を得て会議に出す',1,'本人の口から出れば、怒りの意味も変わる。秘密の扱いで、次に話してくれるかが決まる。'],
+      ['治療に必要なので、本人には言わずに会議で全部伝える',0,'言わないでほしい、と頼まれている。だれに何を伝えるかを、まず本人と相談する。命を守るために要る時は、必要な分をチームで共有する。'],
+      ['約束したので、会議では何も言わず、一人で解決する',0,'抱えこむと手が足りない。「言ってよい所まで」を本人と決める。']],
+  end:'本人が封筒を持って会議に来た。滞納は3か月分。大家は「分けて払うなら待つ」と言った。2週間後、本人から退院の日を聞いてきた。'},
+ {id:'yasumi',title:'デイケアに来なくなった人',who:'31歳　統合失調症　退院して5か月',
+  said:'毎週3日来ていたデイケアを、この2週間ほとんど休んでいる。外来では「べつに。行きたくないだけです」。',
+  eyes:{
+   dc:['休む前の週、来ても午前中は机で寝ていた。昼すぎには起きて、卓球をしていた。',1],
+   vn:['朝の訪問は起きられない。昼すぎに行くと、部屋はきれいで、話もはずむ。',1],
+   ph:['1か月前、夜の薬を1つ増やした。「朝、体が鉛みたい」と薬局で話していた。',1],
+   sw:['バスの時間も運賃も変わっていない。手帳も使えている。',0],
+   cp:['デイケアの仲間とのもめごとは、聞いていない。「行けない自分が情けない」と言う。',0],
+   fa:['母「朝は何度起こしてもだめ。昼には、ふつうにごはんを食べます」。',1],
+   nu:['体重は1か月で2キロ増えた。朝食を抜き、夜に多く食べている。',0]},
+  q:'朝に来られないわけ。まず確かめたいのは？',
+  a:[['増やした薬が、朝の眠気になっていないか',1,'朝だけ動けず、昼から元気。薬を増やした時期とも合う。眠った時間、いびき、ほかの薬もあわせて聞く。本人は「なまけ」だと思って言えなかった。'],
+     ['意欲がなくなる陰性症状が、進んでいないか',0,'昼に動けていても、意欲の低下がないとは言えない。ただ、休みは午前にかたよっている。先に見るのは、朝の眠気。'],
+     ['デイケアの仲間と、けんかをしていないか',0,'もめごとの話は出ていない。行きづらいわけがほかにないかは、本人に聞く。']],
+  tasks:[['みんなの話を集め、病気の悪化にも気をつけて、処方を変えるかを決める','dr',''],['しばらく昼からの参加にして、来た時間を一緒に喜ぶ','dc',''],['家で朝の様子と、薬を飲んだ時刻を1週間書いてもらう','vn','']],
+  secret:'「行きたくないだけ」と言う本人に、外来で何と聞く？',
+  sa:[['「朝、体が重い感じはありませんか。1か月前に薬を増やしました」',1,'原因を本人の外に置くと、話しやすい。'],
+      ['「休みが続くと、また入院になりますよ。がんばりましょう」',0,'おどしになる。「眠い」と言う道をふさいでしまう。'],
+      ['「行きたくないなら、デイケアはやめておきましょう」',0,'言葉どおりに受け取ると、居場所を失う。']],
+  end:'薬を減らして2週間。10時のバスに乗ってきた。「なまけてるって思われてると思ってました」。'},
+ {id:'donaru',title:'面会のたびに、怒鳴る父親',who:'22歳　双極症　躁状態で入院3週間',
+  said:'本人は落ち着いてきた。父が面会に来ると、詰所で「いつ治るんだ」と怒鳴る。スタッフは父の面会日を避けるようになった。',
+  eyes:{
+   ns:['怒鳴ったあと、駐車場の車の中で1時間、動かずにいた。',1],
+   sw:['入院の直前、本人が父名義のカードで180万円使っていた。返済の相談は、誰にもしていない。',1],
+   cp:['本人は「父とは小さいころから仲がいい。釣りに行った」と言う。',1],
+   ph:['父から「この薬は一生か。子どもは持てるのか」と電話があった。本人と相談して説明の場をつくると伝えると、黙って切れた。',1],
+   ot:['父の来た日の午後は、本人の作業が進まない。',0],
+   nu:['本人の食事は進んでいる。父の差し入れは、毎回本人の好物。',1],
+   fa:['母「夫は、自分が叱ったせいで病気になったと思っています。夜、眠れていません」。',1]},
+  q:'父の怒りの下に、何がありそう？　まず聞いてみたいのは',
+  a:[['自分を責める気持ちと、先の見えない不安',1,'車の中の1時間、好物の差し入れ、「叱ったせい」。怒鳴り声だけを聞くと、見えなかった。ほんとうにそうかは、父にも聞く。'],
+     ['もともと乱暴で、家では子をおさえつけてきた',0,'釣りの思い出だけで、家が安全だったとも言えない。暴力がなかったかは別に確かめる。怒鳴り声だけで決めない。'],
+     ['病院の対応がまずく、抗議しているだけ',0,'病院への不満も、あるかもしれない。それも聞く。でも、「だけ」と決めると、母の話が見えなくなる。']],
+  tasks:[['家族に伝えてよいことを本人と決め、病気の成り立ちと見通しを、父と母に説明する','dr',''],['カードの返済と、再発したときのお金の守り方を一緒に考える','sw',''],['担当している家族の会（病気と対応を学び、気持ちも話す）に誘う','cp','']],
+  secret:'次の面会日。まわりの安全は確かめた。詰所で最初に声をかけるなら？',
+  sa:[['「毎週来てくださっていますね。お父さんは、眠れていますか」',1,'怒りに答える前に、その人をねぎらう。父も支援がいる一人。'],
+      ['「大声を出されるなら、面会はお断りします」',0,'安全のために線を引くことは要る。だが、最初の一言がそれだけだと、話の入口が閉じる。'],
+      ['「息子さんは順調です。心配いりませんよ」',0,'安心させるつもりでも、「分かっていない」と怒りが増える。']],
+  end:'説明の日、父は最後まで黙っていた。帰りぎわ、「叱ったからじゃ、ないんですね」と言った。次の面会では、釣りの雑誌を持ってきた。'}
+];
+
+(function(){
+'use strict';
+var S=mkStore('nanatsu-v1',{done:{}}),LIMIT=4;
+var NOTE='<p class="note">登場する人と会話はすべて架空です。見ている時間は、よくある1日の例で、病院によって違います。業務独占は「その資格がないとできない仕事がある（法律に例外があることも）」、名称独占は「資格がないと名のれない」という意味です。</p>';
+function track(j){return '<span class="track" aria-hidden="true">'+JOBS[j][2].map(function(t){return '<i style="left:'+(t[0]/24*100)+'%;width:'+((t[1]-t[0])/24*100)+'%"></i>'}).join('')+'</span>'}
+function home(){
+  go('<h1>七つの目</h1><p class="lead">主治医が見ているのは、その人の1日のほんの一部。残りの時間は、ほかの誰かが見ている。</p><section class="sec"><h2>ある1日、誰がいつ見ている？</h2><div class="hours"><span></span><span><span>0時</span><span>6</span><span>12</span><span>18</span><span>24</span></span></div><ul class="day">'+Object.keys(JOBS).map(function(j){return '<li class="'+j+'"><button type="button" data-j="'+j+'" aria-expanded="false"><span>'+JOBS[j][0]+'</span>'+track(j)+'</button></li>'}).join('')+'</ul></section><section class="sec"><h2>会議に出る</h2><div class="cs">'+CASES.map(function(c){return '<button type="button" data-c="'+c.id+'"><b>'+c.title+'</b><span class="small">'+c.who+'</span>'+(S.done[c.id]?'　<span class="ok">済</span>':'')+'</button>'}).join('')+'</div></section>'+NOTE);
+  on('[data-j]',function(b){var li=b.parentNode,x=$('.x',li);if(x){x.remove();b.setAttribute('aria-expanded','false');return}var j=JOBS[b.dataset.j];b.setAttribute('aria-expanded','true');li.insertAdjacentHTML('beforeend','<p class="x">'+j[3]+'。<br><span class="small">'+j[1]+(j[4]?'　／　'+j[4]:'')+'</span></p>')});
+  on('[data-c]',function(b){meet(CASES.filter(function(c){return c.id===b.dataset.c})[0])});
+}
+function meet(c){
+  var ask=[];
+  go('<div class="bar"><button class="sub" id="bk">もどる</button><span>'+c.who+'</span></div><h2 class="ask">'+c.title+'</h2><p>'+c.said+'</p><section class="sec"><h2>会議は30分。4人に聞く</h2><div class="seats">'+Object.keys(c.eyes).map(function(j){return '<button type="button" data-j="'+j+'">'+JOBS[j][0]+'</button>'}).join('')+'</div><ul class="heard" id="hd" aria-live="polite"></ul></section><div id="q"></div>');
+  on('#bk',home);
+  on('.seats button',function(b){var j=b.dataset.j;if(ask.length>=LIMIT||ask.indexOf(j)>=0)return;ask.push(j);b.className='on';b.disabled=true;
+    $('#hd').insertAdjacentHTML('beforeend','<li class="fade" data-h="'+j+'"><b>'+JOBS[j][0]+'</b><span>'+c.eyes[j][0]+'</span></li>');
+    if(ask.length===LIMIT){$$('.seats button').forEach(function(x){x.disabled=true});guess()}});
+  function guess(){
+    $('#q').innerHTML='<div class="fade"><p class="ask">'+c.q+'</p><div id="o"></div></div><div id="r"></div>';
+    choices($('#o'),c.a,function(){
+      $$('#hd li').forEach(function(l){if(c.eyes[l.dataset.h][1])l.classList.add('key')});
+      var rest=Object.keys(c.eyes).filter(function(j){return ask.indexOf(j)<0});
+      $('#r').innerHTML='<div class="fade"><section class="sec"><h2>聞けなかった3人が見ていたこと</h2><p class="small"><span style="color:var(--ok)">●</span> 手がかりになった目</p><ul class="heard">'+rest.map(function(j){return '<li class="not'+(c.eyes[j][1]?' key':'')+'"><b>'+JOBS[j][0]+'</b><span>'+c.eyes[j][0]+'</span></li>'}).join('')+'</ul></section><section class="sec"><h2>この仕事、まずだれにつなぐ？</h2><div id="tk"></div></section><div id="f"></div></div>';
+      var js=shuffle(c.tasks.map(function(t){return t[1]})),left=c.tasks.length;
+      $('#tk').innerHTML=c.tasks.map(function(t,i){return '<div class="task" data-t="'+i+'"><p>'+t[0]+'</p><div class="j">'+js.map(function(j){return '<button type="button" data-j="'+j+'"'+(j===t[1]?' data-ok="1"':'')+'>'+JOBS[j][0]+'</button>'}).join('')+'</div></div>'}).join('');
+      on('#tk button',function(b){var box=b.closest('.task'),t=c.tasks[+box.dataset.t];$$('button',box).forEach(function(x){x.disabled=true;if(x.dataset.j===t[1])x.className='good';else if(x===b)x.className='mine'});if(!--left)last()});
+    });
+  }
+  function last(){
+    $('#f').innerHTML='<div class="fade"><p class="ask">'+c.secret+'</p><div id="o2"></div></div><div id="z"></div>';
+    choices($('#o2'),c.sa,function(){S.done[c.id]=1;S.save();var n=CASES[CASES.indexOf(c)+1];
+      $('#z').innerHTML='<div class="fade"><p class="end">'+c.end+'</p><div class="next">'+(n?'<button class="btn" id="nx">つぎの会議へ</button>':'')+'<button class="'+(n?'sub':'btn')+'" id="ag">別の4人に聞いてみる</button><button class="sub" id="hm">一覧へ</button></div></div>';
+      on('#nx',function(){meet(n)});on('#ag',function(){meet(c)});on('#hm',home)});
+  }
+}
+home();
+})();
+</script>
+
+</body>
+</html>

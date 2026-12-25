@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261225154350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=clinical-duty">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="最後の一杯から" data-where="games/clinical-duty/saigo.html" data-group="clinical-duty"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/clinical-duty/saigo.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='最後の一杯から',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>最後の一杯から</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.app{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+.sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.opts button:hover:not(:disabled){border-color:var(--accent)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .good{border-color:var(--ok);background:var(--ok-soft)}.opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.opts .rest{opacity:.62}.opts .r{display:block;font-weight:400;font-size:.94rem;margin-top:4px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+figure{margin:0}
+.tl{margin-top:18px}.tl svg{display:block;width:100%;height:auto}.tl figcaption,.yr figcaption{font-size:.86rem;color:var(--muted)}
+.tl i,.yr i{display:inline-block;width:14px;height:5px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.yr{margin-top:20px}.yr svg{display:block;width:100%;height:auto;margin-top:8px}.yr b{font-size:1.15rem;color:var(--ink)}.yr i{background:var(--now);height:12px;width:12px;border-radius:2px}
+.jump{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 22px}
+.jump button{display:grid;grid-template-columns:5.2em 1fr;width:100%;min-height:46px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:6px 2px;font-size:.94rem}
+.jump button:hover{background:var(--soft)}
+.when{margin-top:12px;font-weight:700;color:var(--now)}.tx{margin-top:8px}
+blockquote{margin:14px 0 0;padding:12px 16px;border-left:3px solid var(--now);background:var(--panel);font-family:var(--fd);font-size:1.1rem;line-height:1.65}
+.look{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.look button{min-height:50px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem;line-height:1.35}
+.look button:hover:not(:disabled){border-color:var(--accent)}.look button:disabled{background:var(--soft);border-color:transparent;color:var(--ink);cursor:default}
+.found{margin:12px 0 0}.found>div{display:grid;grid-template-columns:6.6em minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.found dt{font-weight:700;font-size:.9rem;color:var(--accent)}.found dd{margin:0}
+.spi{display:block;width:170px;height:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line)}
+#wait{margin-top:14px}
+.why{margin-top:20px}.more{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:.95rem}
+.mech{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.mech svg{display:block;width:100%;max-width:470px;height:auto;margin:0 auto;overflow:hidden}
+.beam{transform-origin:170px 90px;transition:transform .6s ease-in-out}.wt{transition:opacity .35s,transform .45s}
+.ct{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}.ct.two4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ct button{min-height:46px;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-weight:700;font-size:.9rem;line-height:1.3}
+.ct button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.cap{margin-top:12px;font-weight:700}.mech p+p{margin-top:6px}
+#sw .cap{min-height:5.2em}
+.gls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.gls button{min-height:54px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:.9rem;line-height:1.35}.gls b{display:block;color:var(--now)}
+.gram{margin-top:14px}.gram b{font-family:var(--fd);font-weight:400;font-size:1.9rem}
+.gb{position:relative;height:18px;background:var(--soft);border-radius:3px;overflow:hidden}.gb i{display:block;height:100%;background:var(--now);transition:width .25s}.gb s{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.gt{position:relative;height:1.7em;font-size:.82rem;color:var(--muted)}.gt span{position:absolute;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){.beam,.wt,.gb i{transition:none}}
+</style>
+<main class="app" id="app"></main>
+<script>
+/* 新作の共通部品：保存・並べ替え・選択肢。各アプリの app.js より先に読み込む */
+function mkStore(key,def){var d;try{d=Object.assign(def,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){d=def}d.save=function(){try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};return d}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+/* 選択肢。opts は [文, 正しいか, 選んだあとに出る説明]。データでは正解を先頭に書き、ここで並べ替える */
+function choices(box,opts,done,two){
+  var o=shuffle(opts.map(function(x){return{t:x[0],ok:!!x[1],r:x[2]||''}}));
+  box.className='opts'+(two?' two':'');
+  box.innerHTML=o.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(x.ok?' data-ok="1"':'')+'>'+esc(x.t)+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){
+    var me=+b.dataset.i;
+    $$('button',box).forEach(function(c,i){var x=o[i];c.disabled=true;c.classList.add(x.ok?'good':i===me?'mine':'rest');if(x.r)c.insertAdjacentHTML('beforeend','<span class="r">'+esc(x.r)+'</span>')});
+    done(o[me].ok,o[me].t);
+  }});
+}
+function go(html,cls){var r=$('#app');r.innerHTML=html;r.className='app '+(cls||'');scrollTo(0,0);var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
+
+/* 最後の一杯から：畳職人の大場さん（架空）の1年。h=最後の一杯からの時間。
+   see：[見る所, 見えたもの, 手のふるえの大きさ(手のときだけ)]。3つ見ると選択肢が出る。opts は正解を先頭に */
+var D=24;
+var SC=[
+{h:10,when:'10時間',ttl:'朝9時の外来',tx:'大場さん、54歳、畳職人。焼酎を一晩に4合、朝も手のふるえを止めるために一口。妻に連れられて来た。',say:'ゆうべの11時で、最後にしました。もう飲みません。薬だけもらって、今日は帰ります。',
+ see:[['手','ペンを渡して、うず巻きを描いてもらう。',2],['脈と血圧','脈 104。血圧 158/94。'],['額','うっすら汗。部屋は涼しい。'],['日付','正しく言える。'],['前にやめたとき','「3年前だ。2日目に仕事場で倒れて、救急車。けいれんって言われた」'],['体に残る酒','息はまだ酒のにおい。それでも、ふるえは始まっている。']],
+ q:'どこで、やめる？',opts:[['入院して、ふるえや汗を見ながらやめる',1,'大場さんは長く黙って、「仕事は息子に頼む」と言った。'],['家に帰り、今日から一滴も飲まずにやめる',0,'前にけいれんした2日目の夜を、家で迎えることになる。'],['抗酒薬を今日から飲んで、家でやめる',0,'離脱を抑える薬ではない。体に酒が残っているうちは始められない。'],['まだ軽いので、来週もう一度来てもらう',0,'10時間は、まだ入口。山はこれから来る。']],
+ why:'しっかり話せて、日付も言える。それでも入院を勧めるのは、前の断酒でけいれんがあるから。離脱は、酒が体から消えきる前に始まる。',more:'入院を断られたら、わけを聞く。前にけいれんがあり、もうふるえと汗と速い脈がある人は、そのまま帰さず、今日のうちに、見守りと治療のできる所を探す。'},
+{h:17,when:'17時間',ttl:'夕方4時の病棟',tx:'夕食に手をつけない。ブドウ糖の入った点滴の袋が、もう台に下がっている。',say:'ここ2週間は、つまみも食ってないなあ。',
+ see:[['目の動き','横を見てもらうと、黒目が細かく揺れる。'],['歩き方','足を広げて歩く。「酔ってないのに、ふらつくな」'],['血糖','92。低くない。'],['受け答え','少しぼんやり。質問に、一拍おくれて答える。'],['食事','2週間、焼酎とお茶だけ。']],
+ q:'まず、何を点滴する？',opts:[['ウェルニッケ脳症を疑い、すぐにビタミンB1',1,'2日後、目の揺れは消えた。'],['ブドウ糖を続け、B1は食べてから考える',0,'B1が足りないまま糖だけを続けると、悪くするおそれがある。'],['B1の採血をして、結果が低ければ入れる',0,'結果が出るころには、手遅れになりうる。'],['今日は水分だけ、B1は明日から飲み薬で',0,'飲み薬は、やせて弱った腸からは入りにくい。']],
+ why:'目の揺れ、ふらつき、ぼんやり。ウェルニッケ脳症を疑ったら、検査を待たずにB1を点滴する。3つがそろう人のほうが少ない。',more:'血糖が低いときは、ブドウ糖を待たせない。B1は同時に、まにあわなければ、すぐあとに続ける。'},
+{h:22,when:'22時間',ttl:'夜9時、看護師から',tx:'「汗がひどいです。CIWA-Ar（離脱の重さの点数）は17点になりました」',say:'横になってられないんだよ。虫の音、うるさくないか。',
+ see:[['手','もう一度、うず巻きを描いてもらう。',4],['脈と血圧','脈 118。血圧 172/100。'],['寝間着','背中まで汗でぬれている。'],['日付','正しく言える。'],['肝臓','黄疸も腹水もない。'],['呼吸','胸の病気はない。SpO2 97%。']],
+ q:'今夜の薬は？',opts:[['ジアゼパムを始め、眠気と呼吸も見ながら調整する',1,'2時間後、点数は11点。水を飲めた。'],['眠れるように、睡眠薬を1錠だけ出しておく',0,'眠れない原因は離脱。1錠では、けいれんを防げない。'],['ハロペリドールを使い、まず静かになってもらう',0,'ふるえも、けいれんも防げない。けいれんは起きやすくなる。'],['明日の朝まで薬は使わず、点数だけつけておく',0,'17点で、まだ上がっている。前にけいれんもあった。今夜から治療する。']],
+ why:'第一選択はベンゾジアゼピン系。酒が押さえていた場所を、薬で一時的に押さえて、ゆっくり手を離す。',more:'高齢の人では、ロラゼパムなどを少ない量から考える。重い肝臓や肺の病気がある人は、入院で薬を選び、呼吸も見張る。離脱での使い方は、学会の手引きによる（ジアゼパムの飲み薬の承認された効能には、書かれていない）。'},
+{h:31,when:'31時間',ttl:'翌朝6時の廊下',tx:'大きな音。大場さんが倒れ、手足をつっぱって、がくがくさせている。1分ほどで止まった。',say:'……ここ、どこだ。',band:'k',
+ see:[['受け答え','5分で名前が言えた。15分で「病院だな」。'],['頭','右のこめかみに、こぶ。'],['手足','力に左右の差はない。'],['血糖','101。'],['採血','カリウム 3.1、マグネシウムも低い。'],['時計','最後の一杯から31時間。']],
+ q:'このあと、どうする？',opts:[['呼吸と意識を見て、再発を防ぎ、頭のCTも撮る',1,'ジアゼパムを足した。CTに出血はなかった。カリウムとマグネシウムを足した。'],['抗てんかん薬を始めて、退院後も続けてもらう',0,'離脱の時期だけの発作。長く飲む薬は、ふつう要らない。'],['離脱のけいれんなので、検査はせずに見守る',0,'こめかみのこぶを忘れている。飲む人は、よく転び、血も止まりにくい。'],['薬が効きすぎたとみて、ジアゼパムを止める',0,'治療中でも、発作は起こる。急に止めると、またけいれんしやすい。']],
+ why:'離脱のけいれんは、6〜48時間が目安。時間は合う。それでも、転んで頭を打っているのでCTで出血を、血液で血糖と電解質を確かめる。',more:'離脱でも、短い間に2回目が来ることがある。時期を外れた発作、片側から始まる発作、長びく発作、意識が戻らないままの発作は、ほかの原因も急いで調べる。'},
+{h:70,when:'3日目',ttl:'夜9時の病室',tx:'大場さんが床に座り、右手を大きく引いては、また戻している。針も糸もない。畳のへりを縫っている。',say:'明日納めるんだ。そこ、踏むなよ。……小さいのが、並んで歩いてるだろ。',band:'s',
+ see:[['手','うず巻きは、途中で線が切れた。',9],['日付','「盆の前だろ」。今は11月。'],['壁','「ほら、虫。白いのが、ずっと」'],['熱と脈','38.4度。脈 128。'],['胸の音','右の下で、ぷつぷつ鳴る。SpO2 93%。'],['曜日を逆に','日、土、金……「畳は何枚だっけ」']],
+ q:'今夜、することは？',opts:[['呼吸を見張りながら離脱を治療し、肺炎も調べる',1,'右の肺に影。抗菌薬も始めた。次の夜、手は止まった。'],['統合失調症と考え、抗精神病薬だけを始める',0,'急に注意が続かなくなり、日付も言えない。ふるえ、汗、熱もある。まず、せん妄を考える。'],['離脱せん妄と分かったので、熱の検査は省く',0,'離脱でも熱は出る。だから、肺炎がかくれる。'],['部屋を暗くして一人にし、朝まで刺激を避ける',0,'暗い部屋では、しみが虫に見える。']],
+ why:'離脱せん妄（振戦せん妄）は、2〜4日目が目安。意識がくもり、手がふるえ、汗と脈が上がる。体に染みついた仕事の動きが出ることもある（作業せん妄）。',more:'第一選択は、ここでもベンゾジアゼピン系。酸素の値を見張り、必要なら集中治療へ。抗精神病薬は、それだけで抑えられない興奮や幻覚に足す薬。明かり、時計、知っている顔も、治療のうち。'},
+{h:8*D,when:'8日目',ttl:'朝の回診',tx:'顔つきが戻った。ジアゼパムは1日4mgまで減っている。',say:'この薬はいいな。酒がなくても眠れる。家でも飲むから、出しといてよ。',
+ see:[['手','うず巻きは、最後まで描けた。',.7],['日付','正しい。「よく寝たなあ、3日くらい」'],['目の動き','もう揺れない。'],['あの夜のこと','「縫ってたのは覚えてる。……恥ずかしいね」'],['眠り','薬を減らした夜から、2回目が覚める。']],
+ q:'ジアゼパムは、どうする？',opts:[['あと1、2日で終え、眠れない夜の過ごし方を話す',1,'「夜中に起きたら、風呂わかすか」。最後の1錠は10日目。'],['よく眠れているので、同じ量で退院後も続ける',0,'酒の代わりが、薬になる。'],['半分にして、眠れない夜だけ飲むよう渡しておく',0,'飲みたい夜は、眠れない夜。酒と一緒に飲む日が来る。'],['別の睡眠薬に替えて、1年くらい続けていく',0,'名前が変わっただけになりやすい。']],
+ why:'離脱へのベンゾジアゼピン系は、原則7日以内。長引いても4週間を超えない。始めるときに、終わる日も伝えておく。',more:'やめたあとの眠りは、しばらく浅い。先に言っておくと、「眠れないから飲む」を減らせる。'},
+{h:14*D,when:'2週',ttl:'午後の面接',tx:'体は楽になった。なのに、病室から出てこない。',say:'飲まない自分に、何が残るんですかね。',
+ see:[['眠りと食事','4時に目が覚める。食事は8割。'],['死にたい気持ち','「消えたいとは思う。死のうとは思わない。来年、娘の式があるから」'],['これまで','飲んでいない時期に、うつになったことはない。'],['作業療法','「手を動かしてると、少しいい」。小さなござを編んでいる。'],['妻','「結婚してから、しらふのこの人をほとんど知りません」']],
+ q:'この落ち込みを、どうみる？',opts:[['死にたい気持ちを今日くわしく聞き、経過を見る',1,'10日ほどで、朝の顔が変わった。ござは3枚になった。'],['うつ病と診断して、今日から抗うつ薬を始める',0,'酒と離脱だけでも、この時期は沈む。1回の面接では決められない。'],['離脱の残りなので、気分のことは聞かずにおく',0,'聞かなければ、消えたい気持ちに気づけない。'],['仕事に戻れば治るので、早く退院してもらう',0,'酒の席も、そこで待っている。']],
+ why:'やめて間もない落ち込みは、うすれていくことがある。前にうつ病があれば並行して治療し、なければ経過を見て、続くなら治療を足す。',more:'強さ、続き方、計画や準備、これまでの自傷を、その場で聞く。病棟で分けあい、見守りの濃さを決め、くり返し聞きなおす。娘の式の話は、支えの一つ。'},
+{h:24*D,when:'24日目',ttl:'退院の前の日',tx:'持って帰る薬を、一緒に決める。',say:'減らすのは、もう何度もやって、だめだった。やめたいんです。',
+ see:[['腎臓','eGFR 72。'],['肝臓','γ-GTP 410 → 160。重い肝障害はない。'],['仕事','毎日、軽トラックを運転する。'],['妻','「薬は、私が見ていてもいいですか」'],['退院後の夜','「8時から10時が、いちばん長い」']],
+ q:'どの薬を持って帰る？',opts:[['アカンプロサートを食後に飲み、断酒を続ける',1,'下痢が3日あったが、続けられた。'],['ナルメフェンを毎朝飲み、少しずつ量を減らす',0,'断酒を望む人の薬ではない。毎朝ではなく、飲む1〜2時間前の薬。'],['ジアゼパムを持ち、飲みたくなったら1錠飲む',0,'離脱は終わっている。新しい依存をつくる。'],['シアナミドを渡して、飲み方は本人に任せる',0,'飲んだときの反応を、本人と家族に説明してからの薬。']],
+ why:'断酒を続けたい人の第一選択は、アカンプロサート。ふつうは24週で、続けるかは見直して決める。重い腎障害には使えない。薬は脇役で、主役は面接・仲間・家族。',more:'大場さんは入院中に「消えたい」と話した。出す前に今の気持ちを聞きなおし、変わったことがあれば知らせてもらう。抗酒薬（ジスルフィラム、シアナミド）は第二選択。「飲んだら苦しい」が支えになる人に、わけを話して使う。'},
+{h:63*D,when:'63日目',ttl:'予約のない日',tx:'受付に、大場さんが立っている。予約は来週だった。',say:'3日、飲みました。全部、台なしです。',slip:1,
+ see:[['手','うず巻きに、小さな波。',1.6],['きっかけ','「打ち上げで、一杯だけって。付き合い悪いなって言われて」'],['最後の一杯','昨日の昼。汗は少し。'],['妻','待合で、背中を向けて座っている。'],['その前','59日、飲まなかった。8時から10時は、風呂と散歩。']],
+ q:'最初の一言は？',opts:[['よく来ましたね。飲む前の日から、聞かせてください',1,'「前の日か。……現場が押して、昼を食ってなかった」'],['約束しましたよね。なぜ断れなかったんですか',0,'次に飲んだとき、来なくなる。'],['3日で済んだなら、気にしなくて大丈夫ですよ',0,'本人は、気にしたから来た。'],['続かなかったので、入院からやり直しましょう',0,'59日は、なくなっていない。']],
+ why:'飲んだ日より、飲んだあとに来たことが大きい。空腹、疲れ、断れない相手。飲む前の日に、次の手がかりがある。',more:'飲みなおしたあとにも、離脱は来る。飲んだ量と最後の時刻を聞き、手、汗、脈、血圧、意識を診る。前にけいれんもある。入院が要るかを、今日決める。'},
+{h:120*D,when:'4か月',ttl:'妻の電話',tx:'「玄関で、においをかいでしまうんです。ゆうべも『また飲んだんでしょ』って。飲んでなかったのに」',say:'私が、見張りみたいになってる。',who:'妻',
+ see:[['先月のこと','二日酔いの朝、妻が親方に「風邪です」と電話した。'],['妻の眠り','夫の足音で、毎晩起きる。'],['妻の相談先','「だれにも言ってません。恥ずかしくて」'],['うまくいった日','「帰るコールがあった日は、普通に話せました」']],
+ q:'『また飲んだんでしょ』を、言いかえる',opts:[['遅いと、私は不安になるの。電話があるとうれしい',1,'その週、電話は4回鳴った。'],['あなたが遅いと、飲んだとしか思えないでしょう',0,'「あなた」で始まると、責める言葉になりやすい。'],['今度飲んだら別れるから、そのつもりでいてね',0,'本当にしないおどしは、信頼をけずる。'],['もう何も言わないから、好きなようにしてください',0,'つらさが、相手に届かない。']],
+ why:'「私は」で始める。してほしいことを、具体的に、短く。飲んでいない日に言う。',more:'会社への言い訳、こわした物の片づけ、借金の肩代わりは、飲み続けられる環境をつくる（イネイブリング）。妻だけでも、精神保健福祉センター・保健所・家族会に相談できる。'},
+{h:200*D,when:'6か月半',ttl:'いつもの外来',tx:'先月、断酒会に一度だけ行った。',say:'みんな、ちゃんと話すんだよ。おれは話すことがない。もういいかな。',
+ see:[['行った日のこと','「帰り道は、飲みたくなかった。それは、そうだった」'],['夜8時','散歩が続いている。雨の日が困る。'],['薬','アカンプロサートは24週で終えた。変わりはない。'],['仕事','打ち上げは、息子が代わりに出ている。']],
+ q:'何と返す？',opts:[['聞くだけでいい所です。別の会も一つ見てみませんか',1,'隣町の会には、大工がいた。「道具の話ばっかりしてた」'],['調子がいいなら、もう行かなくていいでしょう',0,'調子のいい時期に、つながりを切ることになる。'],['行かないと必ず飲みますよ。毎週行ってください',0,'おどされて行く場所は、続かない。'],['次は必ず、みんなの前で何か話してみましょう',0,'話さない自由があるから、いられる。']],
+ why:'自助グループは、言いっぱなし、聞きっぱなし。助言も批判もしない。合う会場を探してよい。',more:'断酒会は家族も一緒に出られる会が多い。AA（アルコホーリクス・アノニマス）は匿名で、入る条件は「飲むのをやめたい」という願いだけ。'},
+{h:340*D,when:'11か月',ttl:'娘の結婚式まで、あと3週間',tx:'席次表を持ってきた。同じ卓に、昔の飲み仲間がいる。',say:'乾杯くらいは、って言われるんだろうな。',
+ see:[['いちばん危ない所','「乾杯じゃない。二次会だ」'],['断る言葉','「ドクターストップ、でいいかな」'],['味方','息子が隣の席。'],['見たいもの','「娘の顔。覚えていたいんだよ、最後まで」']],
+ q:'式の日の作戦は？',opts:[['乾杯の飲み物と、席を立つ合図を先に決める',1,'グラスにはジンジャーエール。合図は、息子の肩を2回たたく。'],['めでたい日なので、乾杯の一杯だけは認める',0,'打ち上げも、「一杯だけ」から始まった。'],['危ない場所なので、式に出ないようにすすめる',0,'この1年は、その日のためにあった。'],['当日は気合いで乗り切る、と約束してもらう',0,'気合いは、夜になると減る。']],
+ why:'飲みたくなる場面は、先に分かっていることが多い。場面ごとに、飲み物・言葉・抜け道を決めておく。',more:'意志の強さではなく、段取りの話にする。段取りは、大場さんの得意なことだった。'}
+];
+/* しくみ：左=おさえる力、右=興奮させる力。al=酒、bz=薬、ex=脳が足した興奮の重り */
+var SEE=[
+ {t:'飲まない',al:0,ex:0,bz:0,x:'おさえる力と、興奮させる力がつり合っている。'},
+ {t:'飲んだ夜',al:2,ex:0,bz:0,x:'酒は、おさえる側（GABA）に乗る。ぼんやりして、眠くなる。'},
+ {t:'毎日飲む',al:2,ex:2,bz:0,x:'脳が、興奮の側（グルタミン酸）に重りを足して、つり合わせる。同じ量では酔えない。'},
+ {t:'急にやめる',al:0,ex:2,bz:0,x:'酒だけが消え、足した重りが残る。ふるえ、汗、けいれん、せん妄。'},
+ {t:'薬を置く',al:0,ex:2,bz:2,x:'ベンゾジアゼピン系が、酒のいた場所を一時的に押さえる。'},
+ {t:'薬を減らす',al:0,ex:0,bz:0,x:'脳が重りを外すのに合わせて、薬もゆっくりどける。'}
+];
+/* どこで効く薬か。at=図の場所 */
+var DR=[
+ {n:'アカンプロサート',at:0,x:'飲みたい気持ちを静める（くわしいしくみは、まだ分かっていない）。',u:'断酒を始めた人が、続けるために。1日3回、食後。ふつうは24週で、続けるかを見直す。',c:'重い腎障害には使えない。多い副作用は下痢。'},
+ {n:'ナルメフェン',at:1,x:'オピオイド受容体に働き、飲んだときの「もっと」を弱める。',u:'断酒ではなく、まず減らす人に。飲む1〜2時間前、1日1回まで。',c:'オピオイドの痛み止めと一緒には使えない。めまい、眠気。運転に注意。'},
+ {n:'ジスルフィラム',at:2,x:'アセトアルデヒドの分解を止める。飲むと、顔がほてり、動悸、吐き気。',u:'やめたい気持ちがある人の支えに。家族が服薬を見守ると続きやすい。',c:'最後にのんでから少なくとも14日は、酒に反応するおそれがある。奈良漬やアフターシェーブローションも避ける。'},
+ {n:'シアナミド',at:2,x:'ジスルフィラムと同じ場所を止める液体の薬。早く効き、早く切れる。',u:'断酒の支えに。節酒のための用法もあり、目的で飲み方がちがう。',c:'肝障害に備えて、定期的に採血する。飲んでいる間は、車を運転しない。'}
+];
+var DQ=[
+ ['アルコール依存症。1日平均80gを飲む。急ぐ離脱はなく、オピオイドも使っていない。相談して、まず量を減らすと決めた',['ナルメフェン','アカンプロサート','ジスルフィラム','ジアゼパム'],'断酒に同意できないときの、入口の目標になる。男性で1日平均60g、女性で40gを超えて飲む人が目安。面接と、毎日の量の記録も続ける。'],
+ ['やめて3週間。離脱は終わった。「このまま、飲まないでいたい」',['アカンプロサート','ナルメフェン','ジアゼパム','ハロペリドール'],'断酒を続けるための第一選択。面接や自助グループと一緒に使う。'],
+ ['「飲んだら苦しい、と思えば踏みとどまれる」。妻が毎朝、薬を見てくれる',['ジスルフィラム','ナルメフェン','ジアゼパム','チアミン'],'抗酒薬は、わけを知っていて、見守る人がいると力を発揮する。'],
+ ['やめて20時間。手がふるえ、汗をかき、脈は120',['ジアゼパム','アカンプロサート','ジスルフィラム','ナルメフェン'],'離脱の治療が先。ほかの3つは、離脱が終わってから考える。'],
+ ['がんの痛みでオキシコドンを飲んでいる。使ってはいけないのは？',['ナルメフェン','アカンプロサート','チアミン','ロラゼパム'],'オピオイドの効きを消し、離脱を起こす。使用中と、やめて1週間以内は禁忌。'],
+ ['重い腎障害で、クレアチニンクリアランスは22mL/分。断酒を続けたい。使ってはいけないのは？',['アカンプロサート','チアミン','ロラゼパム','葉酸'],'腎臓から出ていく薬。重い腎障害には禁忌。'],
+ ['ジスルフィラムを飲んでいる人の弁当。気をつけるものは？',['奈良漬','納豆','チーズ','グレープフルーツ'],'酒かすのアルコールでも反応が出る。薬用酒、アルコール入りの化粧品も避ける。'],
+ ['ジスルフィラムをやめて5日。「もう飲んでも平気？」',['まだ反応が出る','もう平気','ビールなら平気','食後なら平気'],'少なくとも14日は、酒への反応が残る。'],
+ ['ナルメフェンを忘れて、飲み始めてしまった',['気づいたらすぐ飲む','翌朝に飲む','2日分まとめて飲む','飲み終えてから飲む'],'飲み始めなら、すぐ服薬する。飲み終えたあとには使わない。']
+];
+/* 見分け：[場面, 答え, ほか3つ, わけ, 決め手] */
+var TQ=[
+ ['やめて20時間。日付も場所も言え、質問に注意を向け続けられる。隣の部屋から、自分を責める声が続く',['アルコール幻覚症','離脱せん妄','肝性脳症','コルサコフ症候群'],'意識は澄んでいるのに、声が聞こえる。せん妄は、日付や場所がくずれる。'],
+ ['やめて3日目の夜。汗、ふるえ、38度。「天井に虫がいる」。ここを旅館だと言う',['離脱せん妄','アルコール幻覚症','統合失調症','低血糖'],'意識のくもり＋ふるえと汗。時間も合う。熱の原因は別に探す。'],
+ ['肝硬変。便秘が4日。昼に寝て、夜に起きる。手首をそらすと、ぱたぱた落ちる',['肝性脳症','離脱せん妄','ウェルニッケ脳症','低血糖'],'細かいふるえではなく、力がぬけて落ちる（羽ばたき振戦）。ベンゾジアゼピン系で悪くなる。'],
+ ['ひと月、ほとんど食べずに飲んだ。目が横に揺れ、足を広げてふらつく',['ウェルニッケ脳症','アルコール幻覚症','慢性硬膜下血腫','肝性脳症'],'B1が足りない。疑ったら、検査を待たずに点滴する。'],
+ ['受け答えは、はっきり。さっき会ったことを忘れ、「今朝は釣りに行った」と言う',['コルサコフ症候群','離脱せん妄','肝性脳症','アルコール幻覚症'],'新しいことを覚えられず、すき間を作り話でうめる（作話）。ウェルニッケ脳症のあとに残る。'],
+ ['ひと月前に転んだ。このごろ昼も眠そうで、右手から箸を落とす',['慢性硬膜下血腫','コルサコフ症候群','離脱せん妄','アルコール幻覚症'],'片側の力の差がある。数週間かけて血がたまる。CTを撮る。'],
+ ['骨折の手術から2日。注意が続かず、場所をまちがえる。汗、脈130。家族は「毎晩かなり飲んでいた」と言う',['離脱せん妄','認知症','ウェルニッケ脳症','コルサコフ症候群'],'入院は、知らないうちに始まる断酒。感染、低酸素、薬のせいも、あわせて調べる。'],
+ ['食べずに飲んだ翌朝。冷や汗、ふるえ、ろれつが回らない。ブドウ糖を入れると、すっと消えた',['低血糖','離脱せん妄','アルコール幻覚症','慢性硬膜下血腫'],'離脱とそっくり。血糖は43だった。その場で測れる。'],
+ ['入院して食べ始めた3日目。足がむくみ、息が切れる。リンが低い',['リフィーディング症候群','離脱せん妄','低血糖','肝性脳症'],'長く食べていない人が急に食べると、リン・カリウム・マグネシウムが下がる。少しずつ増やす。'],
+ ['酒をやめてひと月。「妻が浮気している」という確信が、わけを示されても変わらない。日付も記憶も、しっかりしている',['嫉妬妄想','離脱せん妄','アルコール幻覚症','コルサコフ症候群'],'妻の安全を先に確かめる。飲んでいた時期との関係や、ほかの精神の病気も調べる。']
+];
+var GL=[['ビール 中びん',20],['日本酒 1合',22],['焼酎25度 1合',36],['ワイン 1杯',12],['缶ハイボール 7%',20],['缶チューハイ 9% 500mL',36]];
+
+(function(){
+'use strict';
+var S=mkStore('saigo-v1',{n:0,max:0,dq:0,tq:0});
+var NOTE='<p class="note">大場さんと家族は架空です。時間は目安で、人によってずれます。薬の量は、年齢・肝臓・呼吸の状態で変わります。<br>参考：日本アルコール・アディクション医学会ほか「アルコール依存症の診断治療の手引き 第1版」／アカンプロサート・ナルメフェン・ジスルフィラム・シアナミドの添付文書／厚生労働科学研究（吉田精次）「家族のための対応や疾患についてのマニュアル作成」／栃木県安足健康福祉センター「アルコール家族教室」／MSDマニュアル プロフェッショナル版（離脱の時間の目安）。</p>';
+var small=function(){return innerWidth<560};
+/* ---- 時間の図：横は対数。解き終えた所まで線がのびる ---- */
+function chart(n,cur){
+  var W=small()?350:760,H=small()?168:210,L=8,R=W-8,B=H-28,T=34,lo=Math.log(5),hi=Math.log(8760);
+  function X(h){return L+(Math.log(h)-lo)/(hi-lo)*(R-L)}
+  function body(h){var u=(Math.log(h)-Math.log(62))/(h<62?1.35:.62);return Math.exp(-u*u)}
+  function want(h){if(h<120)return 0;var x=Math.log(h),k=(x-Math.log(120))/(hi-Math.log(120));return Math.min(1,k*5)*(.55-.28*k)*(.55+.45*Math.sin(k*30))}
+  function path(f,to){var p='',i,h;for(i=0;i<=150;i++){h=Math.exp(lo+(hi-lo)*i/150);if(h>to)break;p+=(i?'L':'M')+X(h).toFixed(1)+' '+(B-f(h)*(B-T)).toFixed(1)}return p}
+  var to=n>=SC.length?8760:n>0?SC[n-1].h*1.02:0,now=cur==null?null:SC[cur].h,s='';
+  if(cur!=null)to=now;
+  var past=function(id){for(var i=0;i<SC.length;i++)if(SC[i].band===id)return n>i};
+  function band(a,b,t,y){s+='<rect x="'+X(a)+'" y="'+y+'" width="'+(X(b)-X(a))+'" height="15" rx="3" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="'+(X(b)-X(a)<46?X(b)+5:(X(a)+X(b))/2)+'" y="'+(y+11.5)+'" text-anchor="'+(X(b)-X(a)<46?'start':'middle')+'" font-size="11.5" font-weight="700" fill="var(--bad)">'+t+'</text>'}
+  if(past('k'))band(6,48,'けいれん',1);if(past('s'))band(48,96,'せん妄',18);
+  SC.forEach(function(x){s+='<circle cx="'+X(x.h)+'" cy="'+B+'" r="3.5" fill="var(--line)" stroke="var(--muted)"/>'});
+  if(to){s+='<path d="'+path(body,to)+'" fill="none" stroke="var(--bad)" stroke-width="4" stroke-linecap="round"/>';if(to>120)s+='<path d="'+path(want,to)+'" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>'}
+  s+='<line x1="'+L+'" x2="'+R+'" y1="'+B+'" y2="'+B+'" stroke="var(--muted)"/>';
+  [[6,'6時間'],[24,'1日'],[72,'3日'],[168,'1週'],[720,'1か月'],[2160,'3か月'],[8760,'1年']].forEach(function(t,i,a){s+='<line x1="'+X(t[0])+'" x2="'+X(t[0])+'" y1="'+B+'" y2="'+(B+5)+'" stroke="var(--muted)"/><text x="'+X(t[0])+'" y="'+(B+20)+'" text-anchor="'+(i===a.length-1?'end':i?'middle':'start')+'" font-size="11.5" fill="var(--muted)">'+t[1]+'</text>'});
+  if(now)s+='<line x1="'+X(now)+'" x2="'+X(now)+'" y1="'+(T-4)+'" y2="'+B+'" stroke="var(--ink)" stroke-width="1.5"/><circle cx="'+X(now)+'" cy="'+B+'" r="6" fill="var(--ink)"/>';
+  return '<figure class="tl"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="最後の一杯からの時間と、離脱の強さ・飲みたい気持ちの線">'+s+'</svg><figcaption><i style="background:var(--bad)"></i>体の離脱'+(to>120?'　<i style="background:var(--accent)"></i>飲みたい気持ち':'')+(to?'　（大場さんの場合。出方は人でちがう）':'')+'</figcaption></figure>';
+}
+/* うず巻き：a=ふるえの大きさ。大きいときは途中で切れる */
+function spiral(a){
+  var p='',k=0;for(var t=0;t<Math.PI*2*(a>7?2.9:4.2);t+=.09){k++;var n=Math.sin(k*2.3)*.6+Math.sin(k*3.7+1)*.5,r=6+t*4.1+n*a;p+=(p?'L':'M')+(70+(r)*Math.cos(t)+(a>7?Math.sin(k*1.9)*3:0)).toFixed(1)+' '+(68+r*Math.sin(t)*.88).toFixed(1)}
+  return '<svg class="spi" viewBox="-64 -44 268 224" role="img" aria-label="本人が描いたうず巻き"><path d="'+p+'" transform="translate(0 0)" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" pathLength="1"/></svg>';
+}
+/* 365日のます目 */
+function year(day){
+  var c=small()?31:53,z=small()?11:14,rows=Math.ceil(365/c),s='';
+  for(var i=0;i<365;i++){var d=i+1,sl=d>=60&&d<=62,f=d<=day;s+='<rect x="'+(i%c)*z+'" y="'+Math.floor(i/c)*z+'" width="'+(z-3)+'" height="'+(z-3)+'" rx="2" fill="'+(!f?'var(--line)':sl?'var(--now)':'var(--ok)')+'"'+(f?'':' opacity=".45"')+'/>'}
+  var wet=day>=62?3:0;
+  return '<figure class="yr"><figcaption>飲まなかった日　<b>'+(Math.min(day,365)-wet)+'</b>'+(wet?'　　<i></i>飲んだ日　<b>3</b>':'')+'</figcaption><svg viewBox="0 0 '+(c*z-3)+' '+(rows*z-3)+'" role="img" aria-label="1年365日のます目"> '+s+'</svg></figure>';
+}
+function home(){
+  var n=S.n,end=n>=SC.length;
+  go('<h1>最後の一杯から</h1><p class="lead">酒をやめた体に、何時間目に何が来るか。大場さんの1年をたどる。</p>'+(S.max?chart(S.max):'')+
+  '<div class="next"><button class="btn" id="st">'+(n&&!end?SC[n].when+'から続ける':'畳職人の1年を診る')+'</button>'+(n&&!end?'<button class="sub" id="re">はじめから</button>':'')+'</div>'+
+  (S.max?'<ol class="jump">'+SC.slice(0,S.max).map(function(x,i){return '<li><button type="button" data-j="'+i+'"><b>'+x.when+'</b><span>'+x.ttl+'</span></button></li>'}).join('')+'</ol>':'')+
+  '<section class="sec"><h2>なぜ、ふるえるのか</h2><div id="sw"></div></section>'+
+  '<section class="sec"><h2>どこで効く薬か</h2><div id="dr"></div><div class="next"><button class="sub" id="dq">だれに、どの薬？</button></div></section>'+
+  '<section class="sec"><h2>ゆうべの量</h2><div id="gl"></div></section>'+
+  '<section class="sec"><h2>飲む人の「おかしい」</h2><p>離脱に見えて、離脱ではないものがある。</p><div class="next"><button class="btn" id="tq">10人を見分ける</button></div></section>'+NOTE);
+  on('#st',function(){scene(end?0:n)});on('#re',function(){S.n=0;S.save();scene(0)});on('[data-j]',function(b){scene(+b.dataset.j)});
+  on('#dq',function(){quiz('dq',shuffle(DQ),0,0)});on('#tq',function(){quiz('tq',shuffle(TQ),0,0)});
+  see(0);drug(0);glass([0,0,0,0,0,0]);
+}
+function scene(i){
+  var x=SC[i],seen=0;
+  go('<div class="bar"><button class="sub" id="bk">やめる</button><span>'+(i+1)+' / '+SC.length+'</span></div>'+chart(i,i)+'<p class="when">'+(x.h>62*24?'やめはじめてから ':'最後の一杯から ')+x.when+'</p><h2>'+x.ttl+'</h2><p class="tx">'+x.tx+'</p><blockquote>'+x.say+'</blockquote>'+
+   '<div class="look">'+x.see.map(function(s,k){return '<button type="button" data-s="'+k+'">'+s[0]+'</button>'}).join('')+'</div><dl class="found" aria-live="polite"></dl><div id="qa" hidden><p class="ask">'+x.q+'</p><div id="o"></div><div id="e"></div></div><p class="small" id="wait">3つ見てから決める</p>');
+  on('#bk',home);
+  on('[data-s]',function(b){var s=x.see[+b.dataset.s];if(b.disabled)return;b.disabled=true;seen++;
+    $('.found').insertAdjacentHTML('beforeend','<div class="fade"><dt>'+s[0]+'</dt><dd>'+s[1]+(s[2]?spiral(s[2]):'')+'</dd></div>');
+    if(seen===3){$('#qa').hidden=false;$('#wait').hidden=true}});
+  choices($('#o'),x.opts,function(){
+    S.n=i+1;S.max=Math.max(S.max,i+1);S.save();$('.tl').outerHTML=chart(i+1,i);
+    $('#e').innerHTML='<div class="fade why"><p>'+x.why+'</p><p class="more">'+x.more+'</p>'+(x.h>=14*24?year(Math.floor(x.h/24)):'')+'<div class="next"><button class="btn" id="nx">'+(i<SC.length-1?SC[i+1].when+'へ':'1年の日')+'</button></div></div>';
+    on('#nx',function(){i<SC.length-1?scene(i+1):fin()});
+  });
+}
+function fin(){
+  go('<h1>1年の日</h1><p class="lead">式の翌週、大場さんは写真を持ってきた。乾杯のグラスは、泡の立つジンジャーエールだった。</p><blockquote>二次会の途中で帰ったよ。タクシーの中で、娘の顔、ちゃんと思い出せた。</blockquote>'+year(365)+'<div class="sec">'+chart(SC.length)+'</div><p class="sec">大場さんの離脱の山は、1週間ほどで終わった。飲みたい気持ちの波は、間があきながら続く。はじめは離脱の治療。そのあとは、面接と仲間、要る人には薬で、断酒を支える。</p><div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home);
+}
+/* しくみ：つり合い */
+function see(i){
+  var x=SEE[i],l=x.al+x.bz,r=x.ex,tilt=(r-l)*6.5,box=$('#sw');
+  if(!box.firstChild)box.innerHTML='<div class="mech"><svg viewBox="0 0 340 190" role="img" aria-label="おさえる力と興奮させる力のつり合い"><path d="M170 92 L150 172 H190 Z" fill="var(--line)"/><g class="beam"><rect x="24" y="86" width="292" height="8" rx="4" fill="var(--ink)"/><g class="wt" data-w="al"><rect x="50" y="42" width="58" height="44" rx="4" fill="var(--now)"/><text x="79" y="70" text-anchor="middle" font-size="16" font-weight="700" fill="var(--paper)">酒</text></g><g class="wt" data-w="bz"><rect x="50" y="42" width="58" height="44" rx="4" fill="var(--accent)"/><text x="79" y="70" text-anchor="middle" font-size="16" font-weight="700" fill="var(--accent-ink)">薬</text></g><g class="wt" data-w="ex"><rect x="232" y="42" width="58" height="44" rx="4" fill="var(--bad)"/><text x="261" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="var(--paper)">重り</text></g></g><text x="8" y="186" font-size="13" font-weight="700" fill="var(--muted)">おさえる（GABA）</text><text x="332" y="186" text-anchor="end" font-size="13" font-weight="700" fill="var(--muted)">興奮（グルタミン酸）</text></svg><div class="ct">'+SEE.map(function(s,k){return '<button type="button" data-w2="'+k+'">'+s.t+'</button>'}).join('')+'</div><p class="cap" aria-live="polite"></p></div>';
+  $('.beam',box).style.transform='rotate('+tilt+'deg)';
+  $$('.wt',box).forEach(function(g){g.style.opacity=x[g.dataset.w]?1:0;g.style.transform=x[g.dataset.w]?'none':'translateY(-34px)'});
+  $$('[data-w2]',box).forEach(function(b,k){b.setAttribute('aria-pressed',String(k===i))});$('.cap',box).textContent=x.x;
+  on('[data-w2]',function(b){see(+b.dataset.w2)});
+}
+/* 薬の図：飲みたい → 飲む → アセトアルデヒド → 酢酸 */
+function drug(i){
+  var d=DR[i],N=['飲みたい','飲む','アセト|アルデヒド','酢酸'],s='';
+  N.forEach(function(t,k){var x=6+k*86;s+='<rect x="'+x+'" y="54" width="70" height="46" rx="8" fill="'+(d.at===2&&k===2?'var(--bad-soft)':'var(--panel)')+'" stroke="'+(d.at===2&&k===2?'var(--bad)':'var(--muted)')+'" stroke-width="1.5"/>';t.split('|').forEach(function(q,m,a){s+='<text x="'+(x+35)+'" y="'+(a.length>1?73+m*16:82)+'" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">'+q+'</text>'});if(k<3)s+='<path d="M'+(x+71)+' 77h11m-4 -4l4 4l-4 4" fill="none" stroke="var(--muted)" stroke-width="2"/>'});
+  var px=d.at===2?6+2*86+78:6+d.at*86+35;
+  var bx=Math.max(4,Math.min(px-62,212));
+  s+='<rect x="'+bx+'" y="4" width="124" height="28" rx="14" fill="var(--accent)"/><text x="'+(bx+62)+'" y="23" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent-ink)">'+d.n+'</text><line x1="'+px+'" x2="'+px+'" y1="32" y2="'+(d.at===2?66:48)+'" stroke="var(--accent)" stroke-width="4"/><line x1="'+(px-(d.at===2?0:16))+'" x2="'+(px+(d.at===2?0:16))+'" y1="'+(d.at===2?64:49)+'" y2="'+(d.at===2?92:49)+'" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>'+(d.at===2?'<text x="'+(6+2*86+35)+'" y="118" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--bad)">たまる</text>':'');
+  $('#dr').innerHTML='<div class="mech"><svg viewBox="0 0 340 124" role="img" aria-label="'+d.n+'が効く場所">'+s+'</svg><div class="ct two4">'+DR.map(function(q,k){return '<button type="button" data-d="'+k+'" aria-pressed="'+(k===i)+'">'+q.n+'</button>'}).join('')+'</div><p class="cap">'+d.x+'</p><p>'+d.u+'</p><p class="small">'+d.c+'</p></div>';
+  on('[data-d]',function(b){drug(+b.dataset.d)});
+}
+function glass(c){
+  var g=c.reduce(function(a,v,i){return a+v*GL[i][1]},0),M=180,p=function(v){return Math.min(100,v/M*100)};
+  $('#gl').innerHTML='<div class="gls">'+GL.map(function(x,i){return '<button type="button" data-g="'+i+'">'+x[0]+(c[i]?'<b>× '+c[i]+'</b>':'')+'</button>'}).join('')+'</div><p class="gram">純アルコール <b>'+g+'</b> g</p><div class="gb"><i style="width:'+p(g)+'%"></i><s style="left:'+p(20)+'%"></s><s style="left:'+p(40)+'%"></s><s style="left:'+p(60)+'%"></s></div><div class="gt"><span style="left:'+p(20)+'%">20</span><span style="left:'+p(40)+'%">40</span><span style="left:'+p(60)+'%">60</span></div><p class="small">'+(g>=140?'大場さんの一晩（焼酎4合）が、ここ。':g>=60?'一度に60g以上は、「一時多量飲酒」の目安。':'毎日なら、男性40g以上、女性20g以上で、生活習慣病の危険が高まる。安全な量、という線ではない。量(mL)×度数÷100×0.8 で出せる。')+'</p>'+(g?'<button class="sub" id="gz">空にする</button>':'');
+  on('[data-g]',function(b){var k=c.slice();if(k[+b.dataset.g]<9)k[+b.dataset.g]++;glass(k);$('[data-g="'+b.dataset.g+'"]').focus({preventScroll:true})});on('#gz',function(){glass([0,0,0,0,0,0])});
+}
+function quiz(id,a,i,ok){
+  if(i>=a.length){S[id]=Math.max(S[id],ok);S.save();go('<h1>'+a.length+'問中 '+ok+'問</h1><p class="lead">'+(id==='tq'?'血糖を測る。食べていなければ、B1の不足。頭を打った、片側だけおかしい、なら頭のCT。離脱と決める前に、この3つ。':'離脱が終わったか、断酒か減酒か、腎臓・肝臓・オピオイド。薬は、この順で決まる。')+'</p><div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home);return}
+  var x=a[i];go('<div class="bar"><button class="sub" id="bk">やめる</button><span>'+(i+1)+' / '+a.length+'</span></div><h2 class="ask">'+x[0]+'</h2><div id="o"></div><div id="e"></div>');on('#bk',home);
+  choices($('#o'),x[1].map(function(t,k){return [t,!k]}),function(g){$('#e').innerHTML='<p class="sec">'+x[2]+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div>';on('#nx',function(){quiz(id,a,i+1,ok+(g?1:0))});$('#nx').scrollIntoView({block:'nearest'})},true);
+}
+home();
+})();
+</script>
+
+</body>
+</html>

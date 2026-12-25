@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261209154411">
+<meta name="app-version" content="20261225154350">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -47,13 +47,14 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', function () 
 </script>
 <script src="../../ipad-update.js" defer></script>
 <title>説明の練習 深掘り｜精神科道場</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
 <!-- 会話アドベンチャーの土台（Claude 2026-11-29、12-09 一般化）。build.py が img.js・scenario.js・meta.js を下の SCENARIO の印に入れて1つの HTML にする。
      scenario.js（STAGES・CODES・SLOTS）は会話の中身、meta.js（META）は表紙・やり直し・最後の一言・話し手・絵の名前。
      META.people があると、せりふの頭の「名前「…」」を話し手に、「（…）」で始まる行を地の文にする。META.img があると、ドット絵の代わりに img.js の絵を出す。 -->
 <style>
 :root{--bg:#f4f1ea;--panel:#fffdf8;--ink:#23262b;--sub:#6b6f76;--line:#d9d2c3;--accent:#2f7d74;--good:#2f8f4e;--mid:#b48a1c;--bad:#c2473a;--chip:#fff1c2;--chipink:#5a4300;--win:#1d2433;--wink:#f5f2ea}
 @media (prefers-color-scheme:dark){:root{--bg:#15181d;--panel:#1e2228;--ink:#eceae4;--sub:#a3a7ad;--line:#363b43;--accent:#5cc2b5;--good:#5fc27d;--mid:#e2b84a;--bad:#ef7a6c;--chip:#4a3f1b;--chipink:#ffe9a3;--win:#0e1118;--wink:#f0ede6}}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit}
 .wrap{max-width:720px;margin:0 auto;padding:12px 16px 40px}
 .top{display:flex;align-items:center;gap:8px;min-height:44px}
@@ -69,21 +70,28 @@ canvas#scene{width:100%;aspect-ratio:2/1;image-rendering:pixelated;border-radius
 .msg .next{position:absolute;right:14px;bottom:6px;font-size:13px;opacity:.7;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.15}}
 .chip{background:var(--chip);color:var(--chipink);border-radius:4px;padding:0 3px;border-bottom:2px dashed var(--chipink);cursor:pointer}
+.said+.said{margin-top:4px}
+.ask{margin-top:8px;padding-top:6px;border-top:1px solid #3a4560;font-size:14px;opacity:.8}
+.replay{max-height:46vh;overflow:auto;margin:8px 0 14px;padding:10px 14px;border-radius:12px;background:var(--win);color:var(--wink);font-size:15px;line-height:1.75}
+.replay .said b{font-size:12px;font-weight:400;opacity:.75;margin-right:6px}
+.replay .chip{padding-block:4px}
 .chip.got{background:transparent;color:inherit;border-bottom:2px solid #7fd1c6}
 .choices{display:grid;gap:10px;margin-top:12px}
 .choice{text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;font-size:16px;line-height:1.6;cursor:pointer}
 .choice:hover{border-color:var(--accent)}
 .fb{margin-top:12px;border-radius:12px;padding:12px 14px;background:var(--panel);border:2px solid var(--line);font-size:15px;line-height:1.7}
+.reply-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.reply-actions .btn{flex:1 1 9em;padding:10px}
 .fb .tag{display:inline-block;font-weight:700;border-radius:6px;padding:1px 8px;margin-right:6px;color:#fff}
 .tag.g{background:var(--good)}.tag.m{background:var(--mid)}.tag.b{background:var(--bad)}
 .btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:12px 20px;min-height:48px;font-weight:700;cursor:pointer;font-size:16px}
 .btn.sub{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
-.stage{display:flex;gap:12px;align-items:center;width:100%;text-align:left;cursor:pointer}
+.stage{line-height:1.6;display:flex;gap:12px;align-items:center;width:100%;text-align:left;cursor:pointer}
 .stage .n{font-weight:800;color:var(--accent);min-width:2.5em}
 .stage[disabled]{opacity:.5;cursor:default}
-.muted{color:var(--sub);font-size:14px}
-h1{font-size:28px;margin:8px 0 4px}h2{font-size:20px;margin:6px 0}
+.muted{color:var(--sub);font-size:14px;line-height:1.6}
+h1{font:400 28px/1.35 "DotGothic16","BIZ UDPGothic","Hiragino Sans",sans-serif;margin:8px 0 4px}h2{font-size:20px;margin:6px 0}
 .slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .slots button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;min-height:44px;cursor:pointer;font-size:14px}
 .slots button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -108,11 +116,34 @@ h1{font-size:28px;margin:8px 0 4px}h2{font-size:20px;margin:6px 0}
 .scene-img .bg{inset:0;width:100%;height:100%;object-fit:cover}
 .scene-img .pp{right:4%;bottom:0;height:92%;aspect-ratio:1/1;object-fit:cover;border-radius:10px 10px 0 0;border:3px solid var(--win);border-bottom:0}
 </style>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
 </head>
 <body>
 <nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=clinical-duty">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
 <script src="../../review-note.js" data-app="説明の練習 深掘り" data-where="games/clinical-duty/setsumei_deep.html" data-group="clinical-duty"></script>
-<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);})();
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/clinical-duty/setsumei_deep.html');}catch(e){}})();
 /* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
 (function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='説明の練習 深掘り',a=document.getElementById('ipadFbk');if(!a)return;
 function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
@@ -123,7 +154,7 @@ function upd(){a.href=FB+encodeURIComponent(where());}
 upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
 
 <div class="wrap">
-  <label class="option-setting"><input type="checkbox" id="autoOpts"> 選択肢を最初から表示</label>
+  <label class="option-setting"><input type="checkbox" id="autoOpts"> 選択肢を最初から出す</label>
   <div id="app"></div>
 </div>
 <div class="toast" id="toast"></div>
@@ -151,7 +182,9 @@ const CODES = {
   TB: '本人の言葉で伝わり方を確かめる', SC: '同席と共有の範囲を本人に聞く',
   PL: '次の一歩を一緒に決める', RP: '言い方を認めて聞き直す',
   ADV: '先回りの助言', MIN: '困りごとの軽視', DIS: '説得で押し切る',
-  BYP: '本人を外して決める', PRE: '同意を先取りする'
+  BYP: '本人を外して決める', PRE: '同意を先取りする',
+  AC: '説明の足りなさを認める', EX: '区切って説明する',
+  DEF: '言い訳で守る', JD: '原因の決めつけ'
 };
 
 const SLOTS = {
@@ -368,6 +401,111 @@ const STAGES = [
       why: '本人の言葉でどう伝わったかを聞くと、薬をいつ替えると思っていたかが分かります。残った疑問を言葉にして、今日の方針と次回に話すことを本人と決めます。早めに相談したくなったときの連絡先も確認します。'
     }
   }
+  ,
+  {
+    id: 's4', title: '聞いていませんでした', sub: '説明の足りなさを認めて、説明し直す',
+    who: '岡野 結さん（33歳・校正担当）', level: 4,
+    skill: '説明されていなかった副作用で信頼が揺れた相手に、足りなさを認め、原因を確かめる手順と次の一歩を本人と決め直す。',
+    intro: [
+      '夕方の外来。岡野結さんが、予約の日より早くひとりで来た。',
+      '統合失調症の治療でリスペリドンを飲んでいる。3か月前、再発の前ぶれの不眠が続き、量を増やした。',
+      '結さんはスマートフォンを握ったまま、座る前に口を開いた。'
+    ],
+    frags: {
+      value: { t: 'いつか子どもを持つことも考えている', k: 'KEY', slot: 'value',
+        hint: '副作用の説明を、本人の何に結びつけて話すかの手がかりです。' },
+      issue: { t: '量を増やしてから3か月、月経が来ない。その副作用は聞いていなかった', k: 'KEY', slot: 'issue',
+        hint: '今日の受診の理由で、説明が足りなかった所でもあります。' },
+      self: { t: '先週から、夜の分を自分の判断で飲んでいない', k: 'KEY', slot: 'issue',
+        hint: '責めずに聞いておくと、今日の飲み方を決める材料になります。' },
+      plan: { t: '検査の結果が出るまでは、増やす前の量で飲み、自分では抜かない', k: 'KEY', slot: 'plan',
+        hint: '本人と一緒に決めた、結果が出るまでの飲み方です。' },
+      review: { t: '結果を聞く日に、量を続けるか薬を替えるかを比べ、婦人科の受診も相談する。眠りや声が崩れたら予約の前に電話する', k: 'KEY', slot: 'review',
+        hint: '次に話すことと、それまでの連絡の約束です。' },
+      x1: { t: '口コミのページの星は三つだった', k: 'X',
+        why: '星の数からは、月経が止まった原因も、結さんが何を一番心配しているかも分かりません。' },
+      x2: { t: '今は旅行雑誌の校正をしている', k: 'X',
+        why: '原稿の中身は、薬の量や検査を決める手がかりになりません。締め切りが近いことは、ぼんやりしたくない理由として聞けば足ります。' },
+      x3: { t: '姉は「先生に任せたら」と言っている', k: 'X',
+        why: '姉の意見で、本人の希望ではありません。どうしたいかは結さん本人に聞きます。' }
+    },
+    start: 'n1',
+    nodes: {
+      n1: { face: 'down', lines: [
+        '先生、この薬で生理が止まるって、どうして最初に言ってくれなかったんですか。',
+        '{issue|量を増やしてから3か月、生理が来ない}んです。ネットで調べて、初めて知りました。'
+      ], ch: [
+        { t: '最初の説明に、書いてある紙をお渡ししていたと思います。', code: 'DEF', e: -1, note: '説明したことの証拠を先に示しています。結さんには、知らなかった自分が悪いと言われたように映ります。', resp: ['紙……。あんなに細かい字、全部は読めませんでした。'], face: 'sad', next: 'n2' },
+        { t: '月経のことを、きちんと伝えていませんでした。驚かせて、すみません。', code: 'AC', e: 1, resp: ['……謝ってもらえるとは思ってませんでした。'], face: 'ok', next: 'n2' },
+        { t: '最後に月経があったのは、いつ頃でしたか？', code: 'CQ', e: 0, resp: ['量を増やす前の月です。……それより、どうして言ってくれなかったんですか。'], next: 'n2' }
+      ] },
+      n2: { lines: [
+        'ネットだと、{x1|口コミのページの星は三つ}で、「一生子どもができなくなる」って書き込みもあって。',
+        '{value|いつか子どもを、とも考えている}のに。'
+      ], ch: [
+        { t: 'どんな書き込みがあって、どれが一番気になりましたか？', code: 'OQ', e: 0, resp: ['一生、っていうところです。取り返しがつかない気がして。'], next: 'n3' },
+        { t: 'ネットの話は大げさなことが多いので、気にしなくて大丈夫ですよ。', code: 'MIN', e: -1, note: '確かめる前に安心させています。結さんには、怖さを話しても取り合ってもらえないと映ります。', resp: ['大丈夫って、まだ何も調べてないですよね。'], face: 'sad', next: 'n3' },
+        { t: '子どものことも考えているから、余計に怖かったんですね。', code: 'SR', e: 1, resp: ['はい。それで、黙っていたことがあるんです。'], face: 'ok', next: 'n3' }
+      ] },
+      n3: { face: 'down', lines: ['……実は、{self|先週から、夜の分は自分で抜いて}ます。'], ch: [
+        { t: '話してくれて助かります。抜いてから、眠りや気分は変わりましたか？', code: 'OQ', e: 1, resp: ['眠りは少し浅いです。声は、今のところ大丈夫です。'], face: 'ok', next: 'n4' },
+        { t: '自分の判断で抜くのは危ないです。今夜から元どおり飲んでください。', code: 'DIS', e: -1, note: '抜いた理由を聞く前に、指示で押し切っています。結さんには、正直に話したら叱られたと映ります。', resp: ['……言わなきゃよかった。'], face: 'sad', next: 'repair' },
+        { t: '抜いているのは夜の分だけですか？ 朝の分は飲めていますか？', code: 'CQ', e: 0, resp: ['朝は飲んでます。夜だけです。'], next: 'n4' }
+      ] },
+      repair: { face: 'sad', lines: ['結局、黙って抜いた私が悪いって話ですよね。'], ch: [
+        { t: '責めたように聞こえましたね。抜いたわけから聞かせてください。', code: 'RP', e: 1, resp: ['……生理を戻したかったんです。少しでも量を減らせば、と思って。'], face: 'ok', next: 'n4' },
+        { t: '悪いのは私の説明の方でした。ただ、抜くと症状がぶり返すことがあります。', code: 'DEF', e: -1, note: '謝ったすぐ後に「ただ」で注意を重ねています。結さんには、謝罪が注意の前置きにしか聞こえません。', resp: ['分かってます。だから黙ってたんです。'], face: 'sad', next: 'n4' },
+        { t: '抜いてから、眠りや声のことで気づいたことはありますか？', code: 'OQ', e: 0, resp: ['眠りは少し浅いです。声は、今のところ大丈夫です。'], next: 'n4' }
+      ] },
+      n4: { lines: [
+        '{x2|今は旅行雑誌の校正}で、締め切りも近いので、ぼんやりしたくなくて。',
+        'で、結局この薬のせいなんですか？'
+      ], ch: [
+        { t: '原因を考えるために、ほかに飲んでいる薬やサプリがあるか確認させてください。', code: 'CQ', e: 0, resp: ['ほかには飲んでないです。で、薬のせいなんですか？'], next: 'n5' },
+        { t: 'はい、薬の副作用です。別の薬に替えれば、それで解決しますよ。', code: 'JD', e: -1, note: '原因を確かめないまま言い切り、替えれば済むと約束しています。結さんには、また裏付けのない約束をされたように映ります。', resp: ['この前も、量を増やせば眠れるって言われたんですけど。'], face: 'sad', next: 'n5' },
+        { t: 'この薬で増えるホルモンが、月経を止めることがあります。ほかの原因も確かめます。', code: 'EX', e: 1, resp: ['プロラクチン、ってネットに出てました。ほかの原因って？'], face: 'ok', next: 'n5' }
+      ] },
+      n5: { lines: [
+        '確かめるって、何をするんですか。',
+        '{x3|姉には「先生に任せたら」って言われてます}けど、今度は自分で聞いておきたくて。'
+      ], ch: [
+        { t: 'お姉さんの言うとおり、検査と薬はこちらで決めておきますね。', code: 'BYP', e: -1, note: '自分で聞きたいと言った直後に、姉の言葉を理由に決める場を取り上げています。結さんには、また知らないうちに決められると映ります。', resp: ['……それで今、困ってるんですけど。'], face: 'sad', next: 'n6' },
+        { t: '採血でホルモンを測ります。念のため妊娠の確認もしてよいですか？', code: 'EX', e: 1, resp: ['妊娠……。はい、念のためなら。どっちも今日できますか？'], face: 'ok', next: 'n6' },
+        { t: '採血で、ホルモンの値を測ります。', code: 'CQ', e: 0, resp: ['それだけで分かるんですか？ ほかの原因もあるんですよね。'], next: 'n6' }
+      ] },
+      n6: { lines: ['結果が出るまで、薬はどうしたらいいですか。夜の分、抜いたままじゃだめですか？'], ch: [
+        { t: '増やす前の量のときは、眠りや声は落ち着いていましたか？', code: 'CQ', e: 0, resp: ['眠りは今より悪かったけど、声は出てなかったです。'], next: 'n7' },
+        { t: '抜いたままはぶり返しが心配です。増やす前の量と今の量、比べませんか？', code: 'CH', e: 1, resp: ['増やす前の量なら、抜くより安心です。'], face: 'ok', next: 'n7' },
+        { t: '再発すると、子どもどころではなくなります。今夜から全部飲みましょう。', code: 'DIS', e: -1, note: '本人が大事にしていることを、従わせる理由に使っています。結さんには、望みを話したことが脅しに変わったと映ります。', resp: ['……そんな言い方、しなくても。'], face: 'sad', next: 'n7' }
+      ] },
+      n7: { lines: [
+        '（結果が出るまでの飲み方を、増やす前の量にすることで話がまとまった。）',
+        '{plan|結果が出るまでは増やす前の量で飲む}。自分で抜くのはやめます。',
+        'でも、また言われてないことが出てきたら……。'
+      ], ch: [
+        { t: '同意いただいたと書いておきます。今後はこの方針で進めましょう。', code: 'PRE', e: -1, note: '結果を待つ間の飲み方を、今後ずっとの同意として扱っています。結さんには、また相談の余地が閉じたと映ります。', resp: ['今後ずっと、とは言ってないです。'], face: 'sad', next: 'n8' },
+        { t: '次は、結果を聞く日でいいですか？ 来週なら空いています。', code: 'CQ', e: 0, resp: ['来週なら来られます。そのとき、何を話せばいいですか？'], next: 'n8' },
+        { t: '今日決めたことと、まだのことを話してもらえますか？', code: 'TB', e: 1, resp: ['今日は検査と飲み方だけ。薬を替えるかは、結果を見てから、ですね。'], face: 'ok', next: 'n8' }
+      ] },
+      n8: { lines: [
+        '{review|結果を聞く日に、量か薬をどうするか比べる。婦人科のことも、そのとき相談する}。',
+        'それと、気になる副作用は、次から先に聞いてもいいですか？'
+      ], ch: [
+        { t: '気になる副作用を、紙に書いて持ってきてもらえますか？', code: 'CQ', e: 0, resp: ['はい。眠りや声が崩れたときは、予約まで待つんですか？'], next: 'end' },
+        { t: 'もちろんです。調子が崩れたら予約の前でも電話を。', code: 'PL', e: 1, resp: ['はい。結果の日と電話番号、控えておきます。'], face: 'smile', next: 'end' },
+        { t: '副作用はたくさんあるので、全部は説明しきれないんですよ。', code: 'DEF', e: -1, note: '聞きたいという頼みに、説明の限界で答えています。結さんには、次も知らされないまま飲むことになると映ります。', resp: ['全部じゃなくて、私が気になることだけでいいんです。'], face: 'sad', next: 'end' }
+      ] }
+    },
+    goal: {
+      view: 'record',
+      recordTitle: '説明し直した記録',
+      note: '原因は検査で確かめてから。量や薬を替えるかは、結果を見て本人と決める。',
+      ask: '結さんが大切にしたいこと、今回の困りごと、結果が出るまでの飲み方、次の約束を整理しよう。',
+      needs: ['value', 'issue', 'self', 'plan', 'review'],
+      answer: 'いつか子どもを持つことも考えている。量を増やしてから月経が止まり、その副作用を聞いていなかった。夜の分を自分で抜いていた。採血と妊娠の確認をし、結果が出るまでは増やす前の量で飲む。結果を聞く日に量か薬をどうするか比べ、婦人科の受診も相談する。崩れたら予約の前に電話する。',
+      why: '説明の足りなさを先に認めると、黙っていた自己判断の減薬も話してもらえます。リスペリドンの電子添文には、高プロラクチン血症や無月経・月経障害が副作用として載っています。ただし月経が止まる原因はほかにもあるので、決めつけずに確かめ、結果が出るまでの飲み方と次に比べることを本人と決めます。'
+    }
+  }
 ];
 /* 説明の練習 深掘りの表紙・やり直し・最後の一言・話し手・絵（Claude 2026-12-09）。
    people のキーは、せりふの頭の名前（結「…」）。名前の無いせりふは stages の speaker が話す。
@@ -398,7 +536,8 @@ const META = {
   stages: {
     s1: { speaker: '蒼' },
     s2: { speaker: '結' },
-    s3: { speaker: '渚' }
+    s3: { speaker: '渚' },
+    s4: { speaker: '結' }
   }
 };
 </script>
@@ -515,26 +654,30 @@ function title(){
 
 var G;
 function start(i){
-  var S=STAGES[i];G={i:i,S:S,hearts:3,memo:[],log:[],queue:[],face:'ok',node:null};partner=stageMeta().speaker||'';
+  var S=STAGES[i];G={i:i,S:S,hearts:3,memo:[],log:[],heard:[],queue:[],face:'ok',node:null};partner=stageMeta().speaker||'';
   app.innerHTML='<div class="top"><button class="ib" id="back">← 戻る</button><div class="t">'+esc(S.title)+'</div><button class="ib" id="snd">'+(store.sound?'🔊':'🔇')+'</button></div>'+
    '<div class="hud"><span class="hearts" title="'+esc(META.heartsLabel)+'"><span id="hp"></span></span><button class="memo-btn" id="mbtn">📝 メモ <b id="mc">0</b></button></div>'+
    sceneHTML()+'<div class="msg" id="msg"></div><div id="below"></div>';
   $('#back').onclick=function(){if(confirm(META.quit))title()};
   $('#snd').onclick=function(){store.sound=!store.sound;save(store);this.textContent=store.sound?'🔊':'🔇'};
   $('#mbtn').onclick=showMemo;hud();
-  say(S.intro.map(function(t){return {who:'',t:t}}),function(){go(S.start)});
+  say(S.intro.map(function(t){return {who:'',t:t}}),function(){G.heard=[];go(S.start)});
 }
 function hud(){$('#hp').textContent=hearts(G.hearts);$('#mc').textContent=G.memo.length}
 function rich(t){return esc(t).replace(/\{(\w+)(?:\|([^}]*))?\}/g,function(m,id,disp){var f=G.S.frags[id];if(!f)return m;var got=G.memo.indexOf(id)>=0;return '<span class="chip'+(got?' got':'')+'" data-f="'+id+'">'+(disp||esc(f.t))+'</span>'})}
+function bindChips(root){root.querySelectorAll('.chip').forEach(function(ch){ch.onclick=function(ev){ev.stopPropagation();grab(ch.dataset.f,ch)}})}
+/* せりふを並べて見せる（選ぶとき・最後の読み返し）。名前は話し手が変わった所だけ */
+function saidHTML(list){var last=null;return list.map(function(it){var sp=speaker(it),name=sp.who!==last&&sp.who?'<b>'+esc(sp.who)+'</b>':'';last=sp.who;return '<div class="said">'+name+rich(sp.t)+'</div>'}).join('')}
 function say(list,done){G.queue=list.slice();G.after=done;step()}
 function step(){
   var m=$('#msg');var it=G.queue.shift();
   if(!it){var d=G.after;G.after=null;d&&d();return}
+  G.heard.push(it);
   var sp=speaker(it),who=sp.who;
   drawScene(it.face||G.face,sp.tag);
   m.innerHTML=(who?'<div class="who">'+esc(who)+'</div>':'')+'<div>'+rich(sp.t)+'</div><span class="next">▼ タップ</span>';
   blip(520,.04);
-  m.querySelectorAll('.chip').forEach(function(ch){ch.onclick=function(ev){ev.stopPropagation();grab(ch.dataset.f,ch)}});
+  bindChips(m);
   m.onclick=function(){step()};
 }
 /* 話し手：META.people が無ければ、地の文も含めて META.defaultWho（CBT のアオキさん）。
@@ -551,7 +694,7 @@ function speaker(it){
 }
 function grab(id,el){
   if(G.memo.indexOf(id)>=0){toast('もうメモにあります');return}
-  G.memo.push(id);el.classList.add('got');hud();blip(880,.06);toast('📝 メモに拾った：'+G.S.frags[id].t);
+  G.memo.push(id);el.classList.add('got');hud();blip(880,.06);toast('📝 メモに拾った：'+G.S.frags[id].t);redrawChips();G.onMemo&&G.onMemo();
 }
 function showMemo(){
   var d=document.createElement('div');d.className='sheet';
@@ -559,10 +702,10 @@ function showMemo(){
   if(!G.memo.length)h+='<p>まだありません。相手の言葉の、下線の所をタップすると拾えます。</p>';
   G.memo.forEach(function(id){h+='<div class="res-row"><span>'+esc(G.S.frags[id].t)+'</span><button class="ib" data-x="'+id+'">外す</button></div>'});
   h+='<p><button class="btn sub" id="cl">閉じる</button></p></div>';d.innerHTML=h;document.body.appendChild(d);
-  d.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){G.memo.splice(G.memo.indexOf(b.dataset.x),1);hud();d.remove();showMemo();redrawChips()}});
+  d.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){G.memo.splice(G.memo.indexOf(b.dataset.x),1);hud();d.remove();showMemo();redrawChips();G.onMemo&&G.onMemo()}});
   d.onclick=function(e){if(e.target===d||e.target.id==='cl')d.remove()};
 }
-function redrawChips(){document.querySelectorAll('#msg .chip').forEach(function(c){c.classList.toggle('got',G.memo.indexOf(c.dataset.f)>=0)})}
+function redrawChips(){document.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('got',G.memo.indexOf(c.dataset.f)>=0)})}
 function go(id){
   if(id==='end')return board();
   var n=G.S.nodes[id];G.node=n;if(n.face)G.face=n.face;
@@ -570,24 +713,47 @@ function go(id){
 }
 function choose(n){
   var b=$('#below');var cs=shuffle(n.ch);
-  $('#msg').innerHTML='<div class="who">あなた</div><div>（どう返す？）</div>';$('#msg').onclick=null;drawScene(G.face,'me');
+  // 相手の言葉を残したまま選ぶ。下線もここで拾える（12-24）
+  var lines=n.lines.map(function(t){return {t:t}}),m=$('#msg'),one=lines.length&&speaker(lines[0]).who;
+  m.innerHTML=(one&&lines.every(function(it){return speaker(it).who===one})?'<div class="who">'+esc(one)+'</div>'+lines.map(function(it){return '<div class="said">'+rich(speaker(it).t)+'</div>'}).join(''):saidHTML(lines))+'<div class="ask">どう返す？</div>';
+  bindChips(m);m.onclick=null;drawScene(G.face,'me');
   revealed=false;
   b.innerHTML=optionsHTML('<div class="choices">'+cs.map(function(c,i){return '<button class="choice" data-i="'+i+'">'+esc(c.t)+'</button>'}).join('')+'</div>');
   syncOptions();
   b.querySelectorAll('.choice').forEach(function(btn){btn.onclick=function(){pick(cs[+btn.dataset.i])}});
 }
 function pick(c){
-  var b=$('#below');G.log.push({node:G.node,c:c});
-  G.hearts=Math.max(0,Math.min(5,G.hearts+c.e));hud();
-  var cls=c.e>0?'g':c.e<0?'b':'m',mark=c.e>0?'いい返し':c.e<0?'まずい':'ふつう';
-  blip(c.e>0?990:c.e<0?220:600,.08);
-  b.innerHTML='<div class="fb"><span class="tag '+cls+'">'+mark+'</span><b>'+esc(CODES[c.code]||c.code)+'</b>'+(c.note?'<div style="margin-top:6px">'+esc(c.note)+'</div>':'')+'</div>';
-  if(c.face)G.face=c.face;
+  var b=$('#below'),m=$('#msg'),before={memo:G.memo.slice(),heard:G.heard.length,face:G.face,partner:partner};
+  b.innerHTML='';
+  // 反応を読み終えるまでは、評価音・ハート・講評を出さない。
   say([{who:'あなた',t:c.t}].concat(c.resp.map(function(t){return {t:t,face:c.face}})),function(){
-    b.innerHTML='';
-    if(G.hearts<=0){return broke()}
-    go(c.next);
+    m.onclick=null;
+    m.querySelector('.next').remove();
+    var cls=c.e>0?'g':c.e<0?'b':'m',mark=c.e>0?'よかった点':c.e<0?'見直す点':'別の視点';
+    blip(c.e>0?990:c.e<0?220:600,.08);
+    b.innerHTML='<div class="fb" role="status"><span class="tag '+cls+'">'+mark+'</span><b>'+esc(CODES[c.code]||c.code)+'</b>'+
+      (c.note?'<div style="margin-top:6px">'+esc(c.note)+'</div>':'')+'</div>'+
+      '<div class="reply-actions"><button class="btn sub" id="rephrase">別の返しを試す</button><button class="btn" id="proceed">このまま進む</button></div>';
+    // 選び直した経路の返事から拾ったメモを持ち越さない。
+    $('#rephrase').onclick=function(){
+      G.memo=before.memo;G.heard.length=before.heard;G.face=before.face;partner=before.partner;hud();
+      b.innerHTML='';
+      goBackToChoice();
+    };
+    $('#proceed').onclick=function(){
+      G.log.push({node:G.node,c:c});
+      G.hearts=Math.max(0,Math.min(5,G.hearts+c.e));hud();
+      if(c.face)G.face=c.face;
+      b.innerHTML='';
+      if(G.hearts<=0)return broke();
+      go(c.next);
+    };
+    b.scrollIntoView({block:'nearest'});
   });
+  function goBackToChoice(){
+    choose(G.node);
+    m.scrollIntoView({block:'nearest'});
+  }
 }
 function broke(){
   var B=Object.assign({},META.broke,stageMeta().broke);
@@ -603,18 +769,22 @@ function board(){
   drawScene('ok');var S=G.S,SL=S.slots||SLOTS,place={};
   $('#msg').innerHTML='<div class="who">ふりかえり</div><div>'+esc(S.goal.ask)+'</div>';$('#msg').onclick=null;
   revealed=false;
+  var replay=!G.memo.length,top=0;   // 1枚も拾っていなければ、読み返しを開いておく
+  var pickable=G.heard.some(function(it){return /\{\w+/.test(it.t)});
   function draw(){
     var h='<div class="card"><p class="muted">メモ1枚ずつ、合う欄を選ぶ。'+(view(S)==='record'?'記録に書かない':'図に入れない')+'物は「入れない」。</p>';
-    if(!G.memo.length)h+='<p>メモがありません。</p>';
+    if(pickable)h+='<button class="btn sub" id="replay" aria-expanded="'+replay+'">会話を読み返す</button>'+(replay?'<div class="replay" id="said" tabindex="0">'+saidHTML(G.heard)+'</div>':'');
     var rows='';
     G.memo.forEach(function(id){rows+='<div style="margin:12px 0"><div>📝 '+esc(S.frags[id].t)+'</div><div class="slots">';
       Object.keys(SL).forEach(function(k){rows+='<button data-id="'+id+'" data-s="'+k+'" class="'+(place[id]===k?'on':'')+'">'+SL[k]+'</button>'});
       rows+='<button data-id="'+id+'" data-s="none" class="'+(place[id]==='none'?'on':'')+'">入れない</button></div></div>'});
     if(rows)h+=optionsHTML(rows);
-    var all=G.memo.every(function(id){return place[id]});
+    var all=(G.memo.length||!pickable)&&G.memo.every(function(id){return place[id]});
     h+='<button class="btn" id="done"'+(all?'':' disabled style="opacity:.5"')+'>'+(view(S)==='record'?'記録をまとめる':'図を描く')+'</button></div>';
     $('#below').innerHTML=h;
     syncOptions();
+    if(pickable)$('#replay').onclick=function(){replay=!replay;draw();$('#replay').focus()};
+    var box=$('#said');if(box){box.scrollTop=top;box.onscroll=function(){top=box.scrollTop};bindChips(box)}
     $('#below').querySelectorAll('.slots button').forEach(function(b){b.onclick=function(){
       place[b.dataset.id]=b.dataset.s;
       draw();
@@ -622,9 +792,11 @@ function board(){
     }});
     $('#done').onclick=function(){if(all)result(place)};
   }
+  G.onMemo=draw;
   draw();
 }
 function result(place){
+  G.onMemo=null;
   var S=G.S,F=S.frags,SL=S.slots||SLOTS,keys=Object.keys(F).filter(function(k){return F[k].k==='KEY'});
   var okN=0,rows=[];
   keys.forEach(function(k){var got=G.memo.indexOf(k)>=0,right=got&&place[k]===F[k].slot;if(right)okN++;

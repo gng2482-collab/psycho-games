@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261225154350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=psychotherapy">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="ハトの学校" data-where="games/psychotherapy/hato.html" data-group="psychotherapy"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/psychotherapy/hato.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='ハトの学校',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>ハトの学校</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.app{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+.sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.opts button:hover:not(:disabled){border-color:var(--accent)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .good{border-color:var(--ok);background:var(--ok-soft)}.opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.opts .rest{opacity:.62}.opts .r{display:block;font-weight:400;font-size:.94rem;margin-top:4px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+.box{display:block;width:100%;max-width:620px;height:auto;margin-top:18px}
+.rooms{margin-top:22px;border-top:1px solid var(--line)}
+.rooms button{position:relative;display:grid;grid-template-columns:12.5em minmax(0,1fr);align-items:center;gap:2px 14px;width:100%;min-height:62px;padding:10px 40px 10px 2px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line)}
+.rooms button:hover{background:var(--soft)}.rooms b{font-family:var(--fd);font-weight:400;font-size:1.12rem;line-height:1.4}.rooms span{font-size:.92rem;color:var(--muted);line-height:1.5}
+.rooms i{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-style:normal;font-size:.84rem;font-weight:700;color:var(--ok)}
+@media(max-width:560px){.rooms button{grid-template-columns:minmax(0,1fr)}}
+.wide{width:100%;max-width:620px;margin-top:12px;min-height:64px;font-size:1.15rem;touch-action:manipulation}
+.trace,.cum{display:block;width:100%;max-width:680px;height:auto;margin-top:14px;background:var(--panel);border:1px solid var(--line)}
+#ms{margin-top:10px;min-height:3.4em}
+.sel{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px;margin-top:14px}
+.sel button{min-height:54px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.93rem;line-height:1.4}
+.sel button:hover{border-color:var(--accent)}.sel button[aria-pressed="true"]{background:var(--now);border-color:var(--now);color:var(--paper)}
+#tx{margin-top:14px;min-height:5.2em}#bm{margin-top:14px;min-height:3.5em;font-weight:700}
+#bg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.got{margin-top:10px;display:grid;gap:0;border-top:1px solid var(--line)}.got li{display:grid;grid-template-columns:6.6em minmax(0,1fr);gap:8px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:.94rem;color:var(--muted)}.got .y{color:var(--ink)}.got .y b{color:var(--ok)}
+.shapes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}@media(max-width:560px){.shapes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.shapes button{min-height:92px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.88rem;color:var(--ink)}.shapes svg{display:block;width:100%;max-width:120px;height:auto;margin:0 auto 4px;color:var(--accent)}
+.shapes button:disabled,.cells button:disabled{cursor:default;color:var(--ink)}
+.good{border-color:var(--ok)!important;background:var(--ok-soft)!important}.mine{border-color:var(--bad)!important;background:var(--bad-soft)!important}.rest{opacity:.55}
+.tx{margin-top:22px;font-family:var(--fd);font-size:1.15rem;line-height:1.7}
+.beh{margin-top:12px;font-weight:700}.beh span{display:inline-block;margin-right:10px;padding:2px 10px;border-radius:4px;background:var(--ink);color:var(--paper);font-size:.82rem}
+.cells{display:grid;grid-template-columns:3.6em repeat(2,minmax(0,1fr));gap:8px;margin-top:16px;max-width:620px}
+.cells .h{text-align:center;font-weight:700;color:var(--muted)}.cells .s{align-self:center;font-weight:700;color:var(--muted);font-size:.92rem}
+.cells .c{min-height:74px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-align:center;display:grid;align-content:center}.cells .c b{font-size:1.05rem}.cells .c span{font-size:.84rem;color:var(--muted)}
+.cells .ex{grid-column:2/4;min-height:56px}.cells button:hover:not(:disabled){border-color:var(--accent)}
+</style>
+<main class="app" id="app"></main>
+<script>
+/* 新作の共通部品：保存・並べ替え・選択肢。各アプリの app.js より先に読み込む */
+function mkStore(key,def){var d;try{d=Object.assign(def,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){d=def}d.save=function(){try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};return d}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+/* 選択肢。opts は [文, 正しいか, 選んだあとに出る説明]。データでは正解を先頭に書き、ここで並べ替える */
+function choices(box,opts,done,two){
+  var o=shuffle(opts.map(function(x){return{t:x[0],ok:!!x[1],r:x[2]||''}}));
+  box.className='opts'+(two?' two':'');
+  box.innerHTML=o.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(x.ok?' data-ok="1"':'')+'>'+esc(x.t)+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){
+    var me=+b.dataset.i;
+    $$('button',box).forEach(function(c,i){var x=o[i];c.disabled=true;c.classList.add(x.ok?'good':i===me?'mine':'rest');if(x.r)c.insertAdjacentHTML('beforeend','<span class="r">'+esc(x.r)+'</span>')});
+    done(o[me].ok,o[me].t);
+  }});
+}
+function go(html,cls){var r=$('#app');r.innerHTML=html;r.className='app '+(cls||'');scrollTo(0,0);var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
+
+/* ハトの学校：学習理論を、自分で動かして確かめる。数の動きは模式 */
+var SCH={
+ crf:{n:'毎回出す',s:'連続強化',end:'止めると、すぐやめる。毎回出ていたものは、出なければすぐ分かる。'},
+ fr:{n:'10回つつくと出す',s:'定比率（FR）',end:'もらった直後にひと休み、そのあと一気。階段の形になる。'},
+ vr:{n:'平均10回、いつ出るか不明',s:'変比率（VR）',end:'休まない。止めても、なかなかやめない。次の1回で出るかもしれないから。'},
+ fi:{n:'一定の時間がたつと出す',s:'定間隔（FI）',end:'出る時間が近づくと、急につつき出す。帆立貝のふちの形。'},
+ vi:{n:'時間はばらばらに出す',s:'変間隔（VI）',end:'ゆっくり、同じ速さで続ける。止めても長く残る。'}
+};
+/* [生活の場面, 答え, わけ] */
+var LQ=[
+ ['スロットマシンの前に、6時間座っている','vr','何回目で当たるか分からない。やめどきが、いちばん見つからない形。'],
+ ['チラシを100枚配るごとに500円。配り終えるたびに、コーヒーで一服','fr','もらった直後に休む。次の100枚は、また一気に。'],
+ ['月末が締め切りの報告書。25日を過ぎると、急に進む','fi','時間が近づくと増える。提出した翌日は、だれも書かない。'],
+ ['返事がいつ来るか分からない。スマホを、一日中ちらちら見る','vi','見る回数を増やしても、早くは来ない。だから、ゆっくり、ずっと見る。'],
+ ['夜の「頓服をください」。3回か5回か、とにかく何度か言うと当直医が折れる','vr','断ったり折れたりが、いちばん消えにくい頼み方を育てる。出すなら最初に、出さないならみんなで同じに。'],
+ ['自動販売機。お金を入れれば、必ず出る。ある日出なかった。2回押して、立ち去った','crf','毎回出ていたから、すぐやめられる。立ち去る前の「2回押す」は、消去のときの一時的な増加。']
+];
+/* [場面, 注目する行動, 答え, わけ]  pa=足す・増える na=引く・増える pp=足す・減る np=引く・減る ex=消去 */
+var GQ=[
+ ['眠れずに詰所へ来た人に、毎回お茶を出して話を聞いた。来る夜が増えた','詰所に来る','pa','お茶と会話が足されて、増えた。悪いことではない。昼にも話す時間を作ると、夜の分は減る。'],
+ ['電車で動悸。次の駅で降りたら、すっと楽になった。翌週も、途中で降りた','途中で降りる','na','動悸が引かれて、増えた。逃げるほど、逃げたくなる。'],
+ ['手を洗うと、不安が下がる。洗う回数が増えていく','手を洗う','na','不安が引かれて、増える。強迫の儀式が続くのは、効くから。'],
+ ['SSTで、目を見て「おはよう」と言えた。みんなが拍手。次の週も、目を見た','目を見て言う','pa','拍手が足されて、増えた。'],
+ ['抗酒薬を飲んでいる日にビールを飲み、ひどく吐いた。それから飲んでいない','ビールを飲む','pp','いやなこと（吐き気）が足されて、減った。「正の」は、足すという意味。よい、ではない。'],
+ ['約束の時間を過ぎてもゲーム。翌日の分が30分減った。過ぎる日が減った','時間を過ぎる','np','好きなものが引かれて、減った。'],
+ ['大声のたびに、職員が集まっていた。安全を確かめたうえで、集まるのをやめた。声は一度大きくなり、10日で減った','大声を出す','ex','続けていたごほうび（注目）が、来なくなった。はじめに一度増えるのを知らないと、そこで折れてしまう。'],
+ ['子どもが売り場で泣いた。父がお菓子を渡すと、泣きやんだ。父は、次もすぐ渡した','父が、お菓子を渡す','na','泣き声が引かれて、父の「渡す」が増えた。'],
+ ['子どもが売り場で泣いた。父がお菓子を渡すと、泣きやんだ。子は、次も売り場で泣いた','子が、泣く','pa','お菓子が足されて、子の「泣く」が増えた。同じ場面で、二人が互いを育てている。'],
+ ['作業療法に出るとシール1枚。10枚で、好きな音楽を選べる。出る日が増えた','作業療法に出る','pa','トークンエコノミー。シールは、あとで好きなものに替わるから効く。'],
+ ['会議で意見を言ったら、笑われた。それから、だまっている','意見を言う','pp','笑い声が足されて、減った。罰は、ほかのよい行動まで減らすことがある。'],
+ ['「死にたい」と電話すると仕事が休めた、と本人は言う。電話は増えた','電話をする','na','つらい仕事が引かれて、増えた。だから本心ではない、とは言えない。毎回危険を確かめ、休みたいと言える別の道を作る。']
+];
+var CELL={pa:['正の強化','足すと、増える'],na:['負の強化','引くと、増える'],pp:['正の罰','足すと、減る'],np:['負の罰','引くと、減る'],ex:['消去','ごほうびが来なくなり、減る']};
+/* 技法あて：[場面, 答え, ほか3つ, わけ] */
+var TQ=[
+ ['玄関の鍵を1回だけ見る。戻りたくなっても、そのまま駅へ歩く',['曝露反応妨害','モデリング','トークンエコノミー','刺激統制'],'不安にふれ、儀式をしない。二つを組みあわせる。強迫症の行動療法。'],
+ ['体の力をぬく練習をしてから、こわさの弱い順に思い浮かべる',['系統的脱感作','曝露反応妨害','シェイピング','行動活性化'],'こわさと両立しない「ゆるんだ体」を組み合わせる。ウォルピが作った。'],
+ ['寝床でスマホを見ない。眠くなってから入り、眠れなければ出る',['刺激統制','系統的脱感作','ハビットリバーサル','モデリング'],'寝床を「眠る合図」に戻す。不眠の認知行動療法の柱。'],
+ ['気分が晴れるのを待たず、前に好きだった花の水やりを、火曜の朝に入れる',['行動活性化','トークンエコノミー','曝露反応妨害','シェイピング'],'動かないと、うれしいことにも会えない。行動が先、気分はあとから。'],
+ ['先輩が、飲み会の断り方をやって見せる。次に自分がやる',['モデリング','刺激統制','系統的脱感作','行動活性化'],'見て学ぶ。バンデューラの社会的学習理論。SSTの土台。'],
+ ['首を振りたくなる前の「むずむず」に気づき、あごを引いて1分とどまる',['ハビットリバーサル','モデリング','行動活性化','トークンエコノミー'],'前ぶれに気づき、両立しない動きを入れる。チックや抜毛に使う。'],
+ ['作業の部屋に、5分いられたらほめる。できるようになったら10分、その次は20分',['シェイピング','系統的脱感作','刺激統制','曝露反応妨害'],'できる所から始めて、ほめる線を少しずつ上げる。ハトにしたことと同じ。'],
+ ['「いつ、どこで、何をして、そのあとどうなった」を1週間書き出す',['機能分析','トークンエコノミー','モデリング','ハビットリバーサル'],'前・行動・あと。技法を選ぶ前に、何がその行動を支えているかを見る。']
+];
+
+(function(){
+'use strict';
+var S=mkStore('hato-v1',{a:0,b:0,c:0,g:0,l:0,t:0}),FAST=/fast/.test(location.search),timer=null,NM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+var NOTE='<p class="note">ハトの動きと線は、考え方をつかむための模式です。出てくる人は架空です。ごほうびや罰で人を動かすための教材ではなく、行動が何に支えられているかを見るための教材です。用語の説明は、一般的な教科書の内容です。</p>';
+var sm=function(){return innerWidth<560};
+function stop(){if(timer){clearInterval(timer);timer=null}}
+function head(t){return '<div class="bar"><button class="sub" id="bk">やめる</button><span>'+t+'</span></div>'}
+function home(){
+  stop();
+  var R=[['a','エサのボタン','床を歩くハトに、丸いボタンをつつかせる'],['b','止められない線','エサの出し方を変えて、つつく線をくらべる'],['c','音とエサ','音だけで、よだれを出させる。消す。一晩おく'],['g','足す、引く、増える、減る','12の場面を、4つのます目へ'],['l','生活の中の線','6つの場面は、どの線？'],['t','診察室の技法','8つの工夫の名前']];
+  go('<h1>ハトの学校</h1><p class="lead">なぜ、やめられないのか。なぜ、始められないのか。ハトを1羽育てると、見えてくる。</p>'+pigeon(6,0)+'<div class="rooms">'+R.map(function(r){return '<button type="button" data-r="'+r[0]+'"><b>'+r[1]+'</b><span>'+r[2]+'</span>'+(S[r[0]]?'<i>済</i>':'')+'</button>'}).join('')+'</div>'+NOTE);
+  on('[data-r]',function(b){({a:shape,b:sched,c:bell,g:function(){grid(shuffle(GQ),0,0)},l:function(){life(shuffle(LQ),0,0)},t:function(){tech(shuffle(TQ),0,0)}})[b.dataset.r]()});
+}
+/* ---- 箱の中のハト。x=0(左)〜10(ボタンの前) ---- */
+function pigeon(x,ate){
+  var W=sm()?350:620,H=150,px=36+x/10*(W-120),peck=x>=9.3,hx=peck?W-44:px+24,hy=peck?62:58;
+  return '<svg class="box" id="pg" data-x="'+x.toFixed(2)+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="箱の中のハト'+(peck?'。ボタンをつついた':'')+'"><rect x="1" y="1" width="'+(W-2)+'" height="'+(H-2)+'" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/><line x1="0" x2="'+W+'" y1="126" y2="126" stroke="var(--line)" stroke-width="2"/><circle cx="'+(W-16)+'" cy="62" r="13" fill="'+(peck?'var(--now)':'var(--line)')+'"/><rect x="'+(W-40)+'" y="112" width="34" height="14" fill="var(--muted)"/>'+(ate?'<g fill="var(--now)"><circle cx="'+(W-32)+'" cy="109" r="3.5"/><circle cx="'+(W-24)+'" cy="107" r="3.5"/><circle cx="'+(W-16)+'" cy="109" r="3.5"/></g>':'')+
+   '<g stroke="var(--now)" stroke-width="3" stroke-linecap="round"><path d="M'+(px-3)+' 106v20M'+(px+9)+' 106v20"/></g><path d="M'+(px-34)+' 100 Q'+(px-10)+' 70 '+(px+14)+' 78 L'+hx+' '+(hy-6)+' L'+(hx+3)+' '+(hy+8)+' Q'+(px+34)+' 106 '+(px+2)+' 110 Q'+(px-14)+' 110 '+(px-34)+' 100Z" fill="var(--muted)"/><path d="M'+(px-24)+' 97 Q'+(px-4)+' 80 '+(px+14)+' 92 Q'+(px-4)+' 104 '+(px-24)+' 97Z" fill="var(--ink)" opacity=".35"/><circle cx="'+hx+'" cy="'+hy+'" r="10" fill="var(--muted)"/><circle cx="'+(hx+3)+'" cy="'+(hy-2)+'" r="2.4" fill="var(--panel)"/><path d="M'+(hx+9)+' '+(hy-3)+'l11 4l-11 4z" fill="var(--now)"/></svg>';
+}
+function shape(){
+  var m=2.2,x=2,dry=0,log=[],fed=0,last=-1;
+  go(head('エサのボタン')+'<h2 class="ask">ハトに、右の丸いボタンをつつかせる</h2><div id="pb">'+pigeon(x,0)+'</div><button class="btn wide" id="fd">エサを出す</button><div id="tr"></div><p class="small" id="ms" aria-live="polite">ハトは、エサの直前にしていたことを、くり返しやすくなる。</p><div class="next"><button class="sub" id="en">ここまでにする</button></div>');
+  function trace(){
+    var W=sm()?350:620,H=120,n=60,a=log.slice(-n),s='<line x1="0" x2="'+W+'" y1="'+(H-6-9.3*10.6)+'" y2="'+(H-6-9.3*10.6)+'" stroke="var(--ok)" stroke-dasharray="4 4"/><text x="4" y="'+(H+2-9.3*10.6+8)+'" font-size="11.5" fill="var(--ok)">つつく</text>';
+    a.forEach(function(q,i){s+='<circle cx="'+(6+i*(W-12)/(n-1))+'" cy="'+(H-6-q.x*10.6)+'" r="'+(q.f?5:3)+'" fill="'+(q.f?'var(--now)':'var(--muted)')+'"/>'});
+    $('#tr').innerHTML='<svg class="trace" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="ハトの場所の記録。大きい点がエサ">'+s+'</svg>';
+  }
+  function step(){
+    var g=(Math.random()+Math.random()+Math.random()-1.5)*2,sd=1.25+Math.min(.9,dry*.06);
+    x=Math.max(0,Math.min(10,m+g*sd));dry++;if(dry>5)m+=(2.2-m)*.035;
+    log.push({x:x,f:0});$('#pb').innerHTML=pigeon(x,0);trace();
+    var r=log.slice(-12),k=r.filter(function(q){return q.x>=9.3}).length;
+    if(k>=7)done(1);
+  }
+  function feed(){
+    var q=log[log.length-1];if(!q||q.f)return;q.f=1;fed++;dry=0;m+=(Math.min(10.4,x+.7)-m)*.42;$('#pb').innerHTML=pigeon(x,1);trace();
+    $('#ms').textContent=x>=9.3?'つついた。':x>last+.6?'前より近い。':x<last-1?'前より遠い所で、もらった。':'同じくらいの所。';last=x;
+  }
+  function done(ok){
+    stop();if(ok){S.a=1;S.save()}
+    var f=log.filter(function(q){return q.f}),first=f.length?f[0].x:0;
+    $('#fd').hidden=true;$('.next').innerHTML='<button class="btn" id="hm">一覧へ</button><button class="sub" id="ag">もう1羽</button>';
+    $('#ms').className='sec';$('#ms').innerHTML=ok?'<b>'+log.length+'歩、エサ'+fed+'回で覚えた。</b><br>'+(first<7?'最初は、右を向いただけの所でエサを出した。':'')+'つつくまで待っていたら、ハトは一度もエサにありつけない。できている所から始めて、線を少しずつ上げる。これがシェイピング。エサが一歩おくれると、別の動きが増える。ほめるのも、すぐに。':
+     '<b>'+log.length+'歩、エサ'+fed+'回。</b><br>'+(fed<3?'つつくのを待っていると、機会が来ない。右へ寄っただけの所から、出してみる。':'同じ所で出し続けると、そこで止まる。前より近づいたときだけ、出してみる。');
+    on('#hm',home);on('#ag',shape);
+  }
+  trace();timer=setInterval(step,FAST?30:900);on('#bk',home);on('#fd',feed);on('#en',function(){done(0)});
+}
+/* ---- 累積記録 ---- */
+function rec(k){
+  var y=0,p=[[0,0]],tk=[],c=0,need=10,t,seq=[6,15,9,4,17,11,7,14,3,13,10,5,16,8],si=0,iv=[9,21,12,17,8,25,14,19,11,16],ii=0,nx=iv[0],pause=0,r;
+  for(t=1;t<=170;t++){
+    if(t<=110){
+      if(k==='crf'){r=.75;c+=r;if(c>=3){c=0;tk.push(t)}}
+      if(k==='fr'){if(pause>0){r=0;pause--}else{r=2.4;c+=r;if(c>=24){c=0;pause=5;tk.push(t)}}}
+      if(k==='vr'){r=2.05;c+=r;if(c>=seq[si%14]*2.2){c=0;si++;tk.push(t)}}
+      if(k==='fi'){var ph=(t%22)/22;r=2.3*Math.pow(ph,3.2);if(t%22===0)tk.push(t)}
+      if(k==='vi'){r=.95;if(t>=nx){tk.push(t);ii++;nx=t+iv[ii%10]}}
+    }else{var u=t-110,tau={crf:5,fr:13,vr:42,fi:15,vi:36}[k],b={crf:.75,fr:2,vr:2.05,fi:.9,vi:.95}[k];r=b*(u<5?1.45:1)*Math.exp(-u/tau);if(k==='fr'&&u%14>8)r=0}
+    y+=r;p.push([t,y]);
+  }
+  return {p:p,tk:tk};
+}
+function sched(){
+  var on1=[],R={},cur=null,T=170;
+  go(head('止められない線')+'<h2 class="ask">エサの出し方を選ぶ</h2><p>線が1段上がるたびに、ハトが1回つつく。急な線ほど、速い。</p><div id="cr"></div><div class="sel">'+Object.keys(SCH).map(function(k){return '<button type="button" data-k="'+k+'" aria-pressed="false">'+SCH[k].n+'</button>'}).join('')+'</div><div id="tx" aria-live="polite"></div><div class="next" id="nx" hidden><button class="btn" id="lf">生活の中で探す</button></div>');
+  function draw(){
+    var W=sm()?350:680,H=sm()?250:300,X=function(t){return t/170*(W-4)},Y=function(v){return H-22-v/300*(H-34)},s='<rect x="'+X(110)+'" y="0" width="'+(W-X(110))+'" height="'+(H-22)+'" fill="var(--soft)"/><text x="'+(X(110)+6)+'" y="16" font-size="12" font-weight="700" fill="var(--muted)">エサを止めた</text><line x1="0" x2="'+W+'" y1="'+(H-22)+'" y2="'+(H-22)+'" stroke="var(--muted)"/><text x="0" y="'+(H-6)+'" font-size="12" fill="var(--muted)">時間 →</text>';
+    on1.forEach(function(k){var hot=k===cur,lim=hot?T:170,q=R[k].p.filter(function(a){return a[0]<=lim}),e=q[q.length-1],col=hot?'var(--now)':'var(--accent)';
+      s+='<polyline points="'+q.map(function(a){return X(a[0]).toFixed(1)+','+Y(a[1]).toFixed(1)}).join(' ')+'" fill="none" stroke="'+col+'" stroke-width="'+(hot?3.5:2)+'" opacity="'+(hot?1:.6)+'"/>';
+      R[k].tk.forEach(function(t){if(t<=lim){var v=R[k].p[t][1];s+='<line x1="'+X(t)+'" y1="'+Y(v)+'" x2="'+(X(t)+4)+'" y2="'+(Y(v)+8)+'" stroke="'+col+'" stroke-width="1.6" opacity="'+(hot?1:.6)+'"/>'}});
+      if(lim===170){var tag=SCH[k].s.match(/[A-Z]+/);s+='<text x="'+(X(e[0])-2)+'" y="'+(Y(e[1])+(k==='fi'?15:-6))+'" text-anchor="end" font-size="12.5" font-weight="700" fill="'+col+'">'+(tag?tag[0]:'毎回')+'</text>'}});
+    $('#cr').innerHTML='<svg class="cum" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="つつき反応の累積記録">'+s+'</svg>';
+  }
+  function run(k){
+    stop();cur=k;if(!R[k])R[k]=rec(k);if(on1.indexOf(k)<0)on1.push(k);
+    $$('[data-k]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.k===k))});
+    $('#tx').innerHTML='';T=FAST||NM?170:0;
+    var end=function(){stop();T=170;draw();$('#tx').innerHTML='<p class="fade"><b>'+SCH[k].s+'</b>　'+SCH[k].end+'</p>';if(on1.length===5){$('#nx').hidden=false;S.b=1;S.save()}};
+    if(T===170)return end();timer=setInterval(function(){T+=2;if(T>=170)end();else draw()},45);draw();
+  }
+  draw();on('#bk',home);on('[data-k]',function(b){run(b.dataset.k)});on('#lf',function(){life(shuffle(LQ),0,0)});
+}
+function life(a,i,ok){
+  if(i>=a.length){S.l=1;S.save();go('<h1>'+a.length+'問中 '+ok+'問</h1><p class="lead">ときどきもらえるごほうびが、いちばん長く残る。続けてほしいことは、はじめは毎回、慣れたらときどき。やめてほしいことは、みんなで同じ返し方を。</p><div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home);return}
+  var x=a[i];go(head((i+1)+' / '+a.length)+'<h2 class="ask">'+x[0]+'</h2><div class="shapes" id="o">'+Object.keys(SCH).map(function(k){var z0=rec(k),q=z0.p.slice(0,111),mx=q[110][1],hh=k==='vi'||k==='crf'?26:46,tk=z0.tk.filter(function(t){return t<=110}).map(function(t){return 'M'+(t*.9).toFixed(1)+' '+(50-q[t][1]/mx*hh).toFixed(1)+'l2.5 6'}).join('');return '<button type="button" data-k="'+k+'"'+(k===x[1]?' data-ok="1"':'')+'><svg viewBox="0 0 100 52" aria-hidden="true"><polyline points="'+q.map(function(z){return (z[0]*.9).toFixed(1)+','+(50-z[1]/mx*hh).toFixed(1)}).join(' ')+'" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="'+tk+'" stroke="var(--now)" stroke-width="1.5"/></svg>'+SCH[k].s+'</button>'}).join('')+'</div><div id="e"></div>');
+  on('#bk',home);answer('#o button',x[1],'k',x[2],function(g){life(a,i+1,ok+(g?1:0))});
+}
+/* 図つきの選択肢の答え合わせ */
+function answer(sel,right,key,why,next){
+  on(sel,function(b){var g=b.dataset[key]===right;$$(sel).forEach(function(c){c.disabled=true;c.classList.add(c.dataset[key]===right?'good':c===b?'mine':'rest')});
+    $('#e').innerHTML='<p class="sec">'+why+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div>';on('#nx',function(){next(g)});$('#nx').scrollIntoView({block:'nearest'})});
+}
+/* ---- 音とエサ ---- */
+function bell(){
+  var E=0,I=0,h=[],got={},msg='音を聞かせても、まだ何も起きない。';
+  go(head('音とエサ')+'<h2 class="ask">音だけで、よだれを出させる</h2><div id="bg"></div><div class="sel three"><button type="button" data-a="p">音のあとにエサ</button><button type="button" data-a="s">音だけ</button><button type="button" data-a="n">一晩おく</button><button type="button" data-a="g">少し高い音</button><button type="button" data-a="f">ずっと高い音</button></div><p id="bm" aria-live="polite"></p><ul class="got" id="gt"></ul><div class="next" id="nx" hidden><button class="btn" id="hm">一覧へ</button></div>');
+  var N={acq:['獲得','音とエサを続けると、音だけで出るようになる（古典的条件づけ）'],ext:['消去','音だけを続けると、出なくなる'],rec:['自発的回復','一晩おくと、また少し出る'],gen:['般化','似た音でも出る'],dis:['弁別','かけ離れた音では、出ない。片方の音にだけエサを出すと、もっと細かく聞き分ける']};
+  function v(){return Math.max(0,E-I)}
+  function draw(){
+    var W=sm()?350:620,H=150,n=sm()?22:36,a=h.slice(-n),w=W/n,s='<line x1="0" x2="'+W+'" y1="'+(H-20)+'" y2="'+(H-20)+'" stroke="var(--muted)"/>';
+    a.forEach(function(q,i){var x=i*w;if(q.k==='n'){s+='<rect x="'+x+'" y="6" width="'+(w-2)+'" height="'+(H-26)+'" fill="var(--soft)"/><text x="'+(x+w/2-1)+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" fill="var(--muted)">夜</text>';return}
+      var c=q.k==='p'?'var(--now)':'var(--accent)',o=q.k==='g'||q.k==='f';s+='<rect x="'+(x+1.5)+'" y="'+(H-20-Math.max(2,q.v*112))+'" width="'+(w-4)+'" height="'+Math.max(2,q.v*112)+'" fill="'+(o?'none':c)+'" stroke="'+c+'" stroke-width="'+(o?2:0)+'"/>'});
+    $('#bg').innerHTML='<svg class="cum" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="音を聞いたときの、よだれの量">'+s+'<text x="2" y="14" font-size="12" fill="var(--muted)">音を聞いたときの、よだれ</text></svg><p class="small"><i style="background:var(--now)"></i>エサあり　<i style="background:var(--accent)"></i>音だけ</p>';
+    $('#bm').textContent=msg;$('#gt').innerHTML=Object.keys(N).map(function(k){return '<li class="'+(got[k]?'y':'')+'"><b>'+(got[k]?N[k][0]:'？')+'</b>'+(got[k]?N[k][1]:'')+'</li>'}).join('');
+    if(Object.keys(got).length===5){$('#nx').hidden=false;if(!S.c){S.c=1;S.save()}msg&&($('#bm').textContent='消えたのではない。「音のあとに、エサは来ない」を、上から新しく覚えた。こわさも同じ。だから曝露の練習は、日を分けて、場所を変えて、何度もする。')}
+  }
+  on('[data-a]',function(b){var k=b.dataset.a,r=v();
+    if(k==='n'){h.push({k:k});I*=.45;got.slept=0;delete got.slept;h.night=1;msg='朝になった。音だけを聞かせてみる。'}
+    else if(k==='p'){h.push({k:k,v:r});E+=(1-E)*.32;I*=.7;h.night=0;msg=r<.1?'エサに、よだれ。音には、まだ。':r<.75?'音が鳴ると、少し出はじめた。':'エサが来る前に、もう出ている。'}
+    else if(k==='s'){if(r>=.6)got.acq=1;if(h.night&&got.ext&&r>.15)got.rec=1;h.push({k:k,v:r});h.night=0;I+=(E-I)*.34;msg=E<.1?'何も起きない。':r<.14?'もう出ない。忘れたのだろうか。':got.rec&&r>.15?'消えたはずが、また出た。':'音だけなのに、出た。';if(E>.5&&r<.14)got.ext=1}
+    else{var z=r*(k==='g'?.68:.12);h.push({k:k,v:z});if(r>.5){got[k==='g'?'gen':'dis']=1}msg=r<.2?'よだれは出ない。先に、いつもの音を覚えさせてからくらべる。':k==='g'?'似た音にも、出る。白いネズミの次は、白いひげがこわくなる。':'これには出ない。聞き分けている。'}
+    draw()});
+  on('#bk',home);on('#hm',home);draw();
+}
+/* ---- 4つのます目 ---- */
+function grid(a,i,ok){
+  if(i>=a.length){S.g=1;S.save();go('<h1>'+a.length+'問中 '+ok+'問</h1><p class="lead">「正・負」は、足すか引くか。「強化・罰」は、増えるか減るか。よい、悪いの意味はない。困った行動が続くとき、よく隠れているのは「引くと、増える」。</p>'+cells(null)+'<div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home);return}
+  var x=a[i];go(head((i+1)+' / '+a.length)+'<p class="tx">'+x[0]+'</p><p class="beh"><span>行動</span>'+x[1]+'</p><div id="o">'+cells(x[2])+'</div><div id="e"></div>');
+  on('#bk',home);answer('.cells button','' +x[2],'c',x[3],function(g){grid(a,i+1,ok+(g?1:0))});
+}
+function cells(r){
+  function b(k){var t=r===null?'div':'button';return '<'+t+(r===null?'':' type="button"')+' class="c '+k+'" data-c="'+k+'"'+(k===r?' data-ok="1"':'')+'><b>'+CELL[k][0]+'</b><span>'+CELL[k][1]+'</span></'+t+'>'}
+  return '<div class="cells"><span></span><span class="h">足す</span><span class="h">引く</span><span class="s">増える</span>'+b('pa')+b('na')+'<span class="s">減る</span>'+b('pp')+b('np')+'<span></span>'+b('ex')+'</div>';
+}
+function tech(a,i,ok){
+  if(i>=a.length){S.t=1;S.save();go('<h1>'+a.length+'問中 '+ok+'問</h1><p class="lead">名前より先に、「前に何があり、あとに何が起きたか」。それが分かると、技法は自分で選べる。</p><div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home);return}
+  var x=a[i];go(head((i+1)+' / '+a.length)+'<h2 class="ask">'+x[0]+'</h2><div id="o"></div><div id="e"></div>');on('#bk',home);
+  choices($('#o'),x[1].map(function(q,k){return [q,!k]}),function(g){$('#e').innerHTML='<p class="sec">'+x[2]+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div>';on('#nx',function(){tech(a,i+1,ok+(g?1:0))});$('#nx').scrollIntoView({block:'nearest'})},true);
+}
+home();
+})();
+</script>
+
+</body>
+</html>

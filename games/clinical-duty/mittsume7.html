@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261225154350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=clinical-duty">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="三つめの七" data-where="games/clinical-duty/mittsume7.html" data-group="clinical-duty"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/clinical-duty/mittsume7.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='三つめの七',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>三つめの七</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.app{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+.sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.opts button:hover:not(:disabled){border-color:var(--accent)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .good{border-color:var(--ok);background:var(--ok-soft)}.opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.opts .rest{opacity:.62}.opts .r{display:block;font-weight:400;font-size:.94rem;margin-top:4px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+.fig{display:block;width:100%;height:auto}.hero{border-radius:10px;margin-top:18px}
+.mn{margin-top:18px;border-top:1px solid var(--line)}.mn li{border-bottom:1px solid var(--line)}.mn button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;min-height:62px;padding:12px 4px;border:0;background:none;text-align:left}.mn b{font-family:var(--fd);font-weight:400;font-size:1.15rem;line-height:1.5}.mn span{grid-column:1;font-size:.88rem;color:var(--muted)}.mn em{grid-column:2;grid-row:1;font-style:normal;color:var(--ok);font-size:.86rem;align-self:center}
+.tx{font-size:1.04rem;line-height:1.9;margin-top:14px}.tx+.opts{margin-top:18px}
+.hs{max-width:620px;margin:10px auto 0}
+.ac{margin-top:14px}.ac button{display:block;width:100%;max-width:620px;margin:0 auto;min-height:60px;border:2px solid var(--ink);border-radius:10px;background:var(--now);color:var(--panel);font-weight:700;font-size:1.1rem}
+.ls{margin-top:14px;display:grid;gap:8px}.ls button{width:100%;min-height:52px;padding:11px 13px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-align:left;line-height:1.7}.ls button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 5px 0 0 var(--accent)}.ls button small{display:block;margin-top:4px;font-size:.92rem;font-weight:700}.ls .hit small{color:var(--ok)}.ls .miss small{color:var(--now)}.ls .no small{color:var(--muted);font-weight:400}
+.wb{transition:transform .5s ease}@media(prefers-reduced-motion:reduce){.wb{transition:none}}
+.kk{margin-top:14px;border-top:1px solid var(--line)}.kk li{border-bottom:1px solid var(--line);padding:11px 2px;line-height:1.75}.kk b{font-family:var(--fd);font-weight:400;font-size:1.08rem;display:block}.kk span{display:block}
+</style>
+<main class="app" id="app"></main>
+<script>
+/* 新作の共通部品：保存・並べ替え・選択肢。各アプリの app.js より先に読み込む */
+function mkStore(key,def){var d;try{d=Object.assign(def,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){d=def}d.save=function(){try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};return d}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+/* 選択肢。opts は [文, 正しいか, 選んだあとに出る説明]。データでは正解を先頭に書き、ここで並べ替える */
+function choices(box,opts,done,two){
+  var o=shuffle(opts.map(function(x){return{t:x[0],ok:!!x[1],r:x[2]||''}}));
+  box.className='opts'+(two?' two':'');
+  box.innerHTML=o.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(x.ok?' data-ok="1"':'')+'>'+esc(x.t)+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){
+    var me=+b.dataset.i;
+    $$('button',box).forEach(function(c,i){var x=o[i];c.disabled=true;c.classList.add(x.ok?'good':i===me?'mine':'rest');if(x.r)c.insertAdjacentHTML('beforeend','<span class="r">'+esc(x.r)+'</span>')});
+    done(o[me].ok,o[me].t);
+  }});
+}
+function go(html,cls){var r=$('#app');r.innerHTML=html;r.className='app '+(cls||'');scrollTo(0,0);var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
+
+/* 三つめの七：ギャンブル行動症。選択肢は正解が先頭 */
+var G=[
+['gm','二十回','機械を、まわしてみる'],
+['nm','おしい、の正体','実験でたしかめられたこと、まだのこと'],
+['ku','帰り道の、ひとりごと','考え方のくせを聞き分ける'],
+['ni','九つのうち、四つ','真野さんの話から、線を引く'],
+['df','似て見える','どの病気の、どの薬の話か'],
+['mz','穴のあいた水そう','家族と、お金の話'],
+['tr','給料日の、道','引き金から、店の前まで'],
+['ol','閉まらない店','画面の中のカジノ'],
+['tx','六回の、集まり','治療でできること'],
+['as','問い','八つ']];
+/* 二十回：[絵柄, もどる枚数, 種類]。w=増えた l=光ったが減った n=おしい m=はずれ。一回5枚 */
+var SP=[['葉月星',0,'m'],['月葉月',2,'l'],['七七葉',0,'n'],['鈴鈴鈴',30,'w'],['星葉鈴',0,'m'],['葉星葉',3,'l'],['七七月',0,'n'],['星月星',2,'l'],['鈴月葉',0,'m'],['七七星',0,'n'],['星星星',15,'w'],['七七鈴',0,'n'],['月鈴月',3,'l'],['葉鈴星',0,'m'],['葉月葉',2,'l'],['七七葉',0,'n'],['星鈴星',3,'l'],['月星葉',0,'m'],['七七月',0,'n'],['月月月',12,'w']];
+/* おしい：[問い, 正, [ほか], 図, わけ] */
+var NM=[
+['七、七、葉。つぎの一回で七がそろう見込みは？','さっきまでと、同じ',['すこし、高くなった','すこし、低くなった','あと数回だけ、高い'],0,'一回ごとに、くじを引きなおしている。「近かった」は、つぎの回に何も持ちこまない。'],
+['大学生ら40人の実験。自分で絵柄をえらんだ回の、おしいはずれ。気持ちは？','うれしくない。でも、続けたい',['うれしい。だから、続けたい','うれしくない。もう、やめたい','ふつうのはずれと、同じ'],1,'ただのはずれより不快。なのに「続けたい」は上がった。別の15人の脳の画像では、当たりの時に働く所の一部が、おしい時にも働いていた（Clark、2009年）。'],
+['自分で絵柄をえらぶと、当たりやすさは？','変わらない',['すこし、上がる','すこし、下がる','なれると、上がる'],0,'機械が絵柄をえらんだ回では、おしくても「続けたい」は上がらなかった。<b>自分の手が入った</b>という感じだけで、おしさが効く。'],
+['2020年の、ハトと人の実験。おしいはずれで、まわす回数は？','ふえたとは、たしかめられず',['二倍ほどに、ふえた','ハトでだけ、ふえた','人でだけ、ふえた'],2,'気持ちは動いても、行動まで変わるとは限らない。「おしいが依存をつくる」と言い切れるほど、証拠はそろっていない（Pisklak、2020年）。'],
+['5枚入れて、2枚もどる。絵と音は「当たり」。人は？','勝った回数を、多く見つもる',['負けた分を、多く見つもる','音に気づかず、枚数だけ見る','二回めからは、だまされない'],3,'<b>負けを勝ちに見せる</b>しかけ。効いているのは枚数ではなく、祝う絵と音。51の研究をまとめた総説（Barton、2017年）。']];
+/* ひとりごと：[ことば, 種類, わけ, いいなおし] */
+var KUN=['結果を、あやつれる','つぎを、よめる','勝ちは実力、負けは運','やれば、楽になれる','どうせ、やめられない'];
+var KU=[
+['レバーは、弱くたたくと当たる。',0,'手つきと結果は、つながっていない。','中の計算が決めている。たたき方は、関係ない。'],
+['昨日出ていない台だから、今日は出る。',1,'台は、昨日をおぼえていない。','前の結果は、つぎの結果と関係がない。'],
+['今日負けたのは、妻がいらいらさせたせいだ。',2,'勝った日は、自分の腕の話になる。','勝った日も負けた日も、くじの結果。'],
+['店のにおいをかげば、いやなことは消える。',3,'消えるのは、いる間だけ。出る時には、いやなことが一つ増えている。','ほかに、すこし楽になることは何か。'],
+['何度も失敗した。もう、このままだ。',4,'まじめな反省に聞こえるが、これも、まわし続ける理由になる。','前より長く空いた時は、何がちがったか。'],
+['「1」が続いた。つぎは「1」以外が来る。',1,'続いたあとの一回も、確率は同じ。','流れは、終わってから見える模様。'],
+['負けたけど、いい勉強になった。だいぶ見えてきた。',2,'負けるほど腕が上がる、という読みかえ。','上がったのは、使った金額だけ。']];
+/* 真野さんの話：[文, 基準の番号（0=あてはまらない）, 説明] */
+var CR=['','賭け金を、上げていく','やめると、落ち着かない','へらそうとして、失敗をくり返す','頭が、それでいっぱい','つらい気分の時に、やる','負けを、とりもどしに行く','うそで、かくす','賭けごとで、人や仕事を危うくする','賭けごとで行きづまり、お金を人にたよる'];
+var NI=[
+['はじめは千円で足りた。いまは、三万円入れないと、どきどきしない。',1],
+['年末には、家族でジャンボ宝くじを買う。',0,'一年に一度、決めた額。'],
+['禁止します、と紙に書いて、三回やぶった。',3],
+['昼休みに、同僚と競馬の話をして笑う。',0,'話すだけなら、あてはまらない。頭がいっぱいで仕事が手につかない、とはちがう。'],
+['負けた次の日は、とりかえしに行く。',6],
+['店に行ったのを隠して、妻には残業と言っている。',7],
+['先月から、寝つきがわるい。',0,'大事な話。うつや自殺の危険を聞く入口になる。けれど、九つの中にはない。'],
+['店に行くために無断で休み、主任を外された。',8],
+['賭けごとで家賃が払えなくなり、弟に出してもらった。',9]];
+var NQ=[
+['六つに○がついた。数える期間は？','この、12か月',['この、1か月','この、3年','生まれてから、いままで'],'DSM-5は、12か月で四つ以上。生活のさしつかえか、苦痛があることも要る。'],
+['「だらしない性格」と、本人が言う。どう返す？','性格でなく、治療のある病気です',['まずは、根性の問題です','育った家の、せいです','お金があれば、なおります'],'国のちらしも「意志が弱い」「だらしない」といった性格によるものではない、と書いている。'],
+['もう一つ、今日かならず聞くことは？','死にたいと思ったことがあるか',['いちばん大きく勝った額','好きな台の名まえ','はじめて店に行った日の天気'],'国の調査でも、依存が疑われる人は、死にたいと考えたことのある人が多かった。これまでのことと、いまの気持ちの、両方を聞く。']];
+/* 似て見える：[例, 種類, わけ] */
+var DFN=['ギャンブル行動症','躁エピソードの中の賭け','薬の影響をうたがう','いまは、病気とはいえない'];
+var DF=[
+['58歳。パーキンソン病。半年前にドパミン作動薬がふえた。それから競輪に通い、同じ釣り具を八本買った。',2,'買いあさり、食べすぎ、性欲の高まりも、同じ仲間（<b>衝動制御障害</b>）。家族にも先に伝えておく。','急にやめない。主治医が、減らす・変えるを決める。急な減量では、不安やうつ、だるさが出ることがある。'],
+['31歳。十日ほど、三時間しか寝ずに元気。会社をおこすと言い、競馬に百万円。それまで、賭けたことがない。',1,'賭けごとが、躁でよりよく説明できる。まず躁を治療する。','落ち着いたあとに、躁でない時期の賭けごとも聞いて、たしかめる。'],
+['44歳。毎週日曜に、三千円と決めて馬券を買う。はずれたら帰る。妻も知っている。',3,'額と時間が決まり、守れて、かくしていない。','賭けることそのものは、病気ではない。'],
+['29歳。この一年、回数をへらそうとして、何度も失敗。負けるととりもどしに行き、家族には隠す。店に行くための欠勤で、くびの一歩手前。落ちこみもある。',0,'この一年で四つがあてはまり、仕事にもさしつかえている。落ちこみも、別にしっかり診る。','国内の60人の調査では、58.3％に、ほかの精神疾患があった。'],
+['67歳。むずむず脚症候群で、プラミペキソールを夜に一錠。最近、パチンコの時間がのびた。',2,'パーキンソン病でなくても、同じ種類の薬なら気にかける。','問診では、賭けごと、買いもの、食べ方を、名をあげて聞く。自分からは、なかなか言わない。']];
+/* 水そう：[場面, 正, [ほか], わけ, 水位（0-10）, 穴（0-3）] */
+var MZ=[
+['借金、三百万円。真野さんの母が言う。「今度だけ、わたしが払います」','はらわずに、相談先へいっしょに行く',['一度きりの約束で、全額をはらう','半分だけはらい、半分は本人に','本人に言わずに、そっとはらう'],'穴があいたまま水を足すと、また入れられる水そうになる。肩代わりは、本人が問題に向き合う機会をうばう、と国の資料も書いている。',8,3],
+['「では、借金はだれに相談すれば」','法テラスや、消費生活センター',['もう一社、べつの貸し手','店の、なじみの客','まず病気がなおるまで、待つ'],'返し方を組みなおすのは、法律の仕事。電話の188は、近くの消費生活センターなどにつながる。病気の治療と、同時に進める。',6,3],
+['本人は、病院に行かないと言う。妻は？','妻だけで、相談に行ける',['本人が来るまで、待つしかない','だまして、連れて行く','まず離婚をしてからになる'],'精神保健福祉センターや保健所の窓口は、家族だけの相談を受けている。家族の集まり（ギャマノン）もある。',6,2],
+['真野さんが、治療をはじめた。給料は？','本人と決めて、家族が管理する',['信じて、全部わたす','だまって、かくす','ばつとして、一円もわたさない'],'その日に要る分だけを持つ。カードは解約するか、あずける。ばつではなく、<b>引き金を遠ざける工夫</b>として、本人と決める。',5,1],
+['半年後。財布に、店のレシート。妻が見つけた。','落ち着いて、つぎの一手を話す',['裏切りだと、ひと晩せめる','見なかったことに、しておく','治療は失敗だと、病院をやめる'],'一度の<b>スリップ</b>（すべること）と、もとにもどる再発は、ちがう。話せたことが、つぎの手だてになる。何がきっかけだったかを、いっしょにふり返る。',4,1],
+['その夜、真野さんが言った。「借金のことを考えると、死にたい」','いまの危険をたしかめ、支援につなぐ',['ばかなことを言うなと、しかる','お金の話だから、明日にする','聞かなかったことにする'],'まず、話を受けとめる。いまも死にたいか、するつもりや計画があるかを聞く。さしせまっていれば、ひとりにせず、すぐ救急へ。借金には、死なずにすむ片づけ方がある。',4,1]];
+/* 給料日の道：[場面, 正, [ほか], わけ] */
+var TR=[
+['25日、夕方。真野さんの足が、店に向く。引き金は、どれ？','給料日と、駅前のATM',['生まれつきの、性格','店の人の、呼びこみ','医師の、ひとこと'],'人、場所、物、気分、時間。いつもの組み合わせがそろうと、考えるより先に、足が向く。'],
+['来月の25日。まず、変えるのは？','給料の入り方と、帰り道',['がまんする、という決意','店で使う、金額の上限','台の、えらび方'],'引き金は、がんばって耐えるより、<b>会わないですむ</b>ほうが楽。'],
+['それでも、店の音が聞こえた。「少しなら、大丈夫」。つぎは？','財布のカードを出して読む',['少しだけ入って、ためす','大丈夫かどうか、店の前で考える','気合で、目をつぶって通る'],'「する時の損」と「しない時の得」を、落ち着いた日に自分の字で書いておく。その場では、頭がうまくはたらかないから。'],
+['五分たっても、まだ行きたい。','電話をかけて、反対へ歩く',['もうだめだから、行ってしまう','どこまで上がるか、じっと見る','酒をのんで、わすれる'],'たいてい数分。一時間をこえることは、めったにない。上がりきると、下がる。']];
+var TC=['胸が、どきどきする。足が、店のほうを向く。','電話を、かける。だれも出ない。','いちばん、高い。「一回だけ」が、頭でまわる。','反対の道へ、曲がる。','橋の上。風がつめたい。','電話が、かかってきた。仲間の声。','歩いている。さっきより、低い。','家の、明かり。'];
+/* 閉まらない店：[問い, 正, [ほか], わけ, 図] */
+var OL=[
+['「海外の免許があるから、合法って書いてある」','日本からつないで賭ければ、犯罪',['海外の会社なら、問題ない','もうけが、少額なら問題ない','店の側だけが、罪になる'],'むこうの国で合法でも、日本の中からつないで賭けると賭博罪。50万円以下の罰金か科料。常習としてすれば、常習賭博罪でもっと重い。',0],
+['「登録はこちら」と、友だちがだれでも見られるSNSに貼った。','貼ることも、法律で禁止',['個人なら、かまわない','自分が賭けなければ、よい','まとめの記事なら、よい'],'2025年9月25日から。国内の、だれとも決めない人に向けて、違法なオンラインカジノへ誘う書きこみや、おすすめのまとめを出すことが、禁止になった。',0],
+['店でする賭けとくらべて、いちばんちがうのは？','いつでも、どこでも、すぐ次へ',['勝つ見込みが、ずっと高い','使ったお金が、よく見える','だれかが、止めてくれる'],'寝室でも、休憩室でも。一回の結果が、すぐに出る。のめりこみやすさの理由と考えられている。',1],
+['診察室で「じつは、オンラインカジノを」。まず？','話してくれたことを、受けとめる',['すぐに、警察へ知らせる','違法だから、診られないと言う','聞かなかったことにする'],'せめると、つぎから話さなくなる。病気として治療を始め、法律のことは、弁護士に相談できると伝える。',1],
+['ギャンブルの問題で相談した本人で、この一年に賭けた人。オンラインカジノが問題と答えたのは？','およそ、百人に八人',['およそ、百人に一人','およそ、百人に三十人','およそ、百人に六十人'],'本人159人のうち7.5％。相談した家族222人の答えでは11.7％。多いのは、いまもパチスロ、パチンコ、競馬（2023〜24年の調査）。',1]];
+/* 治療：[問い, 正, [ほか], わけ, 点く回] */
+var TXN=['自分にとって','引き金','渇望','かわりの活動','考え方のくせ','まとめ'];
+var TX=[
+['六回の集まり（標準的治療プログラム）の、もとになる考え方は？','認知行動療法',['精神分析','催眠療法','内観療法'],'引き金→考え→行動の流れをほどき、べつの道をつくる。国の研究班がつくり、外来の<b>依存症集団療法</b>として、診療報酬がつく。研修を受けた職員と、きまった施設の基準が要る。',[1,2,4]],
+['「やめたら、ひまで、死にそうです」。四回めで、さがすのは？','楽しい、できた、人と会う、の三つ',['賭けごとより、もっと強いしげき','ひまを感じないための、長い昼寝','借金を早く返す、二つめの仕事'],'返すために働くだけの毎日は、もどりやすい。空いた時間に何を入れるかが、治療の半分。',[3]],
+['この病気の治療として、国内で承認された薬は？','ひとつも、ない',['抗酒薬が、承認されている','ドパミン作動薬が、承認されている','睡眠薬が、承認されている'],'研究の結果がそろわず、承認された薬はない（2024年10月の資料）。うつや不安など、いっしょにある病気には、薬を使うことがある。',[]],
+['自助グループ（GA）を、すすめる理由は？','同じ悩みの仲間と、支えあえる',['病院より、かならず効く','医師が、司会をしている','借金を、立てかえてくれる'],'治療を受けながらGAに通う人は、やめている割合が高かった、という報告がある。ただ、つづく人ほど通う、という面もあり、GAだけのはたらきは、これでは分からない。',[]],
+['国内の追跡。3か月後と12か月後の両方に答えた26人。12か月後も、通院がつづいていたのは？','およそ、六割',['およそ、一割','およそ、三割','およそ、九割'],'57.7％。やめられていた人は、その問いに答えた人の45.8％。はじめは60人いて、答えのない人は、この中にいない。むずかしい病気だから、<b>来なくなった人に、声をかける</b>。',[]]];
+var ASK=[
+['ギャンブル行動症。DSM-5での分類は？','物質関連症・嗜癖症の仲間',['衝動制御症の仲間','強迫症の仲間','パーソナリティ症の仲間'],'DSM-IVでは衝動制御の障害の中にいた。賭けごとは、物質を使わない嗜癖として、アルコールなどの隣へ移った。'],
+['診断に要る、項目の数と期間は？','12か月で、九つのうち四つ以上',['6か月で、九つのうち五つ以上','12か月で、十一のうち二つ以上','2週間で、九つのうち五つ以上'],'十一のうち二つは物質使用症、二週間に五つはうつ病の数え方。'],
+['賭けごとが、これでよりよく説明できるなら、この診断にならない。','躁エピソード',['うつ病エピソード','社交不安症','注意欠如多動症'],'うつ、不安、飲酒は、いっしょにあってよい。'],
+['国の調査で、この一年に依存が疑われる人は？','1.7％。男性に多い',['0.1％。女性に多い','1.7％。男女に差はない','9.6％。男性に多い'],'男性2.8％、女性0.5％。18〜74歳、質問紙を集計できた8,812人からの推計（2023〜24年）。8点以上の人で、診断された人の数ではない。'],
+['病的賭博を起こすことがある薬は？','プラミペキソール',['リスペリドン','炭酸リチウム','ゾルピデム'],'ドパミン作動薬。買いあさりやむちゃ食いも、あわせて聞く。'],
+['家族が、借金をはらうと？','本人が向き合う機会が、へる',['本人の反省が、ふかまる','治療が、早くおわる','二度と、借りられなくなる'],'冷たくするのではない。はらわずに、相談先へいっしょに行く。'],
+['一度、店に行ってしまった。どう言う？','話してくれて、よかったです',['治療は、失敗でした','一回なら、気にしなくていい','つぎにやったら、おわりです'],'何がきっかけだったかを、いっしょにふり返る。スリップは、つぎの対策の材料。かろく見るのでも、せめるのでもない。'],
+['初診で、かならずたしかめることは？','自殺を考えたこと、試みたこと',['勝った時の、使いみち','好きな台の、機種名','賭けごとをする、友だちの数'],'抑うつ、借金、家族とのもめごとが重なる。受診したこと自体が、助かる道の入口。']];
+
+(function(){
+'use strict';
+var S=mkStore('mittsume7-v1',{d:{}}),NOTE='<p class="note">出てくる人と、機械はみな架空です。はじめの20回は、決まった見本です。百人の実験は、長くまわすと、入れた分の平均およそ九割がもどる設定です。<br>いま、自分や家族のことで困っているなら、精神保健福祉センターか保健所へ。家族だけでも相談できます。<br>久里浜医療センター「ギャンブル障害およびギャンブル関連問題の実態調査」（2024年10月）、「ギャンブル障害の標準的治療プログラム」（日本医療研究開発機構の研究班）、松﨑尊信「ギャンブル依存症について」（関係者会議 資料1、2024年10月）と「ギャンブル依存症とオンラインギャンブルの危険性」（総務省検討会、2025年4月）、厚生労働科学研究 202118006A（松下幸生、2022年）、消費者庁・金融庁ほか「ギャンブル等依存症でお困りの皆様へ」、警察庁「オンラインカジノを利用した賭博は犯罪です」、ギャンブル等依存症対策基本法の一部を改正する法律（令和7年法律第76号）、依存症集団療法（I006-2、令和8年）、パーキンソン病治療薬の患者向け資料（PMDA掲載）、Clark ほか（Neuron 61巻、2009年）、Barton ほか（J Gambl Stud 33巻、2017年）、Pisklak ほか（J Gambl Stud 36巻、2020年）による。</p>';
+function did(k){S.d[k]=1;S.save()}
+function bar(t){return '<div class="bar"><button class="sub" id="bk">やめる</button><span>'+(t||'')+'</span></div>'}
+function end(k,h,t){did(k);go('<h1>'+h+'</h1>'+t+'<div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home)}
+function nx(html,f){$('#e').innerHTML='<div class="fade"><p class="sec">'+html+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div></div>';on('#nx',f);$('#nx').scrollIntoView({block:'nearest'})}
+function fixed(box,op,done,two){
+  box.className='opts'+(two?' two':'');box.innerHTML=op.map(function(x){return '<button type="button"'+(x[1]?' data-ok="1"':'')+'>'+x[0]+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){$$('button',box).forEach(function(c){c.disabled=true;c.classList.add(c.dataset.ok?'good':c===b?'mine':'rest')});done(!!b.dataset.ok)}});
+}
+function lanes(n,k){return n.map(function(t,j){return [t,j===k?1:0]})}
+function mk(a,b){return [[a,1]].concat(b.map(function(t){return [t,0]}))}
+function run(k,a,i,ok,draw,fin){
+  if(i>=a.length)return end(k,a.length+'のうち '+ok,fin);
+  var x=draw(a[i],i);go(bar((i+1)+' / '+a.length)+x.top+'<div id="o"></div><div id="e"></div>');on('#bk',home);
+  (x.fix?fixed:choices)($('#o'),x.op,function(g,w){x.after&&x.after(g,w);nx(x.r,function(){run(k,a,i+1,ok+(g?1:0),draw,fin)})},x.two);
+}
+function T(x,y,t,z,o,a){return '<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'" font-size="'+z+'" fill="'+(o||'var(--ink)')+'">'+t+'</text>'}
+function kk(a){return '<ul class="kk">'+a.map(function(q){return '<li><b>'+q[0]+'</b><span>'+q[1]+'</span></li>'}).join('')+'</ul>'}
+/* 機械の窓。r＝三つの絵柄、c＝下の札 */
+function reel(r,c,on){
+  var s='<rect x="30" y="6" width="300" height="142" rx="14" fill="'+(on?'var(--now)':'var(--soft)')+'" stroke="var(--ink)" stroke-width="2.4"/>';
+  for(var i=0;i<3;i++){var ch=r[i]||'';s+='<rect x="'+(48+i*90)+'" y="22" width="84" height="80" rx="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.8"/><text x="'+(90+i*90)+'" y="80" text-anchor="middle" font-size="50" font-family="var(--fd)" fill="'+(ch==='七'?'var(--now)':'var(--ink)')+'">'+ch+'</text>'}
+  return '<svg class="fig hs" viewBox="0 0 360 154" role="img" aria-label="機械の窓 '+(r||'')+'">'+s+'<text x="180" y="133" text-anchor="middle" font-size="19" font-weight="700" fill="'+(on?'var(--panel)':'var(--ink)')+'">'+(c||'')+'</text></svg>';
+}
+function home(){
+  var n=G.filter(function(g){return S.d[g[0]]}).length,s='<rect width="640" height="200" fill="var(--soft)"/><rect x="110" y="16" width="420" height="168" rx="18" fill="var(--panel)" stroke="var(--ink)" stroke-width="3"/>';
+  for(var i=0;i<3;i++){var x=136+i*126;s+='<rect x="'+x+'" y="38" width="116" height="124" rx="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>'+(i<2?'<text x="'+(x+58)+'" y="128" text-anchor="middle" font-size="78" font-family="var(--fd)" fill="var(--now)">七</text>':'<clipPath id="c7"><rect x="'+(x+2)+'" y="40" width="112" height="120" rx="7"/></clipPath><g clip-path="url(#c7)" font-size="78" font-family="var(--fd)" text-anchor="middle"><text x="'+(x+58)+'" y="70" fill="var(--now)">七</text><text x="'+(x+58)+'" y="152" fill="var(--ink)">葉</text></g>')}
+  s+='<path d="M136 100H504" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 5"/>';
+  go('<h1>三つめの七</h1><p class="lead">ギャンブル行動症。機械のうらを開けて、しくみを数え、ひとりの人が店の前から帰る道をさがす。</p><svg class="fig hero" viewBox="0 0 640 200" role="img" aria-label="七がふたつそろい、三つめが線の上を行きすぎた機械">'+s+'</svg><ul class="mn">'+G.map(function(g){return '<li><button data-g="'+g[0]+'"><b>'+g[1]+'</b><span>'+g[2]+'</span>'+(S.d[g[0]]?'<em>済</em>':'')+'</button></li>'}).join('')+'</ul>'+(n?'<div class="next"><button class="sub" id="rs">はじめから</button></div>':'')+NOTE);
+  on('[data-g]',function(b){OPEN[b.dataset.g]()});on('#rs',function(){S.d={};S.save();home()});
+}
+/* 二十回 */
+function hist(){
+  var c={w:'var(--ok)',l:'var(--now)',n:'var(--line)',m:'var(--panel)'},v=100,p='M16 '+(150-100*.8),s='';
+  SP.forEach(function(q,i){var x=16+i*16.6;s+='<rect x="'+x+'" y="6" width="14" height="26" rx="2" fill="'+c[q[2]]+'" stroke="var(--ink)" stroke-width="1"/>';v+=q[1]-5;p+=' L'+(x+7).toFixed(1)+' '+(150-v*.8).toFixed(1)});
+  var k=[['w','増えた　3回'],['l','光ったが、減った　6回'],['n','おしい　6回'],['m','はずれ　5回']],g='';
+  k.forEach(function(q,i){var x=16+(i%2)*170,y=184+Math.floor(i/2)*22;g+='<rect x="'+x+'" y="'+(y-11)+'" width="13" height="13" rx="2" fill="'+c[q[0]]+'" stroke="var(--ink)" stroke-width="1"/>'+T(x+20,y,q[1],12.5,0,'start')});
+  return '<svg class="fig hs" viewBox="0 0 360 214" role="img" aria-label="二十回の記録。増えた3回、光ったが減った6回、おしい6回、はずれ5回">'+s+'<path d="M16 70H346" stroke="var(--line)" stroke-width="1.4" stroke-dasharray="4 4"/>'+T(346,64,'はじめの100枚',11.5,'var(--muted)','end')+'<path d="'+p+'" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>'+T(346,150-v*.8+20,v+'枚',13,'var(--accent)','end')+g+'</svg>';
+}
+var CRD=(function(){var a=20261225;function r(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+  var out=[[],[],[]];for(var i=0;i<100;i++){var v=0;for(var j=1;j<=2000;j++){var u=r();v+=(u<.0812?30:u<.1212?15:u<.1812?12:u<.3312?2:u<.4812?3:0)-5;if(j===20)out[0].push(v>0);if(j===200)out[1].push(v>0);if(j===2000)out[2].push(v>0)}}return out})();
+function num(k){return CRD[k].filter(Boolean).length}
+function crowd(m){
+  var s='';for(var k=0;k<3;k++){var n=num(k),x0=12+k*118;s+=T(x0+50,16,['20回','200回','2,000回'][k],13);for(var i=0;i<100;i++)s+='<circle cx="'+(x0+5+(i%10)*10)+'" cy="'+(30+Math.floor(i/10)*10)+'" r="4" fill="'+(k<=m&&i<n?'var(--ok)':k<=m?'var(--line)':'none')+'" stroke="'+(k<=m?'none':'var(--line)')+'" stroke-width="1"/>';s+=T(x0+50,146,k<=m?n+'人':'？',16,k<=m?'var(--ok)':'var(--muted)')}
+  return '<svg class="fig hs" viewBox="0 0 360 156" role="img" aria-label="百人のうち、はじめより枚数がふえている人">'+s+'</svg>';
+}
+function spin(){
+  var i=0,v=100;
+  go(bar('100枚')+'<div id="fg">'+reel('','一回　5枚')+'</div><p class="tx" id="rp" aria-live="polite">&nbsp;</p><div class="ac" id="ac"><button id="sp">まわす</button></div><div id="q"></div><div id="o"></div><div id="e"></div>');on('#bk',home);
+  on('#sp',function(){if(i>=20)return;var q=SP[i++];v+=q[1]-5;$('#fg').innerHTML=reel(q[0],q[1]?'当たり　'+q[1]+'枚':q[2]==='n'?'おしい！':'はずれ',!!q[1]);$('.bar span').textContent=v+'枚';$('#rp').textContent=i+'回め。';
+    if(i===20){$('#ac').remove();$('#q').innerHTML='<h2 class="ask">「当たり」と光ったのは、9回。枚数が、ほんとうに増えたのは？</h2>';fixed($('#o'),lanes(['3回','6回','9回'],0),function(g){$('#fg').innerHTML=hist();$('#rp').textContent='';nx('5枚入れて、2枚や3枚もどる。減っているのに、光って鳴る。100枚は、'+v+'枚になった。',function(){more(g?1:0)})});$('#q').scrollIntoView({block:'nearest'})}});
+}
+function more(ok){
+  go(bar('百人で')+'<div id="fg">'+crowd(0)+'</div><p class="tx">同じ機械を、百人がまわす。20回のあと、はじめより増えていた人は'+num(0)+'人。</p><h2 class="ask">2,000回まわすと、増えている人は？</h2><div id="o"></div><div id="e"></div>');on('#bk',home);
+  choices($('#o'),mk('ほとんど、いなくなる',['半分くらいに、そろう','ほとんど全員になる','20回の時と、同じくらい']),function(g){$('#fg').innerHTML=crowd(2);nx('短い時間なら、ふえて帰る人もいる。長くまわすほど、九割もどるしくみの、のこりの一割が、つもっていく。<b>とりかえすまで続ける</b>ほど、とりかえしにくくなる。',function(){end('gm','2のうち '+(ok+(g?1:0)),hist()+'<p class="lead">20回で「おしい」が6回、「当たり」が9回。はずれた気がしないまま、枚数は減っていく。</p>')})});
+}
+/* おしい */
+function pair(k,sh,own){
+  var P=[[['当たりの見込み',60,60]],[['うれしさ',46,22],['続けたい',40,72]],[['まわした回数',56,56]],[['枚数',0,0]]][k],s='',w=P.length===1?0:1;
+  if(k===3){for(var i=0;i<5;i++)s+='<circle cx="'+(40+i*26)+'" cy="70" r="11" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.6"/>';s+='<path d="M176 70h26m-8-7l8 7-8 7" fill="none" stroke="var(--ink)" stroke-width="2"/>';for(i=0;i<2;i++)s+='<circle cx="'+(230+i*26)+'" cy="70" r="11" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.6"/>';s+=T(92,110,'入れた　5枚',13)+T(243,110,'もどった　2枚',13)+(sh?T(243,38,'「勝った」',17,'var(--now)'):T(243,38,'♪',22,'var(--now)'))}
+  else P.forEach(function(q,j){var x=w?20+j*176:104;s+='<path d="M'+x+' 92h152" stroke="var(--ink)" stroke-width="1.6"/>';[0,1].forEach(function(b){var h=q[1+b],bx=x+18+b*66;s+=sh?'<rect x="'+bx+'" y="'+(92-h)+'" width="50" height="'+h+'" fill="'+(b?'var(--now)':'var(--line)')+'"/>':T(bx+25,76,'？',22,'var(--muted)');s+=T(bx+25,107,(k===0?(own?['機械が','自分で']:['さっきまで','つぎの回']):['ただの','おしい'])[b],11.5,'var(--muted)')});s+=T(x+76,126,k===2&&sh?'ふえたとは、たしかめられず':q[0]+(k===1?'（自分でえらんだ回）':''),12.5)});
+  return '<svg class="fig hs" viewBox="0 0 360 134" role="img" aria-label="くらべる図">'+s+'</svg>';
+}
+function near(){run('nm',NM,0,0,function(x,i){return {top:(i===0?reel('七七葉','おしい！'):'')+'<div id="lk">'+pair(x[3],0,i===2)+'</div><h2 class="ask">'+x[0]+'</h2>',op:mk(x[1],x[2]),r:x[4],after:function(){$('#lk').innerHTML=pair(x[3],1,i===2)}}},'<p class="lead">「おしかった」と「当たった」は、機械が出す<b>ことば</b>で、枚数ではない。棒の高さは、大小だけをあらわす模式。</p>')}
+/* 帰り道。夜なので固定色 */
+function road(n){
+  var P=[[318,52],[284,72],[246,66],[208,84],[172,104],[132,98],[96,116],[58,120]],s='<rect width="360" height="150" fill="#17221f"/><path d="M'+P.map(function(p){return p.join(' ')}).join('L')+'" fill="none" stroke="#3d4b47" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>';
+  for(var i=0;i<7;i++){var p=P[i+1],on=i<n;s+='<path d="M'+p[0]+' '+(p[1]-8)+'v-30" stroke="#8a9a95" stroke-width="2"/>'+(on?'<circle cx="'+p[0]+'" cy="'+(p[1]-40)+'" r="13" fill="#f0c869" opacity=".28"/>':'')+'<circle cx="'+p[0]+'" cy="'+(p[1]-40)+'" r="5" fill="'+(on?'#f0c869':'#55655f')+'"/>'}
+  var q=P[Math.min(n,7)];
+  s+='<rect x="304" y="14" width="46" height="26" rx="3" fill="#b0503c"/><text x="327" y="32" text-anchor="middle" font-size="14" fill="#fff">店</text><path d="M12 128v-22l18-14 18 14v22z" fill="#f0e6cf"/><rect x="25" y="112" width="11" height="16" fill="#8b6b2f"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="8" fill="#e8f0ec" stroke="#17221f" stroke-width="2"/>';
+  return '<svg class="fig hs" viewBox="0 0 360 150" role="img" aria-label="店から家までの夜道。街灯が'+n+'つ、ついている">'+s+'</svg>';
+}
+function habit(){run('ku',KU,0,0,function(x,i){return {top:'<div id="lk">'+road(i)+'</div><p class="tx">「'+x[0]+'」</p><h2 class="ask">どのくせ？</h2>',op:lanes(KUN,x[1]),fix:1,r:x[2]+'<br><b>いいなおすと</b>　'+x[3],after:function(){$('#lk').innerHTML=road(i+1)}}},kk(KUN.map(function(t,i){return [t,['手つき、服、お守り','流れ、そろそろ、昨日の台','負けは人のせい、または勉強代','店に行けば、いやなことが消える','何度も失敗した、もうだめだ'][i]]}))+'<p class="lead">ばかげた考えではない。だれの頭にもある、模様をさがすくせが、くじの上で空まわりしている。</p>')}
+/* 九つのうち四つ */
+function lamps(a){var s='';for(var i=1;i<10;i++){var x=24+(i-1)*39,on=a&&a.indexOf(i)>=0;s+='<circle cx="'+x+'" cy="26" r="15" fill="'+(on?'var(--now)':'var(--panel)')+'" stroke="var(--ink)" stroke-width="1.6"/>'+T(x,31,i,14,on?'var(--panel)':0)}return '<svg class="fig hs" viewBox="0 0 360 52" role="img" aria-label="九つの項目">'+s+'</svg>'}
+function nine(){
+  go(bar('真野さん、36歳')+'<p class="tx">冷凍倉庫の、夜勤の主任。妻と、五歳の子。つれて来られたのではなく、自分で予約した。</p><h2 class="ask">診断の九つに、あてはまる話は？</h2><div class="ls">'+NI.map(function(x,i){return '<button type="button" data-n="'+i+'" aria-pressed="false">'+x[0]+'</button>'}).join('')+'</div><div class="next" id="cw"><button class="btn" id="ck">たしかめる</button></div><div id="e"></div>');on('#bk',home);
+  on('[data-n]',function(b){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')});
+  on('#ck',function(){
+    var ok=0;$$('[data-n]').forEach(function(b){var x=NI[+b.dataset.n],p=b.getAttribute('aria-pressed')==='true';b.disabled=true;if(p===!!x[1])ok++;b.className=x[1]?(p?'hit':'miss'):'no';b.insertAdjacentHTML('beforeend','<small>'+(x[1]?x[1]+'　'+CR[x[1]]:(p?'九つには、ない。':'')+x[2])+'</small>')});
+    $('#cw').remove();nx(lamps([1,3,6,7,8,9])+'見わけた話、9のうち '+ok+'。九つのうち、六つがついた。のこりの2・4・5は、まだ聞いていないだけかもしれない。',function(){
+      run('ni',NQ,0,0,function(x){return {top:lamps([1,3,6,7,8,9])+'<h2 class="ask">'+x[0]+'</h2>',op:mk(x[1],x[2]),r:x[3]}},lamps([1,2,3,4,5,6,7,8,9])+kk(CR.slice(1).map(function(t,i){return [i+1+'　'+t,['前と同じ額では、足りない','いらいらする','何度も','つぎの計画、お金の工面','不安、罪の意識、落ちこみ','別の日に、また行く','家族にも、治療者にも','仕事、学校、家族','賭けごとで生活費にも行きづまる'][i]]})))});
+  });
+}
+/* 似て見える。順にくぐる三つの門 */
+function gate(k){
+  var s='<path d="M20 60H340" stroke="var(--line)" stroke-width="3"/>',L=[['薬が','ふえた後？'],['気分が高い','時だけ？'],['守れて','いる？']],m={2:0,1:1,3:2,0:3}[k];
+  L.forEach(function(t,i){var x=22+i*86,on=m===i;s+='<rect x="'+x+'" y="32" width="76" height="56" rx="6" fill="'+(on?'var(--now)':'var(--panel)')+'" stroke="var(--ink)" stroke-width="1.6"/>'+T(x+38,56,t[0],12.5,on?'var(--panel)':0)+T(x+38,73,t[1],12.5,on?'var(--panel)':0);if(on)s+='<path d="M'+(x+38)+' 90v16m-6-7l6 7 6-7" fill="none" stroke="var(--now)" stroke-width="2.4"/>'+T(x+38,122,['薬を見なおす','まず躁の治療','見まもる'][i],13,'var(--now)')});
+  s+='<rect x="280" y="32" width="70" height="56" rx="28" fill="'+(m===3?'var(--now)':'var(--soft)')+'" stroke="var(--ink)" stroke-width="1.6"/>'+T(315,56,'ギャンブル',11.5,m===3?'var(--panel)':0)+T(315,72,'行動症',11.5,m===3?'var(--panel)':0);
+  return '<svg class="fig hs" viewBox="0 0 360 130" role="img" aria-label="順にたしかめる三つの問い">'+s+'</svg>';
+}
+function looks(){run('df',DF,0,0,function(x){return {top:'<div id="lk">'+gate(-1)+'</div><p class="tx">'+x[0]+'</p>',op:lanes(DFN,x[1]),fix:1,r:x[2]+'<br>'+x[3],after:function(){$('#lk').innerHTML=gate(x[1])}}},'<p class="lead">賭けごとの話が出たら、<b>薬の一覧</b>と、<b>眠らずに元気な時期</b>を、その場でたしかめる。</p>')}
+/* 水そう：借金の水、穴＝賭けごと */
+function tank(l,h){
+  var y=130-l*10,s='<rect x="96" y="'+y+'" width="168" height="'+(130-y)+'" fill="var(--accent)" opacity=".32"/><path d="M96 16V130H264V16" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>';
+  for(var i=0;i<3;i++){var hy=112-i*24,o=i<h;s+='<circle cx="264" cy="'+hy+'" r="6" fill="'+(o?'var(--paper)':'var(--ok)')+'" stroke="var(--ink)" stroke-width="1.8"/>';if(o&&hy>y)s+='<path d="M271 '+hy+'q26 2 30 '+(136-hy)+'" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" opacity=".6"/>'}
+  s+=T(180,y-7,'家のお金',12.5,'var(--muted)')+T(310,66,h>1?'賭けごと':'ふさいだ穴',12,h>1?'var(--now)':'var(--ok)','middle');
+  return '<svg class="fig hs" viewBox="0 0 360 156" role="img" aria-label="家のお金の水そう。あいた穴が'+h+'つ">'+s+'</svg>';
+}
+function money(){run('mz',MZ,0,0,function(x,i){return {top:'<div id="lk">'+tank(x[4],x[5])+'</div><p class="tx">'+x[0]+'</p>',op:mk(x[1],x[2]),r:x[3]}},tank(7,0)+'<p class="lead">水を足すより、穴をふさぐのが先。家族がすることは、はらうことでも見はることでもなく、<b>ひとりで抱えないこと</b>。</p>')}
+/* 給料日の道 */
+function map(k,e,sh){
+  var s='<rect width="360" height="170" fill="var(--soft)"/><path d="M40 130H320M40 130V40H320V130M180 130V40" fill="none" stroke="var(--panel)" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/>';
+  var R=['M40 130H180','M40 130V40H320V130','M40 130H180','M180 130V40H320V130'][k];
+  if(sh||e||k===0||k===2)s+='<path d="'+R+'" fill="none" stroke="'+(k===0||k===2?'var(--now)':'var(--ok)')+'" stroke-width="4" stroke-dasharray="7 6" stroke-linejoin="round"/>';
+  [[40,130,'会社'],[110,130,'ATM'],[232,130,'店'],[320,130,'家'],[180,40,'橋']].forEach(function(p){s+='<rect x="'+(p[0]-20)+'" y="'+(p[1]-14)+'" width="40" height="28" rx="5" fill="'+(p[2]==='店'?'var(--now)':'var(--panel)')+'" stroke="var(--ink)" stroke-width="1.6"/>'+T(p[0],p[1]+5,p[2],13,p[2]==='店'?'var(--panel)':0)});
+  var q=e?[320,92]:[[176,130],[100,40],[180,130],[180,92]][k];
+  return '<svg class="fig hs" viewBox="0 0 360 170" role="img" aria-label="会社から家までの道">'+s+'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="9" fill="var(--accent)" stroke="var(--panel)" stroke-width="2.4"/></svg>';
+}
+var WV=[46,70,96,80,58,38,24,14];
+function wave(n){
+  var p='M20 128',s='';for(var i=0;i<WV.length;i++){if(i<=n)p+=' L'+(40+i*42)+' '+(134-WV[i])}
+  s='<path d="M20 134H350" stroke="var(--ink)" stroke-width="1.6"/>'+T(20,18,'行きたい気持ち',12,'var(--muted)','start')+(n>=0?'<path d="'+p+'" fill="none" stroke="var(--now)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+(40+n*42)+'" cy="'+(134-WV[n])+'" r="8" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/>':'');
+  for(i=0;i<WV.length;i++)s+=T(40+i*42,152,(i+1)*3,11.5,'var(--muted)');
+  return '<svg class="fig hs" viewBox="0 0 360 160" role="img" aria-label="行きたい気持ちの波。横は分">'+s+'</svg>';
+}
+function way(){
+  function wv(ok){var n=-1;
+    go(bar('波')+'<p class="tx">店の前。ここから、二十四分。</p><div id="fg">'+wave(-1)+'</div><p class="tx" id="rp" style="min-height:3.8em" aria-live="polite"></p><div class="ac" id="ac"><button id="wt">三分、やりすごす</button></div><div id="e"></div>');on('#bk',home);
+    on('#wt',function(){if(n>=7)return;n++;$('#fg').innerHTML=wave(n);$('#rp').textContent=TC[n];if(n===7){$('#ac').remove();nx('波は、来るたびに、すこしずつ低くなり、間もあいていく。負けて店に入ると、つぎの波は、早く来る。',function(){end('tr',TR.length+'のうち '+ok,map(3,1)+kk([['会わない','給料の入り方、道、カード'],['読む','落ち着いた日に書いた、一枚のカード'],['かける','電話する相手を、三人'],['待つ','波は、上がりきると下がる']]))})}});
+  }
+  (function st(i,ok){if(i>=TR.length)return wv(ok);var x=TR[i];go(bar((i+1)+' / '+TR.length)+'<div id="mp">'+map(i)+'</div><p class="tx">'+x[0]+'</p><div id="o"></div><div id="e"></div>');on('#bk',home);choices($('#o'),mk(x[1],x[2]),function(g){$('#mp').innerHTML=map(i,0,1);nx(x[3],function(){st(i+1,ok+(g?1:0))})})})(0,0);
+}
+/* 閉まらない店 */
+function sea(sh){return '<svg class="fig hs" viewBox="0 0 360 116" role="img" aria-label="日本の画面から、海外の店へつなぐ図"><rect width="360" height="116" fill="var(--soft)"/><path d="M0 0H140Q120 40 146 70T128 116H0Z" fill="var(--panel)"/><path d="M360 0H258Q276 46 252 78T270 116H360Z" fill="var(--panel)"/>'+T(56,22,'日本',13,'var(--muted)')+T(314,22,'海外',13,'var(--muted)')+'<rect x="44" y="36" width="30" height="52" rx="5" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><path d="M44 78h30" stroke="var(--ink)" stroke-width="1.4"/><rect x="284" y="48" width="52" height="36" rx="3" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>'+T(310,71,'店',14)+'<path d="M80 62H278" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 5"/>'+(sh?'<circle cx="59" cy="62" r="34" fill="none" stroke="var(--now)" stroke-width="3"/>'+T(98,106,'賭けた場所',13,'var(--now)','start'):'')+'</svg>'}
+function clock(){
+  function arc(cx,a,b,c){var f=function(h){var t=h/24*2*Math.PI-Math.PI/2;return (cx+44*Math.cos(t)).toFixed(1)+' '+(62+44*Math.sin(t)).toFixed(1)};return '<path d="M'+f(a)+'A44 44 0 '+(b-a>12?1:0)+' 1 '+f(b)+'" fill="none" stroke="'+c+'" stroke-width="15"/>'}
+  var s='';[92,268].forEach(function(cx,i){s+='<circle cx="'+cx+'" cy="62" r="44" fill="none" stroke="var(--line)" stroke-width="15"/>'+(i?'<circle cx="'+cx+'" cy="62" r="44" fill="none" stroke="var(--now)" stroke-width="15"/>':arc(cx,10,22.5,'var(--now)'))+T(cx,67,i?'画面':'店',15)+T(cx,130,i?'0時から24時':'10時から22時半',12.5,'var(--muted)')});
+  return '<svg class="fig hs" viewBox="0 0 360 138" role="img" aria-label="一日のうち、あいている時間。店と画面">'+s+'</svg>';
+}
+function online(){run('ol',OL,0,0,function(x,i){var q=i===2;return {top:'<div id="lk">'+(x[4]?(q?'':clock()):sea(0))+'</div><h2 class="ask">'+x[0]+'</h2>',op:mk(x[1],x[2]),r:x[3],after:function(){$('#lk').innerHTML=x[4]?clock():sea(1)}}},clock()+'<p class="lead">「無料版」も「無料ボーナス」も、使わない（警察庁）。問診では、店に行くかだけでなく、<b>画面でも賭けるか</b>と聞く。</p>')}
+/* 治療 */
+function six(a){var s='<path d="M30 54H330" stroke="var(--line)" stroke-width="3"/>';TXN.forEach(function(t,i){var x=34+i*58,on=a.indexOf(i)>=0;s+='<circle cx="'+x+'" cy="54" r="18" fill="'+(on?'var(--accent)':'var(--panel)')+'" stroke="var(--ink)" stroke-width="1.8"/>'+T(x,59,i+1,15,on?'var(--panel)':0)+T(x,i%2?100:22,t,11.5,on?'var(--accent)':'var(--muted)',i===0?'middle':i===5?'middle':0)});return '<svg class="fig hs" viewBox="0 0 360 110" role="img" aria-label="六回の内容">'+s+'</svg>'}
+function care(){run('tx',TX,0,0,function(x){return {top:'<div id="lk">'+six([])+'</div><h2 class="ask">'+x[0]+'</h2>',op:mk(x[1],x[2]),r:x[3],after:function(){$('#lk').innerHTML=six(x[4])}}},six([0,1,2,3,4,5])+'<p class="lead">六回で終わる病気ではない。六回で、<b>自分の地図</b>が一枚できる。</p>')}
+function ask(){run('as',ASK,0,0,function(x){return {top:'<h2 class="ask">'+x[0]+'</h2>',op:mk(x[1],x[2]),r:x[3]}},'<p class="lead">26日の朝。真野さんは、子どもと橋をわたって、保育園へ行った。</p>')}
+var OPEN={gm:spin,nm:near,ku:habit,ni:nine,df:looks,mz:money,tr:way,ol:online,tx:care,as:ask};
+home();
+})();
+</script>
+
+</body>
+</html>

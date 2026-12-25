@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261225154350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=symptoms">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="「元気がない」の中身" data-where="games/symptoms/genki.html" data-group="symptoms"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/symptoms/genki.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='「元気がない」の中身',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>「元気がない」の中身</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.gk{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+/* 7人の一覧 */
+.people{margin-top:22px;border-top:1px solid var(--line)}
+.people button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:4px 18px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 2px;min-height:84px}
+.people button:hover{background:var(--soft)}
+.people .w{font-size:.84rem;color:var(--muted)}
+.people .s{font-weight:700;line-height:1.6}
+.people .d{color:var(--ok);font-weight:700;font-size:.92rem}
+.people svg{width:168px;height:56px;display:block}
+.home-act{margin-top:20px;display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:560px){.people button{grid-template-columns:minmax(0,1fr) 104px}.people svg{width:104px;height:48px}.people .s{font-size:.94rem}}
+/* 1人の画面 */
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.say{font-family:var(--fd);font-size:clamp(1.2rem,5vw,1.6rem);line-height:1.6;margin-top:10px}
+.say-w{font-size:.88rem;color:var(--muted)}
+.chart{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px}
+.chart svg{display:block;width:100%;height:auto}
+.sec{margin-top:26px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+.dots{letter-spacing:.2em;color:var(--accent);font-size:1.05rem;white-space:nowrap}
+.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.looks button{min-height:52px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem;line-height:1.45}
+.looks button:hover:not(:disabled){border-color:var(--accent)}
+.looks button:disabled{opacity:.45;cursor:default}
+.looks button.on{opacity:1;border-color:var(--accent);background:var(--soft)}
+.found{display:grid;gap:0;margin-top:14px}
+.found li{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:4px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.found h3{font-size:.9rem;color:var(--accent);line-height:1.75}
+.found svg{display:block;margin-top:8px;max-width:100%;height:auto}
+@media(max-width:560px){.found li{grid-template-columns:minmax(0,1fr)}.looks button{font-size:.86rem;padding:6px 4px}}
+.hyp{border-top:1px solid var(--line)}
+.hyp li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.hyp .n{font-weight:700;line-height:1.45}
+.seg{display:flex}
+.seg button{min-height:44px;min-width:74px;padding:4px 8px;border:1px solid var(--line);background:var(--panel);font-size:.86rem;font-weight:700}
+.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0;border-left:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.steps{display:grid;gap:8px}
+.steps button{min-height:54px;padding:10px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.6}
+.steps button:hover:not(:disabled){border-color:var(--accent)}
+.steps button:disabled{cursor:default;color:var(--ink)}
+.steps .mine{border-color:var(--bad);background:var(--bad-soft)}
+.steps .good{border-color:var(--ok);background:var(--ok-soft)}
+.steps .rest{opacity:.55}
+.steps .r{display:block;font-weight:400;margin-top:4px}
+.cmp li{padding:10px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) 5.4em 5.4em;gap:2px 8px;align-items:baseline}
+.cmp{border-top:1px solid var(--line)}
+.cmp .head{font-size:.8rem;color:var(--muted);padding:6px 0}
+.cmp .n{font-weight:700}.cmp .m{text-align:center;font-size:.9rem}.cmp .t{font-weight:700;color:var(--ok)}
+.cmp .y{grid-column:1/-1;font-size:.94rem}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:44px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.quiz .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.quiz .opts button{min-height:52px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;padding:6px 10px;line-height:1.45}
+.quiz .opts .good{border-color:var(--ok);background:var(--ok-soft)}.quiz .opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.quiz .g{margin-top:12px;font-weight:700}
+.fut{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.8s .25s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.fut{animation:none;stroke-dashoffset:0}}
+</style>
+<main class="gk" id="gk"></main>
+<script>
+/* 「元気がない」の中身：中身のファイル（症例はすべて架空）。
+   根拠：日本うつ病学会 高齢者のうつ病治療ガイドライン（表3 抑うつとアパシー、せん妄・認知症の項）／BPSDに対応する向精神薬使用ガイドライン第3版（除外する病態と薬、レビー小体型と抗精神病薬）。
+   線：past は [横0〜1, 縦0〜1]。1 が「いつものその人」。1つの横幅は span の長さ。 */
+var HYP = [
+  ['delirium', 'せん妄', '数時間〜数日で始まり、1日の中で波がある。注意が続かない。'],
+  ['dep', 'うつ病', '数週間で落ちる。悲しみや自責があり、本人が苦しい。'],
+  ['dlb', 'レビー小体型認知症', '日による波、寝言や体の動き、立ちくらみ、体のこわばり。'],
+  ['ad', 'アルツハイマー型認知症', '年単位でゆっくり。新しいことが残らない。'],
+  ['apathy', '脳の病気のあとのアパシー', '自分から動きだすことが減る。悲しみや苦しさは、目立たないことがある。'],
+  ['sdh', '慢性硬膜下血腫', '頭を打って数週〜数か月。歩き方や片側の力が変わる。'],
+  ['epi', 'てんかん', '同じ形の途切れをくり返す。続くと、ぼんやりが何時間も続く。']
+];
+var LOOK = [
+  ['self', '本人と話す'], ['fam', '前からの様子'], ['attn', '注意と記憶'],
+  ['body', '体を診る'], ['meds', '薬を全部見る'], ['night', '夜の様子'],
+  ['lab', '採血・尿・残尿'], ['img', '頭のCT・MRI'], ['eeg', '脳波']
+];
+var CASES = [
+{ id: 'c1', who: '80歳・女性', from: '介護施設の職員', say: '元気がなくて、一日じゅう寝ています。うつ病ではないですか。',
+  span: ['2週間前', '今日', '2週間後'],
+  past: [[0,.94],[.3,.95],[.43,.93],[.46,.5],[.48,.68],[.5,.36],[.525,.6],[.55,.3],[.575,.55],[.62,.32]],
+  look: {
+    self: ['「……はい」。目は開いているが、話の途中でまぶたが下がる。「悲しいですか」には首を横に振った。'],
+    fam: ['先週までは体操の号令係だった。4日前から急に寝てばかり。それでも昼食のときだけ、ふつうに話した日がある。'],
+    attn: ['曜日を逆から言ってもらうと「日、土……日、月」で止まる。10分後にもう一度きくと、4つ言えた。', 'days', ['日','土','日','月']],
+    body: ['口の中が乾いている。下腹が張り、押すと顔をしかめる。手足のこわばりはない。'],
+    meds: ['8日前から、頻尿の薬オキシブチニンが始まっていた。抗コリン作用（便秘・尿閉・せん妄を起こしうる働き）のある薬。'],
+    night: ['夜中の2時、シーツの端をずっとつまんでいた。声をかけると、施設を「学校」と言った。'],
+    lab: ['残尿420mL。尿素窒素が上がり、脱水ぎみ。尿に感染を疑う所見はない。', 'bars', [['残尿', 420, 500, 'mL', 1]]],
+    img: ['年齢相応の萎縮。出血や新しい梗塞はない。', 'ct', 'plain'],
+    eeg: ['全体に遅い波。てんかんを疑う放電はない。', 'eeg', 'slow'] },
+  key: ['fam', 'attn', 'meds'], top: 'delirium', keep: ['dlb', 'epi'],
+  why: { delirium: '4日前から急に始まり、波があり、注意が続かない。眠ってばかりの「低活動型」。',
+    dep: '急すぎる。悲しみも訴えていない。', dlb: 'せん妄をきっかけに見つかることがある。落ち着いてから見直す。', epi: 'ぼんやりが続くときは脳波で確かめたい。' },
+  ask: '今日、まずすることは？',
+  steps: [
+    ['頻尿の薬を中止し、たまった尿と脱水にすぐ対処する', '管を入れて尿を出し、水分を補った。3日目に食堂へ戻り、1週間後は号令係に復帰。物忘れの検査は、せん妄が抜けてから行う。', [[.66,.4],[.7,.62],[.78,.85],[.88,.93],[1,.94]]],
+    ['抗うつ薬を少量から始め、2週間後にもう一度診る', '尿閉と脱水が残り、さらに反応が鈍くなった。原因の薬が続いている。', [[.68,.38],[.74,.2],[.8,.32],[.88,.15],[1,.18]]],
+    ['認知症の薬を始め、物忘れ外来の予約を取る', 'せん妄の間は、ふだんの物忘れを測れない。先に、せん妄の原因を治す。', [[.68,.28],[.74,.4],[.82,.2],[.9,.33],[1,.2]]],
+    ['夜に眠れるよう、ベンゾジアゼピン系の睡眠薬を足す', '日中の眠気とふらつきが強くなった。せん妄を悪くしうる薬。', [[.67,.2],[.73,.34],[.8,.12],[.9,.24],[1,.14]]] ],
+  gist: '急に始まり、波がある' },
+
+{ id: 'c2', who: '74歳・男性', from: '妻', say: '1年前からうつ病と言われています。ずっと元気がなくて、先週からは歩けません。',
+  span: ['2年前', '今日', '3か月後'],
+  past: [[0,.93],[.12,.9],[.2,.8],[.25,.88],[.31,.68],[.36,.82],[.42,.6],[.46,.75],[.52,.55],[.56,.7],[.59,.5],[.62,.2]],
+  look: {
+    self: ['「何もする気がしません」。声が小さく、表情が動かない。少し間をおいて「ゆうべ、部屋の隅に子どもが座っていて」。'],
+    fam: ['日によって別人のようにはっきりする。1年前から外へ出なくなった。急に歩けなくなったのは、この8日。'],
+    attn: ['5分前の3つの言葉は言えた。立方体の写しは、線がつながらない。', 'cube'],
+    body: ['手首と肘が重く動く。腕を振らずに歩く。立つと血圧が28下がった。', 'bars', [['寝て', 132, 160, 'mmHg'], ['立って', 104, 160, 'mmHg', 1]]],
+    meds: ['8日前から、食べられないからと、スルピリドが足されていた（食欲低下は、認められた使い道ではない）。ドパミンを抑える薬。抗うつ薬は半年前から同じ量。'],
+    night: ['5年以上前から、寝ながら叫び、布団をける。妻は別の部屋で寝ている。'],
+    lab: ['甲状腺、ビタミンB12、電解質に異常はない。'],
+    img: ['海馬のあたりの萎縮は目立たない。梗塞や出血もない。', 'ct', 'plain'],
+    eeg: ['後ろ側の基本の波が7〜8Hzと遅めで、そろわない。', 'eeg', 'dlb'] },
+  key: ['night', 'body', 'meds'], top: 'dlb', keep: ['dep', 'delirium'],
+  why: { dlb: '日による波、はっきりした幻視、夢に合わせて叫ぶ眠り。立ちくらみも支えになる。うつが先に出ることもある。急なこわばりは、薬のせいでもある。診断には、物忘れなどが進み、暮らしに支障が出ているかも確かめる。',
+    dep: 'うつの症状は本物で、治療も要る。どちらか一方に決めなくてよい。', delirium: 'もともと波がある人の急な悪化は、せん妄の重なりも考える。', ad: '記憶は比較的保たれ、形の写しと注意が先に落ちている。' },
+  ask: '今日、まずすることは？',
+  steps: [
+    ['スルピリドを中止し、急に歩けなくなった原因を今日調べる', '感染や脳の病気がないかも確かめ、転ばないように守った。2週間で歩けるようになった。落ち着いてから撮ったDATスキャンは線条体の集積低下。気分の落ち込みは残り、その治療も続ける。', [[.67,.35],[.72,.58],[.77,.5],[.84,.68],[.9,.6],[1,.7]]],
+    ['幻視と落ち着かなさに、ハロペリドールを少量加える', '翌日から飲み込めず、寝たきりになった。レビー小体型認知症には使ってはいけない薬。', [[.64,.12],[.7,.05],[.8,.08],[1,.12]]],
+    ['うつ病の悪化とみて、抗うつ薬をもう1種類加える', '立ちくらみで転倒した。高齢の人の抗うつ薬の併用は、有害なことが起きやすい。', [[.68,.24],[.73,.1],[.82,.18],[.9,.12],[1,.16]]],
+    ['年齢による変化と説明し、3か月後に様子をみる', 'スルピリドが続き、こわばりが進んだ。', [[.7,.17],[.8,.14],[.9,.1],[1,.1]]] ],
+  gist: '波のある下り坂。薬で急に落ちた' },
+
+{ id: 'c3', who: '76歳・女性', from: '娘', say: '元気がなくて、何を聞いても「わからない」。認知症だと思います。',
+  span: ['3か月前', '今日', '1年後'],
+  past: [[0,.94],[.2,.93],[.3,.86],[.38,.72],[.46,.55],[.54,.38],[.62,.22]],
+  look: {
+    self: ['長く黙ってから「わかりません」。さらに待つと「全部、私のせいです。もうお金もないんです」。娘は、貯金はあると言う。'],
+    fam: ['6週間前まで帳簿をつけていた。食べなくなり、体重は48kgから42kg。52歳のとき、うつ病で入院している。'],
+    attn: ['日付も場所も、待てば正しく答える。曜日の逆は、ゆっくり5つ言えた。計算は、始める前に「できません」。', 'days', ['日','土','金','木','水']],
+    body: ['動きはとても遅いが、こわばりはない。舌が乾いている。'],
+    meds: ['血圧の薬だけ。この1年、変わっていない。'],
+    night: ['3時に目が覚め、朝がいちばんつらい。夕方は少し話す。「死んでおわびしたい」と言った夜がある。'],
+    lab: ['軽い脱水。甲状腺の働きは正常。'],
+    img: ['年齢相応。', 'ct', 'plain'],
+    eeg: ['9Hzのそろった波。正常の範囲。', 'eeg', 'normal'] },
+  key: ['self', 'fam', 'night'], top: 'dep', keep: ['ad', 'dlb'],
+  why: { dep: '数週間で落ち、自責と「お金がない」という妄想がある。待てば答えられる。',
+    ad: 'うつ病のあとに認知症へ進む人もいる。治ってからも、物忘れを追う。', dlb: '高齢で初めて、あるいは妄想を伴ううつでは、こわばりや寝言も聞いておく。', delirium: '数週間かけて悪くなり、注意は続いている。日付が言えるせん妄もあるので、急な変化がないかは見続ける。' },
+  ask: '今日、まずすることは？',
+  steps: [
+    ['死にたい気持ちを今日くわしく聞き、入院で安全と水分を守る', '電気けいれん療法も、早めに相談した。8週間で食事と会話が戻り、帳簿を再開した。1年後の検査で物忘れも確かめる。', [[.67,.34],[.72,.6],[.78,.82],[.86,.9],[1,.9]]],
+    ['認知症の薬を始め、2か月後に記憶の検査をする', '食べられない日が続き、脱水で救急搬送。妄想と死にたい気持ちが残っている。', [[.68,.12],[.74,.05],[.85,.12],[1,.1]]],
+    ['外来で抗うつ薬を始め、次の予約は1か月後にする', '水も飲めなくなった。1か月を待てる状態ではなかった。', [[.68,.12],[.73,.06],[.82,.2],[1,.3]]],
+    ['「お金はあります」と説明し、安心してもらって帰す', '妄想は説明では動かない。「わかってもらえない」と話さなくなった。', [[.7,.14],[.8,.08],[1,.06]]] ],
+  gist: '数週間で、まっすぐ落ちる' },
+
+{ id: 'c4', who: '72歳・男性', from: '妻', say: '元気がなくて、一日じゅうテレビの前です。抗うつ薬は効きませんでした。',
+  span: ['6か月前', '今日', '6か月後'],
+  past: [[0,.94],[.15,.94],[.3,.93],[.31,.45],[.4,.46],[.5,.45],[.62,.46]],
+  look: {
+    self: ['「別に困っていません」。おだやかで、悲しくもないと言う。横で妻が泣いても、顔が変わらない。'],
+    fam: ['3か月前の、ある朝から。そこから悪くも良くもならない。釣りに誘えば行くが、自分からは言わない。'],
+    attn: ['曜日の逆は言えた。「動物の名前を1分で」は4つで止まった。記憶は、ヒントがあれば出る。', 'days', ['日','土','金','木','水','火','月']],
+    body: ['右手のボタンかけが少し遅い。血圧168/94。', 'bars', [['上の血圧', 168, 200, 'mmHg', 1]]],
+    meds: ['エスシタロプラムを1日10mg、10週間。きちんと飲んでいるが、変わらない。'],
+    night: ['よく眠る。寝言もない。出された食事は食べる。'],
+    lab: ['LDLコレステロールとHbA1cが高い。'],
+    img: ['左の尾状核（やる気の回路が通る所）に、小さな梗塞の跡。', 'ct', 'caudate'],
+    eeg: ['正常の範囲。', 'eeg', 'normal'] },
+  key: ['self', 'fam', 'img'], top: 'apathy', keep: ['dep', 'ad'],
+  why: { apathy: 'ある朝から段のように落ち、そのまま。苦しさも悲しみもない。梗塞の場所も合う。',
+    dep: '脳卒中のあとはうつ病も多い。重なりがないか、気分は続けて聞く。', ad: '血管の病気と重なることがある。半年ごとに確かめる。', epi: '途切れや、覚えていない時間の話はない。' },
+  ask: '今日、まずすることは？',
+  steps: [
+    ['抗うつ薬を見直し、日課と声かけを組み、脳梗塞の再発を防ぐ', '線は上がりきらない。それでも、週2回の釣りとデイケアが習慣になった。「怠けではない」と知り、妻が楽になった。', [[.68,.48],[.76,.55],[.86,.6],[1,.61]]],
+    ['効きが足りないとみて、抗うつ薬をさらに増やす', '変わらないうえ、吐き気とふらつきが出た。高齢の人では、1日10mgまでが望ましい薬。', [[.68,.44],[.76,.38],[.88,.42],[1,.42]]],
+    ['「気の持ちよう」と話し、自分から動くように励ます', '本人は変わらず、妻が毎日しかるようになった。', [[.7,.44],[.82,.43],[1,.42]]],
+    ['意欲を出すため、抗精神病薬を少量だけ足してみる', '動きがさらに少なくなり、むせるようになった。', [[.68,.38],[.78,.28],[1,.27]]] ],
+  gist: 'ある朝、段のように落ちてそのまま' },
+
+{ id: 'c5', who: '81歳・男性', from: '息子', say: '元気がなくて、ぼーっとしています。年のせいでしょうか。',
+  span: ['3か月前', '今日', '2か月後'],
+  past: [[0,.92],[.2,.92],[.38,.9],[.44,.8],[.48,.84],[.52,.62],[.55,.7],[.585,.46],[.62,.38]],
+  look: {
+    self: ['「頭が重い」。眠そうで、くつを左右逆にはいている。'],
+    fam: ['3週間前から少しずつ。そういえば2か月前、玄関で転んだ。「頭は打っていない」と言っていた。'],
+    attn: ['曜日の逆は途中で止まる。今日の日付は言えた。', 'days', ['日','土','金','金']],
+    body: ['目を閉じて両手を前に出すと、右手だけ下がってくる。歩くと右へ寄る。', 'drift'],
+    meds: ['心房細動で、血を固まりにくくする薬を飲んでいる。'],
+    night: ['夜はよく眠る。昼もうとうとする日がある。'],
+    lab: ['貧血も脱水もない。血糖と電解質も正常。'],
+    img: ['左の脳の表面に三日月形のたまり。真ん中の線が右へずれている。', 'ct', 'sdh'],
+    eeg: ['左側の波が小さい。', 'eeg', 'left'] },
+  key: ['fam', 'body', 'img'], top: 'sdh', keep: ['delirium', 'ad'],
+  why: { sdh: '転んで数週間たってから進み、右手が落ちる。血を固まりにくくする薬も危険を上げる。',
+    delirium: '日による波はせん妄でも出る。だから、原因を探して画像を撮る。', ad: '手術で戻ったあとに、もとの物忘れが見えることがある。', dep: '悲しみの訴えがなく、右手の脱力はうつ病では説明できない。' },
+  ask: '今日、まずすることは？',
+  steps: [
+    ['すぐ救急で脳神経外科へつなぎ、抗凝固薬の扱いを相談する', '小さな穴から血を抜く手術のあと、歩き方も会話も戻った。', [[.65,.45],[.7,.75],[.8,.88],[1,.9]]],
+    ['認知症の検査を予約し、来月あらためて診察する', '10日後の朝、起こしても目を開けなかった。', [[.67,.28],[.71,.1],[.76,.04],[.88,.3],[1,.45]]],
+    ['うつ病とみて、抗うつ薬SSRIを少量から始める', 'SSRIは出血しやすさにも関わる。右足も動きにくくなった。', [[.67,.3],[.74,.12],[.85,.3],[1,.45]]],
+    ['せん妄とみて、夜だけ抗精神病薬を少量のんでもらう', '眠気が薬のせいか血腫のせいか分からなくなり、発見が遅れた。', [[.67,.25],[.73,.08],[.86,.3],[1,.45]]] ],
+  gist: '転んだあと、遅れて下がる' },
+
+{ id: 'c6', who: '79歳・女性', from: '夫', say: '元気がなくて、昨日の昼から返事をしません。また落ち込んだのかと。',
+  span: ['6か月前', '今日', '1か月後'],
+  past: [[0,.92],[.09,.92],[.1,.35],[.115,.92],[.24,.92],[.25,.3],[.265,.91],[.37,.91],[.38,.36],[.395,.91],[.49,.9],[.5,.3],[.515,.9],[.585,.9],[.595,.25],[.62,.22]],
+  look: {
+    self: ['呼ぶとこちらを見るが、同じ調子で「はい、はい」。左の口角が、ときどきぴくっと動く。'],
+    fam: ['半年前から月に2、3回、数分だけ返事をせず、口をもぐもぐさせる。終わるとふつうに戻る。昨日の昼からは戻らない。'],
+    attn: ['指示に応じない。15分後に急に「先生、いつからそこに？」。また返事が遅くなった。'],
+    body: ['熱はなく、首も硬くない。まばたきが細かく続く。'],
+    meds: ['この1年、変わっていない。飲み残しもない。'],
+    night: ['夜も同じ様子で、ほとんど眠っていない。'],
+    lab: ['血糖102、ナトリウム138。アンモニアも正常。'],
+    img: ['右の側頭葉に古い梗塞の跡。新しい変化はない。', 'ct', 'temporal'],
+    eeg: ['反応が鈍い間、右の側頭部に、とがった波が毎秒3回ほど、10分以上続いた。図は、そのうちの4秒。', 'eeg', 'epi'] },
+  key: ['fam', 'eeg', 'self'], top: 'epi', keep: ['delirium', 'dep'],
+  why: { epi: '半年前から同じ形の途切れ。昨日からふだんの反応に戻らず、脳波で、発作が続いていると分かった（非けいれん性てんかん重積状態）。',
+    delirium: '見た目だけでは区別できない。脳波がないと決められない。', dep: 'うつ病の昏迷も候補。ただし、途切れをくり返す経過と脳波が合わない。', sdh: '画像に血腫がない。' },
+  ask: '今日、まずすることは？',
+  steps: [
+    ['神経内科・救急と発作の治療を始め、脳波で続けて確かめる', '数時間で会話が戻った。昨日のことは覚えていない。外来で抗てんかん発作薬を続け、運転についても話す。', [[.64,.35],[.67,.78],[.75,.9],[1,.92]]],
+    ['うつ病の昏迷とみて、電気けいれん療法の準備をする', '準備の検査で脳波の放電が見つかり、治療が1日遅れた。', [[.67,.18],[.72,.2],[.78,.65],[.9,.85],[1,.88]]],
+    ['低活動型せん妄とみて、抗精神病薬を少量のませる', '反応がさらに鈍くなった。発作を起こしやすくする薬もある。', [[.67,.12],[.74,.1],[.8,.5],[.9,.78],[1,.82]]],
+    ['一晩休めば戻ると説明し、明日もう一度来てもらう', '夜中に全身のけいれんで救急搬送された。', [[.66,.1],[.7,.02],[.78,.4],[.9,.72],[1,.78]]] ],
+  gist: '同じ形の途切れをくり返す' },
+
+{ id: 'c7', who: '77歳・男性', from: '娘', say: '母が亡くなってから元気がないんです。うつ病でしょうか。',
+  span: ['4年前', '今日', '1年後'],
+  past: [[0,.93],[.15,.9],[.28,.84],[.4,.77],[.5,.69],[.56,.64],[.57,.5],[.62,.48]],
+  look: {
+    self: ['にこやかに「元気ですよ」。奥さんのことを聞くと「最近ね」と言い、娘のほうを見た。'],
+    fam: ['3年前から同じ話が増え、鍋もこがした。会合の日も間違えた。「母が全部やっていたので、気にしていなくて」。'],
+    attn: ['曜日の逆は言えた。5分前の3つの言葉は1つも出ず、ヒントでも思い出さない。', 'days', ['日','土','金','木','水','火','月']],
+    body: ['歩き方も手の動きもふつう。立っても血圧は下がらない。'],
+    meds: ['引き出しに、血圧の薬が2か月分残っていた。'],
+    night: ['よく眠る。寝言もない。夕飯を2回食べた日がある。'],
+    lab: ['ビタミンB12、甲状腺に異常はない。'],
+    img: ['海馬のあたりが、年齢のわりに縮んでいる。', 'ct', 'hippo'],
+    eeg: ['8〜9Hzで、ほぼ正常。', 'eeg', 'normal'] },
+  key: ['fam', 'attn', 'meds'], top: 'ad', keep: ['dep', 'dlb'],
+  why: { ad: '3年前から始まっていた。妻の手助けで見えなかったものが、一人になって見えた。',
+    dep: '悲しみは続けて聞く。重なれば治療する。', dlb: '初めは記憶の低下だけのこともある。寝言・幻視・こわばりを、来るたびに確かめる。', apathy: '意欲だけでなく、新しい記憶が残らない。' },
+  ask: '今日、まずすることは？',
+  steps: [
+    ['薬と食事の支援を整え、詳しい検査を組み、悲しみも聞く', '薬カレンダーと配食で、一人暮らしを続けている。専門施設では、抗アミロイドβ抗体薬の対象になるかを調べることになった。物忘れの重さと、脳にアミロイドβがたまっているかで決まる。', [[.68,.58],[.76,.64],[.88,.6],[1,.57]]],
+    ['抗うつ薬を試し、効いたらうつ病だったと判断する', '薬も飲み忘れ、効いたかどうかも分からないまま半年が過ぎた。', [[.7,.44],[.82,.37],[1,.3]]],
+    ['一人暮らしは無理と伝え、今日のうちに施設入所を決める', '「なぜここに」と怒り、食べなくなった。本人の希望と、支援でできることを確かめていない。', [[.68,.36],[.78,.28],[1,.28]]],
+    ['死別のふつうの反応と説明し、半年後に来てもらう', '夏に脱水で倒れた。薬は4か月分残っていた。', [[.7,.42],[.8,.22],[.86,.34],[1,.3]]] ],
+  gist: '何年も、ゆるやかに下がる' }
+];
+
+(function(){
+'use strict';
+var KEY='genki-v1', root=document.getElementById('gk'), save={done:{}}, S=null, LIMIT=4;
+try{save=Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function hname(id){return HYP.filter(function(h){return h[0]===id})[0][1]}
+function lname(id){return LOOK.filter(function(h){return h[0]===id})[0][1]}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+
+/* ---- 経過の線 ---- */
+function pts(a,W,H,l,r,t,b){return a.map(function(p){return (l+p[0]*(W-l-r)).toFixed(1)+','+(t+(1-p[1])*(H-t-b)).toFixed(1)}).join(' ')}
+function chart(c,o){
+  var W=innerWidth<560?360:720,H=W===360?190:200,l=8,r=8,t=22,b=26,x=l+.62*(W-l-r),last=c.past[c.past.length-1],y=t+(1-last[1])*(H-t-b),yN=t+.06*(H-t-b);
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(o.past?'これまでの経過の線':'経過はまだ分からない')+'">';
+  s+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+yN+'" y2="'+yN+'" stroke="var(--line)" stroke-dasharray="3 4"/><text x="'+l+'" y="15" font-size="12" fill="var(--muted)">いつものその人</text>';
+  s+='<line x1="'+x+'" x2="'+x+'" y1="'+t+'" y2="'+(H-b)+'" stroke="var(--now)" stroke-width="1.5"/>';
+  if(o.past)s+='<polyline points="'+pts(c.past,W,H,l,r,t,b)+'" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+  else s+='<text x="'+(l+.3*(W-l-r))+'" y="'+(H/2+6)+'" font-size="'+(W===360?14:17)+'" text-anchor="middle" fill="var(--muted)">？</text>';
+  if(o.futures)o.futures.forEach(function(f){s+='<polyline'+(o.still?'':' class="fut"')+' pathLength="1" points="'+pts([last].concat(f.p),W,H,l,r,t,b)+'" fill="none" stroke="var(--'+(f.ok?'ok':'bad')+')" stroke-width="3" stroke-linejoin="round"/>'});
+  s+='<circle cx="'+x+'" cy="'+y+'" r="5.5" fill="var(--now)"/>';
+  s+='<g font-size="12" fill="var(--muted)"><text x="'+l+'" y="'+(H-7)+'">'+(o.past?c.span[0]:'')+'</text><text x="'+x+'" y="'+(H-7)+'" text-anchor="middle" fill="var(--now)" font-weight="700">'+c.span[1]+'</text><text x="'+(W-r)+'" y="'+(H-7)+'" text-anchor="end">'+c.span[2]+'</text></g>';
+  return s+'</svg>';
+}
+function mini(c,known){
+  var a=known?c.past.concat(c.steps[0][2]):[c.past[c.past.length-1]];
+  var s='<svg viewBox="0 0 168 56" aria-hidden="true"><line x1="2" x2="166" y1="6" y2="6" stroke="var(--line)" stroke-dasharray="3 4"/>';
+  if(known)s+='<polyline points="'+pts(c.past,168,56,2,2,3,4)+'" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"/><polyline points="'+pts([c.past[c.past.length-1]].concat(c.steps[0][2]),168,56,2,2,3,4)+'" fill="none" stroke="var(--ok)" stroke-width="2.4" stroke-linejoin="round"/>';
+  var p=pts([c.past[c.past.length-1]],168,56,2,2,3,4).split(',');
+  return s+'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="var(--now)"/></svg>';
+}
+
+/* ---- 所見の図（模式図） ---- */
+function wave(kind){
+  var W=320,H=92,s='',row=function(y,f,lab){var p=[];for(var x=0;x<=280;x+=1.5)p.push((x+36).toFixed(1)+','+(y-f(x/280*4)).toFixed(1));return '<text x="2" y="'+(y+4)+'" font-size="11" fill="var(--muted)">'+lab+'</text><polyline points="'+p.join(' ')+'" fill="none" stroke="var(--ink)" stroke-width="1.3"/>'};
+  var P=Math.PI*2,al=function(hz,a){return function(t){return a*Math.sin(P*hz*t)*(.75+.25*Math.sin(P*.4*t+1))}};
+  var slow=function(a){return function(t){return a*(Math.sin(P*2.6*t)+.5*Math.sin(P*4.3*t+1)+.25*Math.sin(P*7*t))}};
+  var sw=function(t){var u=(t*3)%1;return u<.13?22*Math.sin(u/.13*Math.PI):-10*Math.sin((u-.13)/.87*Math.PI)};
+  var dl=function(t){var h=7.4+.5*Math.sin(P*.3*t);return 9*Math.sin(P*h*t+1.4*Math.sin(P*.7*t))*(.55+.45*Math.sin(P*.5*t))+3*Math.sin(P*4*t)};
+  var m={normal:[al(9,10),al(9,10)],slow:[slow(9),slow(9)],dlb:[dl,dl],left:[al(9,3.5),al(9,11)],epi:[al(8,5),sw]}[kind];
+  return '<svg width="320" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="脳波の模式図">'+row(26,m[0],'左')+row(66,m[1],'右')+'<line x1="246" x2="316" y1="88" y2="88" stroke="var(--muted)" stroke-width="2"/><text x="240" y="91" font-size="10" text-anchor="end" fill="var(--muted)">1秒</text></svg>';
+}
+function ct(kind,end){ /* 見る人の右が、患者さんの左 */
+  var s='<svg width="170" viewBox="0 0 170 176" role="img" aria-label="頭部画像の模式図"><text x="4" y="12" font-size="11" fill="var(--muted)">右</text><text x="166" y="12" font-size="11" text-anchor="end" fill="var(--muted)">左</text><ellipse cx="85" cy="90" rx="66" ry="80" fill="#e9e9e4"/><ellipse cx="85" cy="90" rx="60" ry="74" fill="#6d7478"/>',k='#22282b';
+  if(kind==='sdh')s+='<path d="M113 25 C158 48 158 132 113 155 C134 124 134 56 113 25Z" fill="#a9adab"/><path d="M85 17V45 Q72 90 85 135V163" fill="none" stroke="#c9cdca" stroke-width="2"/><path d="M66 66 Q74 82 68 98 Q58 84 66 66Z" fill="'+k+'"/><path d="M80 72 Q77 84 80 96 Q88 84 80 72Z" fill="'+k+'"/>';
+  else if(kind==='hippo'||kind==='temporal')s+='<line x1="85" x2="85" y1="17" y2="58" stroke="#c9cdca" stroke-width="2"/><path d="M73 84 L85 74 L97 84 L93 96 L77 96Z" fill="#555c60"/>'+(kind==='hippo'?'<path d="M42 92 q10 -9 19 -2 q-7 9 -19 2Z M128 92 q-10 -9 -19 -2 q7 9 19 2Z" fill="'+k+'"/><path d="M60 92 q5 6 11 3 M110 92 q-5 6 -11 3" stroke="#aeb4b4" stroke-width="3" fill="none"/>':'<path d="M31 84 q14 -8 20 5 q-5 14 -19 9Z" fill="'+k+'"/><path d="M60 92 q6 7 13 3 M110 92 q-6 7 -13 3" stroke="#aeb4b4" stroke-width="5" fill="none"/>');
+  else s+='<line x1="85" x2="85" y1="17" y2="50" stroke="#c9cdca" stroke-width="2"/><line x1="85" x2="85" y1="126" y2="163" stroke="#c9cdca" stroke-width="2"/><path d="M80 62 Q62 52 60 74 Q68 86 79 84Z M90 62 Q108 52 110 74 Q102 86 91 84Z" fill="'+k+'"/>'+(kind==='caudate'?'<circle cx="112" cy="68" r="5" fill="#0b0e10"/>'+(end?'<circle cx="112" cy="68" r="11" fill="none" stroke="#f3916c" stroke-width="2"/>':''):'');
+  return s+'</svg>';
+}
+function vis(v){var end=!!S&&S.step!==null;
+  if(!v[1])return '';
+  if(v[1]==='eeg')return wave(v[2]);
+  if(v[1]==='ct')return ct(v[2],end);
+  if(v[1]==='days')return '<svg width="'+(v[2].length*40)+'" viewBox="0 0 '+v[2].length*40+' 40" role="img" aria-label="答えた曜日 '+v[2].join('、')+'">'+v[2].map(function(d,i){var a=!end||'日土金木水火月'[i]===d;return '<rect x="'+(i*40+2)+'" y="3" width="34" height="34" rx="5" fill="var(--'+(a?'soft':'bad-soft')+')" stroke="var(--'+(a?'line':'bad')+')"/><text x="'+(i*40+19)+'" y="26" text-anchor="middle" font-size="16" fill="var(--ink)">'+d+'</text>'}).join('')+'</svg>';
+  if(v[1]==='bars')return '<svg width="300" viewBox="0 0 300 '+v[2].length*30+'" role="img" aria-label="'+v[2].map(function(b){return b[0]+b[1]+b[3]}).join('、')+'">'+v[2].map(function(b,i){return '<text x="0" y="'+(i*30+19)+'" font-size="12" fill="var(--muted)">'+b[0]+'</text><rect x="60" y="'+(i*30+6)+'" width="150" height="18" rx="3" fill="var(--soft)"/><rect x="60" y="'+(i*30+6)+'" width="'+150*b[1]/b[2]+'" height="18" rx="3" fill="var(--'+(b[4]?'now':'accent')+')"/><text x="218" y="'+(i*30+20)+'" font-size="13" font-weight="700" fill="var(--ink)">'+b[1]+b[3]+'</text>'}).join('')+'</svg>';
+  if(v[1]==='cube')return '<svg width="230" viewBox="0 0 230 96" role="img" aria-label="左が見本の立方体、右が線のつながらない写し"><g fill="none" stroke="var(--ink)" stroke-width="2"><path d="M10 32h46v46H10zM28 14h46v46H28zM10 32l18-18M56 32l18-18M10 78l18-18M56 78l18-18"/><path d="M134 36h40v40M134 36v44l34-3M160 18l45 6-6 36M174 36l8-6M134 80l12-6M160 18l-6 26"/></g><text x="42" y="94" font-size="11" text-anchor="middle" fill="var(--muted)">見本</text><text x="172" y="94" font-size="11" text-anchor="middle" fill="var(--muted)">写し</text></svg>';
+  if(v[1]==='drift')return '<svg width="200" viewBox="0 0 200 84" role="img" aria-label="右の手だけが下がる模式図"><text x="6" y="14" font-size="11" fill="var(--muted)">右</text><text x="194" y="14" font-size="11" text-anchor="end" fill="var(--muted)">左</text><circle cx="100" cy="24" r="13" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M100 37v38M100 48h72" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M100 48h-72" stroke="var(--line)" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 9"/><path d="M100 48L34 72" stroke="var(--now)" stroke-width="5" stroke-linecap="round"/></svg>';
+  return '';
+}
+function item(c,k){var v=c.look[k];return '<li><h3>'+lname(k)+'</h3><div><p>'+esc(v[0])+'</p>'+vis(v)+'</div></li>'}
+
+/* ---- 一覧 ---- */
+function home(keep){
+  S=null;var n=CASES.filter(function(c){return save.done[c.id]}).length,next=CASES.filter(function(c){return !save.done[c.id]})[0];
+  var h='<h1>「元気がない」の中身</h1>'+(n?'':'<p class="lead">7人とも、紹介の言葉は同じ。調べられるのは1人4つまで。見立てを立て、その後の経過を見ます。</p>');
+  h+='<ul class="people">'+CASES.map(function(c){var d=save.done[c.id];return '<li><button type="button" data-case="'+c.id+'"><span><span class="w">'+c.who+'・'+c.from+'</span><br><span class="s">'+esc(c.say)+'</span>'+(d?'<br><span class="d">'+hname(c.top)+'：'+c.gist+'</span>':'')+'</span>'+mini(c,d)+'</button></li>'}).join('')+'</ul>';
+  h+='<div class="home-act">'+(next?'<button type="button" class="btn" data-case="'+next.id+'">'+(n?'次の人':'はじめる')+'</button>':'')+(n===7?'<button type="button" class="btn" data-quiz>線と経過を合わせる</button>':'')+'</div>'+foot();
+  root.innerHTML=h;if(!keep)scrollTo(0,0);
+}
+function foot(){return '<p class="note">試作。症例はすべて架空で、経過の線は学習用に描いたものです。内容は試験勉強の目安で、実際の診療は最新の資料で確かめてください。<br>主な根拠：日本うつ病学会「高齢者のうつ病治療ガイドライン」、「BPSDに対応する向精神薬使用ガイドライン（第3版）」、日本神経学会「認知症疾患診療ガイドライン」「てんかん診療ガイドライン」、オキシブチニン・スルピリド・エスシタロプラムの添付文書、厚生労働省「抗アミロイドβ抗体薬治療までの手順概要」。</p>'}
+
+/* ---- 1人 ---- */
+function open(id){var c=CASES.filter(function(x){return x.id===id})[0];S={c:c,got:[],top:null,keep:{},step:null,order:shuffle([0,1,2,3])};draw();scrollTo(0,0)}
+function draw(){
+  var c=S.c,full=S.got.length>=LIMIT,end=S.step!==null,h='';
+  h+='<div class="bar"><button type="button" class="sub" data-home>7人の一覧</button><span>'+(CASES.indexOf(c)+1)+' / 7</span></div>';
+  h+='<p class="say">「'+esc(c.say)+'」</p><p class="say-w">'+c.who+'・'+c.from+'の話</p>';
+  h+='<div class="chart" id="chart">'+chart(c,{past:end||S.got.indexOf('fam')>=0,futures:end?futures():null,still:S.more})+'</div>';
+  if(end)h+=result();
+  h+='<section class="sec"><div class="sec-h"><h2>'+(end?'調べたこと':'調べる')+'</h2>'+(end?'':'<span class="dots" aria-label="残り'+(LIMIT-S.got.length)+'つ">'+'●'.repeat(LIMIT-S.got.length)+'○'.repeat(S.got.length)+'</span>')+'</div>';
+  if(!end)h+='<div class="looks">'+LOOK.map(function(l){var on=S.got.indexOf(l[0])>=0;return '<button type="button" data-look="'+l[0]+'"'+(on?' class="on"':'')+(on||full?' disabled':'')+'>'+l[1]+'</button>'}).join('')+'</div>';
+  h+='<ul class="found" aria-live="polite">'+(end?S.got:S.got.slice().reverse()).map(function(k){return item(c,k)}).join('')+'</ul></section>';
+  if(end){
+    var rest=LOOK.map(function(l){return l[0]}).filter(function(k){return S.got.indexOf(k)<0&&c.key.indexOf(k)<0});
+    h+='<section class="sec" id="rest">'+(S.more?'<h2>ほかの所見</h2><ul class="found">'+rest.map(function(k){return item(c,k)}).join('')+'</ul>':'<button type="button" class="sub" data-more>ほかの所見も見る</button>')+'</section>';
+    var nx=CASES.filter(function(x){return !save.done[x.id]})[0];
+    h+='<div class="next">'+(nx?'<button type="button" class="btn" data-case="'+nx.id+'">次の人</button>':'<button type="button" class="btn" data-home>7本の線を並べて見る</button>')+(nx?'<button type="button" class="sub" data-home>7人の一覧</button>':'')+'</div>';
+  }else if(full){
+    h+='<section class="sec" id="think"><h2 tabindex="-1">今のところの見立て</h2><ul class="hyp" style="margin-top:10px">'+HYP.map(function(x){return '<li><span class="n">'+x[1]+'</span><span class="seg"><button type="button" data-top="'+x[0]+'" aria-pressed="'+(S.top===x[0])+'" aria-label="'+x[1]+'をいちばん疑う">本命</button><button type="button" data-keep="'+x[0]+'" aria-pressed="'+!!S.keep[x[0]]+'" aria-label="'+x[1]+'をまだ残す">残す</button></span></li>'}).join('')+'</ul></section>';
+    if(S.top){var late=c.key.filter(function(k){return S.got.indexOf(k)<0});if(late.length)h+='<section class="sec" id="late"><h2>あとから届いた所見</h2><ul class="found">'+late.map(function(k){return item(c,k)}).join('')+'</ul></section>';h+='<section class="sec" id="step"><h2>'+c.ask+'</h2><div class="steps" style="margin-top:10px">'+S.order.map(function(i){return '<button type="button" data-step="'+i+'">'+esc(c.steps[i][0])+'</button>'}).join('')+'</div></section>'}
+  }
+  root.innerHTML=h;
+}
+function futures(){var c=S.c,a=[{p:c.steps[0][2],ok:true}];if(S.step)a.unshift({p:c.steps[S.step][2],ok:false});return a}
+function result(){
+  var c=S.c,ids=[c.top].concat(c.keep),miss;
+  Object.keys(S.keep).concat(S.top).forEach(function(k){if((S.keep[k]||k===S.top)&&ids.indexOf(k)<0)ids.push(k)});
+  var mark=function(k,top,keep){return k===top?'本命':keep(k)?'残す':'―'};
+  var h='<section class="sec" id="res"><h2 tabindex="-1">その後</h2><div class="steps" style="margin-top:10px">'+
+    (S.step?'<button type="button" disabled class="mine">'+esc(c.steps[S.step][0])+'<span class="r">'+esc(c.steps[S.step][1])+'</span></button>':'')+
+    '<button type="button" disabled class="good">'+esc(c.steps[0][0])+'<span class="r">'+esc(c.steps[0][1])+'</span></button></div></section>';
+  h+='<section class="sec"><h2>見立て</h2><ul class="cmp" style="margin-top:10px"><li class="head"><span></span><span class="m">自分</span><span class="m">例</span></li>'+ids.map(function(k){
+    var ex=mark(k,c.top,function(x){return c.keep.indexOf(x)>=0});
+    return '<li><span class="n">'+hname(k)+'</span><span class="m">'+mark(k,S.top,function(x){return S.keep[x]})+'</span><span class="m t">'+ex+'</span><span class="y">'+esc(c.why[k]||HYP.filter(function(x){return x[0]===k})[0][2]+'この人の経過とは合わない。')+'</span></li>'}).join('')+'</ul></section>';
+  miss=c.key.filter(function(k){return S.got.indexOf(k)<0});
+  if(miss.length)h+='<section class="sec"><h2>見ていなかった手がかり</h2><ul class="found">'+miss.map(function(k){return item(c,k)}).join('')+'</ul></section>';
+  return h;
+}
+
+/* ---- 線だけで見分ける ---- */
+var Q=null;
+function quiz(){Q={o:shuffle(CASES),i:0,a:null,n:0};drawQ();scrollTo(0,0)}
+function drawQ(){
+  if(Q.i>=Q.o.length){home();return}
+  var c=Q.o[Q.i],h='<div class="bar"><button type="button" class="sub" data-home>7人の一覧</button><span>'+(Q.i+1)+' / 7</span></div><section class="quiz sec"><h2>この線に合う経過は？</h2><div class="chart">'+chart(c,{past:true})+'</div><div class="opts">'+HYP.map(function(x){return '<button type="button" data-ans="'+x[0]+'"'+(Q.a?' disabled class="'+(x[0]===c.top?'good':x[0]===Q.a?'mine':'')+'"':'')+'>'+CASES.filter(function(y){return y.top===x[0]})[0].gist+'</button>'}).join('')+'</div>';
+  if(Q.a)h+='<p class="g">'+c.who+'。見立ては、'+hname(c.top)+'</p><p>線だけでは、病名は決まらない。この人では、'+c.key.map(lname).join('・')+'が決め手になった。</p>'+'<div class="next"><button type="button" class="btn" data-qnext>'+(Q.i<6?'次の線':'一覧へ')+'</button></div>';
+  root.innerHTML=h+'</section>';
+}
+function go(id){var e=document.getElementById(id);if(!e)return;var f=e.querySelector('h2[tabindex]');if(f)f.focus({preventScroll:true});e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
+root.addEventListener('click',function(ev){
+  var b=ev.target.closest('button');if(!b||b.disabled)return;var d=b.dataset,y;
+  if(d.case)return open(d.case);
+  if('home' in d)return home();
+  if('quiz' in d)return quiz();
+  if('qnext' in d){Q.i++;Q.a=null;drawQ();scrollTo(0,0);return}
+  if(d.ans){y=scrollY;Q.a=d.ans;drawQ();scrollTo(0,y);return}
+  y=scrollY;
+  if(d.look){if(S.got.length>=LIMIT)return;S.got.push(d.look);draw();scrollTo(0,y);var nb=root.querySelector('.looks button:not(:disabled)');if(nb)nb.focus({preventScroll:true});return}
+  if(d.top){var was=S.top;S.top=S.top===d.top?null:d.top;if(S.top)delete S.keep[S.top];draw();scrollTo(0,y);var t=root.querySelector('[data-top="'+d.top+'"]');if(t)t.focus({preventScroll:true});return}
+  if(d.keep){if(S.keep[d.keep])delete S.keep[d.keep];else{S.keep[d.keep]=1;if(S.top===d.keep)S.top=null}draw();scrollTo(0,y);var k=root.querySelector('[data-keep="'+d.keep+'"]');if(k)k.focus({preventScroll:true});return}
+  if(d.step){S.step=+d.step;save.done[S.c.id]=1;store();draw();scrollTo(0,0);return}
+  if('more' in d){S.more=1;draw();scrollTo(0,y)}
+});
+var lastW=innerWidth;addEventListener('resize',function(){if((lastW<560)!==(innerWidth<560)){lastW=innerWidth;if(S)document.getElementById('chart').innerHTML=chart(S.c,{past:S.step!==null||S.got.indexOf('fam')>=0,futures:S.step!==null?futures():null,still:true})}});
+home(true);
+})();
+</script>
+
+</body>
+</html>
