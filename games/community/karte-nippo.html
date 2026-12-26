@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261227041013">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=community">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="カルテと日報" data-where="games/community/karte-nippo.html" data-group="community"></script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/community/karte-nippo.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='カルテと日報',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<title>カルテと日報</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.app{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+.sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.opts button:hover:not(:disabled){border-color:var(--accent)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .good{border-color:var(--ok);background:var(--ok-soft)}.opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.opts .rest{opacity:.62}.opts .r{display:block;font-weight:400;font-size:.94rem;margin-top:4px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+:root{--dr:#2c5282;--dr-s:#e2eaf2;--wk:#94491a;--wk-s:#f5e7da;--river:#c9dde2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--dr:#8db8ec;--dr-s:#1d2c3b;--wk:#eba774;--wk-s:#38281c;--river:#1d343b}}
+:root[data-theme="dark"]{--dr:#8db8ec;--dr-s:#1d2c3b;--wk:#eba774;--wk-s:#38281c;--river:#1d343b}
+.fig{display:block;width:100%;height:auto}.hero{margin-top:14px;max-width:620px}
+.d{--c:var(--dr);--s:var(--dr-s)}.w{--c:var(--wk);--s:var(--wk-s)}.p,.k{--c:var(--ink);--s:var(--panel)}
+.mn{margin-top:18px;border-top:1px solid var(--line)}.mn li{border-bottom:1px solid var(--line)}.mn button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;min-height:62px;padding:12px 4px;border:0;background:none;text-align:left}.mn b{font-family:var(--fd);font-weight:400;font-size:1.15rem;line-height:1.5}.mn span{grid-column:1;font-size:.88rem;color:var(--muted)}.mn em{grid-column:2;grid-row:1;font-style:normal;color:var(--ok);font-size:.86rem;align-self:center}
+.bar+h2{margin-top:16px}.bt button{word-break:keep-all}
+.tx{font-size:1.04rem;line-height:1.9;margin-top:14px}.tx+.opts{margin-top:18px}
+/* 手紙 */
+.shut{margin-top:18px;min-height:150px;border:2px solid var(--wk);background:linear-gradient(to bottom right,transparent 49.4%,var(--wk) 49.6% 50.2%,transparent 50.4%) left top/50% 58% no-repeat,linear-gradient(to bottom left,transparent 49.4%,var(--wk) 49.6% 50.2%,transparent 50.4%) right top/50% 58% no-repeat,var(--wk-s);border-radius:4px;display:grid;align-items:end;justify-items:center;padding:14px;max-width:420px}
+.clk{height:10px;border-radius:5px;background:var(--soft);margin-top:16px;overflow:hidden}.clk i{display:block;height:100%;width:100%;background:var(--ink)}
+.ltr{margin-top:16px;line-height:1.9}.ltr+.opts{margin-top:16px}.ltr mark{background:var(--wk);color:var(--paper);padding:2px 3px;border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}.tl3{margin:0}.tl3 dt{font-size:.86rem;color:var(--c);font-weight:700;margin-top:8px}.tl3 dd{margin:0;font-size:1.05rem}
+.opts .pk{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+/* 町 */
+.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}.sw button{min-height:58px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-align:left;line-height:1.35}.sw small{display:block;color:var(--muted);font-size:.78rem}.sw b{font-size:.95rem;border-bottom:3px solid var(--accent)}.sw span{margin-left:8px;font-size:.82rem;color:var(--muted)}
+@media(max-width:620px){.sw{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.town{position:relative;margin-top:16px;border-radius:12px;overflow:hidden;background:var(--panel);border:1px solid var(--line);padding:12px 10px 14px}
+.town>svg{position:absolute;inset:0;width:100%;height:100%}.town .rv{fill:var(--river)}
+.tg{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(34px,.42fr) minmax(0,1fr);gap:10px 0}
+.tg h3{font-family:var(--fd);font-weight:400;font-size:.95rem;line-height:1.4;text-align:center;align-self:end}.tg .rn{font-size:.82rem;color:var(--muted)}
+.pl{min-height:64px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--muted);font-weight:700;font-size:.93rem;line-height:1.35;text-align:center;width:100%}
+.pl small{display:block;font-weight:400;font-size:.76rem;margin-top:2px}
+.pl.on{background:#ffe9a8;border-color:#b98a12;color:#2a2210;box-shadow:0 0 0 3px #ffe9a855}.pl.half{background:var(--panel);border:2px dashed #b98a12;color:var(--ink)}
+.pl.sel{outline:3px solid var(--ink);outline-offset:1px}
+.br{grid-column:1/-1;justify-self:center;width:min(72%,340px);border-radius:26px/18px}
+.bt{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}.bt button{min-height:46px;border:1px solid var(--line);border-radius:6px 6px 20px 20px;background:var(--panel);font-weight:700;font-size:.88rem;line-height:1.3;padding:6px}.bt .on{background:#ffe9a8;border-color:#b98a12;color:#2a2210}.bt .sel{outline:3px solid var(--ink);outline-offset:1px}
+@media(min-width:700px){.bt{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.info{margin-top:14px;padding:12px 16px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.info h3{font-family:var(--fd);font-weight:400;font-size:1.1rem}.info dl{margin:8px 0 0;display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:4px 10px;font-size:.95rem}.info dt{color:var(--muted)}.info dd{margin:0}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.ox button{min-height:56px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700}.ox .good{border-color:var(--ok);background:var(--ok-soft)}.ox .mine{border-color:var(--bad);background:var(--bad-soft)}.ox button:disabled{color:var(--ink);cursor:default}
+/* ものさし */
+.rg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}.rg label{font-weight:700;font-size:.95rem}.rg output{font-family:var(--fd);font-size:1.3rem;font-weight:400;margin-left:8px}.rg input{display:block;width:100%;height:44px;accent-color:var(--accent);margin:0}
+.st{margin-top:10px;border-top:1px solid var(--line)}.st li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);color:var(--muted);line-height:1.5}.st b{color:var(--muted);font-weight:400}.st .on,.st .on b{color:var(--ink)}.st .on b{font-weight:700}
+.sv text{font-family:var(--fb);fill:var(--muted)}.miss{margin-top:12px;color:var(--bad);font-weight:700}
+/* 紙 */
+.seat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.seat button{min-height:74px;border:2px solid var(--c);border-radius:8px;background:var(--s);font-weight:700;padding:8px 10px;line-height:1.45}.seat small{display:block;font-weight:400;color:var(--muted)}
+.pp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}@media(max-width:700px){.pp{grid-template-columns:minmax(0,1fr)}}
+.sh{background:var(--s);border-top:5px solid var(--c);border-radius:3px;padding:10px 14px 12px;min-width:0}.sh h3{font-family:var(--fd);font-weight:400;font-size:1rem;color:var(--c)}
+.sh ul{margin-top:4px}.sh li{padding:5px 0;border-bottom:1px solid color-mix(in srgb,var(--c) 22%,transparent);line-height:1.6;font-size:.97rem}
+.sh li button{display:block;width:100%;min-height:44px;padding:4px 6px;border:0;background:none;text-align:left;line-height:1.6;border-radius:4px}.sh li button.hit{background:var(--panel);font-weight:700;outline:2px solid var(--c)}.sh li button.no{opacity:.55}
+.sh.in{animation:sl .5s ease-out}@keyframes sl{from{opacity:0;transform:translateX(40px) rotate(1.5deg)}to{opacity:1;transform:none}}
+.gr{margin-top:8px}.gr text{font-family:var(--fb);font-size:11px;fill:var(--muted)}.gr .lb{fill:var(--c);font-weight:700}
+.wks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}.wks button{min-height:50px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700}.wks .hit{border-color:var(--ok);background:var(--ok-soft)}.wks .no{opacity:.45}
+.mem{margin-top:14px;padding:8px 14px;border-left:4px solid var(--c);background:var(--s)}
+.lt{margin-top:18px;border:0;padding:0}.lt h3{font-size:.95rem;color:var(--c)}.lt .opts{margin-top:6px}.lt .opts button[aria-pressed=true]{border-color:var(--c);background:var(--s);box-shadow:inset 0 0 0 1px var(--c)}
+.let{margin-top:16px}.let li{margin-top:12px;display:grid;gap:6px}.let .a{background:var(--s);border-left:4px solid var(--c);padding:9px 14px;line-height:1.7}.let .b{justify-self:end;max-width:88%;background:var(--panel);border:1px dashed var(--line);border-radius:14px 14px 3px 14px;padding:7px 14px;line-height:1.6}
+.own{margin-top:18px;background:repeating-linear-gradient(var(--panel) 0 41px,var(--line) 41px 42px);border:1px solid var(--line);border-radius:3px;padding:0 18px;font-family:var(--fd)}.own p{line-height:42px;min-height:42px}
+.lr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}@media(max-width:700px){.lr{grid-template-columns:minmax(0,1fr)}.own p{line-height:28px;padding:7px 0}.own{background:var(--panel)}}
+/* 通訳 */
+.say{display:grid;gap:12px;margin-top:18px}.say>div{max-width:90%;padding:10px 16px;border-radius:16px;line-height:1.7}.say small{display:block;color:var(--c);font-weight:700;font-size:.84rem}.say .f{background:var(--s);border:1px solid var(--c);border-bottom-left-radius:3px;font-family:var(--fd);font-size:1.15rem}.say .t{justify-self:end;border:2px dashed var(--c);background:var(--panel)}
+/* 三行の紙 */
+.blank{margin-top:18px;background:#fff;color:#1b2622;border:1px solid var(--line);padding:22px 22px 26px}.blank h3{font-family:var(--fd);font-weight:400;font-size:1.15rem}.blank dt{font-weight:700;margin-top:18px}.blank dd{margin:0;font-size:.86rem;color:#53625b}.blank i{display:block;height:34px;border-bottom:1px solid #9aa79f}.blank .top{display:flex;gap:20px;font-size:.86rem;margin-top:10px}.blank .top span{flex:1;border-bottom:1px solid #9aa79f;padding-bottom:4px}
+@media print{body{background:#fff;padding:0}.bar,.next,.note,#app>h1,#app>.tx{display:none!important}.blank{border:0;margin:0}}
+@media(prefers-reduced-motion:reduce){.sh.in{animation:none}}
+</style>
+<main class="app" id="app"></main>
+<script>
+/* 新作の共通部品：保存・並べ替え・選択肢。各アプリの app.js より先に読み込む */
+function mkStore(key,def){var d;try{d=Object.assign(def,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){d=def}d.save=function(){try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};return d}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+/* 選択肢。opts は [文, 正しいか, 選んだあとに出る説明]。データでは正解を先頭に書き、ここで並べ替える */
+function choices(box,opts,done,two){
+  var o=shuffle(opts.map(function(x){return{t:x[0],ok:!!x[1],r:x[2]||''}}));
+  box.className='opts'+(two?' two':'');
+  box.innerHTML=o.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(x.ok?' data-ok="1"':'')+'>'+esc(x.t)+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){
+    var me=+b.dataset.i;
+    $$('button',box).forEach(function(c,i){var x=o[i];c.disabled=true;c.classList.add(x.ok?'good':i===me?'mine':'rest');if(x.r)c.insertAdjacentHTML('beforeend','<span class="r">'+esc(x.r)+'</span>')});
+    done(o[me].ok,o[me].t);
+  }});
+}
+function go(html,cls){var r=$('#app');r.innerHTML=html;r.className='app '+(cls||'');scrollTo(0,0);var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
+
+/* カルテと日報：就労支援。診察室と事業所、二枚の紙を重ねて読む */
+/* ---- 川のある町 ---- side: l=福祉 r=会社 m=橋 b=舟 */
+var PL={
+ sen:{n:'就労選択支援',s:'l',w:'短い作業をしながら、どんな働き方が合うかを、いっしょに考える。',k:'結ばない',m:'',t:'原則一か月、長くて二か月',c:'市町村の障害福祉の窓口か、相談支援事業所',d:'手帳、年金証書、自立支援医療の受給者証。どれもないときの、診断書'},
+ iko:{n:'就労移行支援',s:'l',w:'会社で働くための練習と、職場さがし。',k:'結ばない',m:'工賃の出る所もある',t:'標準で二年。認められれば、最大一年のばせる',c:'市町村の障害福祉の窓口か、相談支援事業所',d:'手帳、年金証書、自立支援医療の受給者証。どれもないときの、診断書。休職中に使うなら、復職によいという意見も（会社の書類とあわせて、市町村へ）',z:'2027年4月から、標準の二年をこえて使うときは、原則、先に就労選択支援となる予定'},
+ b:{n:'就労継続支援B型',s:'l',w:'自分のペースで通い、ものを作ったり、作業をしたりする。',k:'結ばない',m:'工賃　2024年度の全国平均で、月24,141円',t:'決まりはない。更新の手続きはある',c:'市町村の障害福祉の窓口か、相談支援事業所',d:'手帳、年金証書、自立支援医療の受給者証。どれもないときの、診断書。休職中に使うなら、復職によいという意見も（会社の書類とあわせて、市町村へ）'},
+ a:{n:'就労継続支援A型',s:'m',w:'支えを受けながら、雇われて働く。福祉のサービスで、職場でもある。',k:'結ぶのが原則',m:'賃金　2024年度の全国平均で、月91,451円',t:'決まりはない。更新の手続きはある',c:'市町村の障害福祉の窓口か、ハローワーク',d:'手帳、年金証書、自立支援医療の受給者証。どれもないときの、診断書。休職中に使うなら、復職によいという意見も（会社の書類とあわせて、市町村へ）',z:'2027年4月から、新しく使う人は、原則、先に就労選択支援となる予定'},
+ sho:{n:'障害者雇用枠',s:'r',w:'障害のあることを伝えて、会社で働く。会社が雇用率に数えるには、手帳が要る。応募の条件は、求人ごとに確かめる。',k:'結ぶ',m:'賃金　会社による',t:'会社との契約による',c:'ハローワークの専門窓口',d:'求められたら、ハローワークの「主治医の意見書」'},
+ ipp:{n:'一般枠',s:'r',w:'障害者向けと分けていない求人で働く。障害を伝えるかは、本人が選ぶ。伝えれば、配慮を話し合える。',k:'結ぶ',m:'賃金　会社による',t:'会社との契約による',c:'ハローワーク',d:'求められたときだけ'},
+ rew:{n:'リワーク',s:'r',w:'休職中の人が、もとの会社へもどる準備をする。',k:'会社に、籍がある',m:'',t:'会社の休職期間のうちに',c:'医療機関のデイケアか、地域障害者職業センター',d:'復職の準備を始めてよい、という了解'},
+ hw:{n:'ハローワーク',s:'b',w:'仕事をさがす登録、求人の紹介、失業給付。障害のある人の窓口がある。'},
+ nak:{n:'就業・生活支援センター',s:'b',w:'正しくは、障害者就業・生活支援センター。仕事と暮らしの、両方の相談。どこへ行けばよいか分からないときの、はじめの一か所。'},
+ job:{n:'ジョブコーチ',s:'b',w:'職場に来て、本人と会社の両方の相談にのる。仕事の進め方や、まわりの手助けを、いっしょに考える。'},
+ tei:{n:'就労定着支援',s:'b',w:'移行支援、A型、B型などをへて就職した人を、六か月たってから、最長三年支える。復職などのために使った人は、六か月の数えはじめがちがう。'}
+};
+/* 診察室で、よく聞く話 [文, ほんとうか, 光らせる所, わけ] */
+var UW=[
+ ['手帳がないと、B型には通えない。',0,['b'],'精神障害では、手帳は<b>必須ではない</b>。年金証書、自立支援医療の受給者証、医師の診断書でも確かめられる。'],
+ ['B型に通いたい人は、ハローワークで申しこむ。',0,['b'],'申しこむのは、<b>市町村</b>。ハローワークは、雇われて働く仕事をさがす所。診察室で行き先をまちがえると、本人が二度足をはこぶことになる。'],
+ ['A型は、福祉のサービスの一つ。',1,['a'],'だから、橋の上にある。利用の手続きは福祉、働く決まりは雇用契約。最低賃金もかかる。'],
+ ['B型は、二年たったら出なければならない。',0,['b','iko'],'二年が標準なのは、<b>移行支援</b>。B型に、出る期限はない。'],
+ ['はじめてB型を使う人は、原則、先に就労選択支援。',1,['sen','b'],'2025年10月から。ただし、50歳以上の人、障害基礎年金1級の人、働いたことがあって年齢や体力のために会社で働くのがむずかしくなった人は、通らずに使える。近くに事業所がない地域では、移行支援などが代わりをする。'],
+ ['週12時間の仕事は、会社の雇用率に入らない。',0,['sho'],'2024年4月から、精神障害のある人は<b>週10時間以上20時間未満</b>で、0.5人分。手帳を持っている人が対象。'],
+ ['休職中は、移行支援もB型も、いっさい使えない。',0,['rew','iko','b'],'条件つきで使える。会社や医療などでの復職の支えがむずかしく、本人が望み、会社と主治医が適当と考え、市町村が認めたとき。'],
+ ['年金をもらっている人が働きだすと、年金はすぐ止まる。',0,['a','b','sho'],'働いていることだけで、暮らす力が上がったとは<b>みなさない</b>。診断書には、仕事の中身と、受けている手助けを書く。更新のときに、等級が見なおされることはある。二十歳前の病気やけがによる年金には、所得の制限もある。'],
+ ['就労定着支援は、就職した日から始まる。',0,['tei','iko'],'原則、六か月たってから。それまでの六か月は、送りだした所が支える。移行支援では義務、A型とB型では努力義務。']
+];
+/* ---- 時間のものさし ---- [相手の言葉, 判定, できたときの話, 日数の上限, 時間の上限] */
+var RU=[
+ {q:'失業給付に使う、ハローワーク浜松の紙。医師が「継続就労が可能」と書けるのは、いちばん短くて、週に何時間から？',f:function(d,h){return d*h===20},m:function(d,h){return d*h>20?'週'+d*h+'時間。もっと短くても、書ける。':'週'+d*h+'時間では、足りない。'},r:'紙には、「軽作業含む<b>週20時間以上</b>の継続就労」とある。診察室で思いうかべた時間と、同じだろうか。給付を受けるには、仕事をさがす意思や、保険に入っていた期間の条件もある。紙の名前や書き方は、所によってちがう。'},
+ {q:'一日三時間なら、つづく。会社の雇用率に、0.5人分として入るのは？',f:function(d,h){return h===3&&d*h>=10&&d*h<20},r:'週四日で12時間、五日で15時間。「週20時間は、まだむずかしい」で、会社の道を閉じなくてよい。'},
+ {q:'31日以上つづく仕事。週三日までなら、通える。雇用保険に入るには？',f:function(d,h){return d<=3&&d*h>=20},r:'三日なら、一日七時間から。日数をしぼると、一日が長くなる。どちらが楽かは、人によってちがう。2028年10月からは、週10時間で入れるようになる。'},
+ {q:'一日五時間。会社の雇用率に、一人分として入るのは？',f:function(d,h){return h===5&&d*h>=20},r:'週四日で、20時間。精神障害のある人は、週20時間から<b>一人分</b>。20時間以上30時間未満を一人分とするのは、当分の間の特例。'}
+];
+/* ---- 二まいの紙 ---- */
+var CS=[
+{k:'c1',n:'能勢さん',a:'34歳　統合失調症',p:'就労継続支援B型',j:'焼き菓子の箱づめ。このごろ、休みがち。',wn:'事業所',
+ dr:{l:['第1週　「変わりないです」。夜中に目がさめる。寝る前の薬を、一つ足す。','第3週　「よく眠れます。変わりないです」','第5週　「変わりないです」。このごろ、休みがちと言う。','診察は、いつも午後三時。'],t:'夜中に目がさめた回数',u:'回',mx:6,v:[[5,2,1,1,0,0]],af:[[1,1,0,1]],ev:[1,'薬を足す']},
+ wk:{l:['第1週　午前も午後も、手が早い。','第2週　朝、いすで目をとじている。','第4週　遅刻が三回。「すみません」。わけは、まだ聞いていない。','第6週　昼から来た日は、冗談も出る。'],t:'一時間につめた箱の数',u:'箱',mx:70,v:[[60,30,24,26,22,25],[58,56,55,57,54,55]],nm:['午前','午後'],af:[[34,46,55,58],[56,57,56,58]]},
+ f:{dr:['意欲の落ちる症状が、強くなった','よく眠れて、落ちついている','通う生活に、疲れが出た'],wk:['やる気に、波がある','仕事に、あきてきた','また具合が悪くなる、前ぶれ']},
+ tq:'変わりはじめた週は？',ta:2,tr:'薬を足した、すぐあとの週。落ちたのは、午前だけ。',tn:'この週は、もう変わったあとか、まだ変わる前。',
+ q:'二枚で、まず確かめるのは？',
+ o:[['足した薬の眠気が、朝に残っていないか',1,'夜は眠れ、朝だけ動けず、昼にはもどる。まだ、決まりではない。朝の様子を、本人に聞く。'],['意欲の落ちる症状が、強くなっていないか',0,'それなら、午後だけ元どおりには、なりにくい。'],['病気がぶり返す、前ぶれが出ていないか',0,'眠りは、前よりよくなっている。いちばんに疑う形ではないが、ほかのサインも聞く。'],['箱づめの仕事が、合わなくなっていないか',0,'午後は、前と同じ数をつめている。']],
+ wkL:[['見たこと',[['箱づめが、午前だけ一時間60箱から25箱に。午後は55箱のままです',2,'午前だけ、か。診察は、いつも午後三時だ。'],['やる気に波があって、声をかけても、なかなか手が動きません',1,'意欲の低下か。症状かもしれない。'],['お薬が強すぎて、一日じゅうぼんやりしているのだと思います',0,'そうかもしれない。でも、何を見てそう思ったのだろう。']]],
+  ['くらべたこと',[['第二週からです。その前は、朝から手の早い人でした',2,'薬を足した、すぐあとだ。'],['ほかの利用者さんの、半分ほどしか進まない日があります',1,'この人の、ふだんが知りたい。'],['以前は、もっとずっとよくできていた方でした',0,'以前とは、いつのことだろう。']]],
+  ['ききたいこと',[['朝の眠気は、薬と関係がありそうですか。次の診察で、本人も聞きたいそうです',2,'次は、いっしょに話そう。'],['こちらでは、どうしたらよいでしょうか。先生のご指示をお願いいたします',1,'何を答えれば、役に立つのだろう。'],['眠そうでかわいそうなので、お薬を減らしていただけるようお願いします',0,'減らすと、また眠れなくなるかもしれない。わけから聞きたい。']]]],
+ drL:[['伝えること',[['夜に眠れるように、寝る前の薬を一つ足しました',2,'それで、朝がつらかったのか。'],['このところ、お薬を少し調整しているところです',1,'増えたのか、減ったのか。'],['陰性症状による、意欲の低下がみられています',0,'やる気の問題、ということかな。']]],
+  ['見てほしいこと',[['朝の眠気と、ふらつき。午前と午後で、ちがうかどうか',2,'分けて書けば、いいんだ。'],['ふだんと変わったことがあれば、いつでも教えてください',1,'もう、変わっている気もする。'],['幻聴や妄想が、また強くなっていないかどうか',0,'どう聞けばいいんだろう。']]],
+  ['たのみたいこと',[['ねむい朝は、オーブンから離れた仕事に。ふらつきが強ければ、電話を',2,'今日から、できる。'],['くれぐれも、本人に無理はさせないように、お願いいたします',1,'休ませるのか、減らすのか。'],['すっかりよくなるまで、しばらく通うのを休ませてください',0,'午後は元気なのに。通う習慣が、切れてしまう。']]]],
+ af:'主治医と能勢さんが、薬の量と、飲む時刻を見なおした。朝の手が、もどってきた。',
+ ld:'「変わりないです」は、午後三時の能勢さんの言葉。薬を変えたら、朝に会っている人へ、見てほしいことを渡す。',lw:'「やる気の波」に見えたら、時刻で分けて書いてみる。朝だけ、昼から、休み明けだけ。形が出ると、薬の話ができる。'},
+{k:'c2',n:'都築さん',a:'26歳　自閉スペクトラム症',p:'就労移行支援',j:'倉庫で実習中。会社の評判は、とてもよい。',wn:'事業所',
+ dr:{l:['第2週　「来週から、実習です」。声がはずむ。','第6週　「順調です。ほめられました」','母「帰ると、夕食もとらずに寝ます。話しかけると、泣きます」','休みの日は、一日ふとんの中。'],t:'帰ってから、起きていた時間',u:'時間',mx:6,v:[[4.5,4.5,2.5,1,.5,.5]],af:[[3,4,4,4.5]]},
+ wk:{l:['第3週　倉庫の実習が始まる。週五日、六時間。','第4週　検品は正確。「即戦力です」と、会社の人。','第5週　放送が鳴るたび、耳をふさぐ。','第6週　昼休みは、ずっとトイレ。採用の話が出る。'],t:'検品の正しさ',u:'％',mx:110,v:[[98,98,99,99,99,99]],af:[[99,99,99,99]],ev:[2,'実習']},
+ f:{dr:['うつ病に、なりかけている','この仕事は、向いていない','慣れるまでの、一時の疲れ'],wk:['このまま、採用へ進める','昼休みのすごし方を、直してもらう','もっとむずかしい仕事も、できる']},
+ tq:'二枚が、はなれはじめた週は？',ta:3,tr:'実習の始まった週。仕事は落ちない。家の時間だけが、なくなっていく。',tn:'この週は、もうはなれたあとか、まだそろっている。',
+ q:'二枚で、まず考えるのは？',
+ o:[['今の実習の形では、暮らしがもたない',1,'できることと、もつことは、別。一日の力を、仕事だけで使いきっている。'],['仕事をする力が、まだ足りていない',0,'検品は、さいごまで正確だった。'],['家に帰って、気がゆるんでいるだけ',0,'実習の前は、起きていられた。ゆるみではなく、使いきっている。'],['うつ病と決めて、すぐに実習をやめる',0,'うつ病かどうかは、診察を早めて確かめる。気分、食事と水分、眠り、死にたい気持ち。それと並べて、実習の量をへらしてみる。']],
+ wkL:[['見たこと',[['検品は正確です。でも放送が鳴ると耳をふさぎ、昼はずっとトイレにいます',2,'診察では、出なかった話だ。'],['とても順調に進んでいて、会社の方からも即戦力だとほめられています',1,'それなら、心配は要らないか。'],['発達障害の特性が、実習が始まってから、職場でかなり強く出ています',0,'どんな場面の、どんなことだろう。']]],
+  ['くらべたこと',[['実習の前は、夕食を家族と食べていました。いまは、帰るとすぐ寝るそうです',2,'お母さんの話と、時期が重なった。'],['実習にもだいぶ慣れてきたぶん、少しだけ疲れが出ているように見えます',1,'少し、とは、どのくらいだろう。'],['いっしょに入ったほかの実習生とくらべても、いちばんよくできています',0,'くらべたいのは、この人の先月だ。']]],
+  ['ききたいこと',[['都築さんと考えた、週三日、五時間の案です。病気の面で、心配は？',2,'案があると、答えられる。'],['会社から採用の話が来ています。このまま就職してもよいでしょうか',1,'よいか、だめか、としか書けない。'],['仕事のあとも元気が出るように、お薬を足していただけますでしょうか',0,'まず、減らせる負担があるのでは。']]]],
+ drL:[['伝えること',[['家では、帰るとすぐに寝ています。夕食も、とれていません',2,'こちらでは、笑顔なのに。'],['少しお疲れのようですが、本人は順調ですと話しています',1,'では、このまま採用へ。'],['お母さまが、かなり心配しすぎておられるようです',0,'家のことは、気にしなくてよいのか。']]],
+  ['見てほしいこと',[['音のする時間と、昼休みのすごし方。帰るときの様子',2,'昼にトイレへ行くわけも、本人に聞いてみよう。'],['また何か気になることがありましたら、ご連絡ください',1,'気になることは、ないんです。ほめられていて。'],['集中する力が、もっと長くつづくようになるかどうか',0,'もっと、がんばらせるのか。']]],
+  ['たのみたいこと',[['週三日、五時間と、静かな休けい所の案。都築さんと相談し、一か月で見直す',2,'数字がある。会社に何を伝えるか、都築さんと決めよう。'],['就労は可能と考えます。ただし、本人に無理のない範囲でお願いします',1,'会社が本人に聞く。「大丈夫です」と答える。'],['就労はまだ早いと思われますので、今回の実習は中止にしてください',0,'できていた仕事まで、なくなってしまう。']]]],
+ af:'診察を早め、気分と体も確かめた。都築さんが選んだのは、週三日、五時間。耳の保護具と、静かな部屋。家族と、夕食を食べるようになった。',
+ ld:'「就労可。無理のない範囲で」は、無理かどうかを、本人ひとりに決めさせる。日数、時間、見なおす日を書く。',lw:'「順調」の週ほど、帰ったあとを聞く。何時に寝たか。夕食は、とれたか。休みの日は、何をしたか。'},
+{k:'c3',n:'椎名さん',a:'45歳　双極症',p:'障害者雇用で二年',j:'会社の事務。このごろ、調子がよい。',wn:'支援センター',
+ dr:{l:['第2週　「まあまあです」。眠りは七時間。','第6週　「とても調子がいいです。久しぶりに、自分らしい」','「五時間も眠れば、足ります」','明るく、よく話す。次は、四週後。'],t:'眠った時間',u:'時間',mx:9,v:[[7,7,7,6,5,4.5]],af:[[5.5,6.5,7,7]]},
+ wk:{l:['第4週　朝七時には、席にいる。','第5週　夜中の二時に、仕事のメール。','第6週　新しい企画を、三つ同時に始める。','上司「別人のように、動いてくれます」'],t:'会社にいた時間',u:'時間',mx:13,v:[[8,8,8,9,10.5,11.5]],af:[[9,8,8,8]]},
+ f:{dr:['うつから、回復した','薬が、よく合っている','仕事に、やりがいが出た'],wk:['仕事に、慣れてきた','配慮は、もう要らない','もっとまかせる相談をする']},
+ tq:'両方が、いっしょに動きはじめた週は？',ta:4,tr:'眠りがへり、会社にいる時間がのびた。どちらも、本人は「調子がいい」。',tn:'この週は、もう動いたあとか、まだふだんどおり。',
+ q:'二枚で、まず考えるのは？',
+ o:[['気分が上がりすぎる、はじまり',1,'よい知らせが二つ。重ねると、早い知らせになる。'],['うつから、すっかり回復した',0,'回復なら、眠りまで短くはなりにくい。'],['仕事が多すぎて、眠れない',0,'眠れなくてつらい、とは言っていない。仕事は、自分から増やしている。'],['二年たって、会社に慣れた',0,'夜中のメールと三つの企画は、慣れだけでは説明しにくい。']],
+ wkL:[['見たこと',[['朝七時に出社。夜中二時のメールが、先週は四通。企画を三つ始めました',2,'診察では、「調子がいい」だけだった。'],['このごろとてもがんばっていて、上司の方の評価も上がってきています',1,'よい知らせだ。次は四週後でいい。'],['躁状態になっているのではないかと思いましたので、ご連絡しました',0,'そうかもしれない。何を見て、そう思ったのか。']]],
+  ['くらべたこと',[['三週前までは、ありません。前の入院も、早い出社から始まったそうです',2,'前と、同じ順番だ。'],['前とくらべて、ずいぶん表情が明るく、話しやすくなった感じがします',1,'うつが、よくなったのか。'],['同じ課のほかの方とくらべて、倍ほどの仕事をこなしているそうです',0,'この人の、ふだんは？']]],
+  ['ききたいこと',[['診察を、早められますか。心配なことは、本人にも話しました',2,'今週、来てもらおう。'],['このまましばらく、様子を見ていてもよろしいでしょうか',1,'何の、様子を。'],['会社の方には、休ませるようにと、もう話しておきました',0,'椎名さんは、知っているのか。']]]],
+ drL:[['伝えること',[['眠りが、七時間から五時間に。それなのに、元気すぎるほどです',2,'早い出社と、つながった。'],['気分は明るく、お薬もよく合っていて、このところ安定しています',1,'では、配慮を外す相談をしようか。'],['躁状態になるおそれがありますので、十分にご注意ください',0,'何に、注意すれば。']]],
+  ['見てほしいこと',[['出社の時刻、夜中のメール、大きな買い物。ふえたら、すぐ電話を',2,'見えるものばかりだ。'],['ふだんとちがう様子が出ていないか、気をつけて見ていてください',1,'ふだんより、いいんです。'],['気分の高ぶる症状の程度と、つづいている期間を教えてください',0,'それは、診察で見るものでは。']]],
+  ['たのみたいこと',[['診察を今週に早めます。それまで残業と新しい企画をひかえる相談を、椎名さんと',2,'期限がある。会社にどう話すか、椎名さんと決めよう。'],['いまは調子がよいようですが、あまり無理をさせないように、見守ってください',1,'本人は「無理してません。絶好調です」と言う。'],['気にするといけないので、本人には言わずに、それとなく見ていてください',0,'かくれて見張るのは、約束とちがう。']]]],
+ af:'診察を早め、薬と、仕事の量を見なおした。「はじまりのサイン」を、椎名さんの言葉で、一枚の紙にした。',
+ ld:'「調子がいい」に、眠った時間を足して聞く。短い眠りで元気なときは、会社での様子も聞いてみる。',lw:'双極症では、よい評判も記録しておく。出社の時刻、メールの時刻、始めたことの数。本人と、先に決めておく。'},
+{k:'c4',n:'滝沢さん',a:'47歳　統合失調症',p:'就労継続支援B型に十一年',j:'週五日。休まない。',wn:'事業所',
+ dr:{l:['4月　「変わりないです」。処方どおり。','6月　「変わりないです」。処方どおり。','8月　「変わりないです」。帰りぎわに、「求人の紙って……いや、いいです」','10月　「変わりないです」。処方どおり。','12月　「変わりないです」。処方どおり。'],hit:2},
+ wk:{l:['4月　出勤21日。作業、安定。','6月　出勤22日。作業、安定。','8月　出勤20日。作業、安定。','10月　出勤22日。買い物の日、スーパーの品出しを長く見ていた。声をかけて帰る。','12月　出勤20日。作業、安定。'],hit:3},
+ f:{dr:['安定している。このままでよい','少し、元気がないかもしれない','薬を、そろそろ減らせるだろうか'],wk:['安定している。このままでよい','もっと、作業をまかせられる','ほかの利用者の、よい手本']},
+ tq:'「安定」ではないことが、一行ずつある。',tr:'求人の紙。スーパーの、品出し。',tn:'ここは、「安定」のまま。',
+ q:'二枚を読んで、まず本人に聞くのは？',
+ o:[['品出しを見て、何を思っていたのか',1,'どちらの席も、見ていた。どちらの席も、聞かなかった。'],['病気が、ぶり返しかけていないか',0,'いつも気にかけること。でも、二枚に、そう読める変化はない。'],['いまの作業が、かんたんすぎないか',0,'それも聞いてみたい。でも、滝沢さんが見ていたのは、品出しのほう。'],['薬を、のみ忘れることはないか',0,'のみ忘れを思わせる記録は、二枚にない。']],
+ nt:['「変わりないです」と言うと、診察は早く終わる。先生は、いそがしい。','職員さんは、ずっとここにいてほしそうだ。','スーパーの品出し。朝の、三時間。','いちど、やってみたい。'],
+ wkL:[['はじめの、ひとこと',[['スーパーの棚を、長く見ていましたね。何を見ていたんですか',2,'……品出しの人です。朝の三時間だけ、だそうです。'],['職員はみんな、滝沢さんにずっといてほしいと思っています',1,'ここを出たいとは、言えないな。'],['買い物の途中ですから、そろそろ帰ることにしましょうか',0,'はい。']]],
+  ['ためしかた',[['就労選択支援のことを、市役所へいっしょに聞きに行きませんか',2,'いっしょに、なら。'],['まずは、いまの作業の数を、もう少し増やしてみましょうか',1,'箱ではなくて、棚なんだけど。'],['滝沢さんには、会社で働くのはむずかしいと思いますよ',0,'……そうですよね。']]],
+  ['先生には',[['この話を、先生にもしませんか。どこから話しましょう',2,'自分で、言ってみます。'],['先生には、こちらから全部、伝えておきますね',1,'自分の話なのに。'],['先生は反対しそうなので、まだ内緒にしましょう',0,'悪いことを、しているみたいだ。']]]],
+ drL:[['はじめの、ひとこと',[['前に言いかけた、求人の紙の話。つづきを聞かせてください',2,'……おぼえていてくれたんだ。'],['働くとなると、調子をくずさないか、少し心配ですね',1,'言わなければ、よかったかな。'],['いまの作業所で、十分によくやれていると思いますよ',0,'はい。変わりないです。']]],
+  ['ためしかた',[['品出しをためせる所があるか、事業所と市役所に聞いてみませんか',2,'ためしてから、決めていいのか。'],['もう一年、休まずに通えたら、そのときにまた考えることにしましょう',1,'十一年、通いました。'],['会社で働くなら、B型はやめることになりますね',0,'全部か、なしか。']]],
+  ['ゆれたときは',[['眠れない日が三日つづいたら、電話を。つらい日は、すぐに',2,'それなら、分かる。'],['何かあったら、いつでも遠慮なく、わたしに言ってくださいね',1,'何か、って、どのくらいだろう。'],['少しでも調子をくずしたら、仕事はやめましょうね',0,'くずしても、言わないでおこう。']]]],
+ af:'朝の品出しを、週三日、三時間ずつ。あとの二日は、B型に通う。スーパーも、市役所も、それを認めた。眠れない夜が少しふえて、電話をくれた。つづけ方を、いっしょに考えた。「変わりないです」とは、言わなくなった。',
+ an:'就労選択支援は、B型に通っている人も、更新などのときに使える。品出しをためせるかは、地域による。会社だけで働くのがむずかしい人は、週10時間未満をめやすに、勤め先が通うことを認め、市町村が必要と認めれば、B型に通いながら働ける。働きはじめる前に、市町村へ相談する。',
+ ld:'「安定」は、こちらの感想。本人の望みは、書いていない。変わりないと言われたら、変えたいことも聞く。',lw:'休まない人の日報は、短くなる。書くことがない日に、本人がしたいことを一行書く。'}
+];
+/* ---- ことばの通訳 ---- [言う人, 言葉, 聞く人, 聞いた人の頭の中, [言いかえ, ほか, ほか], わけ] who: d=医師 w=事業所 k=会社 p=本人 */
+var KO=[
+ ['d','就労可能です。','w','どんな仕事でも、一日じゅう？',['仕事をさがし始めてよい病状です。まずは一日四時間まで','医学的には、一般的な就労に支障のない状態と判断します','ご本人の希望が強いので、就労を認めることにしました'],'ハローワークの意見書の「就労可能」は、<b>仕事をさがせる病状か</b>、という医学の見立て。どんな仕事でもできる、ではない。失業給付の紙では、週20時間以上の仕事につけるか、を聞かれることがある。'],
+ ['w','これは、甘えでしょうか。症状でしょうか。','d','どちらかに、分けられるだろうか。',['朝の作業だけ、手が止まります。どう始めると、動きやすいですか','甘えなら、少しきびしくしたほうが、本人のためになりますか','症状なら、よくなるまで、作業はお休みしてもらうつもりです'],'分けても、明日の支え方は決まらない。どの場面で止まり、何があると動けたか。長くみている主治医なら、前にも同じことがあったかを知っている。'],
+ ['d','手帳は、まだ要りませんよ。','w','障害者雇用は、あきらめるのか。わけが知りたい。',['会社の雇用率に入るには、要ります。取ることで、気がかりは？','手帳というのは、症状がもっと重くなった人が取るものです','ご家族ともよく話し合って、必要だと思ったら言ってください'],'会社が雇用率に数えるには、手帳が要る。福祉のサービスだけなら、なくても使える。申しこめるのは、初診から六か月たってから。取るか、会社に見せるかは、本人が決める。すすめないときは、わけまで言う。'],
+ ['w','どうしたらよいでしょうか。','d','何を答えれば、いいのだろう。',['午前だけの勤務にする案です。病気の面で、心配はありますか','職員みんなで話し合ったのですが、よい案が出ませんでした','先生のご判断に、すべておまかせしたいと思っています'],'仕事のことは、事業所がくわしい。病気のことは、主治医がくわしい。案を一つそえると、主治医は、自分のくわしい所だけ答えればよい。院内の精神保健福祉士が窓口なら、まずそこへ。'],
+ ['d','様子を見ましょう。','w','何を？　いつまで？',['二週間、来た時刻を書いてください。三日おくれたら電話を','あせらず、ご本人のペースを大切にしていきましょう','いまの段階では、はっきりしたことは言えないですからね'],'見るもの、期間、動く合図。三つそろうと、「様子を見る」が仕事になる。'],
+ ['d','陰性症状ですね。','w','なまけではない、ということ？',['病気で、動きだしにくいようです。何からなら始めやすいか、本人と','意欲と感情の表れが弱くなる、統合失調症の主な症状です','性格ではないので、しからずに、そっとしておいてください'],'名前を聞いても、明日の仕事は変わらない。「だから、こうする」まで言う。やりやすい始め方は、本人に聞く。眠気や、気分の落ちこみで動けないこともある。いつからかも、いっしょに見る。'],
+ ['p','主治医には、言わないでください。','w','では、何も伝えられない。',['伝えると、何が困りますか。どこまでなら、伝えてよいですか','分かりました。先生には、これからも何も言わないでおきます','よくなるためなので、先生には伝えるのが決まりなんですよ'],'「薬が増えるのがいや」「やめろと言われる」。わけが分かれば、伝え方をいっしょに選べる。だれに、どこまで伝えるかは、本人が決める。望まなければ、伝えずに、別の手を考える。命や体を守るために要り、同意をもらうのがむずかしいときは、必要なことだけ伝えることがある。'],
+ ['p','変わりないです。','d','安定している。',['この二週間で、起きられなかった朝は、何回ありましたか','困ったことがあったら、いつでも相談してくださいね','それはよかったです。では、同じお薬を出しておきます'],'「変わりない」は、早く終わらせたいときにも使える言葉。数や場面で聞くと、ちがう答えが出てくる。']
+];
+/* ---- 二十秒の手紙 ---- 長い手紙の [ ] は、要る所（読んだあとに光る） */
+var LT={
+ long:'拝啓　時下ますますご清栄のこととお慶び申し上げます。平素より当事業所の運営に格別のご理解を賜り、厚く御礼申し上げます。さて、貴院に通院中の矢吹様につきまして、ご報告申し上げます。矢吹様は開設当初よりご利用いただき、明るいお人柄で、皆様から親しまれております。夏の納涼祭では、司会もつとめてくださいました。作業は主に花の苗の植えかえを担当され、たいへん熱心に取り組んでおられますが、[十一月の二週目ごろより]、休けいから戻られる際などに、[立ち上がったあと、すわりこまれることが週に三度ほど]あり、それまでは一度もなかったことですので、職員一同、声かけを行っております。ご本人は「大丈夫です」とおっしゃるのみで、対応を検討しているところでございます。つきましては、ご本人のご希望もあり、ご多用のところ誠に恐縮ではございますが、[次回のご診察に同席させていただくこと]は可能でしょうか。今後とも変わらぬご支援のほど、何卒よろしくお願い申し上げます。敬具',
+ three:[['見たこと','立ち上がると、すわりこみます。週に三度ほど。'],['くらべたこと','11月の二週目からです。その前は、ありません。'],['ききたいこと','次の診察に、いっしょに行ってもよいですか。本人の希望です。']],
+ q:[['いつから、変わった？',['11月の二週目','夏の納涼祭のころ','通いはじめたころ','読みとれなかった']],['何を、たのまれた？',['次の診察に、同席したい','薬を、減らしてほしい','声のかけ方を、教えてほしい','読みとれなかった']]],
+ a:'平素より大変お世話になっております。矢吹様の病状は安定しております。就労は可能と考えます。無理のない範囲で、よろしくお願い申し上げます。',
+ b:'立ちくらみは、このあいだ変えた薬のためかもしれません。次の予約を待たず、今週のうちに、いっしょに来てください。それまで、はしごと、暑い温室と、車の運転はさけてください。倒れて、呼んでも返事がないときは、119番を。',
+ j:[['すわって、苗の札を書く',1],['はしごで、棚をなおす',0],['暑い温室で、水をまく',0],['軽トラックで、配達する',0]]
+};
+if(typeof module!=='undefined')module.exports={PL:PL,LT:LT,UW:UW,RU:RU,CS:CS,KO:KO};
+
+(function(){
+'use strict';
+var S=mkStore('karte-nippo-v1',{d:{}});
+var NOTE='<p class="note">能勢さん、都築さん、椎名さん、滝沢さん、矢吹さんは架空の人です。グラフの数字は模式です。制度は2026年12月に確かめました。使えるかどうかは、市町村やハローワークの判断で変わります。<br>福祉のサービスは、厚生労働省「介護給付費等に係る支給決定事務等について」（2026年7月版）、就労選択支援の実施についての通知、就労移行支援・就労継続支援の留意事項についての通知。工賃と賃金は同省の2024年度の実績。雇用率と働く時間は同省の雇用率の資料と、2023年度障害者雇用実態調査。社会保険は日本年金機構（2026年10月）、失業給付の紙はハローワーク浜松の様式、年金は「精神の障害に係る等級判定ガイドライン」。二枚の紙と言いかえは、障害者職業総合センター「就労支援と精神科医療の情報交換マニュアル」（2017年）を参考に、新しく書きました。</p>';
+var SN={dr:'診察室',wk:'事業所'},CL={dr:'d',wk:'w'};
+function did(k){S.d[k]=1;S.save()}
+function bar(t){return '<div class="bar"><button class="sub" id="bk">やめる</button><span>'+(t||'')+'</span></div>'}
+function btn(id,t){return '<div class="next"><button class="btn" id="'+id+'">'+t+'</button></div>'}
+function show(html){var e=$('#e');e.innerHTML='<div class="fade">'+html+'</div>';e.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function mk(a){return a.map(function(t,i){return [t,i?0:1]})}
+
+/* 表紙：二枚の紙が重なる */
+function hero(){
+  function sh(x,c,r,l){var g='<g transform="rotate('+r+' '+(x+95)+' 90)"><rect x="'+x+'" y="18" width="190" height="146" rx="3" fill="var(--'+c+'-s)" stroke="var(--'+c+')" stroke-width="2"/><rect x="'+x+'" y="18" width="190" height="7" fill="var(--'+c+')"/>';
+    for(var i=0;i<l.length;i++)g+='<rect x="'+(x+16)+'" y="'+(48+i*22)+'" width="'+l[i]+'" height="5" rx="2.5" fill="var(--'+c+')" opacity=".45"/>';return g+'</g>'}
+  return '<svg class="fig hero" viewBox="0 0 360 184" role="img" aria-label="診察室の紙と、事業所の紙が、重なっている">'+sh(28,'dr',-4,[120,150,96,140,70])+'<g style="mix-blend-mode:multiply" opacity=".86">'+sh(142,'wk',5,[60,40,120,50,132])+'</g><circle cx="180" cy="92" r="25" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><path d="M168 108q12-14 24 0M180 97a8 8 0 1 0 0-16 8 8 0 0 0 0 16" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/></svg>';
+}
+function home(){
+  var c=0;CS.forEach(function(x){if(S.d[x.k+'dr'])c++;if(S.d[x.k+'wk'])c++});
+  var M=[['c','二枚の紙','同じ人を、診察室と事業所から見る',c?c+' / 8':''],['l','二十秒の手紙','診察のあいまに、手紙が届く',S.d.l?'済':''],['m','川のある町','A型、B型、移行支援。どこがちがう？',S.d.m?'済':''],['r','時間のものさし','週に何時間で、何が変わる？',S.d.r?'済':''],['k','ことばの通訳','「様子を見ましょう」は、どう聞こえた？',S.d.k?'済':''],['p','三行の紙','印刷して使う','']];
+  go('<h1>カルテと日報</h1><p class="lead">診察室では「変わりないです」。事業所では「このごろ、心配です」。どちらも、同じ人。</p>'+hero()+'<ul class="mn">'+M.map(function(x){return '<li><button data-g="'+x[0]+'"><b>'+x[1]+'</b><em>'+x[3]+'</em><span>'+x[2]+'</span></button></li>'}).join('')+'</ul>'+NOTE);
+  on('[data-g]',function(b){({c:cases,l:letter,m:town,r:ruler,k:words,p:blank})[b.dataset.g]()});
+}
+
+/* ---- 二十秒の手紙 ---- */
+var TM=0,LIM=/[?&]fast/.test(location.search)?700:20000;
+function quit(){clearInterval(TM);home()}
+function letter(){
+  go(bar('診察室')+'<p class="ask">午前の外来。次の人を呼ぶまで、二十秒。</p><div class="shut d"><b>矢吹さんの、事業所から</b></div>'+btn('nx','ひらく'));
+  on('#bk',quit);on('#nx',function(){read(0)});
+}
+function three(){return '<dl class="tl3">'+LT.three.map(function(x){return '<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>'}).join('')+'</dl>'}
+function read(n){
+  var t0=Date.now();
+  go(bar('診察室')+'<div class="clk"><i id="ck"></i></div><div class="sh w ltr">'+(n?three():'<p>'+LT.long.replace(/[\[\]]/g,'')+'</p>')+'</div>'+btn('nx','次の人を、呼ぶ'));
+  on('#bk',quit);clearInterval(TM);
+  TM=setInterval(function(){var c=$('#ck'),p=Math.max(0,1-(Date.now()-t0)/LIM);if(!c){clearInterval(TM);return}c.style.width=p*100+'%';if(!p){clearInterval(TM);recall(n,0,[])}},100);
+  on('#nx',function(){clearInterval(TM);recall(n,0,[])});
+}
+function recall(n,i,got){
+  if(i>=LT.q.length)return after(n,got);
+  var x=LT.q[i],o=x[1].map(function(t,j){return j});o=shuffle(o.slice(0,3)).concat(3);
+  go(bar('診察室')+'<p class="ask">'+x[0]+'</p><div class="opts" id="o">'+o.map(function(j){return '<button data-j="'+j+'"'+(j?'':' data-ok="1"')+'>'+x[1][j]+'</button>'}).join('')+'</div>');
+  on('#bk',quit);on('#o button',function(b){recall(n,i+1,got.concat(+b.dataset.j))});
+}
+function after(n,got){
+  var ok=got.filter(function(j){return !j}).length,res='<ul class="st">'+LT.q.map(function(x,i){return '<li class="on"><span>'+x[0]+'<br><small>あなたの答え：'+x[1][got[i]]+'</small></span><b>'+x[1][0]+'</b></li>'}).join('')+'</ul>';
+  if(!n){go(bar('診察室')+'<h2>'+(ok===2?'二十秒で、読みとれた':'書いては、あった')+'</h2>'+res+'<div class="sh w ltr"><p>'+LT.long.replace(/\[/g,'<mark>').replace(/\]/g,'</mark>')+'</p></div>'+btn('nx','同じ中身の、三行を読む'));on('#bk',quit);on('#nx',function(){read(1)});return}
+  go(bar('診察室')+'<h2>三行なら</h2>'+res+'<div class="sh w ltr">'+three()+'</div><p class="tx">いつから、何があり、何を聞きたいか。短い文でも、伝わる。</p>'+btn('nx','席をかわる'));
+  on('#bk',quit);on('#nx',function(){morning(0)});
+}
+function morning(n){
+  go(bar('事業所')+'<p class="ask">朝の八時五十分。矢吹さんが来る。きょうの仕事は？</p><div class="sh d ltr"><h3>主治医から</h3><p>'+(n?LT.b:LT.a)+'</p></div><div id="o"></div><div id="e"></div>');
+  on('#bk',quit);
+  if(n)return choices($('#o'),LT.j.map(function(x){return [x[0],x[1]]}),function(){show('<p class="sec">薬の名前がなくても、きょうの仕事は決められる。</p>'+btn('nx','おわり'));on('#nx',function(){did('l');go('<h1>同じ、二十秒</h1><p class="tx">主治医へは、見たことと、聞きたいこと。事業所へは、仕事で気をつけることと、連絡のめやす。だれに何を伝えるかは、本人とたしかめる。</p>'+btn('hm','一覧へ'));on('#hm',home)})},1);
+  var o=$('#o');o.className='opts two';o.innerHTML=shuffle(LT.j).map(function(x){return '<button data-ok="1">'+x[0]+'</button>'}).join('');
+  on('#o button',function(b){$$('#o button').forEach(function(c){c.disabled=true;c.classList.toggle('rest',c!==b)});b.classList.add('pk');
+    show('<p class="sec">「安定」「可能」「無理のない範囲」。どの仕事がよいかは、この手紙からは決められない。立ちくらみのことは、書いていなかった。</p>'+btn('nx','もう一通を、ひらく'));on('#nx',function(){morning(1)})});
+}
+
+/* ---- 川のある町 ---- */
+var ST={t:0,q:0,k:1,o:0};
+function lit(){
+  var s=ST,r={};
+  r.sen=s.q?[0,'これから選ぶ人へ']:[2,''];
+  r.iko=s.q?[1,'条件つき']:s.k?[2,'']:[1,'会社をめざすなら'];
+  r.b=s.q?[1,'条件つき']:s.k?[1,'雇用がむずかしい人']:s.o?[2,'']:[1,'先に選択支援'];
+  r.a=s.q?[1,'条件つき']:s.k?[2,'']:[1,'雇用契約が原則'];
+  r.sho=s.q?[0,'いまの会社へ']:!s.t?[1,'雇用率には手帳']:s.k?[2,'']:[1,'短い時間から'];
+  r.ipp=s.q?[0,'いまの会社へ']:s.k?[2,'']:[1,'短い時間から'];
+  r.rew=s.q?[2,'']:[0,'休職中の人へ'];
+  return r;
+}
+function townHTML(L){
+  function p(k,c){var x=L[k];return '<button class="pl '+(c||'')+' '+['','half','on'][x[0]]+'" data-p="'+k+'">'+PL[k].n+(x[1]?'<small>'+x[1]+'</small>':'')+'</button>'}
+  return '<div class="town"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="rv" d="M42 0C39 20 45 34 42 52S39 80 42 100H58C61 82 55 68 58 50S61 20 58 0Z"/></svg><div class="tg"><h3>福祉の岸<br><span class="rn">受給者証で通う</span></h3><h3><span class="rn">雇用<br>契約</span></h3><h3>会社の岸<br><span class="rn">雇われて働く</span></h3>'
+   +p('sen')+'<i></i>'+p('ipp')+p('iko')+'<i></i>'+p('sho')+p('a','br')+p('b')+'<i></i>'+p('rew')
+   +'<div class="bt">'+['hw','nak','job','tei'].map(function(k){return '<button data-p="'+k+'"'+(L[k]?' class="on"':'')+'>'+PL[k].n.replace('生活支援','生活<wbr>支援')+'</button>'}).join('')+'</div></div></div>';
+}
+function town(){
+  go(bar('')+'<h2>川のある町</h2><div class="sw" id="sw"></div><div id="tw"></div><div id="if"></div>'+btn('uw','診察室で、よく聞く話'));
+  on('#bk',home);on('#uw',function(){rumor(0,0)});var sel='';
+  function draw(){
+    var D=[['t','手帳',['ない','ある']],['q','会社の籍',['ない','休職中']],['k','雇われて働く',['まだ心配','できそう']],['o','年齢',['50歳より下','50歳以上']]];
+    $('#sw').innerHTML=D.map(function(x){return '<button data-s="'+x[0]+'"><small>'+x[1]+'</small><b>'+x[2][ST[x[0]]]+'</b><span>'+x[2][1-ST[x[0]]]+'</span></button>'}).join('');
+    $('#tw').innerHTML=townHTML(lit());
+    on('[data-s]',function(b){var k=b.dataset.s;ST[k]=1-ST[k];draw();$('[data-s="'+k+'"]').focus({preventScroll:true})});
+    on('[data-p]',function(b){sel=b.dataset.p;info()});info();
+  }
+  function info(){
+    $$('[data-p]').forEach(function(b){b.classList.toggle('sel',b.dataset.p===sel)});
+    if(!sel)return;var x=PL[sel],r=[['雇用契約',x.k],['お金',x.m],['期限',x.t],['主治医の紙',x.d],['はじめに聞く所',x.c],['これから',x.z]].filter(function(y){return y[1]});
+    $('#if').innerHTML='<div class="info"><h3>'+x.n+'</h3><p>'+x.w+'</p>'+(r.length?'<dl>'+r.map(function(y){return '<dt>'+y[0]+'</dt><dd>'+y[1]+'</dd>'}).join('')+'</dl>':'')+'</div>';
+  }
+  draw();
+}
+function rumor(i,ok){
+  if(i>=UW.length){did('m');go('<h1>'+UW.length+'のうち '+ok+'</h1><p class="tx">川が、雇用契約。左は福祉のサービスで、窓口は市町村。右は会社で、窓口はハローワーク。A型だけが、橋の上にある。迷ったら、障害者就業・生活支援センターの舟に乗る。</p>'+btn('hm','一覧へ'));on('#hm',home);return}
+  var x=UW[i],L={};Object.keys(PL).forEach(function(k){L[k]=PL[k].s==='b'?0:[0,'']});
+  go(bar((i+1)+' / '+UW.length)+'<p class="ask">「'+x[0]+'」</p><div class="ox"><button data-v="1"'+(x[1]?' data-ok="1"':'')+'>ほんとう</button><button data-v="0"'+(x[1]?'':' data-ok="1"')+'>ちがう</button></div><div id="e"></div>');
+  on('#bk',home);
+  on('.ox button',function(b){var g=!!b.dataset.ok;$$('.ox button').forEach(function(c){c.disabled=true;c.classList.add(c.dataset.ok?'good':c===b?'mine':'rest')});
+    x[2].forEach(function(k){L[k]=PL[k].s==='b'?1:[2,'']});
+    show('<p class="sec">'+x[3]+'</p>'+townHTML(L)+btn('nx','つぎへ'));$$('#e [data-p]').forEach(function(c){c.disabled=true});on('#nx',function(){rumor(i+1,ok+(g?1:0))})});
+}
+
+/* ---- 時間のものさし ---- */
+function weekSVG(d,h){
+  var g='',W=360,i,j,t=d*h;
+  for(i=0;i<5;i++){g+='<text x="'+(48+i*66)+'" y="110" font-size="12" text-anchor="middle">'+'月火水木金'[i]+'</text>';for(j=0;j<8;j++)g+='<rect x="'+(24+i*66)+'" y="'+(86-j*11)+'" width="48" height="9" rx="2" fill="'+(i<d&&j<h?'var(--accent)':'var(--soft)')+'"/>'}
+  function X(v){return 20+v*8}
+  g+='<rect x="20" y="138" width="320" height="16" rx="3" fill="var(--soft)"/><rect x="20" y="138" width="'+t*8+'" height="16" rx="3" fill="var(--accent)"/>';
+  [0,10,20,30,40].forEach(function(v){g+='<path d="M'+X(v)+' 132V160" stroke="var(--ink)" stroke-width="'+(v%40?2:1)+'"/><text x="'+X(v)+'" y="176" font-size="13" text-anchor="middle">'+v+'</text>'});
+  return '<svg class="fig sv" viewBox="0 0 '+W+' 182" role="img" aria-label="週'+d+'日、一日'+h+'時間、合わせて'+t+'時間">'+g+'</svg>';
+}
+function ruler(){
+  var i=0,d=2,h=2,done=false,seen=false;
+  go(bar('')+'<p class="ask" id="q"></p><div id="wk"></div><div class="rg"><label>週に<output id="od"></output><input type="range" id="d" min="1" max="5"></label><label>一日<output id="oh"></output><input type="range" id="h" min="1" max="8"></label></div><ul class="st" id="st"></ul><div id="go"></div><div id="e"></div>');
+  on('#bk',home);
+  function draw(){
+    var t=d*h;$('#wk').innerHTML=weekSVG(d,h);$('#od').textContent=d+'日';$('#oh').textContent=h+'時間';$('#d').value=d;$('#h').value=h;
+    var P=['2.7％','8.4％','29.3％','56.2％'],z=t<10?0:t<20?1:t<30?2:3;
+    $('#st').innerHTML=[['合わせて','週'+t+'時間',1]].concat(!seen?[]:[['会社の雇用率<br><small>手帳のある、精神障害の人</small>',['入らない','0.5人分','1人分','1人分'][z],z>0],['雇用保険<br><small>31日以上つづく見込み</small>',t>=20?'入る':'入らない',t>=20],['会社の健康保険と厚生年金<br><small>正社員が週五日、40時間の会社で</small>',t>=30?'原則、入る':t>=20?'会社の大きさなどで決まる':'入らない',t>=20],['この時間帯の人<br><small>雇われている、精神障害のある人のうち（2023年度）</small>',P[z],1]]).map(function(x){return '<li class="'+(x[2]?'on':'')+'"><span>'+x[0]+'</span><b>'+x[1]+'</b></li>'}).join('');
+  }
+  function q(){done=seen=false;draw();$('#q').textContent=RU[i].q;$('.bar span').textContent=(i+1)+' / '+RU.length;$('#e').innerHTML='';$('#go').innerHTML=btn('ok','これで決める');
+    on('#ok',function(){if(!RU[i].f(d,h)){$('#e').innerHTML='<p class="miss" role="status">'+(RU[i].m?RU[i].m(d,h):'週'+d+'日、'+h+'時間では、合わない。')+'</p>';return}
+      done=seen=true;draw();$('#go').innerHTML='';show('<p class="sec">'+RU[i].r+'</p>'+btn('nx',i+1<RU.length?'つぎへ':'おわり'));on('#nx',function(){i++;if(i<RU.length){q();scrollTo(0,0)}else{did('r');go('<h1>10、20、30</h1><p class="tx">「働けますか」と聞かれたら、週に何日、一日に何時間かを、いっしょに考える。同じ20時間でも、四日で五時間と、三日で七時間では、暮らしがちがう。</p>'+btn('hm','一覧へ'));on('#hm',home)}})})}
+  ['d','h'].forEach(function(k){$('#'+k).oninput=function(){if(k==='d')d=+this.value;else h=+this.value;if(!done)$('#e').innerHTML='';draw()}});
+  q();
+}
+
+/* ---- 二枚の紙 ---- */
+function sname(c,s){return s==='wk'?c.wn:'診察室'}
+function cases(){
+  go(bar('')+'<h2>二枚の紙</h2><ul class="mn">'+CS.map(function(c,i){var a=S.d[c.k+'dr'],b=S.d[c.k+'wk'];return '<li><button data-c="'+i+'"><b>'+c.n+'</b><em>'+(a?'診察室 ':'')+(b?c.wn:'')+'</em><span>'+c.a+'。'+c.p+'<br>'+c.j+'</span></button></li>'}).join('')+'</ul>');
+  on('#bk',home);on('[data-c]',function(b){seat(CS[+b.dataset.c])});
+}
+function seat(c){
+  go(bar(c.n)+'<h2>'+c.n+'</h2><p class="tx">'+c.a+'。'+c.p+'。<br>'+c.j+'</p><p class="ask">どちらの席に、すわる？</p><div class="seat"><button class="d" data-s="dr">診察室<small>主治医</small></button><button class="w" data-s="wk">'+c.wn+'<small>支援員・精神保健福祉士</small></button></div>');
+  on('#bk',cases);on('[data-s]',function(b){step1(c,b.dataset.s)});
+}
+/* グラフ：6週（あとの4週を足すと10週） */
+function graph(p,s,after,mark){
+  if(!p.v)return '';
+  var n=after?10:6,W=340,H=112,L=16,B=88,dx=(W-L-14)/n,g='';
+  function X(i){return L+dx*(i+.5)}function Y(v){return B-v/p.mx*66}
+  if(mark)g+='<rect x="'+(L+dx*(mark-1)+1)+'" y="16" width="'+(dx-2)+'" height="74" fill="var(--panel)" stroke="var(--c)" stroke-dasharray="4 3"/>';
+  g+='<path d="M'+L+' '+B+'H'+(W-10)+'" stroke="var(--c)" opacity=".5"/>';
+  for(var i=0;i<n;i++)g+='<text x="'+X(i)+'" y="103" text-anchor="middle">'+(i+1)+'</text>';
+  if(after)g+='<path d="M'+(L+dx*6)+' 14V'+B+'" stroke="var(--c)" stroke-dasharray="2 4"/>';
+  p.v.forEach(function(v,j){var a=after?v.concat(p.af[j]):v;
+    g+='<path d="'+a.map(function(y,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(y).toFixed(1)}).join('')+'" fill="none" stroke="var(--c)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"'+(j?' stroke-dasharray="3 6"':'')+'/>';
+    a.forEach(function(y,i){g+='<circle cx="'+X(i)+'" cy="'+Y(y)+'" r="3.4" fill="'+(j?'var(--s)':'var(--c)')+'" stroke="var(--c)" stroke-width="1.6"/>'});
+    var e=a.length-1,dy=p.nm&&!j?17:-8;g+='<text class="lb" x="'+(W-8)+'" y="'+(Y(a[e])+dy)+'" text-anchor="end">'+(p.nm?p.nm[j]+' ':'')+a[e]+p.u+'</text>';if(!j)g+='<text class="lb" x="'+X(0)+'" y="'+(Y(a[0])+dy)+'" text-anchor="middle">'+a[0]+p.u+'</text>'});
+  if(p.ev)g+='<path d="M'+(L+dx*p.ev[0])+' 14V'+B+'" stroke="var(--c)" stroke-width="1.6"/><text class="lb" x="'+(L+dx*p.ev[0])+'" y="11" text-anchor="middle">'+p.ev[1]+'</text>';
+  var nm='';
+  return '<p class="small">'+p.t+nm+'</p><svg class="fig gr" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+p.t+'。'+p.v.map(function(v,j){return (p.nm?p.nm[j]+' ':'')+(after?v.concat(p.af[j]):v).join('、')}).join('。')+'">'+g+'</svg>';
+}
+function sheet(c,s,o){o=o||{};var p=c[s];
+  return '<section class="sh '+CL[s]+(o.in?' in':'')+'"><h3>'+sname(c,s)+(s==='dr'?'のカルテ':'の日報')+'</h3>'+(o.gonly?'':'<ul>'+p.l.map(function(t,i){return '<li>'+(o.tap?'<button data-l="'+s+i+'"'+(p.hit===i?' data-ok="1"':'')+'>'+t+'</button>':t)+'</li>'}).join('')+'</ul>')+graph(p,s,o.after,o.mark)+'</section>';
+}
+function step1(c,s){
+  go(bar(c.n+'　'+sname(c,s))+'<div class="pp" id="pp">'+sheet(c,s)+'</div><p class="ask">この紙だけなら、どう読む？</p><div class="opts" id="o">'+c.f[s].map(function(t){return '<button>'+t+'</button>'}).join('')+'</div>');
+  on('#bk',cases);on('#o button',function(b){step2(c,s,b.textContent)});
+}
+function step2(c,s,first){
+  var t=s==='dr'?'wk':'dr',line=!!c.nt,got={};
+  function papers(m,inn){var A=sheet(c,'dr',{tap:line,mark:m,in:inn&&t==='dr'}),B=sheet(c,'wk',{tap:line,mark:m,in:inn&&t==='wk'});return A+B}
+  go(bar(c.n)+'<div class="mem '+CL[s]+'">'+sname(c,s)+'の紙だけでは　「'+first+'」</div><div class="pp" id="pp">'+papers(0,1)+'</div><p class="ask">'+c.tq+'</p>'+(line?'':'<div class="wks">'+[1,2,3,4,5,6].map(function(n){return '<button data-w="'+n+'"'+(n===c.ta?' data-ok="1"':'')+'>'+n+'週</button>'}).join('')+'</div>')+'<div id="e"></div>');
+  on('#bk',cases);
+  function ok(){show('<p class="sec">'+c.tr+'</p>'+btn('nx','つぎへ'));on('#nx',function(){step3(c,s,first)})}
+  function ng(){$('#e').innerHTML='<p class="sec" role="status">'+c.tn+'</p>'}
+  if(line)on('[data-l]',function(b){if(!b.dataset.ok){b.classList.add('no');if(!got.done)ng();return}b.classList.add('hit');got[b.dataset.l.slice(0,2)]=1;if(got.dr&&got.wk&&!got.done){got.done=1;ok()}else if(!got.done)$('#e').innerHTML=''});
+  else on('[data-w]',function(b){if(!b.dataset.ok){b.classList.add('no');ng();return}$('#pp').innerHTML=papers(c.ta,0);$$('[data-w]').forEach(function(x){x.disabled=true});b.classList.add('hit');ok()});
+}
+function step3(c,s,first){
+  go(bar(c.n)+'<p class="ask">'+c.q+'</p><div id="o"></div><div id="e"></div>');on('#bk',cases);
+  choices($('#o'),c.o,function(){
+    if(c.nt){show('<h2 class="sec">滝沢さんのノート</h2><div class="own">'+c.nt.map(function(t){return '<p>'+t+'</p>'}).join('')+'</div>'+btn('nx','滝沢さんに、話しかける'))}
+    else show(btn('nx',(s==='dr'?c.wn:'診察室')+'へ、三行だけ書く'));
+    on('#nx',function(){step4(c,s)})});
+}
+function step4(c,s,pre){
+  var t=s==='dr'?'wk':'dr',L=c[s+'L'],pick=pre||[],me=!!c.nt;
+  var O=L.map(function(x){return shuffle(x[1].map(function(y,i){return i}))});
+  go(bar(c.n)+'<h2>'+(me?'滝沢さんへ':sname(c,t)+'へ')+'</h2>'+L.map(function(x,i){return '<section class="lt '+CL[s]+'"><h3>'+x[0]+'</h3><div class="opts">'+O[i].map(function(j){return '<button data-i="'+i+'" data-j="'+j+'" aria-pressed="'+(pick[i]===j)+'"'+(j?'':' data-ok="1"')+'>'+x[1][j][0]+'</button>'}).join('')+'</div></section>'}).join('')+btn('sd',me?'話しかける':c.n+'に確かめて、わたす'));
+  on('#bk',cases);var sd=$('#sd');
+  function chk(){sd.disabled=!(pick[0]>=0&&pick[1]>=0&&pick[2]>=0);sd.style.opacity=sd.disabled?.45:1}
+  on('[data-i]',function(b){var i=+b.dataset.i;pick[i]=+b.dataset.j;$$('[data-i="'+i+'"]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});chk()});chk();
+  sd.onclick=function(){step5(c,s,pick.slice())};
+}
+function step5(c,s,pick){
+  var t=s==='dr'?'wk':'dr',L=c[s+'L'],me=!!c.nt,all=pick.every(function(j){return !j});
+  go(bar(c.n)+'<h2>'+(me?'滝沢さんの、こころの中':sname(c,t)+'で、読まれている')+'</h2><ul class="let">'+L.map(function(x,i){var y=x[1][pick[i]];return '<li><div class="a '+CL[s]+'">'+y[0]+'</div><div class="b">'+y[2]+'</div></li>'}).join('')+'</ul>'+(all?'':'<p class="tx">'+(me?'滝沢さんは、うなずいて帰った。':t==='dr'?'「様子を見ましょう」と、返ってきた。':'「様子を見ています」と、返ってきた。')+'</p>')+btn(all?'nx':'re',all?'それから':me?'もういちど、話しかける':'書きなおす'));
+  on('#bk',cases);on('#nx',function(){step6(c,s)});on('#re',function(){step4(c,s,pick)});
+}
+function step6(c,s){
+  did(c.k+s);var t=s==='dr'?'wk':'dr';
+  go(bar(c.n)+'<h2>'+(c.nt?'春':'四週あと')+'</h2><p class="tx">'+c.af+'</p>'+(c.an?'<p class="small" style="margin-top:8px">'+c.an+'</p>':'')+(c.nt?'':'<div class="pp">'+sheet(c,'dr',{after:1,gonly:1})+sheet(c,'wk',{after:1,gonly:1})+'</div>')
+   +'<div class="lr"><section class="sh d"><h3>診察室の席から</h3><p>'+c.ld+'</p></section><section class="sh w"><h3>'+c.wn+'の席から</h3><p>'+c.lw+'</p></section></div><div class="next">'+(S.d[c.k+t]?'':'<button class="btn" id="tn">席をかわる</button>')+'<button class="'+(S.d[c.k+t]?'btn':'sub')+'" id="hm">四人の一覧へ</button></div>');
+  on('#bk',cases);on('#hm',cases);on('#tn',function(){step1(c,t)});
+}
+
+/* ---- ことばの通訳 ---- */
+var WHO={d:'医師',w:'支援員',k:'会社の人',p:'本人'};
+function words(){word(0,0)}
+function word(i,ok){
+  if(i>=KO.length){did('k');go('<h1>'+KO.length+'のうち '+ok+'</h1><p class="tx">いつ、何回、いつまで。数えられる言葉は、席がちがっても、同じ意味で届く。</p>'+btn('hm','一覧へ'));on('#hm',home);return}
+  var x=KO[i];
+  go(bar((i+1)+' / '+KO.length)+'<div class="say"><div class="f '+x[0]+'"><small>'+WHO[x[0]]+'</small>'+x[1]+'</div><div class="t '+x[2]+'"><small>'+WHO[x[2]]+'の、頭の中</small>'+x[3]+'</div></div><p class="ask">'+(x[0]==='p'?'どう聞きかえす？':'どう言いかえる？')+'</p><div id="o"></div><div id="e"></div>');
+  on('#bk',home);choices($('#o'),mk(x[4]),function(g){show('<p class="sec">'+x[5]+'</p>'+btn('nx','つぎへ'));on('#nx',function(){word(i+1,ok+(g?1:0))})});
+}
+
+/* ---- 三行の紙（書きこみは紙の上だけ。画面には入力欄を置かない） ---- */
+function blank(){
+  go(bar('')+'<h1>三行の紙</h1><div class="blank"><h3>主治医の先生へ</h3><div class="top"><span>お名前</span><span>書いた日</span></div><dl><dt>見たこと</dt><dd>いつ、どこで、何回</dd><i></i><i></i><dt>くらべたこと</dt><dd>その人の、いつとくらべて</dd><i></i><i></i><dt>ききたいこと</dt><dd>こちらの案を、一つそえて</dd><i></i><i></i></dl><div class="top" style="margin-top:22px"><span>□ 本人が、わたすことに同意した</span><span>わたす先</span></div><div class="top"><span>書いた人</span><span>電話</span></div></div>'+btn('pr','印刷する'));
+  on('#bk',home);on('#pr',function(){window.print()});
+}
+home();
+})();
+</script>
+
+</body>
+</html>
