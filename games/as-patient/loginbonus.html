@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
+<script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="app-version" content="20261227143732">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="精神科道場">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<script>window.__ipadBase = '../../';</script>
+<style>
+:root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0; font:14px system-ui,-apple-system,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; justify-content:space-between;
+  padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
+.ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
+.ipad-bar span{font-weight:400}
+.ipad-bar .ttl{font-weight:700; font-size:15px; line-height:1.4; flex:1 1 auto; text-align:center; min-width:0}
+.ipad-bar .left{display:flex; gap:8px; align-items:center}
+@media(max-width:699px){.ipad-bar{margin-inline:calc(50% - 50vw)}.ipad-bar .left,.ipad-bar .right{gap:7px}.ipad-bar .ttl{order:3; flex-basis:100%; text-align:left}.ipad-bar .fbk .w{display:none}}
+.ipad-bar button{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar #ipadBack{background:#33505f; border-color:#7f99a8; font-weight:700}
+.ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar .right{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.ipad-bar .fbk{border-color:#c98a3a}
+</style>
+<script>
+/* プレイヤーごとに記録を分ける（自分は今までどおり、ゲストは頭に印をつける） */
+(function () {
+  try {
+    var P = window.localStorage.getItem('ipad-player') || 'me';
+    window.__ipadPlayer = P;
+    if (P === 'me') return;
+    var pre = 'p:' + P + ':', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+    // 復習ノートのキーには、すでにプレイヤー名が付いている。
+    var map = function (k) { return k === 'ipad-player' || /^pg-note-v1:/.test(k) ? k : pre + k; };
+    S.getItem = function (k) { return g.call(this, map(k)); };
+    S.setItem = function (k, v) { return s.call(this, map(k), v); };
+    S.removeItem = function (k) { return r.call(this, map(k)); };
+  } catch (e) { /* 保存できない環境 */ }
+})();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {}); }); }
+</script>
+<script src="../../ipad-update.js" defer></script>
+<style>
+/* 全編共通の見た目（12-24）。build_ipad.py が各編の頭に入れる。背景・枠・道具ボタン・「はじめる」をトップと同じ形にそろえる。
+   編ごとの色（--accent）はそのまま。夜の場面の「診察クエスト」「曝露ランナー 車内編」は背景を変えない。 */
+:root:root:root{--dj-paper:#eef1ec; --dj-panel:#fafbf7; --dj-line:#c9d2cb}
+@media (prefers-color-scheme:dark){ :root:root:root:not([data-theme="light"]){--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d} }
+:root:root:root[data-theme="dark"]{--dj-paper:#111816; --dj-panel:#18221e; --dj-line:#33443d}
+:root:root:root:root:not(.dj-night){--paper:var(--dj-paper); --bg:var(--dj-paper); --panel:var(--dj-panel); --line:var(--dj-line); --np-paper:var(--dj-paper); --np-panel:var(--dj-panel)}
+:root:root:root:root.dj-shoko{--paper:var(--dj-panel)}
+:root .manga.manga{--paper:#eef1ec; --card:#fafbf7}
+:root .manga.manga[data-dark]{--paper:#111816; --card:#18221e}
+/* はじめる */
+:root:root [class$="-start-btn"]:not([class$="-sub-start-btn"]), :root:root .cbt-entry-start, :root:root #startbtn{
+  min-height:52px; padding:10px 28px; border-radius:8px; font-size:1.05rem; font-weight:700; line-height:1.4; box-shadow:none; animation:none}
+/* 上の道具ボタン */
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.rp-tools,.view-actions,.psg-tools,.ph-controls,.screen-tools) > button,
+:root:root .ph-controls button, :root:root [class$="-theme-btn"], :root:root .top-btn, :root:root .np-tools > button{
+  min-height:44px; min-width:44px; padding:6px 10px; border-radius:8px; border:1px solid var(--dj-line); background:var(--dj-panel); color:var(--ink,var(--np-ink));
+  font-size:.82rem; font-weight:700; box-shadow:none}
+:root:root :is(.cq-tools,.question-tools,.gs-top-btns,.bw-top-btns,.sv-top-btns,.hv-top-btns,.cbt-tools,.mv-tools,.view-actions) > button[aria-pressed="true"]:not([id$="ThemeBtn"]){
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</head>
+<body>
+<nav class="ipad-bar" aria-label="アプリ"><span class="left"><a href="../../index.html#g=as-patient" id="ipadList">← ゲーム一覧</a><button type="button" id="ipadBack">‹ 戻る</button></span><b class="ttl">ログインボーナス</b><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ <span class="w">不具合・</span>感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<script src="../../review-note.js" data-app="ログインボーナス" data-where="games/as-patient/loginbonus.html" data-group="as-patient"></script>
+<script>/* 上の帯の「戻る」。
+   1) 編が自分で受けもつもの（window.__back）があれば、それに任せる
+   2) 無い編では、開いている小窓を閉じる → 画面にある「前の問いへ」などを押す → 直前に見ていたタブへ → 「一覧へ」などを押す
+      タブは「押す前と同じならび」が画面にあるときだけ戻す（ちがう問いの答えを押さないように）。覚えるのは VIEW に書いたならびだけ
+   3) どれも無ければ、ゲーム一覧へ */
+(function(){
+  var TABS=[],SELF=false,STAGE=0,
+    /* 見る所を切り替えるならび（タブ）だけ。答えを選ぶならびは入れない。新しい編で足すときは、ここに書く */
+    VIEW='nav,[role="tablist"],.tabs,.modes,.modebar,.rp-row,.cbt-row,.cbt-dist-btns,.ages,.tchips,.exgrid,.zseg,.zfilters,.ct-wrow,.mr-srow,#testSeg,#patSeg,#phaseSeg,#collist,#soclist,#cyclist,.mis',GROUP='[aria-pressed],[role="tab"],[aria-current]';
+  function seen(e){return e&&!e.disabled&&e.offsetParent!==null&&!e.closest('.ipad-bar')}
+  function label(e){return (e.getAttribute('aria-label')||e.textContent||'').replace(/\s+/g,' ').trim()}
+  function active(e){return e.getAttribute('aria-pressed')==='true'||e.getAttribute('aria-selected')==='true'||/^(true|page|step)$/.test(e.getAttribute('aria-current')||'')}
+  function kin(b){return [].filter.call(b.parentElement?b.parentElement.querySelectorAll(GROUP):[],function(x){return x.tagName===b.tagName&&x.parentElement===b.parentElement})}
+  function key(b){return b.id?'#'+CSS.escape(b.id):[].map.call(b.attributes,function(a){return /^data-/.test(a.name)?'['+a.name+'="'+CSS.escape(a.value)+'"]':''}).join('')}
+  function names(k){return k.map(label).join('|')}
+  /* 1つだけ選ばれているならび（タブ）を押す直前に、いま選ばれているほうを覚える */
+  document.addEventListener('click',function(e){
+    if(SELF)return;
+    var n=e.target.closest&&e.target.closest('button,a');if(n&&!n.closest('.ipad-bar')){if(/^次の場面/.test(label(n)))STAGE++;else if(/^(←\s*)?前の場面/.test(label(n)))STAGE=Math.max(0,STAGE-1)}
+    var b=e.target.closest&&e.target.closest(GROUP);if(!b||b.closest('.ipad-bar')||!b.closest(VIEW)||active(b))return;
+    var k=kin(b),on=k.filter(active);if(k.length<2||on.length!==1)return;
+    var q=key(on[0]);if(q){TABS.push([on[0].tagName.toLowerCase()+q,names(k)]);if(TABS.length>40)TABS.shift()}
+  },true);
+  function press(e){SELF=true;try{e.click()}finally{SELF=false}return true}
+  function find(re){return [].filter.call(document.querySelectorAll('button,a,[role="button"]'),function(e){return seen(e)&&re.test(label(e))})[0]}
+  window.__goBack=function(){
+    if(STAGE){var p=find(/^(←\s*)?前の場面/);STAGE=p?STAGE-1:0;if(p)return press(p)}
+    if(window.__back){var r=window.__back();if(r!==undefined)return r}
+    var d=[].filter.call(document.querySelectorAll('dialog[open],[role="dialog"],[aria-modal="true"]'),function(e){return e.offsetParent!==null||e.open})[0],b;
+    if(d){b=[].filter.call(d.querySelectorAll('button'),function(e){return seen(e)&&/閉じる|×|戻る|もどる/.test(label(e))})[0];if(b)return press(b)}
+    b=find(/^(←\s*)?前の(問い?|問題|例|症例|ページ|場面)(へ)?$/);if(b)return press(b);
+    while(TABS.length){var t=TABS.pop(),q=document.querySelector(t[0]);if(seen(q)&&!active(q)&&names(kin(q))===t[1])return press(q)}
+    b=find(/^(←\s*)?(症例選びへ|症例一覧|章の一覧(へ|へ戻る|に戻るよー)|リスト(へ戻る|に戻るよー)|部屋の一覧へ?|7人の一覧|一覧へ(戻る)?|もくじ|目次)$/);if(b)return press(b);
+    return false;
+  };
+})();
+</script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent=P==='me'?'':'プレイヤー：'+P;
+/* 戻る：ひとつ前の画面へ（window.__back が受けもつ）。もう前が無ければゲーム一覧へ */
+document.getElementById('ipadBack').addEventListener('click',function(){try{if(window.__goBack())return;}catch(e){console.error(e);}location.href=document.getElementById('ipadList').href;});
+/* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
+try{localStorage.setItem('dojo-last','games/as-patient/loginbonus.html');}catch(e){}})();
+/* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
+(function(){var FB='https://docs.google.com/forms/d/e/1FAIpQLSdNJkjXAVATEdI6vKRfg8gmFf87viEZP8qCpqCzv9lQGojGeg/viewform?usp=pp_url&entry.298389701=',APP='ログインボーナス',a=document.getElementById('ipadFbk');if(!a)return;
+function txt(sel){var e=document.querySelector(sel);return e&&e.offsetParent!==null?(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){var h=window.__feedbackWhere();if(h)w.push(h);}}catch(e){}
+ if(w.length<2){var m=txt('[aria-pressed="true"].mode b')||txt('[aria-pressed="true"].mode')||txt('[aria-current="true"]');if(m)w.push(m);var hd=txt('#panelH')||txt('main h2')||txt('.pane:not([hidden]) h2')||txt('h2');if(hd&&hd!==m)w.push(hd);}
+ if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
+function upd(){a.href=FB+encodeURIComponent(where());}
+upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<meta charset="utf-8">
+<title>ログインボーナス</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
+<style>
+:root{--paper:#eef1ec;--panel:#fafbf7;--ink:#1b2622;--muted:#586760;--line:#c9d2cb;--accent:#2c5282;--accent-ink:#fff;--soft:#e2eaf2;--ok:#24714f;--ok-soft:#dfeee5;--bad:#b0413a;--bad-soft:#f6e4e1;--now:#c2502e;
+ --fd:"DotGothic16","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--fb:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111816;--panel:#18221e;--ink:#e3eae5;--muted:#9bada4;--line:#33443d;--accent:#8db8ec;--accent-ink:#101a26;--soft:#20303f;--ok:#74cfa0;--ok-soft:#1b3529;--bad:#f09a90;--bad-soft:#3d2522;--now:#f3916c;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;padding:0 max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.app{max-width:860px;margin:0 auto}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(1.9rem,8vw,3rem);line-height:1.25;letter-spacing:.03em;padding-top:30px}
+.lead{margin-top:10px;max-width:36em}
+h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
+.btn{min-height:52px;padding:10px 26px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
+.sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.bar .sub{flex:none;white-space:nowrap}.bar span{min-width:0}
+.next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.opts button:hover:not(:disabled){border-color:var(--accent)}.opts button:disabled{cursor:default;color:var(--ink)}
+.opts .good{border-color:var(--ok);background:var(--ok-soft)}.opts .mine{border-color:var(--bad);background:var(--bad-soft)}
+.opts .rest{opacity:.62}.opts .r{display:block;font-weight:400;font-size:.94rem;margin-top:4px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+/* 「戻る」で前の画面を読み返しているとき */
+.app.off{position:absolute;left:0;right:0;height:0;overflow:hidden;visibility:hidden}
+.past button:not(.leave){cursor:default}.past .leave{outline:2px solid var(--accent);outline-offset:3px}
+.past .fade,.past [class*="fade"]{animation:none}
+.seebar{position:fixed;z-index:40;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line)}
+.seebar .btn{min-height:44px;padding:8px 22px}
+/* 患者役で治療を受けるシリーズの共通の見た目 */
+.in{font-family:var(--fd);font-size:1.25rem;line-height:1.6;margin:18px 0 14px}.win+.in{min-height:3.2em}.note a{color:var(--accent)}
+.plain{display:grid;gap:8px}.plain button{min-height:54px;padding:11px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;line-height:1.65}
+.plain button:hover{border-color:var(--accent)}
+.g{display:block;width:100%;height:auto;margin-top:14px}.g .ax{stroke:var(--line)}.g .ln{fill:none;stroke:var(--now);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.g text{fill:var(--muted);font-size:13px;font-family:var(--fb)}.g .old{stroke:var(--muted);stroke-width:2;stroke-dasharray:4 5}
+.talk{display:grid;gap:10px;margin-top:18px}.bub{max-width:86%;padding:10px 14px;border-radius:14px;line-height:1.7}
+.said{margin-top:14px;padding:12px 14px;border-left:4px solid var(--accent);background:var(--panel)}
+.chs{display:grid;gap:8px;margin-top:24px}.chs button{min-height:54px;padding:10px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700}.chs button:disabled{opacity:.5;cursor:default}.chs .now{border:2px solid var(--accent)}
+.karte{margin-top:14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:4px 16px 14px}.karte dt{margin-top:12px;font-size:.86rem;color:var(--muted)}.karte dd{margin:2px 0 0}
+.note a{color:var(--accent)}
+.ls2{display:grid;gap:8px;margin-top:14px}.ls2 li{padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.ls2 b{display:block}
+.bub.th{background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:3px}.bub.me{justify-self:end;background:var(--soft);border-bottom-right-radius:3px}
+.talk+.plain{margin-top:18px}
+/* 帯：場面の名前と、だれの立場か */
+.bar b,.bar i{display:inline-block;margin-left:12px;color:var(--ink)}.bar i{font-style:normal}
+.ph{margin:16px auto 0;max-width:460px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#13213c;color:#eef3fb}.stt{display:flex;justify-content:space-between;padding:8px 16px;font-size:.86rem;color:#b9c7e0}
+.sea{position:relative;height:290px;background:linear-gradient(#13213c,#1d3a5f)}.sea svg{position:absolute;inset:0;width:100%;height:100%}.sea path{fill:#0f2c4a}.sea path+path{fill:#0b2440}
+.sea button{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border:0;background:none;color:#f5d67b;font-size:1.7rem;line-height:1;padding:0}
+.ms{min-height:96px;padding:12px 16px;border-top:1px solid #33507a;line-height:1.7}.ms b{display:block;color:#f5d67b}.ms em{font-style:normal;color:#b9c7e0}
+.hb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.hb button{min-height:48px;border:1px solid #6d86b0;border-radius:8px;background:#1d3a5f;color:#eef3fb;font-weight:700}
+.bd{display:flex;height:64px;margin-top:16px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.bd i{font-style:normal;font-size:.8rem;font-weight:700;display:grid;place-items:center;min-width:0;overflow:hidden;background:var(--panel)}.bd .b-s{background:var(--soft)}.bd .b-g{background:var(--now);color:var(--paper)}.bd .b-w,.bd .b-f{background:var(--ok-soft)}.bd i+i{border-left:1px solid var(--line)}
+.tk{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-top:4px}.nn{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px}
+.tg{display:grid;gap:8px}.tg button{min-height:56px;padding:10px 14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700}.tg span{display:block;font-weight:400}.tg .sel{border:2px solid var(--accent);background:var(--soft)}
+.nn .lt{color:var(--now)}
+.in~p:not([class]):not([style]){margin-top:8px}
+</style>
+<main class="app" id="app"></main>
+<script>
+/* 新作の共通部品：保存・並べ替え・選択肢。各アプリの app.js より先に読み込む */
+function mkStore(key,def){var d;try{d=Object.assign(def,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){d=def}d.save=function(){try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};return d}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+/* 選択肢。opts は [文, 正しいか, 選んだあとに出る説明]。データでは正解を先頭に書き、ここで並べ替える */
+function choices(box,opts,done,two){
+  var o=shuffle(opts.map(function(x){return{t:x[0],ok:!!x[1],r:x[2]||''}}));
+  box.className='opts'+(two?' two':'');
+  box.innerHTML=o.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(x.ok?' data-ok="1"':'')+'>'+esc(x.t)+'</button>'}).join('');
+  $$('button',box).forEach(function(b){b.onclick=function(){
+    var me=+b.dataset.i;
+    $$('button',box).forEach(function(c,i){var x=o[i];c.disabled=true;c.classList.add(x.ok?'good':i===me?'mine':'rest');if(x.r)c.insertAdjacentHTML('beforeend','<span class="r">'+esc(x.r)+'</span>')});
+    done(o[me].ok,o[me].t);
+  }});
+}
+/* 画面をかえる。かえる前の画面は、そのままとっておく（「戻る」で読み返せるように） */
+var PAST=[],SEE=-1,HOMEF=null,TITLE1,LASTB=null;
+document.addEventListener('click',function(e){LASTB=e.target.closest?e.target.closest('button,a,[role="button"],[data-g]'):null},true);
+function go(html,cls){
+  var r=$('#app'),t=(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)||[])[1];
+  if(TITLE1===undefined)TITLE1=t||null;
+  if(t&&t===TITLE1){PAST=[];if(SEE>=0)see(-1)}   /* もくじに着いたら、とっておいた画面は空にする */
+  else if(r.firstChild){
+    var h=document.createElement('div');h.className=r.className+' past';
+    PAST.push({n:h,y:scrollY,b:LASTB&&r.contains(LASTB)?LASTB:null});
+    while(r.firstChild)h.appendChild(r.firstChild);
+    if(PAST.length>80)PAST.splice(1,1);
+  }
+  LASTB=null;r.innerHTML=html;r.className='app '+(cls||'')+(SEE>=0?' off':'');
+  var b=$('.bar',r);if(b&&!$('.ipad-bar')&&PAST.length){b.insertAdjacentHTML('afterbegin','<button type="button" class="sub">‹ 戻る</button>');b.firstChild.onclick=function(){window.__back()}}
+  if(SEE>=0)return;   /* 前の画面を読んでいる間に進んだときは、読み終わるまで待つ */
+  scrollTo(0,0);top1(r);
+}
+function top1(r){var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+/* 「戻る」で前の画面を読んでいる間は、どの作品の時計も止める。時間をはかるときは Date.now() ではなく nowT() を使う */
+var HOLD=0,HOLD0=0,TMS={},TMN=1e9;
+function nowT(){return Date.now()-HOLD-(HOLD0?Date.now()-HOLD0:0)}
+var rawT=window.setTimeout.bind(window),rawC=window.clearTimeout.bind(window),rawI=window.setInterval.bind(window);
+function arm(id){var t=TMS[id];t.at=Date.now();t.n=rawT(function(){delete TMS[id];t.f()},t.ms)}
+window.setInterval=function(f,ms){return rawI(function(){if(!HOLD0)f()},ms)};
+window.setTimeout=function(f,ms){var id=++TMN;TMS[id]={f:f,ms:ms||0};if(HOLD0)TMS[id].n=0;else arm(id);return id};
+window.clearTimeout=function(id){var t=TMS[id];if(t){rawC(t.n);delete TMS[id]}else rawC(id)};
+/* 止めるときは残りの時間をとっておき、再開したら、その残りから数える */
+function hold(on){
+  if(on){if(HOLD0)return;HOLD0=Date.now();Object.keys(TMS).forEach(function(id){var t=TMS[id];rawC(t.n);t.ms=Math.max(0,t.ms-(HOLD0-t.at))})}
+  else if(HOLD0){HOLD+=Date.now()-HOLD0;HOLD0=0;Object.keys(TMS).forEach(arm)}
+}
+/* とっておいた i 番目の画面を見せる（-1 でいまの画面）。読むだけで、答えや記録は動かさない */
+function see(i){
+  var r=$('#app'),o=$('.past'),f=$('.seebar');if(o)o.remove();if(f)f.remove();
+  if(i>=PAST.length)i=-1;SEE=i;hold(i>=0);r.classList.toggle('off',i>=0);
+  if(i<0){scrollTo(0,0);return}
+  var p=PAST[i],n=p.n;
+  if(!n.__lock){n.__lock=1;if(p.b)p.b.classList.add('leave');
+    ['click','pointerdown','mousedown','touchstart','keydown','input','change'].forEach(function(ev){n.addEventListener(ev,function(e){
+      if(e.target.closest('summary'))return;e.stopImmediatePropagation();
+      if(ev==='click'){var b=e.target.closest('button,a');if(b)e.preventDefault();if(p.b&&p.b.contains(e.target))see(SEE+1)}
+    },true)});
+    $$('input,select,textarea',n).forEach(function(x){x.disabled=true})}
+  r.after(n);
+  n.insertAdjacentHTML('afterend','<div class="seebar"><button type="button" class="sub">‹ 戻る</button><button type="button" class="btn">つづきへ ›</button></div>');
+  var q=$$('.seebar button');q[0].onclick=function(){window.__back()};q[1].onclick=function(){see(-1)};
+  scrollTo(0,p.y);
+}
+/* 上の帯の「戻る」。もくじでは false を返し、ゲーム一覧へ戻してもらう */
+window.__back=function(){
+  if(!PAST.length)return false;
+  var i=(SEE>=0?SEE:PAST.length)-1;
+  if(i<=0&&HOMEF){if(SEE>=0)see(-1);HOMEF()}else if(i<0)return false;else see(i);
+  return true;
+};
+function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
+/* 患者役で治療を受けるシリーズの共通部品。目次・場面の送り・会話・問い */
+function Kanja(o){
+  var S=mkStore(o.key,Object.assign({at:0,done:[]},JSON.parse(JSON.stringify(o.def)))),K={S:S,play:[]},N=o.ch.length;
+  K.home=function(){
+    if(K.stop)K.stop();
+    go('<h1>'+o.title+'</h1><p class="lead">'+o.lead+'</p><div class="chs">'+o.ch.map(function(t,i){return '<button data-g="'+i+'"'+(i>S.at?' disabled':'')+(i===S.at?' class="now"':'')+'>'+t+'</button>'}).join('')+'</div>'+(S.done.length?'<div class="next"><button class="sub" id="rs">はじめから、やり直す</button></div>':'')+'<div class="note">'+o.note+'</div>');
+    on('[data-g]',function(b){K.play[+b.dataset.g]()});
+    on('#rs',function(){Object.assign(S,{at:0,done:[]},JSON.parse(JSON.stringify(o.def)));S.save();K.home()});
+  };
+  /* 帯に、場面の名前と「あなた：〇〇」をいつも出す。さいごの場面は、問いのあいだだけ治療者の席（o.th か「〇〇の机」）、結びではもとの人にもどる */
+  var YOU=o.lead.match(/^あなたは、(.+?)。/)[1],TH=o.th||o.ch[N-1].replace(/の机$/,'');
+  function bar(i,h){var end=/id="hm2"/.test(h),w=i<N-1||end?YOU:/class="karte"/.test(h)?'':TH;return (i+1)+'／'+N+(end?'':'<b>'+o.ch[i]+'</b>')+(w?'<i>あなた：'+w+'</i>':'')}
+  K.page=function(i,h){go('<div class="bar"><span>'+bar(i,h)+'</span><button class="sub" id="hm">もくじ</button></div>'+h);on('#hm',K.home)};
+  K.fin=function(i){if(S.done.indexOf(i)<0)S.done.push(i);S.at=Math.max(S.at,Math.min(N-1,i+1));S.save()};
+  /* 場面の終わり。次の場面の名前がボタンになる */
+  K.end=function(i,h){K.fin(i);K.page(i,h+'<div class="next"><button class="btn" id="nx">'+o.ch[i+1]+'</button></div>');on('#nx',function(){K.play[i+1]()})};
+  K.step=function(i,h,f,t){K.page(i,h+'<div class="next"><button class="btn" id="nx">'+(t||'次へ')+'</button></div>');on('#nx',f)};
+  /* 正解のない選び方 */
+  K.pick=function(i,h,a,f){K.page(i,h+'<div class="plain">'+a.map(function(t,j){return '<button data-p="'+j+'">'+t+'</button>'}).join('')+'</div>');on('[data-p]',function(b){f(+b.dataset.p)})};
+  K.quiz=function(i,Q,f,head){var n=0;(function q(){if(n>=Q.length)return f();var x=Q[n];K.page(i,(head&&!n?head:'')+'<p class="ask">'+x.q+'</p><div id="o"></div><div id="e"></div>');choices($('#o'),x.o,function(){$('#e').innerHTML='<div class="next"><button class="btn" id="nx">次へ</button></div>';on('#nx',function(){n++;q()})})})()};
+  HOMEF=K.home;
+  return K;
+}
+function me(t){return '<div class="bub me">'+t+'</div>'}
+function th(t){return '<div class="bub th">'+t+'</div>'}
+function talk(){return '<div class="talk">'+[].join.call(arguments,'')+'</div>'}
+
+/* ゲーム行動症の治療を、受ける側から。人物も、出てくるゲームも架空。
+   根拠：WHO（ICD-11 の説明）／久里浜医療センター「ゲーム依存相談対応マニュアル」（仕掛け・ルール作り・声かけ・減ゲーム）／
+   厚労科研 202218008A 分担（ゲーム依存相談対応ガイドライン。家族の3つの対応）／厚労科研 24GC1014 令和7年度（247施設の調査）／介入のメタ解析 PMID 41187384（要旨） */
+var HK=[['ログインボーナス','連続二十九日目の、ボーナス。','もったいない','きょうの分が、もらえる。'],['船団長','「ナル、もう一戦だけ。おまえがいないと、負ける」','みんなに悪い','「ナル、もう一戦だけ。おまえがいないと、負ける」'],['流星まつり','のこり、二時間。つぎは、三か月後。','いましか、ない','予告が、出た。いま登録すると、先に一つもらえる。']];
+var DR=[
+ {q:'夜の十一時。戸のむこうから、声がする。どれなら、返事をする？',o:[['「十一時だよ。体が心配だから、そろそろね」',1,'短い声かけだけ。理由は、体の心配。むりにやめさせようとは、していない。'],['「いつまでやってるの。もう取り上げるからね」',0,'取り上げる、のところで、耳がとじた。'],['（なにも言わず、Wi-Fiを切る）',0,'試合の、まんなかだった。体が先に、動いてしまう。']]},
+ {q:'学校から、電話があった日。',o:[['「電話があったよ。あと三回出れば、進級できるって」',1,'責める言葉が、ない。まだ道があることだけが、とどいた。'],['「このままだと留年だって。どうするつもり」',0,'同じ中身でも、こちらは責められたように聞こえる。'],['「先生も、あきれてた。お母さん、はずかしかった」',0,'戸を、もっと強くしめたくなる。']]},
+ {q:'昼すぎ。めずらしく、ごみを出しておいた。',o:[['「ごみ、助かった。ありがとう」',1,'ゲームの話が、出てこない。一日じゅう、それを覚えていた。'],['「できるなら、毎日やってくれればいいのに」',0,'一回が、足りない一回になる。'],['「ゲームも、それくらいで切り上げられたらね」',0,'ごみの話が、またゲームの話になった。']]}];
+var WY=[['たよられる','「船団では、副長です。ぼくがいると勝てる、って」','「学校では、どうですか」<br>「……いてもいなくても、おなじです」'],['考えなくて、すむ','「やってるあいだは、学校のことが、頭に出てこないんで」','「休む場所に、なっていたんですね」'],['うまくなるのが、分かる','「昨日できなかったことが、今日できる。数字で、出るんで」','「それは、うれしいですね。ほかに、そういうものはありましたか」<br>「……中学のとき、陸上」'],['毎日、行く所がある','「六十日、休んでないです。学校は、休んでるけど」','「六十日。すごいことです」<br>笑われると、思っていた。']];
+var PL=[['a','夜は、十二時で終わる','終わりの時刻だけ、決める。'],['c','いとこのパン屋を、手伝う','学校のあと、五時から七時。'],['d','端末は、居間で充電する','ふとんには、持っていかない。'],['e','夕飯は、居間で食べる','べつに、話さなくてもいい。'],['z','ゲームを、ぜんぶやめる','今日から、きっぱり。']];
+var TL=[['船団に、先に言っておく','「十二時に、落ちます」',1],['お知らせを、切る','まつりも、ボーナスも、光らない。',2],['理由を、紙に書く','「あした、パン屋」',0]];
+var RL=['記録の表に、「四時」と書く','なかったことに、する','もう全部やめる、と言う'];
+var AS=[
+ {q:'ICD-11の、ゲーム行動症。何を見て、診断する？',o:[['おさえられず、暮らしより優先し、害が出ても続くこと',1,'そのために生活が大きくそこなわれ、ふつうは十二か月以上つづいていること。時間の長さだけでは、決めません。'],['平日に六時間より長く、ゲームをしていること',0,'長くても、暮らしが回っている人はいます。'],['課金の額が、家の収入にくらべて大きすぎること',0,'大きな問題ですが、診断の条件ではありません。']]},
+ {q:'両親だけが、相談に来た。本人は「病気じゃない」と、来ない。',o:[['両親の相談をつづけ、家での声のかけ方から変えていく',1,'日本の相談は、大半が家族から始まります。つかれた家族を、まず支えます。'],['本人が来ないと始まらないので、来る気になるまで待ってもらう',0,'待つあいだに、家族が先にたおれます。'],['両親から本人によく言って聞かせ、必ず連れてくるように頼む',0,'言って聞かせることは、もう何度もしています。']]},
+ {q:'取り上げるたびに、物を投げる。きのうは、母がけがをした。',o:[['取り上げるのをいったんやめ、けがをしないことを先にする',1,'暴力のきっかけに、取り上げをあげた医療機関は七割でした。身の危険があれば、離れて、警察もよびます。落ち着いてから、暮らしの話をします。'],['ここで引くと負けなので、父もいる日にもう一度取り上げる',0,'もっと大きな暴力に、なりかねません。'],['ゲームの時間を短くする約束を、けがの話より先に決めておく',0,'順番が、逆です。安全が先です。']]},
+ {q:'いっしょに、いちばん調べておきたいのは？',o:[['ADHDや自閉スペクトラム症などの、発達の特性',1,'日本の医療機関の調査では、九割をこえる施設が、合併する病気にあげました。不安症や、うつ病もみます。'],['脳に形の変化がないかをみる、頭部のMRI検査',0,'診断のために、決まって撮るものではありません。'],['反射神経のよさや、手先の器用さ',0,'治療の役には、あまり立ちません。']]},
+ {q:'治療のまとめ。21の研究、1360人。症状への効果は、g=1.38ととても大きい。ただし、研究どうしのばらつきも大きい。どう読む？',o:[['効く見込みはあるが、数字は割り引いて読む',1,'診断の決め方も、くらべた相手も、研究ごとにばらばらです。認知行動療法と、ほかの治療の差も、はっきりしませんでした。'],['とても大きい数字なので、ほとんどの人が治る',0,'効果量は、治る人の割合ではありません。'],['ばらつきが大きいので、治療には意味がない',0,'どの向きにも決められない、というほどではありません。']]},
+ {q:'十四歳。「ぜんぶやめるのは、むり」と言う。',o:[['本人が選べるへらし方から始めて、ほかの楽しみをふやす',1,'やめるのが、いちばん確かです。でも子どもでは難しいことが多く、押しつけると、こじれます。へらす道も、治療です。'],['やめると言えるまで、治療は始められないと伝える',0,'入り口を、せまくしてしまいます。'],['本人にないしょで、少しずつ通信の速さを落としていく',0,'分かったときに、話ができなくなります。']]}];
+
+(function(){
+var K=Kanja({key:'login-v1',title:'ログインボーナス',ch:['二十八日目','戸の、むこう','久保さんの部屋','二十四時間の、帯','十二時の、やめどき','流星まつり','久保さんの机'],
+ lead:'あなたは、成瀬さん。十六歳、高校一年生。船団では、「ナル」とよばれている。夏休みのあと、朝が起きられなくなった。',
+ note:'人物も、出てくるゲームも、架空です。<br>もとにした資料：<a href="https://www.who.int/standards/classifications/frequently-asked-questions/gaming-disorder">WHO</a>、<a href="https://kurihama.hosp.go.jp/research/pdf/tool_book_gaming.pdf">ゲーム依存相談対応マニュアル</a>、<a href="https://mhlw-grants.niph.go.jp/system/files/report_pdf/202218008A-buntan2.pdf">ゲーム依存相談対応ガイドライン</a>（厚生労働科学研究 2022年度）、厚生労働科学研究 2025年度（247施設の調査）。',
+ def:{t1:null,s1:0,g1:0,dr:0,why:[],pl:[],z:0,tl:[],t2:null,g2:0,rl:null}}),S=K.S;
+function hm(m){m=Math.round(m)%1440;return Math.floor(m/60)+':'+('0'+m%60).slice(-2)}
+function jp(m){m=Math.round(m)%1440;var h=Math.floor(m/60),n=m%60;return (h>=12?(h===12?'昼の12':'夜の'+(h-12)):h===0?'夜中の0':'夜中の'+h)+'時'+(n?n+'分':'')}
+/* 星をすくうゲーム。o={t:始まり, end:決めた終わり, off:[出ない引きとめ]} → f(終わった時刻, つづけた回数, 星) */
+function sea(i,o,f){var t=o.t,n=0,k=0,g=0,lv=1,told=0,H=HK.map(function(x,j){return j}).filter(function(j){return (o.off||[]).indexOf(j)<0}),P=shuffle([0,1,2,3,4,5,6,7,8,9,10,11]).slice(0,5);
+  K.page(i,'<div class="ph"><div class="stt"><span id="ck"></span><span id="sc"></span></div><div class="sea" id="se"><svg viewBox="0 0 360 270" preserveAspectRatio="none" aria-hidden="true"><path d="M0 214q45-14 90 0t90 0 90 0 90 0V270H0Z"/><path d="M0 236q45-12 90 0t90 0 90 0 90 0V270H0Z"/></svg><div id="gl"></div></div><div class="ms" id="ms" aria-live="polite">'+(o.msg||'星を、すくう。')+'</div></div><div class="next"><button class="sub" id="qt">やめる</button></div>');
+  function st(){$('#ck').textContent=hm(t);$('#sc').textContent='船'+lv+'　星'+n}
+  function gl(){$('#gl').innerHTML=P.map(function(p){return '<button data-s="'+p+'" style="left:'+((p%4)*25+12.5)+'%;top:'+(Math.floor(p/4)*30+18)+'%" aria-label="星">✦</button>'}).join('');on('[data-s]',function(b){var p=+b.dataset.s,r=shuffle([0,1,2,3,4,5,6,7,8,9,10,11].filter(function(x){return P.indexOf(x)<0}))[0];P[P.indexOf(p)]=r;n++;t+=4;
+      var up={8:'船が、二番めの大きさになった。',14:'船団長「ナル、うまい」',20:'船が、三番めの大きさになった。',28:'めずらしい、青い星。',36:'船団のなかで、三位。'}[n];if(up){if(n===8||n===20)lv++;$('#ms').textContent=up}
+      if(o.end&&t>=o.end&&!told){told=1;$('#ms').innerHTML='<b>決めた時刻です</b>'}
+      st();if(t>=o.t+310)return bye(1);gl()})}
+  function bye(c){f(t,g,n,c)}
+  function hook(){if(k>=H.length)return bye(0);var h=HK[H[k]];$('#gl').innerHTML='';$('#ms').innerHTML='<b>'+h[0]+'</b>'+(H[k]?'':t<1440?'日づけが変わるまで、あと'+(1440-t)+'分。':'日づけが、変わりました。')+(o.nm?h[3]:h[1])+(o.nm?'<em>（'+h[2]+'）</em>':'')+'<div class="hb"><button data-h="1">'+(H[k]===1?'もう一戦':'もうすこし')+'</button><button data-h="0">やめる</button></div>';$('#qt').hidden=true;
+    on('[data-h]',function(b){k++;if(b.dataset.h==='1'){g++;t=H[k-1]?t+40:Math.max(t+40,1442);$('#ms').textContent=['ボーナスを、受け取った。','勝った。「さすが、ナル」','赤い星を、一つもらった。'][H[k-1]];$('#qt').hidden=false;st();if(t>=o.t+310)return bye(1);gl()}else hook()})}
+  st();gl();on('#qt',hook)}
+/* 1 */
+function first(){K.step(0,'<p class="in" style="margin-top:24px">夜の、十時半。</p><p>あしたは一時間目から、数学がある。すこしだけ、の、つもりだった。</p>',function(){sea(0,{t:1350},function(t,g,n,c){S.t1=t;S.s1=n;S.g1=g;S.save();
+  K.end(0,'<h2 style="margin-top:20px">'+jp(t)+(c?'。電池が、切れた':'。画面を、ふせた')+'</h2><p class="in">'+(t<1410?'やめると言っても、三回、引きとめられた。ふとんの中で、まだ星が光っている。':'一つ取るたびに、四分。だれも、それを言わない。')+'</p>'+(g?'<p>「やめる」を押してから、'+g+'回、つづけた。</p>':'')+'<p>やめにくいように、できている。毎日のボーナス。仲間。いましかない、まつり。</p>'+(t>=1410?'<p>つぎの朝。起きたのは、十時二十分だった。</p>':'<p>それでも、つぎの夜は、三時だった。そのつぎも。</p>'))})},'船を、出す')}
+/* 2 */
+function door(){K.step(1,'<p class="in" style="margin-top:24px">十月。父が、Wi-Fiの線をぬいた。</p><p>気がつくと、壁に、穴があいていた。手が、いたい。母が、泣いていた。</p><p>母は、一人で相談の窓口に行った。そのあとから、声のかけ方が、変わった。</p>',function(){
+  K.quiz(1,DR,function(){K.end(1,'<p class="in" style="margin-top:24px">壁の穴には、母がカレンダーを、はった。</p>'+talk(th('「病院に、話を聞きにいこうと思うんだけど。いっしょに、来る？」'),me('「……ゲーム、やめさせられるの」'),th('「それは、行ってから、決めていいって」')))})},'戸を、しめる')}
+/* 3 */
+function room(){var a=[];(function d(j){
+  K.page(2,'<p class="in" style="margin-top:20px">心理士の久保さんは、はじめに、こう聞いた。「どんなゲームですか。教えてください」</p>'+(j==null?'':talk(me(WY[j][1]))+'<p class="said">'+WY[j][2]+'</p>')+(a.length<2?'<p class="ask">'+(a.length?'もう一つ、言うなら。':'そこに、何がある？')+'</p><div class="plain">'+WY.map(function(x,i){return a.indexOf(i)>=0?'':'<button data-p="'+i+'">'+x[0]+'</button>'}).join('')+'</div>':'<div class="next"><button class="btn" id="nx">次へ</button></div>'));
+  on('[data-p]',function(b){a.push(+b.dataset.p);S.why=a;S.save();d(+b.dataset.p)});
+  on('#nx',function(){K.end(2,'<p class="in" style="margin-top:20px">医師は、三つ、たしかめた。</p><ul class="ls2"><li><b>おさえが、きかない</b>やめる時刻を、自分で決めても、守れない。</li><li><b>ほかのことより、先になる</b>陸上も、友だちも、夕飯も。</li><li><b>困っても、つづく</b>欠席が、もう二十日。</li></ul><p style="margin-top:14px">「ふつうは、十二か月つづいているかを見ます。成瀬さんは、三か月。名まえをつけるのは、急ぎません。困っていることのほうは、今日から始めます」</p>'+talk(me('「やめろ、って言わないんですか」'),th('「やめるか、へらすか。そこから、いっしょに決めます」')))})})(null)}
+/* 4 */
+function strip(p){var a=p.indexOf('a')>=0,c=p.indexOf('c')>=0,d=p.indexOf('d')>=0,e=p.indexOf('e')>=0,end=a?24:d?25.5:27,wk=a?7:d?8:10,sc=Math.max(8.5,wk+.5),x=[],g=0;
+  for(var t=6;t<30;t+=.5){var k=t<wk?'s':t<sc?'o':t<15.5?'k':t<17?'o':t<19&&c?'w':t<19.5?'g':t<(e?20.5:20)?'f':t<end?'g':t<end+.5?'o':'s';x.push(k);if(k==='g')g+=.5}
+  return {x:x,g:g,b:hm((end+.5)*60),l:wk>8,c:c,e:e}}
+var NMK={s:'ねる',k:'学校',g:'ゲーム',w:'パン',f:'',o:''};
+function band(r){var h='',i=0;while(i<48){var j=i;while(j<48&&r.x[j]===r.x[i])j++;h+='<i class="b-'+r.x[i]+'" style="flex:'+(j-i)+'">'+(j-i>(r.x[i]==='g'?5:3)?NMK[r.x[i]]:'')+'</i>';i=j}
+  return '<div class="bd" role="img" aria-label="ゲーム'+r.g+'時間、ねるのは'+r.b+'">'+h+'</div><div class="tk"><span>6時</span><span>12時</span><span>18時</span><span>0時</span><span>6時</span></div><p class="nn"><b>ゲーム '+r.g+'時間</b><b>ねるのは '+r.b+'</b>'+(r.c?'<b>パン屋 2時間</b>':'')+(r.e?'<b>居間で、夕飯</b>':'')+(r.l?'<b class="lt">遅刻</b>':'')+'</p>'}
+function day(){var p=[];(function d(m){
+  K.page(3,'<p class="in" style="margin-top:20px">平日の一日を、帯にした。</p>'+band(strip(p))+(m?'<p class="said">'+m+'</p>':'')+'<p class="ask">どこを、変えてみる？</p><div class="tg">'+PL.map(function(x){return '<button data-v="'+x[0]+'" aria-pressed="'+(p.indexOf(x[0])>=0)+'"'+(p.indexOf(x[0])>=0?' class="sel"':'')+'>'+x[1]+'<span>'+x[2]+'</span></button>'}).join('')+'</div>'+(p.length?'<div class="next"><button class="btn" id="go">二週間、ためす</button></div>':''));
+  on('[data-v]',function(b){var v=b.dataset.v;if(v==='z'){S.z=1;S.save();return K.step(3,'<p class="in" style="margin-top:24px">一日目。できた。</p><p>二日目。船団から、三十件。</p><p>三日目の夜、父の古い端末から、入った。朝まで、いた。</p>'+talk(th('「やめるのが、いちばん確かな方法です。大人には、それを選ぶ人もいます。いまの成瀬さんには、急すぎたかもしれません」')),function(){d('')},'帯に、もどる')}
+    var k=p.indexOf(v);if(k>=0)p.splice(k,1);else p.push(v);d('')});
+  on('#go',function(){S.pl=p.slice();S.save();var r=strip(p),b=strip([]);K.page(3,'<h2 style="margin-top:20px">二週間後</h2>'+band(r)+'<p class="in">'+(p.length>1?'ゲームは、一日'+b.g+'時間から、'+r.g+'時間に。':'一つだけ、変えた。ゲームは、一日'+r.g+'時間。')+(r.l?'':'朝、起きられた日が、六日。')+'</p>'+talk(th(p.indexOf('c')>=0?'「パン屋は、どうですか」':'「あいた時間は、どうしていますか」'),me(p.indexOf('c')>=0?'「朝より、夕方のほうがいそがしい。……ありがとうって、言われます」':'「ひまです。ひまだと、入りたくなる」'))+(p.indexOf('c')>=0?'':'<p style="margin-top:16px">久保さんは、「何か、入れましょう」と言った。いとこのパン屋が、夕方の手を、さがしている。</p>')+'<div class="next"><button class="btn" id="nx">十二時の、やめどき</button><button class="sub" id="ag">選びなおす</button></div>');K.fin(3);on('#nx',stop);on('#ag',day)})})('')}
+/* 5 */
+function stop(){var a=[];(function d(){K.page(4,'<p class="in" style="margin-top:20px">やめにくい所を、久保さんと、紙に書き出した。</p><p class="ask">先に、しておくことを、二つ。</p><div class="tg">'+TL.map(function(x,i){return '<button data-w="'+i+'" aria-pressed="'+(a.indexOf(i)>=0)+'"'+(a.indexOf(i)>=0?' class="sel"':'')+'>'+x[0]+'<span>'+x[1]+'</span></button>'}).join('')+'</div>'+(a.length===2?'<div class="next"><button class="btn" id="go">船を、出す</button></div>':''));
+  on('[data-w]',function(b){var i=+b.dataset.w,k=a.indexOf(i);if(k>=0)a.splice(k,1);else{a.push(i);if(a.length>2)a.shift()}d()});
+  on('#go',function(){sea(4,{t:1380,end:1440,off:a.map(function(i){return TL[i][2]}),nm:1,msg:'きょうの終わりは、0:00。'},function(t,g,n){S.tl=a;S.t2=t;S.g2=g;S.save();
+    K.end(4,'<h2 style="margin-top:20px">'+jp(t)+'</h2><p class="in">'+(t<=1450?'ふせた画面が、もう光らない。引きとめる声は、一つだけだった。名まえが分かると、すこし、よわくなる。':'決めた時刻より、'+(t-1440)+'分、おそい。「何に、引っぱられましたか」。久保さんは、それを紙に足した。')+'</p>'+(t<=1450?'':'<p>前は、'+jp(S.t1||1590)+'だった。</p>')+'<p>'+(a.indexOf(2)>=0?'紙には、「あした、パン屋」とある。自分の字だった。':'船団長は、「了解。おやすみ、ナル」と書いてきた。それだけだった。')+'</p>')})})})()}
+/* 6 */
+function fest(){K.step(5,'<p class="in" style="margin-top:24px">十二月。流星まつりが、また来た。</p><p>一日だけ、のつもりだった。気がつくと、朝の四時。パン屋は、休んだ。</p>',function(){
+  K.pick(5,'<p class="ask">ひるすぎ。起きて、どうする？</p>',RL,function(j){S.rl=j;S.save();
+    K.step(5,talk(me(['「四時、って書きました」','「先週は、とくに……なにも」','「もう、ぜんぶやめます」'][j]),th(['「書けるようになりましたね。四時の前は、何がありましたか」','「帯の、土曜のところが、白いですね」','「それくらい、くやしかったんですね。決めるのは、つぎに来たときにしませんか」'][j]))+'<p class="in">'+['「……期末が、終わって。ひまで」','すこし、だまった。「……四時、です」。久保さんは、うなずいただけだった。','「くやしいです。パン屋、休んだのが、いちばん」'][j]+'</p><p>もどることは、ある。上がったり、下がったりしながら、すこしずつ、上がっていく。</p>',function(){
+      K.end(5,'<p class="in" style="margin-top:24px">つぎの日、店に行った。あやまった。</p>'+talk(th('「おう。奥のトレー、たのむ。成瀬がいないと、回らなくてさ」'))+'<p style="margin-top:16px">ナルが、じゃなくて、成瀬が。トレーは、まだ温かかった。</p>')},'つぎの、日')})},'昼の、一時')}
+/* 7 */
+function desk(){var p=S.pl.length?S.pl:['a','c'],r=strip(p),w=(S.why.length?S.why:[0,1]).map(function(i){return '「'+WY[i][0].replace('、','')+'」'}).join('と');K.step(6,'<h2 style="margin-top:20px">久保さんの記録</h2><dl class="karte"><dt>はじまり</dt><dd>夏休みのあとから、昼夜が逆転。欠席二十日。Wi-Fiを切られた日に、壁をなぐった。その後、家では取り上げるのをやめ、暴力はない。</dd><dt>はじめの、ひと晩</dt><dd>'+(S.t1?hm(S.t1):'2:30')+'まで。「やめる」を押してから、つづけたのは'+(S.g1||0)+'回。</dd><dt>ゲームに、あるもの</dt><dd>'+w+'。どれも、本人には大事なもの。学校や家に、かわりがあるかを、いっしょにさがす。</dd><dt>変えたこと</dt><dd>'+p.map(function(k){return PL.filter(function(x){return x[0]===k})[0][1].replace('、','')}).join('。')+'。'+(S.z?'はじめは、ぜんぶやめようとして、三日でもどった。':'')+'</dd><dt>いま</dt><dd>平日のゲームは、およそ'+r.g+'時間。ねるのは、'+r.b+'ごろ。まつりの日に、四時までの夜が一度。'+['本人が、自分から表に書いた。','面接の中で、本人が話した。','そのあと「ぜんぶやめる」と言ったが、つづけられる形にもどした。'][S.rl||0]+'</dd><dt>つぎ</dt><dd>学校は、担任と、午後からの登校を相談する。気の散りやすさは、小さいころの様子を、両親から聞く。</dd></dl>',function(){
+  K.quiz(6,AS,function(){K.fin(6);K.page(6,'<h1>ログインボーナス</h1><p class="in">三月。ひさしぶりに、船を出した。</p><div class="ph" style="margin-top:14px"><div class="ms" style="border:0">連続ログインは、とぎれました。<b>1日目</b></div></div><p class="in">ふうん、と思った。</p><p>星を、三つ取って、とじた。あしたは、朝の仕込みを、見せてもらう。</p><div class="next"><button class="btn" id="hm2">もくじ</button></div>');on('#hm2',K.home)})},'久保さんの席にすわる')}
+K.play=[first,door,room,day,stop,fest,desk];K.home();
+})();
+</script>
+
+</body>
+</html>
