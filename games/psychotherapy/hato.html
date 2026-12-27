@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261227143732">
+<meta name="app-version" content="20261227162849">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,13 +19,18 @@
 body{margin:0; font:14px system-ui,-apple-system,sans-serif}
 img{max-width:100%}
 [hidden]{display:none!important}
-.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; justify-content:space-between;
   padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
   font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
 .ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
-.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar span{font-weight:400}
+.ipad-bar .ttl{font-weight:700; font-size:15px; line-height:1.4; flex:1 1 auto; text-align:center; min-width:0}
+.ipad-bar .left{display:flex; gap:8px; align-items:center}
+@media(max-width:699px){.ipad-bar{margin-inline:calc(50% - 50vw)}.ipad-bar .left,.ipad-bar .right{gap:7px}.ipad-bar .ttl{order:3; flex-basis:100%; text-align:left}.ipad-bar .fbk .w{display:none}}
+.ipad-bar button{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar #ipadBack{background:#33505f; border-color:#7f99a8; font-weight:700}
 .ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
-.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .right{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
 .ipad-bar .fbk{border-color:#c98a3a}
 </style>
 <script>
@@ -69,9 +74,48 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', function () 
 </style>
 </head>
 <body>
-<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=psychotherapy">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<nav class="ipad-bar" aria-label="アプリ"><span class="left"><a href="../../index.html#g=psychotherapy" id="ipadList">← ゲーム一覧</a><button type="button" id="ipadBack">‹ 戻る</button></span><b class="ttl">ハトの学校</b><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ <span class="w">不具合・</span>感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
 <script src="../../review-note.js" data-app="ハトの学校" data-where="games/psychotherapy/hato.html" data-group="psychotherapy"></script>
-<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+<script>/* 上の帯の「戻る」。
+   1) 編が自分で受けもつもの（window.__back）があれば、それに任せる
+   2) 無い編では、開いている小窓を閉じる → 画面にある「前の問いへ」などを押す → 直前に見ていたタブへ → 「一覧へ」などを押す
+      タブは「押す前と同じならび」が画面にあるときだけ戻す（ちがう問いの答えを押さないように）。覚えるのは VIEW に書いたならびだけ
+   3) どれも無ければ、ゲーム一覧へ */
+(function(){
+  var TABS=[],SELF=false,STAGE=0,
+    /* 見る所を切り替えるならび（タブ）だけ。答えを選ぶならびは入れない。新しい編で足すときは、ここに書く */
+    VIEW='nav,[role="tablist"],.tabs,.modes,.modebar,.rp-row,.cbt-row,.cbt-dist-btns,.ages,.tchips,.exgrid,.zseg,.zfilters,.ct-wrow,.mr-srow,#testSeg,#patSeg,#phaseSeg,#collist,#soclist,#cyclist,.mis',GROUP='[aria-pressed],[role="tab"],[aria-current]';
+  function seen(e){return e&&!e.disabled&&e.offsetParent!==null&&!e.closest('.ipad-bar')}
+  function label(e){return (e.getAttribute('aria-label')||e.textContent||'').replace(/\s+/g,' ').trim()}
+  function active(e){return e.getAttribute('aria-pressed')==='true'||e.getAttribute('aria-selected')==='true'||/^(true|page|step)$/.test(e.getAttribute('aria-current')||'')}
+  function kin(b){return [].filter.call(b.parentElement?b.parentElement.querySelectorAll(GROUP):[],function(x){return x.tagName===b.tagName&&x.parentElement===b.parentElement})}
+  function key(b){return b.id?'#'+CSS.escape(b.id):[].map.call(b.attributes,function(a){return /^data-/.test(a.name)?'['+a.name+'="'+CSS.escape(a.value)+'"]':''}).join('')}
+  function names(k){return k.map(label).join('|')}
+  /* 1つだけ選ばれているならび（タブ）を押す直前に、いま選ばれているほうを覚える */
+  document.addEventListener('click',function(e){
+    if(SELF)return;
+    var n=e.target.closest&&e.target.closest('button,a');if(n&&!n.closest('.ipad-bar')){if(/^次の場面/.test(label(n)))STAGE++;else if(/^(←\s*)?前の場面/.test(label(n)))STAGE=Math.max(0,STAGE-1)}
+    var b=e.target.closest&&e.target.closest(GROUP);if(!b||b.closest('.ipad-bar')||!b.closest(VIEW)||active(b))return;
+    var k=kin(b),on=k.filter(active);if(k.length<2||on.length!==1)return;
+    var q=key(on[0]);if(q){TABS.push([on[0].tagName.toLowerCase()+q,names(k)]);if(TABS.length>40)TABS.shift()}
+  },true);
+  function press(e){SELF=true;try{e.click()}finally{SELF=false}return true}
+  function find(re){return [].filter.call(document.querySelectorAll('button,a,[role="button"]'),function(e){return seen(e)&&re.test(label(e))})[0]}
+  window.__goBack=function(){
+    if(STAGE){var p=find(/^(←\s*)?前の場面/);STAGE=p?STAGE-1:0;if(p)return press(p)}
+    if(window.__back){var r=window.__back();if(r!==undefined)return r}
+    var d=[].filter.call(document.querySelectorAll('dialog[open],[role="dialog"],[aria-modal="true"]'),function(e){return e.offsetParent!==null||e.open})[0],b;
+    if(d){b=[].filter.call(d.querySelectorAll('button'),function(e){return seen(e)&&/閉じる|×|戻る|もどる/.test(label(e))})[0];if(b)return press(b)}
+    b=find(/^(←\s*)?前の(問い?|問題|例|症例|ページ|場面)(へ)?$/);if(b)return press(b);
+    while(TABS.length){var t=TABS.pop(),q=document.querySelector(t[0]);if(seen(q)&&!active(q)&&names(kin(q))===t[1])return press(q)}
+    b=find(/^(←\s*)?(症例選びへ|症例一覧|章の一覧(へ|へ戻る|に戻るよー)|リスト(へ戻る|に戻るよー)|部屋の一覧へ?|7人の一覧|一覧へ(戻る)?|もくじ|目次)$/);if(b)return press(b);
+    return false;
+  };
+})();
+</script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent=P==='me'?'':'プレイヤー：'+P;
+/* 戻る：ひとつ前の画面へ（window.__back が受けもつ）。もう前が無ければゲーム一覧へ */
+document.getElementById('ipadBack').addEventListener('click',function(){try{if(window.__goBack())return;}catch(e){console.error(e);}location.href=document.getElementById('ipadList').href;});
 /* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
 try{localStorage.setItem('dojo-last','games/psychotherapy/hato.html');}catch(e){}})();
 /* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
@@ -82,6 +126,7 @@ function where(){var w=[APP];try{if(typeof window.__feedbackWhere==='function'){
  if(location.hash)w.push(decodeURIComponent(location.hash));return w.join('／');}
 function upd(){a.href=FB+encodeURIComponent(where());}
 upd();a.addEventListener('click',upd);a.addEventListener('pointerdown',upd);})();</script>
+<meta charset="utf-8">
 <title>ハトの学校</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap">
@@ -105,6 +150,7 @@ h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
 .sub{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:.92rem}
 .sec{margin-top:28px}.small{font-size:.86rem;color:var(--muted)}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;font-size:.86rem;color:var(--muted)}
+.bar .sub{flex:none;white-space:nowrap}.bar span{min-width:0}
 .next{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
 .note{margin-top:52px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
 .ask{font-family:var(--fd);font-size:1.2rem;line-height:1.55;margin:26px 0 12px}
@@ -116,6 +162,12 @@ h2{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.4}
 .opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.fade{animation:none}}
+/* 「戻る」で前の画面を読み返しているとき */
+.app.off{position:absolute;left:0;right:0;height:0;overflow:hidden;visibility:hidden}
+.past button:not(.leave){cursor:default}.past .leave{outline:2px solid var(--accent);outline-offset:3px}
+.past .fade,.past [class*="fade"]{animation:none}
+.seebar{position:fixed;z-index:40;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line)}
+.seebar .btn{min-height:44px;padding:8px 22px}
 .box{display:block;width:100%;max-width:620px;height:auto;margin-top:18px}
 .rooms{margin-top:22px;border-top:1px solid var(--line)}
 .rooms button{position:relative;display:grid;grid-template-columns:12.5em minmax(0,1fr);align-items:center;gap:2px 14px;width:100%;min-height:62px;padding:10px 40px 10px 2px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line)}
@@ -161,7 +213,62 @@ function choices(box,opts,done,two){
     done(o[me].ok,o[me].t);
   }});
 }
-function go(html,cls){var r=$('#app');r.innerHTML=html;r.className='app '+(cls||'');scrollTo(0,0);var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+/* 画面をかえる。かえる前の画面は、そのままとっておく（「戻る」で読み返せるように） */
+var PAST=[],SEE=-1,HOMEF=null,TITLE1,LASTB=null;
+document.addEventListener('click',function(e){LASTB=e.target.closest?e.target.closest('button,a,[role="button"],[data-g]'):null},true);
+function go(html,cls){
+  var r=$('#app'),t=(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)||[])[1];
+  if(TITLE1===undefined)TITLE1=t||null;
+  if(t&&t===TITLE1){PAST=[];if(SEE>=0)see(-1)}   /* もくじに着いたら、とっておいた画面は空にする */
+  else if(r.firstChild){
+    var h=document.createElement('div');h.className=r.className+' past';
+    PAST.push({n:h,y:scrollY,b:LASTB&&r.contains(LASTB)?LASTB:null});
+    while(r.firstChild)h.appendChild(r.firstChild);
+    if(PAST.length>80)PAST.splice(1,1);
+  }
+  LASTB=null;r.innerHTML=html;r.className='app '+(cls||'')+(SEE>=0?' off':'');
+  var b=$('.bar',r);if(b&&!$('.ipad-bar')&&PAST.length){b.insertAdjacentHTML('afterbegin','<button type="button" class="sub">‹ 戻る</button>');b.firstChild.onclick=function(){window.__back()}}
+  if(SEE>=0)return;   /* 前の画面を読んでいる間に進んだときは、読み終わるまで待つ */
+  scrollTo(0,0);top1(r);
+}
+function top1(r){var h=$('h1,h2',r);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none'}}
+/* 「戻る」で前の画面を読んでいる間は、どの作品の時計も止める。時間をはかるときは Date.now() ではなく nowT() を使う */
+var HOLD=0,HOLD0=0,TMS={},TMN=1e9;
+function nowT(){return Date.now()-HOLD-(HOLD0?Date.now()-HOLD0:0)}
+var rawT=window.setTimeout.bind(window),rawC=window.clearTimeout.bind(window),rawI=window.setInterval.bind(window);
+function arm(id){var t=TMS[id];t.at=Date.now();t.n=rawT(function(){delete TMS[id];t.f()},t.ms)}
+window.setInterval=function(f,ms){return rawI(function(){if(!HOLD0)f()},ms)};
+window.setTimeout=function(f,ms){var id=++TMN;TMS[id]={f:f,ms:ms||0};if(HOLD0)TMS[id].n=0;else arm(id);return id};
+window.clearTimeout=function(id){var t=TMS[id];if(t){rawC(t.n);delete TMS[id]}else rawC(id)};
+/* 止めるときは残りの時間をとっておき、再開したら、その残りから数える */
+function hold(on){
+  if(on){if(HOLD0)return;HOLD0=Date.now();Object.keys(TMS).forEach(function(id){var t=TMS[id];rawC(t.n);t.ms=Math.max(0,t.ms-(HOLD0-t.at))})}
+  else if(HOLD0){HOLD+=Date.now()-HOLD0;HOLD0=0;Object.keys(TMS).forEach(arm)}
+}
+/* とっておいた i 番目の画面を見せる（-1 でいまの画面）。読むだけで、答えや記録は動かさない */
+function see(i){
+  var r=$('#app'),o=$('.past'),f=$('.seebar');if(o)o.remove();if(f)f.remove();
+  if(i>=PAST.length)i=-1;SEE=i;hold(i>=0);r.classList.toggle('off',i>=0);
+  if(i<0){scrollTo(0,0);return}
+  var p=PAST[i],n=p.n;
+  if(!n.__lock){n.__lock=1;if(p.b)p.b.classList.add('leave');
+    ['click','pointerdown','mousedown','touchstart','keydown','input','change'].forEach(function(ev){n.addEventListener(ev,function(e){
+      if(e.target.closest('summary'))return;e.stopImmediatePropagation();
+      if(ev==='click'){var b=e.target.closest('button,a');if(b)e.preventDefault();if(p.b&&p.b.contains(e.target))see(SEE+1)}
+    },true)});
+    $$('input,select,textarea',n).forEach(function(x){x.disabled=true})}
+  r.after(n);
+  n.insertAdjacentHTML('afterend','<div class="seebar"><button type="button" class="sub">‹ 戻る</button><button type="button" class="btn">つづきへ ›</button></div>');
+  var q=$$('.seebar button');q[0].onclick=function(){window.__back()};q[1].onclick=function(){see(-1)};
+  scrollTo(0,p.y);
+}
+/* 上の帯の「戻る」。もくじでは false を返し、ゲーム一覧へ戻してもらう */
+window.__back=function(){
+  if(!PAST.length)return false;
+  var i=(SEE>=0?SEE:PAST.length)-1;
+  if(i<=0&&HOMEF){if(SEE>=0)see(-1);HOMEF()}else if(i<0)return false;else see(i);
+  return true;
+};
 function on(q,f){$$(q).forEach(function(b){b.onclick=function(e){f(b,e)}})}
 
 /* ハトの学校：学習理論を、自分で動かして確かめる。数の動きは模式 */
@@ -215,7 +322,7 @@ var S=mkStore('hato-v1',{a:0,b:0,c:0,g:0,l:0,t:0}),FAST=/fast/.test(location.sea
 var NOTE='<p class="note">ハトの動きと線は、考え方をつかむための模式です。出てくる人は架空です。ごほうびや罰で人を動かすための教材ではなく、行動が何に支えられているかを見るための教材です。用語の説明は、一般的な教科書の内容です。</p>';
 var sm=function(){return innerWidth<560};
 function stop(){if(timer){clearInterval(timer);timer=null}}
-function head(t){return '<div class="bar"><button class="sub" id="bk">やめる</button><span>'+t+'</span></div>'}
+function head(t){return '<div class="bar"><button class="sub" id="bk">もくじ</button><span>'+t+'</span></div>'}
 function home(){
   stop();
   var R=[['a','エサのボタン','床を歩くハトに、丸いボタンをつつかせる'],['b','止められない線','エサの出し方を変えて、つつく線をくらべる'],['c','音とエサ','音だけで、よだれを出させる。消す。一晩おく'],['g','足す、引く、増える、減る','12の場面を、4つのます目へ'],['l','生活の中の線','6つの場面は、どの線？'],['t','診察室の技法','8つの工夫の名前']];
@@ -294,7 +401,7 @@ function sched(){
 }
 function life(a,i,ok){
   if(i>=a.length){S.l=1;S.save();go('<h1>'+a.length+'問中 '+ok+'問</h1><p class="lead">ときどきもらえるごほうびが、いちばん長く残る。続けてほしいことは、はじめは毎回、慣れたらときどき。やめてほしいことは、みんなで同じ返し方を。</p><div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home);return}
-  var x=a[i];go(head((i+1)+' / '+a.length)+'<h2 class="ask">'+x[0]+'</h2><div class="shapes" id="o">'+Object.keys(SCH).map(function(k){var z0=rec(k),q=z0.p.slice(0,111),mx=q[110][1],hh=k==='vi'||k==='crf'?26:46,tk=z0.tk.filter(function(t){return t<=110}).map(function(t){return 'M'+(t*.9).toFixed(1)+' '+(50-q[t][1]/mx*hh).toFixed(1)+'l2.5 6'}).join('');return '<button type="button" data-k="'+k+'"'+(k===x[1]?' data-ok="1"':'')+'><svg viewBox="0 0 100 52" aria-hidden="true"><polyline points="'+q.map(function(z){return (z[0]*.9).toFixed(1)+','+(50-z[1]/mx*hh).toFixed(1)}).join(' ')+'" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="'+tk+'" stroke="var(--now)" stroke-width="1.5"/></svg>'+SCH[k].s+'</button>'}).join('')+'</div><div id="e"></div>');
+  var x=a[i];go(head((i+1)+'／'+a.length+'問')+'<h2 class="ask">'+x[0]+'</h2><div class="shapes" id="o">'+Object.keys(SCH).map(function(k){var z0=rec(k),q=z0.p.slice(0,111),mx=q[110][1],hh=k==='vi'||k==='crf'?26:46,tk=z0.tk.filter(function(t){return t<=110}).map(function(t){return 'M'+(t*.9).toFixed(1)+' '+(50-q[t][1]/mx*hh).toFixed(1)+'l2.5 6'}).join('');return '<button type="button" data-k="'+k+'"'+(k===x[1]?' data-ok="1"':'')+'><svg viewBox="0 0 100 52" aria-hidden="true"><polyline points="'+q.map(function(z){return (z[0]*.9).toFixed(1)+','+(50-z[1]/mx*hh).toFixed(1)}).join(' ')+'" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="'+tk+'" stroke="var(--now)" stroke-width="1.5"/></svg>'+SCH[k].s+'</button>'}).join('')+'</div><div id="e"></div>');
   on('#bk',home);answer('#o button',x[1],'k',x[2],function(g){life(a,i+1,ok+(g?1:0))});
 }
 /* 図つきの選択肢の答え合わせ */
@@ -327,7 +434,7 @@ function bell(){
 /* ---- 4つのます目 ---- */
 function grid(a,i,ok){
   if(i>=a.length){S.g=1;S.save();go('<h1>'+a.length+'問中 '+ok+'問</h1><p class="lead">「正・負」は、足すか引くか。「強化・罰」は、増えるか減るか。よい、悪いの意味はない。困った行動が続くとき、よく隠れているのは「引くと、増える」。</p>'+cells(null)+'<div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home);return}
-  var x=a[i];go(head((i+1)+' / '+a.length)+'<p class="tx">'+x[0]+'</p><p class="beh"><span>行動</span>'+x[1]+'</p><div id="o">'+cells(x[2])+'</div><div id="e"></div>');
+  var x=a[i];go(head((i+1)+'／'+a.length+'問')+'<p class="tx">'+x[0]+'</p><p class="beh"><span>行動</span>'+x[1]+'</p><div id="o">'+cells(x[2])+'</div><div id="e"></div>');
   on('#bk',home);answer('.cells button','' +x[2],'c',x[3],function(g){grid(a,i+1,ok+(g?1:0))});
 }
 function cells(r){
@@ -336,10 +443,10 @@ function cells(r){
 }
 function tech(a,i,ok){
   if(i>=a.length){S.t=1;S.save();go('<h1>'+a.length+'問中 '+ok+'問</h1><p class="lead">名前より先に、「前に何があり、あとに何が起きたか」。それが分かると、技法は自分で選べる。</p><div class="next"><button class="btn" id="hm">一覧へ</button></div>');on('#hm',home);return}
-  var x=a[i];go(head((i+1)+' / '+a.length)+'<h2 class="ask">'+x[0]+'</h2><div id="o"></div><div id="e"></div>');on('#bk',home);
+  var x=a[i];go(head((i+1)+'／'+a.length+'問')+'<h2 class="ask">'+x[0]+'</h2><div id="o"></div><div id="e"></div>');on('#bk',home);
   choices($('#o'),x[1].map(function(q,k){return [q,!k]}),function(g){$('#e').innerHTML='<p class="sec">'+x[2]+'</p><div class="next"><button class="btn" id="nx">つぎへ</button></div>';on('#nx',function(){tech(a,i+1,ok+(g?1:0))});$('#nx').scrollIntoView({block:'nearest'})},true);
 }
-home();
+HOMEF=home;home();
 })();
 </script>
 

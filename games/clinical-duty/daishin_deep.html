@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- アクセス数（GoatCounter、Cookie なし・個人を特定しない。2026-11-23 利用者の依頼） -->
 <script data-goatcounter="https://psychogames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="app-version" content="20261227143732">
+<meta name="app-version" content="20261227162849">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,13 +19,18 @@
 body{margin:0; font:14px system-ui,-apple-system,sans-serif}
 img{max-width:100%}
 [hidden]{display:none!important}
-.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;
+.ipad-bar{display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; justify-content:space-between;
   padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
   font:600 14px system-ui,-apple-system,"Hiragino Sans",sans-serif; background:#1d2a33; color:#f3f6f8}
 .ipad-bar a{color:#f3f6f8; text-decoration:none; padding:6px 10px; border:1px solid #4a5d6a; border-radius:6px}
-.ipad-bar span{opacity:.85; font-weight:400}
+.ipad-bar span{font-weight:400}
+.ipad-bar .ttl{font-weight:700; font-size:15px; line-height:1.4; flex:1 1 auto; text-align:center; min-width:0}
+.ipad-bar .left{display:flex; gap:8px; align-items:center}
+@media(max-width:699px){.ipad-bar{margin-inline:calc(50% - 50vw)}.ipad-bar .left,.ipad-bar .right{gap:7px}.ipad-bar .ttl{order:3; flex-basis:100%; text-align:left}.ipad-bar .fbk .w{display:none}}
+.ipad-bar button{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
+.ipad-bar #ipadBack{background:#33505f; border-color:#7f99a8; font-weight:700}
 .ipad-bar .upd{font:inherit; color:#f3f6f8; background:transparent; border:1px solid #4a5d6a; border-radius:6px; padding:6px 10px; cursor:pointer}
-.ipad-bar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.ipad-bar .right{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
 .ipad-bar .fbk{border-color:#c98a3a}
 </style>
 <script>
@@ -139,9 +144,48 @@ h1{font:400 28px/1.35 "DotGothic16","BIZ UDPGothic","Hiragino Sans",sans-serif;m
 </style>
 </head>
 <body>
-<nav class="ipad-bar" aria-label="アプリ"><a href="../../index.html#g=clinical-duty">← ゲーム一覧</a><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ 不具合・感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
+<nav class="ipad-bar" aria-label="アプリ"><span class="left"><a href="../../index.html#g=clinical-duty" id="ipadList">← ゲーム一覧</a><button type="button" id="ipadBack">‹ 戻る</button></span><b class="ttl">代診の外来 深掘り</b><span class="right"><span id="ipadWho"></span><a href="#" class="fbk" id="ipadFbk" target="_blank" rel="noopener">⚑ <span class="w">不具合・</span>感想</a><button type="button" class="upd" data-upd="manual" aria-label="新しい版を確かめて更新">↻ 更新</button></span></nav>
 <script src="../../review-note.js" data-app="代診の外来 深掘り" data-where="games/clinical-duty/daishin_deep.html" data-group="clinical-duty"></script>
-<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent='プレイヤー：'+(P==='me'?'自分':P);
+<script>/* 上の帯の「戻る」。
+   1) 編が自分で受けもつもの（window.__back）があれば、それに任せる
+   2) 無い編では、開いている小窓を閉じる → 画面にある「前の問いへ」などを押す → 直前に見ていたタブへ → 「一覧へ」などを押す
+      タブは「押す前と同じならび」が画面にあるときだけ戻す（ちがう問いの答えを押さないように）。覚えるのは VIEW に書いたならびだけ
+   3) どれも無ければ、ゲーム一覧へ */
+(function(){
+  var TABS=[],SELF=false,STAGE=0,
+    /* 見る所を切り替えるならび（タブ）だけ。答えを選ぶならびは入れない。新しい編で足すときは、ここに書く */
+    VIEW='nav,[role="tablist"],.tabs,.modes,.modebar,.rp-row,.cbt-row,.cbt-dist-btns,.ages,.tchips,.exgrid,.zseg,.zfilters,.ct-wrow,.mr-srow,#testSeg,#patSeg,#phaseSeg,#collist,#soclist,#cyclist,.mis',GROUP='[aria-pressed],[role="tab"],[aria-current]';
+  function seen(e){return e&&!e.disabled&&e.offsetParent!==null&&!e.closest('.ipad-bar')}
+  function label(e){return (e.getAttribute('aria-label')||e.textContent||'').replace(/\s+/g,' ').trim()}
+  function active(e){return e.getAttribute('aria-pressed')==='true'||e.getAttribute('aria-selected')==='true'||/^(true|page|step)$/.test(e.getAttribute('aria-current')||'')}
+  function kin(b){return [].filter.call(b.parentElement?b.parentElement.querySelectorAll(GROUP):[],function(x){return x.tagName===b.tagName&&x.parentElement===b.parentElement})}
+  function key(b){return b.id?'#'+CSS.escape(b.id):[].map.call(b.attributes,function(a){return /^data-/.test(a.name)?'['+a.name+'="'+CSS.escape(a.value)+'"]':''}).join('')}
+  function names(k){return k.map(label).join('|')}
+  /* 1つだけ選ばれているならび（タブ）を押す直前に、いま選ばれているほうを覚える */
+  document.addEventListener('click',function(e){
+    if(SELF)return;
+    var n=e.target.closest&&e.target.closest('button,a');if(n&&!n.closest('.ipad-bar')){if(/^次の場面/.test(label(n)))STAGE++;else if(/^(←\s*)?前の場面/.test(label(n)))STAGE=Math.max(0,STAGE-1)}
+    var b=e.target.closest&&e.target.closest(GROUP);if(!b||b.closest('.ipad-bar')||!b.closest(VIEW)||active(b))return;
+    var k=kin(b),on=k.filter(active);if(k.length<2||on.length!==1)return;
+    var q=key(on[0]);if(q){TABS.push([on[0].tagName.toLowerCase()+q,names(k)]);if(TABS.length>40)TABS.shift()}
+  },true);
+  function press(e){SELF=true;try{e.click()}finally{SELF=false}return true}
+  function find(re){return [].filter.call(document.querySelectorAll('button,a,[role="button"]'),function(e){return seen(e)&&re.test(label(e))})[0]}
+  window.__goBack=function(){
+    if(STAGE){var p=find(/^(←\s*)?前の場面/);STAGE=p?STAGE-1:0;if(p)return press(p)}
+    if(window.__back){var r=window.__back();if(r!==undefined)return r}
+    var d=[].filter.call(document.querySelectorAll('dialog[open],[role="dialog"],[aria-modal="true"]'),function(e){return e.offsetParent!==null||e.open})[0],b;
+    if(d){b=[].filter.call(d.querySelectorAll('button'),function(e){return seen(e)&&/閉じる|×|戻る|もどる/.test(label(e))})[0];if(b)return press(b)}
+    b=find(/^(←\s*)?前の(問い?|問題|例|症例|ページ|場面)(へ)?$/);if(b)return press(b);
+    while(TABS.length){var t=TABS.pop(),q=document.querySelector(t[0]);if(seen(q)&&!active(q)&&names(kin(q))===t[1])return press(q)}
+    b=find(/^(←\s*)?(症例選びへ|症例一覧|章の一覧(へ|へ戻る|に戻るよー)|リスト(へ戻る|に戻るよー)|部屋の一覧へ?|7人の一覧|一覧へ(戻る)?|もくじ|目次)$/);if(b)return press(b);
+    return false;
+  };
+})();
+</script>
+<script>(function(){var P=window.__ipadPlayer||'me';document.getElementById('ipadWho').textContent=P==='me'?'':'プレイヤー：'+P;
+/* 戻る：ひとつ前の画面へ（window.__back が受けもつ）。もう前が無ければゲーム一覧へ */
+document.getElementById('ipadBack').addEventListener('click',function(){try{if(window.__goBack())return;}catch(e){console.error(e);}location.href=document.getElementById('ipadList').href;});
 /* 一覧の「前回の編」用（ゲストのときは記録と同じく分かれる） */
 try{localStorage.setItem('dojo-last','games/clinical-duty/daishin_deep.html');}catch(e){}})();
 /* 不具合・感想を送る：どのアプリのどの画面からでも、いまの場所を「どこの不具合か」の欄に自動で入れる（Google フォーム） */
@@ -567,7 +611,7 @@ function drawScene(face,speaker){
 /* ---- 画面 ---- */
 function hearts(n){var s='';for(var i=0;i<5;i++)s+=i<n?'♥':'♡';return s}
 function title(){
-  partner='';
+  partner='';G=null;HIST=[];
   app.innerHTML='<div class="top">'+(META.home?'<a class="ib" href="'+esc(META.home)+'" style="display:flex;align-items:center;text-decoration:none">← 一覧</a>':'')+'<div class="t"></div><button class="ib" id="snd">'+(store.sound?'🔊':'🔇')+'</button></div>'+
   sceneHTML()+
   '<p class="muted" style="margin:14px 0 0">'+esc(META.kicker)+'</p><h1>'+esc(META.title)+'</h1>'+
@@ -585,9 +629,20 @@ function title(){
 }
 
 var G;
-function start(i){
+/* 上の帯の「戻る」：せりふ・選ぶ画面・ふりかえりを1つずつさかのぼる。その時のメモ・関係・返しの記録も元に戻す */
+var HIST=[];
+function mark(kind,show){HIST.push({kind:kind,show:show,g:{memo:G.memo.slice(),heard:G.heard.slice(),log:G.log.slice(),hearts:G.hearts,face:G.face,node:G.node,partner:partner}})}
+window.__back=function(){
+  var sh=document.querySelector('.sheet');if(sh){sh.remove();return true}
+  if(!G)return false;
+  HIST.pop();var h=HIST.pop();
+  if(!h){title();return true}
+  G.memo=h.g.memo.slice();G.heard=h.g.heard.slice();G.log=h.g.log.slice();G.hearts=h.g.hearts;G.face=h.g.face;G.node=h.g.node;partner=h.g.partner;G.onMemo=null;
+  $('#below').innerHTML='';hud();h.show();return true;
+};
+function start(i){HIST=[];
   var S=STAGES[i];G={i:i,S:S,hearts:3,memo:[],log:[],heard:[],queue:[],face:'ok',node:null};partner=stageMeta().speaker||'';
-  app.innerHTML='<div class="top"><button class="ib" id="back">← 戻る</button><div class="t">'+esc(S.title)+'</div><button class="ib" id="snd">'+(store.sound?'🔊':'🔇')+'</button></div>'+
+  app.innerHTML='<div class="top"><button class="ib" id="back">もくじ</button><div class="t">'+esc(S.title)+'</div><button class="ib" id="snd">'+(store.sound?'🔊':'🔇')+'</button></div>'+
    '<div class="hud"><span class="hearts" title="'+esc(META.heartsLabel)+'"><span id="hp"></span></span><button class="memo-btn" id="mbtn">📝 メモ <b id="mc">0</b></button></div>'+
    sceneHTML()+'<div class="msg" id="msg"></div><div id="below"></div>';
   $('#back').onclick=function(){if(confirm(META.quit))title()};
@@ -602,8 +657,9 @@ function bindChips(root){root.querySelectorAll('.chip').forEach(function(ch){ch.
 function saidHTML(list){var last=null;return list.map(function(it){var sp=speaker(it),name=sp.who!==last&&sp.who?'<b>'+esc(sp.who)+'</b>':'';last=sp.who;return '<div class="said">'+name+rich(sp.t)+'</div>'}).join('')}
 function say(list,done){G.queue=list.slice();G.after=done;step()}
 function step(){
-  var m=$('#msg');var it=G.queue.shift();
+  var m=$('#msg'),q0=G.queue.slice(),a0=G.after;var it=G.queue.shift();
   if(!it){var d=G.after;G.after=null;d&&d();return}
+  mark('say',function(){G.queue=q0;G.after=a0;step()});
   G.heard.push(it);
   var sp=speaker(it),who=sp.who;
   drawScene(it.face||G.face,sp.tag);
@@ -644,6 +700,7 @@ function go(id){
   say(n.lines.map(function(t){return {t:t}}),function(){choose(n)});
 }
 function choose(n){
+  mark('choose',function(){choose(n)});
   var b=$('#below');var cs=shuffle(n.ch);
   // 相手の言葉を残したまま選ぶ。下線もここで拾える（12-24）
   var lines=n.lines.map(function(t){return {t:t}}),m=$('#msg'),one=lines.length&&speaker(lines[0]).who;
@@ -688,6 +745,7 @@ function pick(c){
   }
 }
 function broke(){
+  mark('broke',broke);
   var B=Object.assign({},META.broke,stageMeta().broke);
   drawScene('sad');
   $('#msg').innerHTML='<div>'+esc(B.line)+'</div>';$('#msg').onclick=null;
@@ -697,8 +755,9 @@ function broke(){
 
 /* ---- 悪循環の図に置く（view が record なら記録に書く。ステージに view が無ければ META.view） ---- */
 function view(S){return S.goal.view||META.view}
-function board(){
-  drawScene('ok');var S=G.S,SL=S.slots||SLOTS,place={};
+function board(p0){
+  mark('board',function(){board(place)});
+  drawScene('ok');var S=G.S,SL=S.slots||SLOTS,place=p0||{};
   $('#msg').innerHTML='<div class="who">ふりかえり</div><div>'+esc(S.goal.ask)+'</div>';$('#msg').onclick=null;
   revealed=false;
   var replay=!G.memo.length,top=0;   // 1枚も拾っていなければ、読み返しを開いておく
@@ -728,6 +787,7 @@ function board(){
   draw();
 }
 function result(place){
+  mark('result',function(){result(place)});
   G.onMemo=null;
   var S=G.S,F=S.frags,SL=S.slots||SLOTS,keys=Object.keys(F).filter(function(k){return F[k].k==='KEY'});
   var okN=0,rows=[];
